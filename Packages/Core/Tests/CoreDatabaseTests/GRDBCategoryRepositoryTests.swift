@@ -1,7 +1,8 @@
-@testable import CoreDatabase
 import CoreDomain
 import GRDB
 import Testing
+
+@testable import CoreDatabase
 
 struct GRDBCategoryRepositoryTests {
     private let directory: TemporaryDirectory
@@ -28,7 +29,9 @@ struct GRDBCategoryRepositoryTests {
     @Test("hides a soft-deleted Category")
     func hidesSoftDeleted() async throws {
         try await database.writer.write { (db: Database) throws in
-            try db.execute(sql: "UPDATE categories SET deletedAt = 1790091000250 WHERE categoryId = ?", arguments: [CategoryID.seededGroceries.rawValue])
+            try db.execute(
+                sql: "UPDATE categories SET deletedAt = 1790091000250 WHERE categoryId = ?",
+                arguments: [CategoryID.seededGroceries.rawValue])
         }
 
         var iterator: any AsyncIteratorProtocol<[Category], DomainError> = repository.categories.makeAsyncIterator()

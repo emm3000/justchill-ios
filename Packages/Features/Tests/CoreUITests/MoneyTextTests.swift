@@ -1,5 +1,6 @@
 import CoreDomain
 import Testing
+
 @testable import CoreUI
 
 struct MoneyTextTests {
@@ -26,24 +27,28 @@ struct MoneyTextTests {
         #expect(!text.contains("-"))
     }
 
-    @Test("always writes two decimals", arguments: [
-        (Int64(0), "S/ 0.00"),
-        (Int64(5), "S/ 0.05"),
-        (Int64(100), "S/ 1.00"),
-        (Int64(1_050), "S/ 10.50"),
-    ])
+    @Test(
+        "always writes two decimals",
+        arguments: [
+            (Int64(0), "S/ 0.00"),
+            (Int64(5), "S/ 0.05"),
+            (Int64(100), "S/ 1.00"),
+            (Int64(1_050), "S/ 10.50"),
+        ])
     func writesTwoDecimals(cents: Int64, expected: String) throws {
         let amount: Amount = try Amount(cents: cents)
 
         #expect(MoneyText(amount).text == expected)
     }
 
-    @Test("groups every three integer digits", arguments: [
-        (Int64(99_999), "S/ 999.99"),
-        (Int64(100_000), "S/ 1,000.00"),
-        (Int64(123_456_789), "S/ 1,234,567.89"),
-        (Int64(100_000_000_000), "S/ 1,000,000,000.00"),
-    ])
+    @Test(
+        "groups every three integer digits",
+        arguments: [
+            (Int64(99_999), "S/ 999.99"),
+            (Int64(100_000), "S/ 1,000.00"),
+            (Int64(123_456_789), "S/ 1,234,567.89"),
+            (Int64(100_000_000_000), "S/ 1,000,000,000.00"),
+        ])
     func groupsThousands(cents: Int64, expected: String) throws {
         let amount: Amount = try Amount(cents: cents)
 
@@ -60,22 +65,26 @@ struct MoneyTextTests {
         #expect(money.fraction == ".56")
     }
 
-    @Test("pairs the sign with a word VoiceOver reads", arguments: [
-        (MoneySign.unsigned, "1,234.56 soles"),
-        (MoneySign.positive, "más 1,234.56 soles"),
-        (MoneySign.negative, "menos 1,234.56 soles"),
-    ])
+    @Test(
+        "pairs the sign with a word VoiceOver reads",
+        arguments: [
+            (MoneySign.unsigned, "1,234.56 soles"),
+            (MoneySign.positive, "más 1,234.56 soles"),
+            (MoneySign.negative, "menos 1,234.56 soles"),
+        ])
     func speaksSign(sign: MoneySign, expected: String) throws {
         let amount: Amount = try Amount(cents: 123_456)
 
         #expect(MoneyText(amount, sign: sign).spokenText == expected)
     }
 
-    @Test("signs a net: plus and success above zero, the minus and monochrome below, unsigned at zero", arguments: [
-        (Int64(350_000), Int64(184_250), "+S/ 1,657.50", MoneySign.positive),
-        (Int64(184_250), Int64(184_250), "S/ 0.00", MoneySign.unsigned),
-        (Int64(100_000), Int64(184_250), "\u{2212}S/ 842.50", MoneySign.negative),
-    ])
+    @Test(
+        "signs a net: plus and success above zero, the minus and monochrome below, unsigned at zero",
+        arguments: [
+            (Int64(350_000), Int64(184_250), "+S/ 1,657.50", MoneySign.positive),
+            (Int64(184_250), Int64(184_250), "S/ 0.00", MoneySign.unsigned),
+            (Int64(100_000), Int64(184_250), "\u{2212}S/ 842.50", MoneySign.negative),
+        ])
     func signsNet(incomeCents: Int64, spendCents: Int64, expected: String, sign: MoneySign) throws {
         let income: Amount = try Amount(cents: incomeCents)
         let spend: Amount = try Amount(cents: spendCents)

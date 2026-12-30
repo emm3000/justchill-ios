@@ -22,7 +22,8 @@ public final class GRDBMovementRepository: MovementRepository {
     public func movements(in month: Month) -> any AsyncSequence<[Movement], DomainError> {
         let start: String = month.start.databaseText
         let end: String = month.next.start.databaseText
-        let observation: ValueObservation<ValueReducers.Fetch<[Movement]>> = ValueObservation.tracking { (db: Database) throws -> [Movement] in
+        let observation: ValueObservation<ValueReducers.Fetch<[Movement]>> = ValueObservation.tracking {
+            (db: Database) throws -> [Movement] in
             try MovementRecord.live()
                 .filter(MovementRecord.occurredAt >= start && MovementRecord.occurredAt < end)
                 .fetchAll(db)
@@ -33,7 +34,8 @@ public final class GRDBMovementRepository: MovementRepository {
 
     public func categorizedMovements(from start: OccurredAt) -> any AsyncSequence<[Movement], DomainError> {
         let startText: String = start.databaseText
-        let observation: ValueObservation<ValueReducers.Fetch<[Movement]>> = ValueObservation.tracking { (db: Database) throws -> [Movement] in
+        let observation: ValueObservation<ValueReducers.Fetch<[Movement]>> = ValueObservation.tracking {
+            (db: Database) throws -> [Movement] in
             try MovementRecord.live()
                 .filter(MovementRecord.occurredAt >= startText)
                 .joining(required: MovementRecord.account.filter(AccountRecord.liveFilter))

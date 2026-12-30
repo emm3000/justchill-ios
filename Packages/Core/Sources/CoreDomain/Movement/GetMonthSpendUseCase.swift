@@ -16,8 +16,8 @@ public struct GetMonthSpendUseCase: Sendable {
     }
 }
 
-private extension [Movement] {
-    var spendTotal: Amount {
+extension [Movement] {
+    fileprivate var spendTotal: Amount {
         filter { (movement: Movement) -> Bool in movement.type == .spend }
             .reduce(Amount.zero) { (total: Amount, movement: Movement) -> Amount in total + movement.amount }
     }

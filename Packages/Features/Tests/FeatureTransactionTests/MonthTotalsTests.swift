@@ -12,11 +12,13 @@ struct MonthTotalsTests {
         fixture = try MonthFixture()
     }
 
-    @Test("reduces Gastado, Entró and Neto for a positive, a zero and a negative Month", arguments: [
-        (Int64(350_000), Int64(184_250), "+S/ 1,657.50"),
-        (Int64(184_250), Int64(184_250), "S/ 0.00"),
-        (Int64(100_000), Int64(184_250), "\u{2212}S/ 842.50"),
-    ])
+    @Test(
+        "reduces Gastado, Entró and Neto for a positive, a zero and a negative Month",
+        arguments: [
+            (Int64(350_000), Int64(184_250), "+S/ 1,657.50"),
+            (Int64(184_250), Int64(184_250), "S/ 0.00"),
+            (Int64(100_000), Int64(184_250), "\u{2212}S/ 842.50"),
+        ])
     func reducesTotals(incomeCents: Int64, spendCents: Int64, expectedNet: String) async throws {
         let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
             try fixture.makeMovement("salary", .income, cents: incomeCents, day: 1),
@@ -37,7 +39,7 @@ struct MonthTotalsTests {
     @Test("moves Gastado from the prior total to the prior total plus a Spend written while observing")
     func followsWrite() async throws {
         let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
-            try fixture.makeMovement("market", .spend, cents: 4_000, day: 3),
+            try fixture.makeMovement("market", .spend, cents: 4_000, day: 3)
         ])
         let model: MonthModel = fixture.makeModel(movements: movements)
         async let recorded: [Amount] = model.recordSpend(count: 2)

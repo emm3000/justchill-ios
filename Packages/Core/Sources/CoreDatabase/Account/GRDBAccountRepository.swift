@@ -9,7 +9,8 @@ public final class GRDBAccountRepository: AccountRepository {
     }
 
     public var accounts: any AsyncSequence<[Account], DomainError> {
-        let observation: ValueObservation<ValueReducers.Fetch<[Account]>> = ValueObservation.tracking { (db: Database) throws -> [Account] in
+        let observation: ValueObservation<ValueReducers.Fetch<[Account]>> = ValueObservation.tracking {
+            (db: Database) throws -> [Account] in
             try AccountRecord.live()
                 .order(AccountRecord.createdAt)
                 .fetchAll(db)

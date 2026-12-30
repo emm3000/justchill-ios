@@ -50,7 +50,8 @@ struct AmountPadContent: View {
         ZStack {
             AmountDisplay(amount, sign: type == .income ? .positive : .unsigned)
                 .id(savedMovementID)
-                .transition(.asymmetric(insertion: .opacity, removal: Motion.signatureTransition(reduceMotion: reduceMotion)))
+                .transition(
+                    .asymmetric(insertion: .opacity, removal: Motion.signatureTransition(reduceMotion: reduceMotion)))
         }
         .frame(maxWidth: .infinity)
         .animation(Motion.signature, value: savedMovementID)

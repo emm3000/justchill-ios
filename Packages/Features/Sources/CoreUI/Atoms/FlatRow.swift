@@ -117,7 +117,10 @@ private struct FlatRowFace<Label: View>: View {
 #Preview("With amount") {
     VStack(spacing: 0) {
         FlatRow("Almuerzo", amount: MoneyText((try? Amount(cents: 1_250)) ?? Amount.zero)) {}
-        FlatRow("Sueldo", amount: MoneyText((try? Amount(cents: 350_000)) ?? Amount.zero, sign: .positive), isNavigable: true) {}
+        FlatRow(
+            "Sueldo", amount: MoneyText((try? Amount(cents: 350_000)) ?? Amount.zero, sign: .positive),
+            isNavigable: true
+        ) {}
     }
     .background(Palette.background)
 }
@@ -134,7 +137,10 @@ private struct FlatRowFace<Label: View>: View {
 #Preview("Accessibility size") {
     VStack(spacing: 0) {
         FlatRow("Sin categoría", amount: MoneyText((try? Amount(cents: 184_250)) ?? Amount.zero))
-        FlatRow("Sueldo", amount: MoneyText((try? Amount(cents: 350_000)) ?? Amount.zero, sign: .positive), isNavigable: true) {}
+        FlatRow(
+            "Sueldo", amount: MoneyText((try? Amount(cents: 350_000)) ?? Amount.zero, sign: .positive),
+            isNavigable: true
+        ) {}
     }
     .background(Palette.background)
     .environment(\.dynamicTypeSize, .accessibility5)

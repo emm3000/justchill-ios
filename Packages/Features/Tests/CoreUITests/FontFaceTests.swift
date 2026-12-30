@@ -1,5 +1,6 @@
 import Testing
 import UIKit
+
 @testable import CoreUI
 
 struct FontFaceTests {
@@ -14,6 +15,9 @@ struct FontFaceTests {
     func shipsLicenses() {
         let licenseNames: [String] = ["Inter-OFL", "IBMPlexMono-OFL"]
 
-        #expect(licenseNames.allSatisfy { FontFace.bundle.url(forResource: $0, withExtension: "txt", subdirectory: "Fonts") != nil })
+        #expect(
+            licenseNames.allSatisfy {
+                FontFace.bundle.url(forResource: $0, withExtension: "txt", subdirectory: "Fonts") != nil
+            })
     }
 }

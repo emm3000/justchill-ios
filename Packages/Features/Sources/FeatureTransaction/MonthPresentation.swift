@@ -21,20 +21,20 @@ public struct DayPresentation: Equatable, Sendable, Identifiable {
     }
 }
 
-private extension [Movement] {
-    func total(of type: MovementType) -> Amount {
+extension [Movement] {
+    fileprivate func total(of type: MovementType) -> Amount {
         filter { (movement: Movement) -> Bool in movement.type == type }
             .reduce(Amount.zero) { (total: Amount, movement: Movement) -> Amount in total + movement.amount }
     }
 
-    var newestFirst: [Movement] {
+    fileprivate var newestFirst: [Movement] {
         sorted { (lhs: Movement, rhs: Movement) -> Bool in
             guard lhs.occurredAt == rhs.occurredAt else { return lhs.occurredAt > rhs.occurredAt }
             return lhs.id.rawValue < rhs.id.rawValue
         }
     }
 
-    var groupedByDay: [DayPresentation] {
+    fileprivate var groupedByDay: [DayPresentation] {
         reduce(into: [DayPresentation]()) { (days: inout [DayPresentation], movement: Movement) in
             guard let last: DayPresentation = days.last, last.day == movement.occurredAt.day else {
                 days.append(DayPresentation(day: movement.occurredAt.day, movements: [movement]))

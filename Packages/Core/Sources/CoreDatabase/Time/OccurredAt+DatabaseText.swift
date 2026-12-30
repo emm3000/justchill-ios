@@ -7,8 +7,11 @@ extension OccurredAt {
     private static let databaseTextComponentCount: Int = 6
 
     init(databaseText: String) throws(DomainError) {
-        let components: [Int] = databaseText
-            .split(whereSeparator: { (character: Character) -> Bool in OccurredAt.databaseTextSeparators.contains(character) })
+        let components: [Int] =
+            databaseText
+            .split(whereSeparator: { (character: Character) -> Bool in
+                OccurredAt.databaseTextSeparators.contains(character)
+            })
             .compactMap { (component: Substring) -> Int? in Int(component) }
         guard components.count == OccurredAt.databaseTextComponentCount else { throw DomainError.impossibleOccurredAt }
         try self.init(

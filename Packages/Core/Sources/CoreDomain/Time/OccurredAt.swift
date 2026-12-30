@@ -18,7 +18,8 @@ public struct OccurredAt: Hashable, Sendable {
             second: second
         )
         guard components.isValidDate else { throw DomainError.impossibleOccurredAt }
-        self.init(month: Month(validYear: year, validNumber: month), day: day, hour: hour, minute: minute, second: second)
+        self.init(
+            month: Month(validYear: year, validNumber: month), day: day, hour: hour, minute: minute, second: second)
     }
 
     public init(_ instant: Date, in zone: TimeZone) {

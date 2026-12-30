@@ -65,7 +65,8 @@ private enum MonthPreview {
         description: String
     ) -> Movement? {
         guard let amount: Amount = try? Amount(cents: cents),
-              let occurredAt: OccurredAt = try? OccurredAt(year: 2026, month: 9, day: day, hour: hour, minute: 0, second: 0)
+            let occurredAt: OccurredAt = try? OccurredAt(
+                year: 2026, month: 9, day: day, hour: hour, minute: 0, second: 0)
         else { return nil }
         let insert: MovementInsert = MovementInsert(
             type: type,

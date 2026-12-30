@@ -71,7 +71,8 @@ struct AmountPadSaveTests {
     @Test("offers no save with no live Account and records nothing when asked")
     func noSaveWithoutAccount() async {
         let movements: InMemoryMovementRepository = InMemoryMovementRepository()
-        let model: AmountPadModel = fixture.makeModel(movements: movements, accounts: InMemoryAccountRepository(accounts: []))
+        let model: AmountPadModel = fixture.makeModel(
+            movements: movements, accounts: InMemoryAccountRepository(accounts: []))
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
         await model.waitUntilLoaded()

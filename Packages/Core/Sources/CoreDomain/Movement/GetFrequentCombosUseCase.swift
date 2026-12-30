@@ -26,7 +26,8 @@ public struct GetFrequentCombosUseCase: Sendable {
     private var windowStart: OccurredAt {
         let calendar: Calendar = Calendar.wallClock(in: zone)
         let startOfToday: Date = calendar.startOfDay(for: clock.now)
-        guard let windowStartInstant: Date = calendar.date(byAdding: .day, value: -Self.windowDays, to: startOfToday) else {
+        guard let windowStartInstant: Date = calendar.date(byAdding: .day, value: -Self.windowDays, to: startOfToday)
+        else {
             preconditionFailure("Gregorian day arithmetic on a valid date cannot fail")
         }
         return OccurredAt(windowStartInstant, in: zone)
@@ -38,12 +39,13 @@ private struct FrequentComboAggregate {
     var latestOccurredAt: OccurredAt
 }
 
-private extension [Movement] {
-    func rankedFrequentCombos() -> [FrequentCombo] {
+extension [Movement] {
+    fileprivate func rankedFrequentCombos() -> [FrequentCombo] {
         var aggregates: [FrequentCombo: FrequentComboAggregate] = [:]
         for movement: Movement in self {
             guard let categoryID: CategoryID = movement.categoryID else { continue }
-            let combo: FrequentCombo = FrequentCombo(accountID: movement.accountID, categoryID: categoryID, type: movement.type)
+            let combo: FrequentCombo = FrequentCombo(
+                accountID: movement.accountID, categoryID: categoryID, type: movement.type)
             if var aggregate: FrequentComboAggregate = aggregates[combo] {
                 aggregate.count += 1
                 aggregate.latestOccurredAt = Swift.max(aggregate.latestOccurredAt, movement.occurredAt)
@@ -53,8 +55,13 @@ private extension [Movement] {
             }
         }
 
-        return aggregates
-            .sorted { (lhs: (key: FrequentCombo, value: FrequentComboAggregate), rhs: (key: FrequentCombo, value: FrequentComboAggregate)) -> Bool in
+        return
+            aggregates
+            .sorted {
+                (
+                    lhs: (key: FrequentCombo, value: FrequentComboAggregate),
+                    rhs: (key: FrequentCombo, value: FrequentComboAggregate)
+                ) -> Bool in
                 if lhs.value.count != rhs.value.count { return lhs.value.count > rhs.value.count }
                 if lhs.value.latestOccurredAt != rhs.value.latestOccurredAt {
                     return lhs.value.latestOccurredAt > rhs.value.latestOccurredAt
