@@ -20,7 +20,7 @@ Run when the owner invokes `/wave` with one or more issue numbers, or when the o
 - One explicit model and one explicit effort per ticket, stated to the owner before booting.
 - Never touch the owner's main checkout. Peers get their own worktree from `scripts/justchill-session`.
 - Never touch the owner's `iPhone 17` simulator. Each peer creates, uses and deletes its own `justchill-<name>` simulator.
-- No wave carries two tickets touching the same package, and a schema change (a new migration) is always a wave of one.
+- No wave carries two tickets touching the same module, `project.yml`, `App/` or the same `Package.swift`, and a schema change (a new migration) is always a wave of one.
 
 ## Decision Gates
 
@@ -29,24 +29,24 @@ Rows are ordered by blast radius: how much a mistake breaks and whether a gate c
 | Row | Work | Model:effort | Extra instruction |
 |---|---|---|---|
 | 1 | `.md` edits, strings, renames, applying a diff already designed; every criterion is a command with empty output | sonnet:low | none: tests and the criteria fail loudly |
-| 2 | Code where the compiler or a test catches the error: one screen, a model rule, a use case | sonnet:medium | load `mattpocock-skills:tdd` for behavior; visual check on the peer's own simulator for a screen |
-| 3 | Code on the trap list, where nothing catches the error: a `Route` case and its door, an `AppContainer` factory, `*Model.swift` purity beyond the SwiftUI import, an atom default that changes N screens, `project.yml`, a `Package.swift` edge, `.github/` | opus:medium | visual check of every affected screen |
-| 4 | Migration, backup/restore, auth, the composition root, cross-package architecture | opus:high | the restore drill in `.claude/rules/grdb.md` when the schema moves |
+| 2 | Code where the compiler or a test catches the error: one screen, a model rule, a domain rule | sonnet:medium | load `mattpocock-skills:tdd` for behavior; visual check on the peer's own simulator for a screen |
+| 3 | Code on the trap list, where nothing catches the error: a `Route` case and its door, an `AppContainer` factory, a `CoreUI` change that reaches many screens, `project.yml`, a `Package.swift`, `.github/` | opus:medium | visual check of every affected screen |
+| 4 | What can lose the owner's data or shape every later screen: a migration, Export and Restore, a write to loans, the reference screens of ADR 021 | opus:high | the restore drill in `.claude/rules/grdb.md` when the schema moves |
 
-Reviews and other roles keep the playbook rules: a `pr-reviewer` on every PR, restyle/docs/rename reviews sonnet:medium, screen/logic/migration/backup/auth/composition-root reviews opus:high, post-review fixes sonnet:low, `ticket-writer` opus:high, design fable.
+Reviews and other roles keep the playbook rules: a `pr-reviewer` on every PR, restyle/docs/rename reviews sonnet:medium, reviews of row 4 opus:high, other screen and logic reviews opus:medium, post-review fixes sonnet:low, `ticket-writer` opus:high, design fable.
 
 Every row is a bet until `docs/agents/dispatch-log.md` says otherwise. When a row shows two or more first-review FIX FIRST verdicts for reasons the checklist did not cover, raise it one step and note why here.
 
-- A package-wide sweep that needs judgment per line (which comment survives, which rationale is a duplicate) takes row 3, opus:medium. In the predecessor repo, wave #129-#133 ran it on sonnet:medium: all 5 PRs came back FIX FIRST, 3 for judgment (partial sweeps, kept history, repeated rationale).
-- A dispatch that names a reference file to model the work on inherits that file's debt, so name its known gaps in the same breath. In the predecessor repo, wave #208-#220 pointed three tickets at one dialog whose `type` property carried no explicit type: #223 and #224 both came back FIX FIRST on exactly that line. Raising the row would have been the wrong lesson, because the model was not the cause.
+- A module-wide sweep that needs judgment per line (which comment survives, which rationale is a duplicate) takes row 3, opus:medium. In the predecessor repo, wave #129-#133 ran it on sonnet:medium: all 5 PRs came back FIX FIRST, 3 for judgment (partial sweeps, kept history, repeated rationale).
+- A dispatch that names a file to model the work on inherits its defects, so name them in the same breath. Until step 1 of ADR 021 is merged, no file in this repo is a model.
 
 ## Execution Steps
 
-1. For each issue run `gh issue view <n> --json title,labels,body`. Confirm the label and derive a short lowercase pane name from the title (one word, no digits).
+1. For each issue run `gh issue view <n> --json title,labels,body,comments`. Confirm the label and derive a short lowercase pane name from the title (one word, no digits).
 2. Classify each ticket with the table. The table binds: deviate only with a one-line reason stated in the plan, never silently. Tell the owner the plan in one line per ticket: `@<name> #<n> <model>:<effort>`, before booting anything.
 3. Run `scripts/justchill-wave <name>:<model>:<effort> ...` once with every ticket.
 4. Poll `ListAgents` until every pane name is listed, at most 60 seconds.
-5. Send each peer one dispatch built from the playbook checklist: issue, docs to read, branch `<type>/<n>-<slug>`, its worktree `../justchill-<name>`, its simulator `justchill-<name>` created with `xcrun simctl create`, the acceptance-criteria line, the gate (`JUSTCHILL_SIMULATOR=<udid> scripts/gate`), TDD or visual check per the table, `Closes #<n>`, no merge, reply with the PR URL. Ask for `notify_when_idle`.
+5. Send each peer one dispatch built from the playbook checklist: issue, docs to read, branch `<type>/<n>-<slug>`, its worktree `../justchill-<name>`, its simulator `justchill-<name>` created with `xcrun simctl create`, the acceptance-criteria line, the tests of what it touches before each commit, the gate once before the PR (`JUSTCHILL_SIMULATOR=<udid> scripts/gate`), TDD or visual check per the table, `Closes #<n>`, no merge, reply with the PR URL. Ask for `notify_when_idle`.
 6. Report to the owner in one or two lines: peers booted, tickets dispatched.
 
 ## Output Contract

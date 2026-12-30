@@ -1,10 +1,11 @@
 # PRODUCT REQUIREMENTS — scope limits and non-functional criteria
 
-This doc does not describe what is built: the code does that. What is left are the two things the
+This doc does not describe what is built: `docs/product/` does that, one document per place. What is left are the two things the
 code cannot show — **what is out of scope** and **which criteria judge what gets in**.
 
 **The row ids in §1 are immutable**: ADRs amend this doc by citing them (ADR 001 → W-02 / W-03 /
-W-11; ADR 009 → W-04, W-08). Renumbering breaks those references.
+W-11; ADR 009 → W-04, W-08; ADR 021 → W-02, W-03, W-05, W-11, W-13). Renumbering breaks those
+references. The ids are shared with the Android app.
 
 ---
 
@@ -16,25 +17,18 @@ decision is signed in an ADR.
 | ID | Not built | Reason |
 |---|---|---|
 | W-01 | **Bank connection / bank sync** | The app is manual capture; bank sync drags in permissions, credentials and support that a one-person side project cannot sustain. |
-| W-04 | **Shared multi-user ledgers (couples, teams)** | The product is individual. ADR 009 rests on this row: with no two concurrent writers, row-by-row replication does not pay. |
-| W-05 | **Rigid budgets ("don't spend more than X")** | The app observes; it does not police. |
+| W-02 | **A server of our own** | The app sends nothing the person writes down. It leaves the phone only in a file they save, or inside the phone's own backup if they have it on. A copy in the cloud is undecided on iOS (ADR 021). |
+| W-03 | **Accounts, sign-in** | Nothing needs one. |
+| W-04 | **Shared multi-user ledgers (couples, teams)** | The product is individual. ADR 009 rests on this row: with one writer, copying row by row does not pay. |
+| W-05 | **Budgets that block, notify or split by Category** | The app observes; it does not police. ADR 021 admits one optional limit for the whole month: it says how much is left, and it does not block, notify or scold. |
 | W-06 | **Multiple currencies** | Soles only. |
 | W-07 | **Financial education courses or lessons** | It is not a content app. |
-| W-08 | **Daily push notifications / gamification / badges** | Anti-complexity. ADR 009 rests on this row: no feature needs a server that reads the rows. |
+| W-08 | **Daily push notifications / gamification / badges** | Anti-complexity. The app speaks when it is opened. |
 | W-09 | **Premium subscription / paywall** | Free, no paywall. A wall over basic features betrays the positioning. |
 | W-10 | **Ads** | No ads. The App Store privacy label declares no tracking, and the app never asks for App Tracking Transparency. |
+| W-11 | **Sync between devices** | One phone, one ledger. Moving to another phone is a copy brought back whole. |
 | W-12 | **OCR / automatic reading of Yape notifications** | The radical message (manual, 30 seconds) was chosen over the bold integration. |
-
-### Revisited as optional opt-in (ADR 001)
-
-These three were Won't. They stay **opt-in**: the app works 100% without them, with no account
-and no network, and the "no account" state is permanent and supported.
-
-| ID | Original decision | Status |
-|---|---|---|
-| W-02 | **Own cloud backend** | **Opt-in.** Supabase is used only if the user turns on backup from Profile (ADR 009 replaces "sync" with "backup" without touching the row). |
-| W-03 | **Google Sign-In / account** | **Optional.** An email/password account or Google Sign-In, only if the user wants backup. |
-| W-11 | **Sync between devices** | **Opt-in**, and ADR 009 reduced it to snapshot backup: no row-by-row replication and no multi-device convergence. |
+| W-13 | **Recurring movements, scheduled charges** | A monthly template that still had to be confirmed by hand saved no time. Android removed it, and iOS never builds it. |
 
 ---
 
@@ -43,14 +37,15 @@ and no network, and the "no account" state is permanent and supported.
 | Area | Requirement |
 |---|---|
 | **Launch** | <3s first launch (cold), <1s warm, on a mid-range iPhone. |
-| **Recording one movement** | <15s end to end for the regular user. Any change that adds a tap to the main flow is rejected. |
+| **Recording one movement** | <15s end to end for the regular user: Anotar, the Amount, the Category, whose tap saves. Any change that adds a tap to the main flow is rejected. |
+| **First use** | The first movement is saved with nothing to create before: no Account, Category or limit. |
 | **App size** | Download size target <15MB, hard limit 25MB. |
-| **Minimum iOS** | iOS 27.0, set once as `deploymentTarget` in `project.yml` and mirrored by each package's `platforms`. |
+| **Minimum iOS** | iOS 27.0, set once as `deploymentTarget` in `project.yml` and repeated in each package's `platforms`. |
 | **Language** | Spanish only. No English fallback, no language picker. |
-| **Accessibility** | Dynamic Type without breakage, WCAG AA contrast, accessibility labels on interactive elements. Full VoiceOver support is not committed. |
-| **Offline** | 100% functional without network for reading and writing. **Zero HTTP requests without explicit consent**: with no account, the app contacts no server. |
+| **Accessibility** | Dynamic Type without breakage, WCAG AA contrast, labels on interactive elements. Every screen works with VoiceOver; capture, undo and the month's summary are also checked by hand. |
+| **Offline** | The app makes no network request at all. |
 | **Persistence** | The local GRDB database is the single source of truth. A crash or a force quit loses no data. Every migration preserves the user's data. |
-| **Battery** | No periodic `BGTaskScheduler` work and no background services. With an active session, backup runs when the app moves to the background or returns to the foreground; with no session, zero network activity. |
+| **Battery** | No background work. |
 | **Crashes** | Crash telemetry, if it is ever added, reports from Release builds only. Debug builds never report. |
 
 ---

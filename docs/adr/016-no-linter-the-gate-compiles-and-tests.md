@@ -1,8 +1,8 @@
-Ported from the Android repo on 2026-09-22; the decision stands for iOS.
+Ported from the Android repo on 2026-09-22.
 
 # ADR 016 — No linter: the gate compiles and tests
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR 022](022-native-first-and-readable-without-ai.md)
 - **Date**: 2026-09-18
 
 The predecessor repo ran detekt, and it cost more than it caught. Two tickets in a row (#157, #173)

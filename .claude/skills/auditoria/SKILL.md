@@ -2,7 +2,7 @@
 name: auditoria
 description: "Trigger: auditoría, auditar, ila, agresiva, sin piedad, audit existing code. Adversarial audit of code that already exists (no diff): verdict MANTENER/REFACTORIZAR/REHACER plus a writer-ready plan."
 license: Apache-2.0
-allowed-tools: Read, Grep, Glob, Bash, Write
+allowed-tools: Read, Grep, Glob, Bash
 metadata:
   author: "emm"
   version: "1.4"
@@ -13,7 +13,7 @@ metadata:
 ACTIVATE: existing target, no fresh diff — feature flow, package, `.github/`, docs vs code, project state.
 
 NOT here:
-- fresh writer change → the `pr-reviewer` agent (`docs/agents/multi-session.md` `## Review cycle`)
+- fresh writer change → the `pr-reviewer` agent (`docs/agents/multi-session.md` `## Review`)
 - pending diff/PR/branch/path → `code-review`, `security-review`, `simplify`
 - NEVER `cavecrew-reviewer`/`cavecrew-investigator`: Haiku default, compressed output, breaks the Output Contract
 
@@ -45,7 +45,7 @@ A local fix belongs in the finding's `fix` field; `## Plan` is only for REFACTOR
 
 1. Restate target, boundary, budget; read that `references/gates.md` row, then the code.
 2. Findings: evidence, defect, consequence, fix.
-3. Never re-raise a claim already recorded as failed verification — that chronicle lives in engram; `mem_search` the claim first.
+3. Check the closed issues and the ADRs before raising something: a claim that was already rejected needs new evidence.
 4. Rank by blast radius; emit the verdict, plus the plan on REFACTORIZAR/REHACER.
 
 ## Output Contract
@@ -55,10 +55,10 @@ A local fix belongs in the finding's `fix` field; `## Plan` is only for REFACTOR
 - `## Premise` — only if the premise was wrong, with evidence.
 - `## Plan` — only on REFACTORIZAR/REHACER; ordered steps, one writer unit each.
 - `## Coverage` — required if the budget was hit OR the target is the whole project: read vs unread.
-- Persist only if the user asks or findings exceed five; else chat. Persistence is `mem_save` plus an Artifact, never a `.md` in this repo — an audit is chronicle, and the chronicle lives in git and engram. A finding that needs work becomes a GitHub issue the MAIN THREAD opens; the auditor only proposes it.
+- The report stays in the chat, never as a `.md` in this repo. A finding that needs work becomes a GitHub issue the MAIN THREAD opens; the auditor only proposes it.
 - Nothing else: no reading summary, no pleasantries.
 
 ## References
 
 - `references/gates.md` — reading order, budgets.
-- `docs/agents/multi-session.md`, `CLAUDE.md` `## Non-negotiable rules`.
+- `docs/agents/multi-session.md`, `CLAUDE.md` `## Rules that always bind`.

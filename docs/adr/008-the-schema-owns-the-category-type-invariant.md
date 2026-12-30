@@ -2,7 +2,8 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 008 — The schema owns the category/type invariant
 
-- **Status**: Accepted
+- **Status**: Accepted. `recurring_movements` is gone from iOS
+  ([ADR 021](021-ios-resumes-on-the-product-android-is-today.md)); the rule holds for `transactions`.
 - **Date**: 2026-08-12
 - **Deciders**: Edgardo Muñoz
 - **Amends**: nothing. It states an exception to the rule "referential integrity is enforced in

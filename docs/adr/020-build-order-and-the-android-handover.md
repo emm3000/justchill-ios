@@ -1,6 +1,6 @@
 # ADR 020 — Build order and the Android handover
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR 021](021-ios-resumes-on-the-product-android-is-today.md)
 - **Date**: 2026-09-22
 - **Deciders**: Edgardo Muñoz
 

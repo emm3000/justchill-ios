@@ -1,8 +1,9 @@
-Ported from the Android repo on 2026-09-22; the decision stands for iOS.
+Ported from the Android repo on 2026-09-22.
 
 # ADR 017 — The app is a spending keypad
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR 021](021-ios-resumes-on-the-product-android-is-today.md) (home and
+  flow) and [ADR 022](022-native-first-and-readable-without-ai.md) (look and controls)
 - **Date**: 2026-09-20
 
 The owner runs this app every day and stopped recognising it: "se siente hecho con IA, sin

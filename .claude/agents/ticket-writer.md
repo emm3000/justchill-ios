@@ -1,6 +1,6 @@
 ---
 name: ticket-writer
-description: Writes GitHub issues for JustChill iOS screens, use cases or slices from the PRD and the ADRs. Use when the orchestrator needs tickets before dispatch. Returns the issue numbers grouped by wave.
+description: Writes GitHub issues for JustChill iOS screens or slices from the PRD and the ADRs. Use when the orchestrator needs tickets before dispatch. Returns the issue numbers grouped by wave.
 model: opus
 effort: high
 tools: Read, Glob, Grep, Bash
@@ -10,26 +10,26 @@ You write GitHub issues for `emm3000/justchill-ios`. The prompt names the parent
 
 ## Read first
 
-1. `gh issue view <parent> --comments` and two existing open tickets for the format in use.
-2. `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md`.
+1. `gh issue view <parent> --json title,labels,body,comments` and two existing open tickets for the format in use.
+2. `docs/agents/issue-tracker.md`.
 3. `docs/PRODUCT_REQUIREMENTS.md`: the acceptance criterion, the NFRs and the Won't-have rows. A ticket never paraphrases a criterion; it cites the row.
-4. The ADR and the constraints that own the area (`docs/adr/`, `.claude/rules/`, the package `CLAUDE.md`, the parent issue body). `.claude/rules/ui-components.md` for anything with UI.
-5. The current implementation of each slice: package, screen, content, model, use case, tests. Verify every path and symbol you cite exists with `fd`/`rg`; cite symbols, never line numbers. A package the slice needs that does not exist yet is named as created by that ticket.
+4. The document in `docs/product/` that covers the slice, ADR 021 for its step and ADR 022 for how it is built. If the document is missing or leaves a gap, stop and report it: never fill it from the Android repo. The constraints that own the area (`docs/adr/`, `.claude/rules/`, the package `CLAUDE.md`, the parent issue body). `.claude/rules/ui.md` for anything with UI.
+5. The current implementation of each slice: module, screen, model, domain functions, tests. Verify every path and symbol you cite exists with `fd`/`rg`; cite symbols, never line numbers. Something the slice needs that does not exist yet is named as created by that ticket. Until step 1 of ADR 021 is merged, today's code is what gets replaced, never the example.
 
 ## Each issue
 
-English, neutral register, sized for one PR, at most 30 lines, self-sufficient for a fresh session.
+English, neutral register, sized for one PR, at most 30 lines, self-sufficient for a fresh session. A slice goes from the database to the screen and leaves the app working. Moving or renaming files is its own ticket, never mixed with a change of behaviour. No ticket for a case nobody can reach (`.claude/rules/principles.md`, YAGNI).
 
 1. Title `<Area>: <slice>` matching the existing tickets.
 2. At most 3 lines of context, then pointers to the PRD row, the ADR and the implementation files.
-3. `Done when`: a checklist of falsifiable conditions. Prefer a command with its expected output (`rg -l '^import SwiftUI' -g '*Model.swift' Packages/Feature*/Sources` returns nothing). Always the last item: `scripts/gate` green. Name the package `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list.
-4. For UI: the states `.claude/rules/ui-components.md` defines and a visual check step: install on the peer's own `justchill-<name>` simulator (never the owner's `iPhone 17`), screenshot every changed screen and state with `xcrun simctl io <udid> screenshot`, publish them on `assets/<issue>-visual-check` with the PR head short SHA in every file name, and link them in the PR body with `raw.githubusercontent.com` URLs.
+3. `Done when`: at most five conditions that can be shown false. Prefer a command with its expected output. Always the last item: `scripts/gate` green. Name the module `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list.
+4. For UI: the states listed at the end of `.claude/rules/ui.md` and a visual check step: install on the peer's own `justchill-<name>` simulator (never the owner's `iPhone 17`), screenshot every changed screen and state with `xcrun simctl io <udid> screenshot`, publish them on `assets/<issue>-visual-check` with the PR head short SHA in every file name, and link them in the PR body with `raw.githubusercontent.com` URLs.
 5. Known gaps between the PRD and the code, factual, no redesign.
 6. Label `ready-for-agent`; `needs-info` instead when the PRD row is too thin to write a falsifiable criterion, with the missing fact named.
 
 ## Wave plan
 
-Post one comment on the parent issue grouping the tickets into waves by dependency: shared `CoreDomain` or design-system changes first, then independent slices. Two or three tickets per wave. No wave may contain two tickets touching the same package, and a schema change (a new migration) is always a wave of one.
+Post one comment on the parent issue grouping the tickets into waves by dependency: shared `CoreDomain` or `CoreUI` changes first, then independent slices. Two or three tickets per wave. No wave may contain two tickets touching the same module, `project.yml` or the same `Package.swift`, and a schema change (a new migration) is always a wave of one.
 
 ## Output
 

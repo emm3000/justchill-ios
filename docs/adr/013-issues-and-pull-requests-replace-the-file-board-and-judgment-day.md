@@ -29,7 +29,7 @@ request.
 ## Decision
 
 1. **GitHub Issues are the board.** An issue labelled `ready-for-agent` is a unit of work; the label
-   vocabulary is `docs/agents/triage-labels.md`, the operations `docs/agents/issue-tracker.md`, the
+   vocabulary and the operations are in `docs/agents/issue-tracker.md`, the
    index `gh issue list --label ready-for-agent`. No doc holds a work list.
 2. **One PR per issue, rebase-merged.** The writer works in its own worktree and opens a PR whose
    body closes the issue; `trunk` keeps linear history.
