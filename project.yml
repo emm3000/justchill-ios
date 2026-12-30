@@ -18,14 +18,10 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
 packages:
-  CoreDomain:
-    path: Packages/CoreDomain
-  CoreDatabase:
-    path: Packages/CoreDatabase
-  CoreUI:
-    path: Packages/CoreUI
-  FeatureTransaction:
-    path: Packages/FeatureTransaction
+  Core:
+    path: Packages/Core
+  Features:
+    path: Packages/Features
 
 targets:
   justchill:
@@ -34,10 +30,10 @@ targets:
     sources:
       - path: App
     dependencies:
-      - package: CoreDomain
-      - package: CoreDatabase
-      - package: CoreUI
-      - package: FeatureTransaction
+      - package: Core
+        products: [CoreDomain, CoreDatabase]
+      - package: Features
+        products: [CoreUI, FeatureTransaction]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.emm.justchill
@@ -69,9 +65,9 @@ schemes:
       config: Debug
       gatherCoverageData: false
       targets:
-        - package: CoreDomain/CoreDomainTests
-        - package: CoreDatabase/CoreDatabaseTests
-        - package: CoreUI/CoreUITests
-        - package: FeatureTransaction/FeatureTransactionTests
+        - package: Core/CoreDomainTests
+        - package: Core/CoreDatabaseTests
+        - package: Features/CoreUITests
+        - package: Features/FeatureTransactionTests
     archive:
       config: Release
