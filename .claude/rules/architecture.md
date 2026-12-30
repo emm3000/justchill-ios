@@ -23,17 +23,7 @@ Data goes one way: **database → repository → model → view**. An action goe
 
 A type two features need goes down to `CoreDomain` or `CoreUI`. A feature never imports another.
 
-SwiftPM does not fully hold these borders inside a package (ADR 022), so check them. Each command prints nothing:
-
-```
-rg -n 'import (\w+ )?(CoreDatabase|CoreSnapshot|GRDB|Feature\w+)' Packages/Features/Sources
-rg -n 'import ' Packages/Core/Sources/CoreDomain | rg -v 'import Foundation$'
-rg -n 'import (\w+ )?CoreSnapshot' Packages/Core/Sources/CoreDatabase
-rg -n 'import (\w+ )?(CoreDatabase|GRDB)' Packages/Core/Sources/CoreSnapshot
-rg -n 'Date(\.init)?\(\)|(Date|TimeZone|Calendar)\.(now|current|autoupdatingCurrent)\b|[\s(:=]\.(now|current|autoupdatingCurrent)\b' App Packages -g '!**/Tests/**' -g '!App/Composition/**'
-```
-
-They need `Packages/Core` and `Packages/Features`, so they work from step 1 of ADR 021, which puts them in the gate. A check that reads no file also prints nothing: prove it once by breaking the rule on purpose.
+SwiftPM does not fully hold these borders inside a package (ADR 022), so `scripts/check-imports` does, and the gate runs it. It also refuses a `Date()` or `TimeZone.current` outside `App/Composition/`. A check that reads no file is also green: when you add a module or a rule, break it once on purpose and see the script fail. `CoreSnapshot` brings its own rule in step 2: it imports neither `CoreDatabase` nor GRDB.
 
 ## The domain has named functions
 

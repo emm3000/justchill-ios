@@ -1,8 +1,6 @@
 ---
 paths:
-  - "Packages/CoreUI/**"
   - "Packages/Features/**"
-  - "Packages/Feature*/**"
   - "App/**/*.swift"
 ---
 

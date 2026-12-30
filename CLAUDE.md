@@ -15,7 +15,7 @@ It is **local-first**: the database on the phone is the only source of truth, an
 
 ## Today's code is not the target yet
 
-**The Swift code on `trunk` predates these rules.** It has one package per module, `UseCase` types, `Content` views, `Clock` and `Transaction`, a black keypad home and types written everywhere. Step 1 of ADR 021 rebuilds it. Until then: do not copy it as an example, do not adapt it, and expect the paths below that do not exist yet. After step 1, delete this section.
+**The Swift code on `trunk` predates these rules.** The packages and the names are already the new ones; `UseCase` types, `Content` views, a black keypad home and types written everywhere are not. Step 1 of ADR 021 rebuilds them. Until then: do not copy that code as an example and do not adapt it. After step 1, delete this section.
 
 ## Where things live
 
@@ -24,7 +24,7 @@ App/                 The app target: start-up, tabs, navigation, and the one pla
 Packages/Core/       Everything with no screen. Its tests run on the Mac, with no simulator
   CoreDomain         The rules: Movement, Amount, Month, Loan. Imports Foundation and nothing else
   CoreDatabase       Storage with GRDB: migrations, records, repositories
-  CoreSnapshot       The file a person saves and brings back
+  CoreSnapshot       The file a person saves and brings back (step 2 creates it)
   CoreTesting        Fakes and fixtures, for tests and previews
 Packages/Features/   Everything with a screen
   CoreUI             Colours, Spanish formats and the few controls the system does not have
@@ -60,10 +60,10 @@ Each loads when a file it covers is touched. A module with facts of its own has 
 
 ## Commands
 
-- `swift test --package-path Packages/Core` — the rules and the database, on the Mac, in seconds. Until step 1, one package at a time: `Packages/CoreDomain`, `Packages/CoreDatabase`.
+- `swift test --package-path Packages/Core` — the rules and the database, on the Mac, in seconds.
 - `scripts/build` — generates the project when needed and builds the app.
-- `scripts/gate` — the full check that CI runs: builds the app and runs every test on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
-- `xcrun swift-format format --in-place <files>` and `xcrun swift-format lint --strict <files>` — the style in `.swift-format`. It joins the gate in step 1.
+- `scripts/gate` — the full check that CI runs: the style, `scripts/check-imports`, the build and every test, on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
+- `xcrun swift-format format --in-place <files>` and `xcrun swift-format lint --strict <files>` — the style in `.swift-format`.
 
 **Before a commit**: the tests of what you touched. **Before a merge**: `scripts/gate` green, once. A test target runs on the gate only when `project.yml` lists it under `schemes.justchill.test.targets`; a missing one is green because nobody ran it.
 

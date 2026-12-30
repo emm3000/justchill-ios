@@ -3,7 +3,9 @@ set -euo pipefail
 
 repo="${0:A:h:h}"
 
+xcrun swift-format lint --strict --recursive "$repo/App" "$repo/Packages"
 "$repo/scripts/check-swiftui-free-models"
+"$repo/scripts/check-imports"
 "$repo/scripts/build" build test
 
 echo "gate: green"

@@ -3,7 +3,6 @@ paths:
   - "Packages/Core/Sources/CoreDatabase/**"
   - "Packages/Core/Sources/CoreSnapshot/**"
   - "Packages/Core/Tests/**"
-  - "Packages/CoreDatabase/**"
 ---
 
 # Changing the database
