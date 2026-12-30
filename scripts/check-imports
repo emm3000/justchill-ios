@@ -1,0 +1,38 @@
+#!/usr/bin/env zsh
+set -euo pipefail
+
+repo="${0:A:h:h}"
+cd "$repo"
+
+broken=0
+
+forbid() {
+  local rule="$1" found rg_status=0
+  shift
+  found="$(rg --line-number --with-filename --glob '*.swift' "$@")" || rg_status=$?
+  if (( rg_status > 1 )); then
+    echo "check-imports: rg failed with status $rg_status on: $rule" >&2
+    exit "$rg_status"
+  fi
+  if (( rg_status == 0 )); then
+    echo "check-imports: $rule" >&2
+    print -r -- "$found" >&2
+    broken=1
+  fi
+}
+
+forbid "a feature imports no storage and no other feature" \
+  'import (\w+ )?(CoreDatabase|CoreSnapshot|GRDB|Feature\w+)' Packages/Features/Sources
+forbid "CoreDomain imports Foundation and nothing else" \
+  --pcre2 'import (?!Foundation$)' Packages/Core/Sources/CoreDomain
+forbid "CoreDatabase does not know the file a person saves" \
+  'import (\w+ )?CoreSnapshot' Packages/Core/Sources/CoreDatabase
+forbid "the date, zone and calendar are received, never asked for" \
+  --glob '!**/Tests/**' --glob '!App/Composition/**' \
+  'Date(\.init)?\(\)|(Date|TimeZone|Calendar)\.(now|current|autoupdatingCurrent)\b|[\s(:=]\.(now|current|autoupdatingCurrent)\b' App Packages
+
+if (( broken )); then
+  exit 1
+fi
+
+echo "check-imports: clean"
