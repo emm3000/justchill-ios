@@ -4,21 +4,28 @@ set -euo pipefail
 repo="${0:A:h:h}"
 cd "$repo"
 
+simulator="${JUSTCHILL_SIMULATOR:-iPhone 17}"
+turn="$(git rev-parse --path-format=absolute --git-common-dir)/justchill-build.lock"
+longest_wait_and_build=2700
+
 if [[ -d justchill.xcodeproj ]]; then
   xcodegen generate --quiet --use-cache
 else
   xcodegen generate --quiet
 fi
 
-if [[ -n "${JUSTCHILL_SIMULATOR:-}" ]]; then
-  destination="platform=iOS Simulator,id=$JUSTCHILL_SIMULATOR"
-else
-  destination="platform=iOS Simulator,name=iPhone 17,OS=27.0"
+if ! lockf -k -s -t 0 "$turn" true; then
+  echo "another build is running; waiting for its turn" >&2
 fi
 
-xcodebuild \
+/usr/bin/timeout -k 5 "$longest_wait_and_build" \
+  lockf -k "$turn" \
+  xcodebuild \
   -project justchill.xcodeproj \
   -scheme justchill \
-  -destination "$destination" \
+  -destination "platform=iOS Simulator,name=$simulator" \
   -quiet \
-  "${@:-build}"
+  "${@:-build}" &
+build=$!
+trap 'kill "$build"; wait "$build"; exit 130' INT TERM HUP
+wait "$build"

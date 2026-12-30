@@ -43,6 +43,5 @@ request.
 
 - One number space for tickets and PRs, native labels, comments and `Closes #n`; the file board's
   ID, ceiling and directory-status rules are gone with it.
-- The dispatch log (`docs/agents/dispatch-log.md`) is tuned from PR verdicts, not judge verdicts.
 - Anything that still names the panel, its judges or the file board outside the ADRs is stale.
 - Cost: an issue is off-repo state; a clone without `gh` access cannot see the board.

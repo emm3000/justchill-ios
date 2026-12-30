@@ -11,7 +11,7 @@ JustChill for iOS: write down income and spending in soles by hand, in under fif
 - The words to use: `CONTEXT.md`.
 - Why things are as they are, and the build order: `docs/adr/`, starting with 021 and 022.
 
-It is **local-first**: the database on the phone is the only source of truth, and there is no server, no account and no network. The ledger is real money data. A screen is cheap to redo; a migration that loses rows is not. The owner's `iPhone 17` simulator on iOS 27.0 holds dev data: never seed it, never erase it, never recreate it.
+It is **local-first**: the database on the phone is the only source of truth, and there is no server, no account and no network. The ledger is real money data. A screen is cheap to redo; a migration that loses rows is not. The `iPhone 17` simulator is the owner's: agents use `justchill-agent`.
 
 ## Today's code is not the target yet
 
@@ -42,7 +42,7 @@ Packages/Features/   Everything with a screen
 5. **No ambient dates.** Whatever asks what day it is receives a `WallClock` and a `TimeZone`, with no defaults.
 6. **A shipped migration is never edited.** A schema change adds one and tests it (`.claude/rules/grdb.md`).
 7. **English in code and docs; Spanish only in what the user reads**, as tú, never vos.
-8. **Conventional commits, linear history, no AI attribution.** No `Co-Authored-By`; a hook blocks it. Never push `trunk` without being asked, except the docs-only commits that close a wave.
+8. **Conventional commits, linear history, no AI attribution.** No `Co-Authored-By`; a hook blocks it. Never push `trunk` without being asked.
 
 ## Rule files
 
@@ -62,7 +62,7 @@ Each loads when a file it covers is touched. A module with facts of its own has 
 
 - `swift test --package-path Packages/Core` — the rules and the database, on the Mac, in seconds. Until step 1, one package at a time: `Packages/CoreDomain`, `Packages/CoreDatabase`.
 - `scripts/build` — generates the project when needed and builds the app.
-- `scripts/gate` — the full check that CI runs: builds the app and runs every test on `iPhone 17` iOS 27.0. `JUSTCHILL_SIMULATOR=<udid> scripts/gate` uses another simulator; a peer always sets it.
+- `scripts/gate` — the full check that CI runs: builds the app and runs every test on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
 - `xcrun swift-format format --in-place <files>` and `xcrun swift-format lint --strict <files>` — the style in `.swift-format`. It joins the gate in step 1.
 
 **Before a commit**: the tests of what you touched. **Before a merge**: `scripts/gate` green, once. A test target runs on the gate only when `project.yml` lists it under `schemes.justchill.test.targets`; a missing one is green because nobody ran it.

@@ -6,56 +6,32 @@ allowed-tools: Bash(gh:*) Bash(scripts/justchill-wave:*) Bash(git worktree:*) Li
 license: Apache-2.0
 metadata:
   author: "emm3000"
-  version: "1.0"
+  version: "2.0"
 ---
 
-## Activation Contract
+Open one session per issue and give each its ticket. Read `docs/agents/multi-session.md` first: it says what can run together, which peer gets the simulator and what a dispatch says.
 
-Run when the owner invokes `/wave` with one or more issue numbers, or when the orchestrator starts the next wave itself after the previous wave is fully merged. Each number becomes one peer session and one dispatch. Stop and report if any number is not an open `ready-for-agent` issue.
+Stop and report when a number is not an open `ready-for-agent` issue, when two tickets cannot run together, when more than one needs a simulator, or when a pull request of the last wave is not merged.
 
-## Hard Rules
+## Model and effort
 
-- Read `docs/agents/multi-session.md` first. Its dispatch checklist, model table and isolation rules bind every dispatch.
-- Never queue two tickets on one peer. Never dispatch a ticket while a PR from the same wave is unmerged.
-- One explicit model and one explicit effort per ticket, stated to the owner before booting.
-- Never touch the owner's main checkout. Peers get their own worktree from `scripts/justchill-session`.
-- Never touch the owner's `iPhone 17` simulator. Each peer creates, uses and deletes its own `justchill-<name>` simulator.
-- No wave carries two tickets touching the same module, `project.yml`, `App/` or the same `Package.swift`, and a schema change (a new migration) is always a wave of one.
-
-## Decision Gates
-
-Rows are ordered by blast radius: how much a mistake breaks and whether a gate catches it. A ticket that matches several rows takes the highest-numbered row that matches. The table lives only here; `docs/agents/dispatch-log.md` records the outcomes per row.
+A ticket that matches several rows takes the last one. Say the choice to the owner before opening anything; leaving the table needs a one-line reason.
 
 | Row | Work | Model:effort | Extra instruction |
 |---|---|---|---|
 | 1 | `.md` edits, strings, renames, applying a diff already designed; every criterion is a command with empty output | sonnet:low | none: tests and the criteria fail loudly |
-| 2 | Code where the compiler or a test catches the error: one screen, a model rule, a domain rule | sonnet:medium | load `mattpocock-skills:tdd` for behavior; visual check on the peer's own simulator for a screen |
-| 3 | Code on the trap list, where nothing catches the error: a `Route` case and its door, an `AppContainer` factory, a `CoreUI` change that reaches many screens, `project.yml`, a `Package.swift`, `.github/` | opus:medium | visual check of every affected screen |
+| 2 | Code where the compiler or a test catches the error: one screen, a model rule, a domain rule | sonnet:medium | load `mattpocock-skills:tdd` for behavior; pictures of each state for a screen |
+| 3 | Code on the trap list, where nothing catches the error: a `Route` case and its door, an `AppContainer` factory, a `CoreUI` change that reaches many screens, `project.yml`, a `Package.swift`, `.github/` | opus:medium | pictures of every affected screen |
 | 4 | What can lose the owner's data or shape every later screen: a migration, Export and Restore, a write to loans, the reference screens of ADR 021 | opus:high | the restore drill in `.claude/rules/grdb.md` when the schema moves |
 
-Reviews and other roles keep the playbook rules: a `pr-reviewer` on every PR, restyle/docs/rename reviews sonnet:medium, reviews of row 4 opus:high, other screen and logic reviews opus:medium, post-review fixes sonnet:low, `ticket-writer` opus:high, design fable.
+Reviews: opus:high for row 4, sonnet:medium for docs and renames, opus:medium for the rest. Fixes after a review: sonnet:low. Raise a row one step when two of its tickets come back FIX FIRST for a wrong decision, and write why here.
 
-Every row is a bet until `docs/agents/dispatch-log.md` says otherwise. When a row shows two or more first-review FIX FIRST verdicts for reasons the checklist did not cover, raise it one step and note why here.
+Until step 1 of ADR 021 is merged, no file in this repo is an example to copy.
 
-- A module-wide sweep that needs judgment per line (which comment survives, which rationale is a duplicate) takes row 3, opus:medium. In the predecessor repo, wave #129-#133 ran it on sonnet:medium: all 5 PRs came back FIX FIRST, 3 for judgment (partial sweeps, kept history, repeated rationale).
-- A dispatch that names a file to model the work on inherits its defects, so name them in the same breath. Until step 1 of ADR 021 is merged, no file in this repo is a model.
+## Steps
 
-## Execution Steps
-
-1. For each issue run `gh issue view <n> --json title,labels,body,comments`. Confirm the label and derive a short lowercase pane name from the title (one word, no digits).
-2. Classify each ticket with the table. The table binds: deviate only with a one-line reason stated in the plan, never silently. Tell the owner the plan in one line per ticket: `@<name> #<n> <model>:<effort>`, before booting anything.
-3. Run `scripts/justchill-wave <name>:<model>:<effort> ...` once with every ticket.
-4. Poll `ListAgents` until every pane name is listed, at most 60 seconds.
-5. Send each peer one dispatch built from the playbook checklist: issue, docs to read, branch `<type>/<n>-<slug>`, its worktree `../justchill-<name>`, its simulator `justchill-<name>` created with `xcrun simctl create`, the acceptance-criteria line, the tests of what it touches before each commit, the gate once before the PR (`JUSTCHILL_SIMULATOR=<udid> scripts/gate`), TDD or visual check per the table, `Closes #<n>`, no merge, reply with the PR URL. Ask for `notify_when_idle`.
-6. Report to the owner in one or two lines: peers booted, tickets dispatched.
-
-## Output Contract
-
-Return the list `@<name> #<n> <model>:<effort>` and nothing else until a peer reports back.
-
-## References
-
-- `docs/agents/multi-session.md` — dispatch checklist, isolation, review cycle.
-- `docs/agents/dispatch-log.md` — the outcomes per table row.
-- `scripts/justchill-wave` — Warp tab config generator.
-- `scripts/justchill-session` — worktree plus `claude` launcher.
+1. `gh issue view <n> --json title,labels,body,comments` for each. Give each peer a short name, one lowercase word.
+2. Tell the owner one line per ticket: `@<name> #<n> <model>:<effort> <simulator or none>`.
+3. `scripts/justchill-wave <name>:<model>:<effort> ...`, once, with all of them.
+4. Look at `ListAgents` until every name is there, for 60 seconds at most.
+5. Send each peer its dispatch. Then report in one or two lines.

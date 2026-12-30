@@ -65,7 +65,7 @@ jobs:
       - name: Show toolchain
         run: |
           xcodebuild -version
-          xcrun simctl list devices available 'iOS 27.0'
+          xcrun simctl list devices available 'iPhone 17'
 
       - name: Gate
         run: scripts/gate

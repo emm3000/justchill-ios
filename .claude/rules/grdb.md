@@ -40,7 +40,7 @@ All but the last run with `swift test`, on the Mac.
 
 The tests prove that a migration keeps the rows on the phone. They do not prove that a file saved before it still opens after it. Before shipping a schema change, run this on the owner's `iPhone 17` simulator, never on a peer's simulator and never with a seeded database file:
 
-1. Build `trunk` before the change and install it: `scripts/build build -derivedDataPath build/DerivedData`, then `xcrun simctl install <udid> build/DerivedData/Build/Products/Debug-iphonesimulator/justchill.app`. Bring back the owner's newest file through the app and write down the counts it reports for each kind of row.
+1. Build `trunk` before the change and install it: `scripts/build build -derivedDataPath build/DerivedData`, then `xcrun simctl install "iPhone 17" build/DerivedData/Build/Products/Debug-iphonesimulator/justchill.app`. Bring back the owner's newest file through the app and write down the counts it reports for each kind of row.
 2. The owner deletes the app from the simulator. Agents never uninstall or erase anything on the owner's simulator, so this step is always the owner's.
 3. Install the build with the change, bring back the same file, and compare. Any count that moved is a failure.
 
