@@ -2,7 +2,8 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 001 — Reverse local-only to local-first with optional sync
 
-- **Status**: Accepted
+- **Status**: Accepted; history. What stands today: local-first, no account needed (its Decision 1).
+  [ADR 021](021-ios-resumes-on-the-product-android-is-today.md) removed the server and the sign-in.
 - **Date**: 2026-06-04
 - **Deciders**: Edgardo Muñoz
 - **Supersedes**: the "100% local-only, no backend, no auth, no sync" positioning, and the `Won't Have` rows W-02 / W-03 / W-11 of `docs/PRODUCT_REQUIREMENTS.md`.
@@ -30,7 +31,7 @@ Two facts changed the calculus:
 1. **A real user need emerged**: one person using the app across more than one device had no way to keep both in sync, and a device loss meant data loss beyond the manual JSON backup. This is single-user-multi-device, NOT multi-user collaboration.
 2. **Effectively zero deployed users**: the `2.0.0-alpha` build was never uploaded to a store, so reversing the privacy posture carried no migration burden on a live user base. A full prior Supabase + auth + sync implementation was recoverable from the predecessor repo's history (commits `ff7afc8`, `906d55c`, `d322a2d`, `5c0e471`).
 
-A hard constraint shaped the final form of the decision: the original local-first value proposition (US-01: "the app works immediately, no sign-up wall") MUST be preserved. An earlier draft over-corrected by making login mandatory; that was explicitly walked back (see Engram decision `decision/local-first-sync-auth-model`).
+A hard constraint shaped the final form of the decision: the original local-first value proposition (US-01: "the app works immediately, no sign-up wall") MUST be preserved. An earlier draft over-corrected by making login mandatory; that was explicitly walked back.
 
 ## Decision
 

@@ -2,7 +2,9 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 009 — Backup is a snapshot, not row replication
 
-- **Status**: Accepted
+- **Status**: Accepted for what a Snapshot is: the whole ledger, versioned, replaced in one
+  transaction. Superseded by [ADR 021](021-ios-resumes-on-the-product-android-is-today.md) for the
+  account, the server, the manifest, the daily cycle and the sync columns of Decision 9.
 - **Date**: 2026-08-13
 - **Deciders**: Edgardo Muñoz
 - **Supersedes**: [ADR 006](006-sync-is-backup-only-one-device-at-a-time.md) Decisions 1, 5 and 6;

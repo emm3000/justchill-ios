@@ -1,6 +1,7 @@
 # ADR 018 — Rebuild for iOS on SwiftUI, Observation, local packages and GRDB
 
-- **Status**: Accepted
+- **Status**: Accepted, amended by [ADR 022](022-native-first-and-readable-without-ai.md): Decision 2
+  (a model only where there is logic, no `Content` view) and Decision 3 (two packages)
 - **Date**: 2026-09-22
 - **Deciders**: Edgardo Muñoz
 

@@ -11,28 +11,18 @@ on the owner's phone. Nothing on this page is optional.
   `trunk` in its own commit before `/release` runs.
 - **QA passes**, on a real device:
   - clean install
-  - a week of offline-first use
-  - late sign-in — use the app accountless first, sign in after
-  - sign-out
+  - a week of daily use
   - a real upgrade over the previous build — never delete the app first; only an upgrade runs the
     migrations against real data
-- **Session check.** Sign in once, terminate the app, relaunch: Profile still shows the session.
-  Sign out: the session is gone after a relaunch, and the local ledger is untouched.
-- **Restore drill.** [ADR 009](adr/009-backup-is-a-snapshot-not-row-replication.md) Decision 4
-  requires a continuously proven restore before backup ships, and this line is its only
-  enforcement: delete it and nothing in the repo asks for the drill again.
-  - While snapshot backup is behind its flag, the drill runs over the manual export: export from the
-    installed build, record the account and category counts and the month's figures first, import
-    onto a clean install, and confirm all of them and the ledger survive.
-  - Once the flag flips, the drill runs over the newest verified snapshot instead.
-  - A release that ships a schema change also runs the migration drill in `.claude/rules/grdb.md`.
-  - Read the figures from the app's screens, not from the import confirmation.
-- **The declarations agree.** The App Store privacy label, the tracking answer and the privacy
-  policy describe one app; changing one without the rest produces two official statements that
-  contradict each other.
-- **If this release turns snapshot backup on**, update the privacy policy and the privacy label in
-  this same release — the app stops being "nothing leaves your phone". Not after. Flipping the flag
-  is a compliance event, not a feature flag.
+- **Restore drill.** Losing the phone is survived only by a copy that comes back, and this line is
+  what asks for the proof:
+  - save a file from the installed build, and write down the counts and the month's figures first;
+  - bring it back on a clean install, and confirm all of them;
+  - read the figures from the app's screens, not from the message after the Restore;
+  - a release with a schema change also runs the drill in `.claude/rules/grdb.md`.
+- **The declarations agree.** The App Store privacy label, the tracking answer and the privacy policy
+  describe one app. Today that app sends nothing anywhere. If a release changes that, a cloud copy for
+  instance, all three change in the same release, never after.
 
 ## The tag
 

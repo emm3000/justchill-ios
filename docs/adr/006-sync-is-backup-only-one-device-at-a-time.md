@@ -2,7 +2,8 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 006 — Sync is backup, not replication: one device at a time
 
-- **Status**: Accepted
+- **Status**: Accepted; history. iOS has no sync and no cloud copy
+  ([ADR 021](021-ios-resumes-on-the-product-android-is-today.md)).
 - **Date**: 2026-08-12
 - **Deciders**: Edgardo Muñoz
 - **Supersedes**: [ADR 001](001-reverse-local-only-to-local-first-optional-sync.md), Context point 1

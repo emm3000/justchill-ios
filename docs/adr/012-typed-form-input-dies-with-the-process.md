@@ -2,7 +2,10 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 012 — Typed form input dies with the process
 
-- **Status**: Accepted
+- **Status**: Accepted, amended by [ADR 022](022-native-first-and-readable-without-ai.md): a flag may be
+  `@State` in the screen that owns the model. In a subview it is still wrong.
+  Amended by [ADR 021](021-ios-resumes-on-the-product-android-is-today.md): the amount pad is the one exception
+  to Decision 1, and what was typed there comes back.
 - **Date**: 2026-08-27
 - **Deciders**: Edgardo Muñoz
 - **Amends and supersedes**: nothing. No W- row moves and none is added — `PRODUCT_REQUIREMENTS.md`

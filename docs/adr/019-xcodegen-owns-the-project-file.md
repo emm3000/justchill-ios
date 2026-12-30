@@ -1,6 +1,8 @@
 # ADR 019 — XcodeGen owns the project file
 
-- **Status**: Accepted
+- **Status**: Accepted. With the two packages of
+  [ADR 022](022-native-first-and-readable-without-ai.md), a new feature is a target in
+  `Packages/Features/Package.swift` plus its product and test target in `project.yml`
 - **Date**: 2026-09-22
 - **Deciders**: Edgardo Muñoz
 
@@ -39,7 +41,7 @@ links and the scheme the gate runs.
 - Opening the project in Xcode requires generating it first (`scripts/build` or `xcodegen
   generate`).
 - A new package is wired in three places in `project.yml` — `packages`, the app target's
-  `dependencies` and the scheme's test targets — and the `/feature` skill says so.
+  `dependencies` and the scheme's test targets — and `.claude/rules/architecture.md` says so.
 - Remote package dependencies are declared in the `Package.swift` that uses them, never in
   `project.yml`, so dependabot's `swift` ecosystem can see them.
 

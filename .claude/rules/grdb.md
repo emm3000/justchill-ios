@@ -1,49 +1,51 @@
 ---
 paths:
+  - "Packages/Core/Sources/CoreDatabase/**"
+  - "Packages/Core/Sources/CoreSnapshot/**"
+  - "Packages/Core/Tests/**"
   - "Packages/CoreDatabase/**"
-  - "Packages/CoreBackup/**"
 ---
 
-# GRDB schema rules
+# Changing the database
 
-The GRDB database on device is the source of truth. Every schema change is a migration unit with its own falsifier. The category/type composite key: ADR 008. The snapshot format and the restore path: ADR 009.
+The database on the phone is the only copy of the ledger. A mistake here loses real data, so a schema change is a ticket of its own and never shares one with a screen.
 
-`Packages/CoreDatabase` does not exist yet; the first ticket that needs a table creates it, its `DatabaseMigrator` and its `Tests/Fixtures/` folder, and these rules bind from that commit.
+## A migration
 
-## The migration is the diff
+A migration is a named step that takes the database from one version to the next. A new install runs them all, in order.
 
-- Every schema change **appends one new named migration** to the app's `DatabaseMigrator`: `migrator.registerMigration("v<N>-<what-it-does>") { db in ... }`, `N` one above the last. A fresh install runs the same list from the top, so there is no second schema to drift from the migrated one.
-- **Never edit, rename, reorder or delete a shipped migration.** GRDB records applied migrations by name: an edited body never runs again on a device that already applied it, and a renamed one runs twice. A migration is shipped once it is on `trunk`.
-- **Never set `eraseDatabaseOnSchemaChange`.** It deletes the database whenever the schema moves, which on the owner's device means the ledger.
-- **Never call `disablingDeferredForeignKeyChecks()`.** The migrator checks foreign keys at the end of each migration by default, so a migration that writes a violating row fails loudly instead of leaving it on the device forever.
+- **Add one, never touch the old ones.** `migrator.registerMigration("v2-add-loan-note") { db in … }`. GRDB remembers names: an edited step does not run again on a phone that has it, and a renamed one runs twice.
+- One exception, once: ADR 021 rewrites `v1` before any phone has the app. From the first install on a phone it is closed.
+- **Add, do not reshape.** A new column is nullable or has a default. A column is renamed with `RENAME COLUMN`; a new constraint means a new table and a copy, with the data repaired before the copy. When a movement and its Category disagree on the type, clear the movement's `categoryId`. Never change a `type`, the movement's or the Category's: the movement's gives the Amount its sign, and the Category's holds for every other movement in it (ADR 008).
+- Never set `eraseDatabaseOnSchemaChange`: it deletes the ledger. Never call `disablingDeferredForeignKeyChecks()`: it hides broken rows.
 
-## The fixture is part of the diff
+## The tables
 
-- `Packages/CoreDatabase/Tests/Fixtures/v<N>.sqlite` is the database exactly as a build shipping migration `v<N>` left it on disk, with representative rows. A migration commit adds the fixture for the version it migrates **from** when that file is missing, created once by migrating an empty file with `migrator.migrate(db, upTo: "v<N>-...")` and inserting rows with raw SQL.
-- Never delete, regenerate or hand-edit a committed fixture, and never reset the schema. Each one stands for a database a shipped build wrote, and the owner's device holds the oldest real data: a broken migration only fires there.
-- The oldest fixture kept is the floor. Retiring old migrations means deleting that floor file in its own commit, a visible edit in the diff, never a side effect.
+`accounts`, `categories`, `transactions`, `loans`, `loan_payments`, `monthly_limits`. The code says `Movement`; its table stays `transactions`, as in Android and in the file.
 
-## Writing the migration
+- A delete marks `deletedAt`, and every read leaves those rows out. That is why undo can bring a row back. A foreign key only reacts to a real `DELETE`, so the repository checks what depends on a row.
+- `occurredAt` is local time as text, with no zone. `createdAt`, `updatedAt` and `deletedAt` are milliseconds since 1970.
+- The words in `type` (`Spend`, `Income`) and in `direction` (`Lent`, `Borrowed`) are stored letter by letter. Renaming one is a schema change.
 
-- Additive by default: `ALTER TABLE ... ADD COLUMN`, nullable or with a default. Renames, drops and new constraints go through a new table plus a copy (`create table`, `INSERT INTO ... SELECT`, `drop table`, `alter table ... rename to`), with the data repaired **before** the copy when a foreign key could reject rows (ADR 008: repair from the category side, never the type side).
-- Deletes are soft (`deletedAt`) and every read filters `deletedAt IS NULL`. Foreign-key clauses fire only on a physical `DELETE`; deletion integrity lives above the schema.
-- `transactions.occurredAt` is ISO local text with no zone; `createdAt` / `updatedAt` / `deletedAt` are epoch milliseconds. Keep that split.
-- The two type enums share their raw values with the database text the composite key compares (ADR 008). Renaming a raw value is a schema change.
+## The proof
 
-## The migration test
+1. **A database from each old version.** `Tests/Fixtures/v<N>.sqlite` is what version N left on disk, with a few rows. Add the one you migrate from if it is missing. Never edit or rebuild a committed one.
+2. **One test per old version.** Copy the file to a temporary folder, open it as the app does, migrate to the latest, and check the rows. Use raw SQL for the old shape: the app's records only know the new one.
+3. **See it fail.** Point the test at a database that is already up to date and watch it miss the change.
+4. **A copy from before still comes back.** Below.
 
-- Coverage is **one test per starting fixture** in `CoreDatabaseTests`, each copying `v<N>.sqlite` into a temporary directory, opening it with the app's own configuration and migrating to **head**, never to the next step: a device opens once and runs the whole chain in one `migrate` call.
-- Set-up and in-chain reads use raw SQL against the historical schema; the app's records match only the head schema and work for assertions once the chain reaches it.
-- Never build the starting database inside the test by migrating an empty file: it tests the migrator against itself and skips the shape a real device holds.
-- Prove the test is not vacuous before trusting it: point it at a copy already at head so nothing migrates, watch it fail on the missing column or row, restore it.
-- The suite is ordinary Swift Testing and runs on `scripts/gate` once `CoreDatabaseTests` is listed under `schemes.justchill.test.targets` in `project.yml`. Until then it is green by absence.
+All but the last run with `swift test`, on the Mac.
 
 ## The restore drill
 
-The suite proves a migration keeps rows already on the device, never that a snapshot written before the bump still restores after it. Before shipping a bump, run it on the owner's `iPhone 17` simulator, never on a peer's simulator and never with a seeded database file:
+The tests prove that a migration keeps the rows on the phone. They do not prove that a file saved before it still opens after it. Before shipping a schema change, run this on the owner's `iPhone 17` simulator, never on a peer's simulator and never with a seeded database file:
 
-1. Build `trunk` before the bump and install it: `scripts/build build -derivedDataPath build/DerivedData`, then `xcrun simctl install <udid> build/DerivedData/Build/Products/Debug-iphonesimulator/justchill.app`. Import the latest production snapshot through the app and record the six counts restore reports (`accounts`, `categories`, `transactions`, `recurring`, `loans`, `loanPayments`).
+1. Build `trunk` before the change and install it: `scripts/build build -derivedDataPath build/DerivedData`, then `xcrun simctl install <udid> build/DerivedData/Build/Products/Debug-iphonesimulator/justchill.app`. Bring back the owner's newest file through the app and write down the counts it reports for each kind of row.
 2. The owner deletes the app from the simulator. Agents never uninstall or erase anything on the owner's simulator, so this step is always the owner's.
-3. Install the post-bump build, import the same file, and compare the six counts. Any count that moved is a failure.
+3. Install the build with the change, bring back the same file, and compare. Any count that moved is a failure.
 
-Restore is the only way back from a migration that loses data, so a bump never restored from is untested. A schema change is always a wave of one.
+The file never enters git (ADR 021).
+
+## The file
+
+It is Android's format, payload schema 6, as plain JSON. Step 2 of ADR 021 writes it down field by field in `docs/product/copy-file.md`, and that document is what the code follows. iOS refuses another version with a `DomainError`. A new version is a change in both apps, decided in an ADR.

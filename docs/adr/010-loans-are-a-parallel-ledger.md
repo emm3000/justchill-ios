@@ -2,7 +2,8 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 010 — Loans are a parallel ledger
 
-- **Status**: Accepted
+- **Status**: Accepted, amended by [ADR 021](021-ios-resumes-on-the-product-android-is-today.md): a
+  Loan is lent or borrowed, and a Split writes Loans from a Spend.
 - **Date**: 2026-08-21
 - **Deciders**: Edgardo Muñoz
 - **Amends and supersedes**: nothing. No W- row moves and none is added — `PRODUCT_REQUIREMENTS.md`

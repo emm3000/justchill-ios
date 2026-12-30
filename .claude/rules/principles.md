@@ -4,76 +4,52 @@ paths:
   - "Packages/**/*.swift"
 ---
 
-# Design principles
+# Principles
 
-Selected for what this project actually is: a single-developer, local-first iOS finance app with an opt-in snapshot backup, no third-party users and no public API. Principles that pay off in a large team or a published library are not automatically worth their cost here.
+One developer, one local app, no public API. When two of these collide, the higher one wins. A review finding names the test it fails; without a test it is taste, and taste is dropped.
 
-When two principles collide, the order below decides. A finding against a principle must carry the test that makes it falsifiable; a principle with no test is taste, and taste does not enter review.
+## 1. Readable by a person with no AI
 
-## 1. YAGNI — first, and not by accident
+**The tree test.** Before opening a new file, look at its path only. Say what it holds and where the next one like it would go. Then open it. A wrong guess means the name or the place is wrong.
 
-Do not build for a requirement that does not exist yet. No extension points for hypothetical variants, no configuration nobody sets, no abstraction with one implementation.
+**The reader test.** Open the file alone, with no other file, issue or ADR. Say in one sentence what it does and why the app needs it. Mark every line you would delete as odd. If the sentence does not come, or an odd line has no reason in a name or in a test, the file is not done. Fix it in this order: delete the piece, make it simpler, name it better.
 
-Weigh every "we might need it later" against this product's own history of overbuilding and later deletion: the row-replication sync engine ran for ten productive minutes before ADR 009 removed it.
+A finding names the line and the fix. The same problem in a file the change does not touch is another ticket.
 
-## 2. KISS
+## 2. Flat
 
-The simplest design that satisfies the requirement wins. Clever wins nothing.
+A function reads top to bottom with the normal case at the left margin. Refusals leave first, with `guard`. No `else` after a branch that already left. A closed set is a `switch` with no `default`. When nesting hides the normal case, the inner part becomes a function with a name.
 
-## 3. Make illegal states unrepresentable
+A function either does one step or calls named steps, not both.
 
-In Swift this buys more than most classic acronyms.
+## 3. YAGNI
 
-- Model identifiers and constrained values as small structs, not raw primitives — `AccountID`, `LoanID`, `Amount`.
-- Model mutually exclusive states as an `enum` with associated values, not as a set of optionals and flags (an auth screen's form versus its check-your-email state, a session status). If two booleans can never both be true, they should not both exist.
-- Never derive identity from displayed content. Two elements that render the same text are not the same element. Key shared state by an explicit id the caller owns, never by the text itself; an `Identifiable` whose `id` is its title is this bug.
-- An invariant the schema can hold belongs in the schema: the category/type relation is a composite foreign key (ADR 008), because the restore path reaches the database without passing through a use case.
+Build for today's requirement. No protocol, option or layer for a second case that does not exist; the exceptions are a repository and `WallClock`, whose second implementation is the fake in the tests. This app once had a sync engine that ran ten minutes and was deleted (ADR 009).
 
-## 4. Fail fast
+**A rare case earns code only when** it touches stored data or something the person typed, or it crashes or traps them, or a person met it by hand. Otherwise tell the owner in one line and leave it.
 
-A value that exists is valid. Validate in a throwing `init` (`throws(DomainError)`) and reject the construction otherwise; `Amount` is the pattern.
+**The brake:** when a fix needs a second exception to a rule, ask whether the rule should go.
 
-Do not return a silently degraded value and let the caller discover the problem later.
+## 4. KISS
 
-## 5. SLAP — one level of abstraction per function
+The simplest thing that works. Clever wins nothing.
 
-A function either orchestrates named steps or performs one step. Never both. This is the rule that most directly serves readability.
+## 5. Wrong states cannot be built
 
-## 6. SOLID
+- An id or an amount is a small struct, never a bare `String` or `Int`.
+- States that exclude each other are one `enum`, never two booleans.
+- A value that breaks a rule fails in its `init`. It is never built and checked later.
+- What the database can guarantee, it guarantees (ADR 008).
+- Two things with the same text are not the same thing. Identity is an id.
 
-| Letter | Status here |
-|---|---|
-| **SRP** | Adopted. One reason to change per type. **Test:** an SRP finding names the *two unrelated reasons* the unit would change; if the reviewer cannot name two, it is not a finding. |
-| **ISP** | Adopted. Small, purpose-built protocols. |
-| **DIP** | Adopted, and it is the layer seam. The domain declares the protocol, the infrastructure implements it — see `architecture.md`. **Test:** a DIP finding points at a forbidden import line or a `Package.swift` dependency that should not exist. |
-| **OCP** | Adopted **only after the second real variant appears**. Applied early it is YAGNI with a respectable name. Rule of three — duplicate twice, abstract on the third. |
-| **LSP** | Low ceremony. Inheritance is rare here; enums, protocols and composition make it nearly moot. |
+## 6. One source for each rule
 
-## 7. DRY — with the caveat that matters
+DRY is about rules, not about shapes. The same due-date sum in two places is a defect. A domain value and a database record with the same fields are not: they change for different reasons. Repeat twice, extract on the third. Duplication costs less than the wrong abstraction.
 
-DRY is about **one source of truth for a piece of knowledge**, not about code that looks alike.
+## Rejected on sight
 
-In a layered architecture the two get confused constantly. A domain entity, a GRDB record and a model's presentation value will often carry the same field names. Collapsing them "because DRY" couples the layers and destroys the architecture: a schema change then reaches the UI directly. Those shapes change for different reasons, so they are not duplication. The conversion initializers exist precisely to keep them apart.
-
-Real DRY violations are duplicated **rules**: the same due-date calculation in two places, the same validation in three. Those get extracted. *Duplication is far cheaper than the wrong abstraction.*
-
-## 8. Supporting principles
-
-- **Composition over inheritance.** Idiomatic in Swift and required by SwiftUI.
-- **CQS.** A function either changes state or answers a question, never both. This maps onto the model directly: methods command, stored properties answer.
-- **Tell, don't ask.** Give the domain value the behavior instead of pulling its fields out and deciding elsewhere (`LoanBalance.remaining`, `hasLocalChanges(since:)`).
-- **Principle of least astonishment.** A reader should be able to guess what a name does and be right.
-
-## Deliberately not adopted
-
-- **Boy Scout Rule as usually stated.** Opportunistic cleanup pollutes the diff and makes the commit unreviewable. Bounded version — cleanup is allowed inside a file you are already changing for the work unit's own reason. Anything else becomes its own commit.
-- **Law of Demeter as a law.** In SwiftUI, reading `model.loan.personName` is normal, and enforcing the law produces wrapper bloat. Treat it as a smell worth noticing, not a rule to obey.
-- **Comprehensive doc comments.** See `swift-style.md`. The code explains itself or it gets renamed.
-
-The open tension, unresolved: YAGNI and Clean Architecture pull against each other, since Clean Architecture is speculative generality by design, and this product already paid that bill once in the sync layer.
-
-## Patterns
-
-Use a design pattern when it names a problem you actually have. Do not introduce one to demonstrate that you know it. A pattern applied without the problem is complexity with a nice label.
-
-Already worth staying consistent with: Repository, Use Case (command object), conversion initializers, Observer (`@Observable` and `AsyncSequence`).
+- `Utils`, `Helpers`, `Common`, `Manager`: names that say nothing. A function lives beside the type it serves.
+- A silent fallback: a missing amount is a failure or a typed absence, never a zero that reads as data.
+- Speed work with no measurement.
+- Cleaning up unrelated files in the same change.
+- A design pattern with no problem behind it.
