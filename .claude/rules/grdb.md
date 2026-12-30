@@ -28,7 +28,7 @@ A migration is a named step that takes the database from one version to the next
 
 ## The proof
 
-1. **A database from each old version.** `Tests/Fixtures/v<N>.sqlite` is what version N left on disk, with a few rows. Add the one you migrate from if it is missing. Never edit or rebuild a committed one.
+1. **A database from each old version.** `Packages/Core/Tests/CoreDatabaseTests/Fixtures/v<N>.sqlite` is what version N left on disk, with a few rows. Add the one you migrate from if it is missing. Never edit or rebuild a committed one.
 2. **One test per old version.** Copy the file to a temporary folder, open it as the app does, migrate to the latest, and check the rows. Use raw SQL for the old shape: the app's records only know the new one.
 3. **See it fail.** Point the test at a database that is already up to date and watch it miss the change.
 4. **A copy from before still comes back.** Below.
