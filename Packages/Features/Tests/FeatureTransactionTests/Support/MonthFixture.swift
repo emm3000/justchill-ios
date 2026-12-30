@@ -13,21 +13,21 @@ struct MonthFixture {
         tuesdayMorningInLima = try FixedClock("2026-09-22T15:00:00Z")
     }
 
-    func makeModel(transactions: any TransactionRepository) -> MonthModel {
-        MonthModel(transactions: transactions, clock: tuesdayMorningInLima, zone: lima)
+    func makeModel(movements: any MovementRepository) -> MonthModel {
+        MonthModel(movements: movements, clock: tuesdayMorningInLima, zone: lima)
     }
 
-    func makeTransaction(
+    func makeMovement(
         _ id: String,
-        _ type: TransactionType,
+        _ type: MovementType,
         cents: Int64,
         day: Int,
         hour: Int = 12,
         description: String = ""
-    ) throws -> Transaction {
-        Transaction(
-            id: TransactionID(id),
-            TransactionInsert(
+    ) throws -> Movement {
+        Movement(
+            id: MovementID(id),
+            MovementInsert(
                 type: type,
                 amount: try Amount(cents: cents),
                 description: description,

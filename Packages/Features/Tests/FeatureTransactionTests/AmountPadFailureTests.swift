@@ -13,8 +13,8 @@ struct AmountPadFailureTests {
 
     @Test("holds a storage failure and keeps the typed Amount until the failure is dismissed")
     func holdsStorageFailure() async throws {
-        let transactions: InMemoryTransactionRepository = InMemoryTransactionRepository(createFailure: .storageFailure)
-        let model: AmountPadModel = fixture.makeModel(transactions: transactions)
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(createFailure: .storageFailure)
+        let model: AmountPadModel = fixture.makeModel(movements: movements)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
         await model.waitUntilLoaded()
@@ -30,9 +30,9 @@ struct AmountPadFailureTests {
 
     @Test("holds a storage failure when the Accounts cannot be read")
     func holdsReadFailure() async {
-        let transactions: InMemoryTransactionRepository = InMemoryTransactionRepository()
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository()
         let model: AmountPadModel = fixture.makeModel(
-            transactions: transactions,
+            movements: movements,
             accounts: FailingAccountRepository(failure: .storageFailure)
         )
         let observing: Task<Void, Never> = Task { await model.observe() }
@@ -45,8 +45,8 @@ struct AmountPadFailureTests {
 
     @Test("holds no failure when the save is cancelled")
     func cancelledSaveIsNoFailure() async throws {
-        let transactions: InMemoryTransactionRepository = InMemoryTransactionRepository(createFailure: .storageFailure)
-        let model: AmountPadModel = fixture.makeModel(transactions: transactions)
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(createFailure: .storageFailure)
+        let model: AmountPadModel = fixture.makeModel(movements: movements)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
         await model.waitUntilLoaded()

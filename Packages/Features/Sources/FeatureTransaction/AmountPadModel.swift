@@ -4,29 +4,29 @@ import Observation
 
 @Observable
 public final class AmountPadModel {
-    public private(set) var type: TransactionType = .spend
+    public private(set) var type: MovementType = .spend
     public private(set) var accounts: [Account]?
     public private(set) var monthSpend: Amount?
-    public private(set) var savedTransactionID: TransactionID?
+    public private(set) var savedMovementID: MovementID?
     public private(set) var failure: DomainError?
     private var isSaving: Bool = false
     private var entry: AmountEntry = AmountEntry()
 
     private let accountRepository: any AccountRepository
-    private let createTransaction: CreateTransactionUseCase
+    private let createMovement: CreateMovementUseCase
     private let getMonthSpend: GetMonthSpendUseCase
-    private let clock: any CoreDomain.Clock
+    private let clock: any WallClock
     private let zone: TimeZone
 
     public init(
         accounts: any AccountRepository,
-        createTransaction: CreateTransactionUseCase,
+        createMovement: CreateMovementUseCase,
         getMonthSpend: GetMonthSpendUseCase,
-        clock: any CoreDomain.Clock,
+        clock: any WallClock,
         zone: TimeZone
     ) {
         accountRepository = accounts
-        self.createTransaction = createTransaction
+        self.createMovement = createMovement
         self.getMonthSpend = getMonthSpend
         self.clock = clock
         self.zone = zone
@@ -71,7 +71,7 @@ public final class AmountPadModel {
         guard canSave, let account: Account = account else { return }
         isSaving = true
         defer { isSaving = false }
-        let insert: TransactionInsert = TransactionInsert(
+        let insert: MovementInsert = MovementInsert(
             type: type,
             amount: amount,
             description: "",
@@ -80,7 +80,7 @@ public final class AmountPadModel {
             categoryID: nil
         )
         do {
-            savedTransactionID = try await createTransaction(insert)
+            savedMovementID = try await createMovement(insert)
             entry = AmountEntry()
             type = .spend
         } catch {

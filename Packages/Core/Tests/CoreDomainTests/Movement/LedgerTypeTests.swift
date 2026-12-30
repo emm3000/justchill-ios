@@ -2,14 +2,14 @@ import CoreDomain
 import Testing
 
 struct LedgerTypeTests {
-    @Test("transaction types keep the schema text Income and Spend")
-    func transactionTypeRawValues() {
-        let rawValues: [String] = TransactionType.allCases.map(\.rawValue)
+    @Test("movement types keep the schema text Income and Spend")
+    func movementTypeRawValues() {
+        let rawValues: [String] = MovementType.allCases.map(\.rawValue)
 
         #expect(rawValues == ["Income", "Spend"])
     }
 
-    @Test("category types share the transaction types' schema text, which the composite key compares")
+    @Test("category types share the movement types' schema text, which the composite key compares")
     func categoryTypeRawValues() {
         let rawValues: [String] = CategoryType.allCases.map(\.rawValue)
 

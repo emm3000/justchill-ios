@@ -3,24 +3,24 @@ import Foundation
 public struct GetFrequentCombosUseCase: Sendable {
     private static let windowDays: Int = 90
 
-    private let transactions: any TransactionRepository
-    private let clock: any Clock
+    private let movements: any MovementRepository
+    private let clock: any WallClock
     private let zone: TimeZone
 
-    public init(transactions: any TransactionRepository, clock: any Clock, zone: TimeZone) {
-        self.transactions = transactions
+    public init(movements: any MovementRepository, clock: any WallClock, zone: TimeZone) {
+        self.movements = movements
         self.clock = clock
         self.zone = zone
     }
 
     public func callAsFunction() -> any AsyncSequence<[FrequentCombo], DomainError> {
-        rankedCombos(of: transactions.categorizedTransactions(from: windowStart))
+        rankedCombos(of: movements.categorizedMovements(from: windowStart))
     }
 
-    private func rankedCombos<WindowTransactions: AsyncSequence<[Transaction], DomainError>>(
-        of windowTransactions: WindowTransactions
+    private func rankedCombos<WindowMovements: AsyncSequence<[Movement], DomainError>>(
+        of windowMovements: WindowMovements
     ) -> any AsyncSequence<[FrequentCombo], DomainError> {
-        windowTransactions.map { (transactions: [Transaction]) -> [FrequentCombo] in transactions.rankedFrequentCombos() }
+        windowMovements.map { (movements: [Movement]) -> [FrequentCombo] in movements.rankedFrequentCombos() }
     }
 
     private var windowStart: OccurredAt {
@@ -38,18 +38,18 @@ private struct FrequentComboAggregate {
     var latestOccurredAt: OccurredAt
 }
 
-private extension [Transaction] {
+private extension [Movement] {
     func rankedFrequentCombos() -> [FrequentCombo] {
         var aggregates: [FrequentCombo: FrequentComboAggregate] = [:]
-        for transaction: Transaction in self {
-            guard let categoryID: CategoryID = transaction.categoryID else { continue }
-            let combo: FrequentCombo = FrequentCombo(accountID: transaction.accountID, categoryID: categoryID, type: transaction.type)
+        for movement: Movement in self {
+            guard let categoryID: CategoryID = movement.categoryID else { continue }
+            let combo: FrequentCombo = FrequentCombo(accountID: movement.accountID, categoryID: categoryID, type: movement.type)
             if var aggregate: FrequentComboAggregate = aggregates[combo] {
                 aggregate.count += 1
-                aggregate.latestOccurredAt = Swift.max(aggregate.latestOccurredAt, transaction.occurredAt)
+                aggregate.latestOccurredAt = Swift.max(aggregate.latestOccurredAt, movement.occurredAt)
                 aggregates[combo] = aggregate
             } else {
-                aggregates[combo] = FrequentComboAggregate(count: 1, latestOccurredAt: transaction.occurredAt)
+                aggregates[combo] = FrequentComboAggregate(count: 1, latestOccurredAt: movement.occurredAt)
             }
         }
 

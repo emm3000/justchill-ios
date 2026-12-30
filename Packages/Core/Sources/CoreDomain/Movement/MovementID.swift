@@ -1,4 +1,4 @@
-public struct TransactionID: Hashable, Sendable {
+public struct MovementID: Hashable, Sendable {
     public let rawValue: String
 
     public init(_ rawValue: String) {

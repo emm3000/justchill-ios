@@ -9,19 +9,19 @@ public final class MonthModel {
     public private(set) var presentation: MonthPresentation?
     public private(set) var failure: DomainError?
 
-    private let transactions: any TransactionRepository
+    private let movements: any MovementRepository
 
-    public init(transactions: any TransactionRepository, clock: any CoreDomain.Clock, zone: TimeZone) {
+    public init(movements: any MovementRepository, clock: any WallClock, zone: TimeZone) {
         let today: OccurredAt = OccurredAt(clock.now, in: zone)
         self.today = today
         month = today.month
-        self.transactions = transactions
+        self.movements = movements
     }
 
     public func observe() async {
         do {
-            for try await monthTransactions: [Transaction] in transactions.transactions(in: month) {
-                presentation = MonthPresentation(monthTransactions)
+            for try await monthMovements: [Movement] in movements.movements(in: month) {
+                presentation = MonthPresentation(monthMovements)
             }
         } catch {
             guard !Task.isCancelled else { return }

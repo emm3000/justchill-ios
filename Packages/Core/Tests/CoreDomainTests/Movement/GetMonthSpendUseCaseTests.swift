@@ -12,8 +12,8 @@ struct GetMonthSpendUseCaseTests {
 
     @Test("answers zero for a Month with no movements")
     func zeroWhenEmpty() async throws {
-        let repository: InMemoryTransactionRepository = InMemoryTransactionRepository()
-        let getMonthSpend: GetMonthSpendUseCase = GetMonthSpendUseCase(transactions: repository)
+        let repository: InMemoryMovementRepository = InMemoryMovementRepository()
+        let getMonthSpend: GetMonthSpendUseCase = GetMonthSpendUseCase(movements: repository)
         var totals: any AsyncIteratorProtocol<Amount, DomainError> = getMonthSpend(august).makeAsyncIterator()
 
         let firstTotal: Amount? = try await totals.next(isolation: #isolation)
@@ -23,27 +23,27 @@ struct GetMonthSpendUseCaseTests {
 
     @Test("totals the Month's Spend again after each write, leaving Income out")
     func recordsTotalsAcrossWrites() async throws {
-        let repository: InMemoryTransactionRepository = InMemoryTransactionRepository()
-        let getMonthSpend: GetMonthSpendUseCase = GetMonthSpendUseCase(transactions: repository)
+        let repository: InMemoryMovementRepository = InMemoryMovementRepository()
+        let getMonthSpend: GetMonthSpendUseCase = GetMonthSpendUseCase(movements: repository)
         var totals: any AsyncIteratorProtocol<Amount, DomainError> = getMonthSpend(august).makeAsyncIterator()
         var recorded: [Amount] = []
 
         recorded.append(try #require(try await totals.next(isolation: #isolation)))
-        try await repository.create(makeTransaction("lunch", .spend, cents: 1_250, day: 12))
+        try await repository.create(makeMovement("lunch", .spend, cents: 1_250, day: 12))
         recorded.append(try #require(try await totals.next(isolation: #isolation)))
-        try await repository.create(makeTransaction("salary", .income, cents: 500_000, day: 15))
+        try await repository.create(makeMovement("salary", .income, cents: 500_000, day: 15))
         recorded.append(try #require(try await totals.next(isolation: #isolation)))
-        try await repository.create(makeTransaction("taxi", .spend, cents: 899, day: 31))
+        try await repository.create(makeMovement("taxi", .spend, cents: 899, day: 31))
         recorded.append(try #require(try await totals.next(isolation: #isolation)))
 
         let expected: [Amount] = try [0, 1_250, 1_250, 2_149].map { (cents: Int64) throws -> Amount in try Amount(cents: cents) }
         #expect(recorded == expected)
     }
 
-    private func makeTransaction(_ id: String, _ type: TransactionType, cents: Int64, day: Int) throws -> Transaction {
-        Transaction(
-            id: TransactionID(id),
-            TransactionInsert(
+    private func makeMovement(_ id: String, _ type: MovementType, cents: Int64, day: Int) throws -> Movement {
+        Movement(
+            id: MovementID(id),
+            MovementInsert(
                 type: type,
                 amount: try Amount(cents: cents),
                 description: "",

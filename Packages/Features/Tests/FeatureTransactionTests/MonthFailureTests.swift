@@ -13,7 +13,7 @@ struct MonthFailureTests {
 
     @Test("holds a storage failure until it is dismissed")
     func holdsStorageFailure() async {
-        let model: MonthModel = fixture.makeModel(transactions: FailingTransactionRepository(failure: .storageFailure))
+        let model: MonthModel = fixture.makeModel(movements: FailingMovementRepository(failure: .storageFailure))
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
 

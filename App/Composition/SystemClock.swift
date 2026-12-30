@@ -1,7 +1,7 @@
 import CoreDomain
 import Foundation
 
-struct SystemClock: CoreDomain.Clock {
+struct SystemClock: WallClock {
     var now: Date {
         Date()
     }

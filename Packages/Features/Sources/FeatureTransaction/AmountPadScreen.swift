@@ -17,7 +17,7 @@ public struct AmountPadScreen: View {
             accountName: model.account?.name,
             monthSpend: model.monthSpend,
             canSave: model.canSave,
-            savedTransactionID: model.savedTransactionID,
+            savedMovementID: model.savedMovementID,
             failure: model.failure,
             onKey: press,
             onSave: { Task { await model.save() } },
