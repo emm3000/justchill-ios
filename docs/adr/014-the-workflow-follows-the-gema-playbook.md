@@ -2,7 +2,8 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 014 — The Claude workflow follows the Gema playbook
 
-- **Status**: Accepted
+- **Status**: Accepted, trimmed on 2026-12-30: there is no dispatch log any more, and agents share
+  one simulator that is kept, instead of one per peer (`docs/agents/multi-session.md`)
 - **Date**: 2026-09-17
 - **Supersedes**: ADR 007 (entirely), ADR 013 point 3
 
@@ -15,10 +16,10 @@ them.
 
 ## Decision
 
-The Claude workflow is Gema's playbook, adapted to this repo's packages, `trunk`, the per-peer
-simulators and the `justchill-*` scripts. `docs/agents/multi-session.md` is the procedure; the model
+The Claude workflow is Gema's playbook, adapted to this repo's packages, `trunk`, the
+agents' simulator and the `justchill-*` scripts. `docs/agents/multi-session.md` is the procedure; the model
 table in `.claude/skills/wave/SKILL.md` is the only place a model and effort per kind of work is
-written, and `docs/agents/dispatch-log.md` tunes it from PR verdicts.
+written.
 
 - Every PR gets a fresh `pr-reviewer`. Mechanical slices (restyles, docs, renames) are reviewed by
   Sonnet medium; screens, logic, migrations, backup/restore, auth and the composition root by Opus

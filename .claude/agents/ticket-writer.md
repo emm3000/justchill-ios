@@ -23,13 +23,13 @@ English, neutral register, sized for one PR, at most 30 lines, self-sufficient f
 1. Title `<Area>: <slice>` matching the existing tickets.
 2. At most 3 lines of context, then pointers to the PRD row, the ADR and the implementation files.
 3. `Done when`: at most five conditions that can be shown false. Prefer a command with its expected output. Always the last item: `scripts/gate` green. Name the module `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list.
-4. For UI: the states listed at the end of `.claude/rules/ui.md` and a visual check step: install on the peer's own `justchill-<name>` simulator (never the owner's `iPhone 17`), screenshot every changed screen and state with `xcrun simctl io <udid> screenshot`, publish them on `assets/<issue>-visual-check` with the PR head short SHA in every file name, and link them in the PR body with `raw.githubusercontent.com` URLs.
+4. For UI: the states listed at the end of `.claude/rules/ui.md` and a picture of every changed screen and state, taken as `docs/agents/multi-session.md` says.
 5. Known gaps between the PRD and the code, factual, no redesign.
 6. Label `ready-for-agent`; `needs-info` instead when the PRD row is too thin to write a falsifiable criterion, with the missing fact named.
 
 ## Wave plan
 
-Post one comment on the parent issue grouping the tickets into waves by dependency: shared `CoreDomain` or `CoreUI` changes first, then independent slices. Two or three tickets per wave. No wave may contain two tickets touching the same module, `project.yml` or the same `Package.swift`, and a schema change (a new migration) is always a wave of one.
+Post one comment on the parent issue grouping the tickets into waves by dependency: shared `CoreDomain` or `CoreUI` changes first, then independent slices. At most two per wave: one that needs a simulator and one that `swift test` can prove. No wave may contain two tickets touching the same module, `project.yml` or the same `Package.swift`, and a schema change (a new migration) is always a wave of one.
 
 ## Output
 
