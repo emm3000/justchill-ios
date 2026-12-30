@@ -1,6 +1,7 @@
-@testable import CoreDatabase
 import CoreDomain
 import Testing
+
+@testable import CoreDatabase
 
 struct DomainFailingSequenceTests {
     private typealias Values = DomainFailingSequence<AsyncThrowingStream<Int, any Error>>

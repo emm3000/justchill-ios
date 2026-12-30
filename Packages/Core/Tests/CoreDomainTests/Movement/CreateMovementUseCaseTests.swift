@@ -17,7 +17,8 @@ struct CreateMovementUseCaseTests {
     func recordsAndReturnsID() async throws {
         let repository: InMemoryMovementRepository = InMemoryMovementRepository()
         let createMovement: CreateMovementUseCase = makeUseCase(repository)
-        let lunch: MovementInsert = try makeInsert(cents: 1_250, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 13, minute: 0, second: 0))
+        let lunch: MovementInsert = try makeInsert(
+            cents: 1_250, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 13, minute: 0, second: 0))
 
         let createdID: MovementID = try await createMovement(lunch)
 
@@ -34,7 +35,8 @@ struct CreateMovementUseCaseTests {
     func distinctIDs() async throws {
         let repository: InMemoryMovementRepository = InMemoryMovementRepository()
         let createMovement: CreateMovementUseCase = makeUseCase(repository)
-        let taxi: MovementInsert = try makeInsert(cents: 899, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 9, minute: 0, second: 0))
+        let taxi: MovementInsert = try makeInsert(
+            cents: 899, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 9, minute: 0, second: 0))
 
         let firstID: MovementID = try await createMovement(taxi)
         let secondID: MovementID = try await createMovement(taxi)
@@ -46,7 +48,8 @@ struct CreateMovementUseCaseTests {
     func refusesZeroAmount() async throws {
         let repository: InMemoryMovementRepository = InMemoryMovementRepository()
         let createMovement: CreateMovementUseCase = makeUseCase(repository)
-        let nothing: MovementInsert = try makeInsert(cents: 0, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 9, minute: 0, second: 0))
+        let nothing: MovementInsert = try makeInsert(
+            cents: 0, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 9, minute: 0, second: 0))
 
         await #expect(throws: DomainError.zeroAmount) {
             try await createMovement(nothing)
@@ -58,7 +61,8 @@ struct CreateMovementUseCaseTests {
     func refusesTomorrowInZone() async throws {
         let repository: InMemoryMovementRepository = InMemoryMovementRepository()
         let createMovement: CreateMovementUseCase = makeUseCase(repository)
-        let tomorrowInLima: MovementInsert = try makeInsert(cents: 500, occurredAt: OccurredAt(year: 2026, month: 9, day: 1, hour: 0, minute: 10, second: 0))
+        let tomorrowInLima: MovementInsert = try makeInsert(
+            cents: 500, occurredAt: OccurredAt(year: 2026, month: 9, day: 1, hour: 0, minute: 10, second: 0))
 
         await #expect(throws: DomainError.occurredAfterToday) {
             try await createMovement(tomorrowInLima)
@@ -70,7 +74,8 @@ struct CreateMovementUseCaseTests {
     func acceptsLaterToday() async throws {
         let repository: InMemoryMovementRepository = InMemoryMovementRepository()
         let createMovement: CreateMovementUseCase = makeUseCase(repository)
-        let lastMinuteToday: MovementInsert = try makeInsert(cents: 500, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 23, minute: 59, second: 0))
+        let lastMinuteToday: MovementInsert = try makeInsert(
+            cents: 500, occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 23, minute: 59, second: 0))
 
         _ = try await createMovement(lastMinuteToday)
 

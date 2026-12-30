@@ -46,8 +46,12 @@ public final class AmountPadModel {
 
     public func observe() async {
         let month: Month = OccurredAt(clock.now, in: zone).month
-        async let accountsFollowed: Void = follow(accountRepository.accounts) { @MainActor (live: [Account]) in self.accounts = live }
-        async let monthSpendFollowed: Void = follow(getMonthSpend(month)) { @MainActor (spend: Amount) in self.monthSpend = spend }
+        async let accountsFollowed: Void = follow(accountRepository.accounts) { @MainActor (live: [Account]) in
+            self.accounts = live
+        }
+        async let monthSpendFollowed: Void = follow(getMonthSpend(month)) { @MainActor (spend: Amount) in
+            self.monthSpend = spend
+        }
         _ = await (accountsFollowed, monthSpendFollowed)
     }
 

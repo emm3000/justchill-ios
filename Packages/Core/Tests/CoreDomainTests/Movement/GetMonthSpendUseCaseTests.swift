@@ -36,7 +36,9 @@ struct GetMonthSpendUseCaseTests {
         try await repository.create(makeMovement("taxi", .spend, cents: 899, day: 31))
         recorded.append(try #require(try await totals.next(isolation: #isolation)))
 
-        let expected: [Amount] = try [0, 1_250, 1_250, 2_149].map { (cents: Int64) throws -> Amount in try Amount(cents: cents) }
+        let expected: [Amount] = try [0, 1_250, 1_250, 2_149].map { (cents: Int64) throws -> Amount in
+            try Amount(cents: cents)
+        }
         #expect(recorded == expected)
     }
 

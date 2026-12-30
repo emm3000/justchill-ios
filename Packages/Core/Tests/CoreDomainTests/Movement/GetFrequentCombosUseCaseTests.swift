@@ -23,7 +23,9 @@ struct GetFrequentCombosUseCaseTests {
         #expect(first.isEmpty)
     }
 
-    @Test("counts a live movement carrying a Category from the start of the day 90 days before today, and excludes the second before it")
+    @Test(
+        "counts a live movement carrying a Category from the start of the day 90 days before today, and excludes the second before it"
+    )
     func windowsNinetyDaysByDay() async throws {
         let counted: Movement = try makeMovement(
             "counted",
@@ -64,8 +66,12 @@ struct GetFrequentCombosUseCaseTests {
     @Test("ranks by count first, and by AccountID ascending when counts tie")
     func ranksByCountThenAccountID() async throws {
         let groceriesCash: [Movement] = try [
-            makeMovement("g1", occurredAt: OccurredAt(year: 2026, month: 9, day: 1, hour: 9, minute: 0, second: 0), accountID: cashAccountID, categoryID: groceriesCategoryID),
-            makeMovement("g2", occurredAt: OccurredAt(year: 2026, month: 9, day: 5, hour: 9, minute: 0, second: 0), accountID: cashAccountID, categoryID: groceriesCategoryID),
+            makeMovement(
+                "g1", occurredAt: OccurredAt(year: 2026, month: 9, day: 1, hour: 9, minute: 0, second: 0),
+                accountID: cashAccountID, categoryID: groceriesCategoryID),
+            makeMovement(
+                "g2", occurredAt: OccurredAt(year: 2026, month: 9, day: 5, hour: 9, minute: 0, second: 0),
+                accountID: cashAccountID, categoryID: groceriesCategoryID),
         ]
         let taxiCash: Movement = try makeMovement(
             "t1",
@@ -79,16 +85,18 @@ struct GetFrequentCombosUseCaseTests {
             accountID: bankAccountID,
             categoryID: groceriesCategoryID
         )
-        let repository: InMemoryMovementRepository = InMemoryMovementRepository(movements: groceriesCash + [taxiCash, groceriesBank])
+        let repository: InMemoryMovementRepository = InMemoryMovementRepository(
+            movements: groceriesCash + [taxiCash, groceriesBank])
         let getFrequentCombos: GetFrequentCombosUseCase = try makeUseCase(repository)
 
         let combos: [FrequentCombo] = try await firstValue(of: getFrequentCombos())
 
-        #expect(combos == [
-            FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .spend),
-            FrequentCombo(accountID: bankAccountID, categoryID: groceriesCategoryID, type: .spend),
-            FrequentCombo(accountID: cashAccountID, categoryID: taxiCategoryID, type: .spend),
-        ])
+        #expect(
+            combos == [
+                FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .spend),
+                FrequentCombo(accountID: bankAccountID, categoryID: groceriesCategoryID, type: .spend),
+                FrequentCombo(accountID: cashAccountID, categoryID: taxiCategoryID, type: .spend),
+            ])
     }
 
     @Test("ranks by latest occurredAt descending when counts tie, ahead of AccountID")
@@ -105,15 +113,18 @@ struct GetFrequentCombosUseCaseTests {
             accountID: aAccountID,
             categoryID: groceriesCategoryID
         )
-        let repository: InMemoryMovementRepository = InMemoryMovementRepository(movements: [laterAccountZ, earlierAccountA])
+        let repository: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
+            laterAccountZ, earlierAccountA,
+        ])
         let getFrequentCombos: GetFrequentCombosUseCase = try makeUseCase(repository)
 
         let combos: [FrequentCombo] = try await firstValue(of: getFrequentCombos())
 
-        #expect(combos == [
-            FrequentCombo(accountID: zAccountID, categoryID: groceriesCategoryID, type: .spend),
-            FrequentCombo(accountID: aAccountID, categoryID: groceriesCategoryID, type: .spend),
-        ])
+        #expect(
+            combos == [
+                FrequentCombo(accountID: zAccountID, categoryID: groceriesCategoryID, type: .spend),
+                FrequentCombo(accountID: aAccountID, categoryID: groceriesCategoryID, type: .spend),
+            ])
     }
 
     @Test("ranks by CategoryID ascending when count and latest occurredAt tie on the same Account, ahead of type")
@@ -133,15 +144,18 @@ struct GetFrequentCombosUseCaseTests {
             categoryID: zCategoryID,
             type: .income
         )
-        let repository: InMemoryMovementRepository = InMemoryMovementRepository(movements: [earlyCategorySpend, lateCategoryIncome])
+        let repository: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
+            earlyCategorySpend, lateCategoryIncome,
+        ])
         let getFrequentCombos: GetFrequentCombosUseCase = try makeUseCase(repository)
 
         let combos: [FrequentCombo] = try await firstValue(of: getFrequentCombos())
 
-        #expect(combos == [
-            FrequentCombo(accountID: cashAccountID, categoryID: aCategoryID, type: .spend),
-            FrequentCombo(accountID: cashAccountID, categoryID: zCategoryID, type: .income),
-        ])
+        #expect(
+            combos == [
+                FrequentCombo(accountID: cashAccountID, categoryID: aCategoryID, type: .spend),
+                FrequentCombo(accountID: cashAccountID, categoryID: zCategoryID, type: .income),
+            ])
     }
 
     @Test("ranks by type raw value ascending when count, latest occurredAt, AccountID and CategoryID all tie")
@@ -166,10 +180,11 @@ struct GetFrequentCombosUseCaseTests {
 
         let combos: [FrequentCombo] = try await firstValue(of: getFrequentCombos())
 
-        #expect(combos == [
-            FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .income),
-            FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .spend),
-        ])
+        #expect(
+            combos == [
+                FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .income),
+                FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .spend),
+            ])
     }
 
     @Test("yields again after a Movement is created")
@@ -180,15 +195,17 @@ struct GetFrequentCombosUseCaseTests {
         var recorded: [[FrequentCombo]] = []
 
         recorded.append(try #require(try await iterator.next(isolation: #isolation)))
-        try await repository.create(makeMovement(
-            "lunch",
-            occurredAt: OccurredAt(year: 2026, month: 9, day: 20, hour: 12, minute: 0, second: 0),
-            accountID: cashAccountID,
-            categoryID: groceriesCategoryID
-        ))
+        try await repository.create(
+            makeMovement(
+                "lunch",
+                occurredAt: OccurredAt(year: 2026, month: 9, day: 20, hour: 12, minute: 0, second: 0),
+                accountID: cashAccountID,
+                categoryID: groceriesCategoryID
+            ))
         recorded.append(try #require(try await iterator.next(isolation: #isolation)))
 
-        #expect(recorded == [[], [FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .spend)]])
+        #expect(
+            recorded == [[], [FrequentCombo(accountID: cashAccountID, categoryID: groceriesCategoryID, type: .spend)]])
     }
 
     private func makeUseCase(_ repository: InMemoryMovementRepository) throws -> GetFrequentCombosUseCase {
@@ -219,7 +236,9 @@ struct GetFrequentCombosUseCaseTests {
         )
     }
 
-    private func firstValue(of sequence: any AsyncSequence<[FrequentCombo], DomainError>) async throws -> [FrequentCombo] {
+    private func firstValue(of sequence: any AsyncSequence<[FrequentCombo], DomainError>) async throws
+        -> [FrequentCombo]
+    {
         var iterator: any AsyncIteratorProtocol<[FrequentCombo], DomainError> = sequence.makeAsyncIterator()
         return try #require(try await iterator.next(isolation: #isolation))
     }

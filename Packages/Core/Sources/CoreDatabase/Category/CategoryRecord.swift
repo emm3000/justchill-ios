@@ -22,6 +22,8 @@ struct CategoryRecord: Decodable, FetchableRecord, TableRecord {
 extension Category {
     init(_ record: CategoryRecord) throws(DomainError) {
         guard let type: CategoryType = CategoryType(rawValue: record.type) else { throw DomainError.storageFailure }
-        self.init(id: CategoryID(record.categoryID), name: record.name, iconID: record.iconID, colorID: record.colorID, type: type)
+        self.init(
+            id: CategoryID(record.categoryID), name: record.name, iconID: record.iconID, colorID: record.colorID,
+            type: type)
     }
 }

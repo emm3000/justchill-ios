@@ -27,10 +27,11 @@ struct MonthOrderTests {
         let presentation: MonthPresentation = try #require(await model.waitUntilLoaded())
 
         #expect(presentation.days.map(\.day) == [22, 21])
-        #expect(presentation.days.map { (day: DayPresentation) -> [String] in day.movements.map(\.id.rawValue) } == [
-            ["salary", "taxi-a", "taxi-b"],
-            ["dinner", "lunch"],
-        ])
+        #expect(
+            presentation.days.map { (day: DayPresentation) -> [String] in day.movements.map(\.id.rawValue) } == [
+                ["salary", "taxi-a", "taxi-b"],
+                ["dinner", "lunch"],
+            ])
     }
 
     @Test("derives the Month and today from the injected WallClock in the injected TimeZone, not in UTC")

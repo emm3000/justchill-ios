@@ -37,7 +37,8 @@ private struct SummaryButtonFace<Label: View>: View {
     var body: some View {
         label
             .foregroundStyle(isEnabled ? Palette.textSecondary : Palette.textTertiary)
-            .background(isPressed ? Palette.surface1 : Palette.background, in: RoundedRectangle(cornerRadius: Radius.xs))
+            .background(
+                isPressed ? Palette.surface1 : Palette.background, in: RoundedRectangle(cornerRadius: Radius.xs))
     }
 }
 

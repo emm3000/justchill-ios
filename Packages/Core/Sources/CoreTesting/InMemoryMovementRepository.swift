@@ -74,12 +74,12 @@ public final class InMemoryMovementRepository: MovementRepository {
     }
 }
 
-private extension [Movement] {
-    func inMonth(_ month: Month) -> [Movement] {
+extension [Movement] {
+    fileprivate func inMonth(_ month: Month) -> [Movement] {
         filter { (movement: Movement) -> Bool in movement.occurredAt.month == month }
     }
 
-    func categorized(since start: OccurredAt) -> [Movement] {
+    fileprivate func categorized(since start: OccurredAt) -> [Movement] {
         filter { (movement: Movement) -> Bool in movement.occurredAt >= start && movement.categoryID != nil }
     }
 }

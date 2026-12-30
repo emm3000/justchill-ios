@@ -9,12 +9,14 @@ public struct DayText: Equatable, Sendable {
     public init(_ day: Int, of month: Month, today: OccurredAt) {
         let calendar: Calendar = Self.wallClock
         let date: Date? = calendar.date(from: DateComponents(year: month.year, month: month.number, day: day))
-        let todayDate: Date? = calendar.date(from: DateComponents(year: today.month.year, month: today.month.number, day: today.day))
+        let todayDate: Date? = calendar.date(
+            from: DateComponents(year: today.month.year, month: today.month.number, day: today.day))
         guard let date: Date = date, let todayDate: Date = todayDate else {
             text = String(day)
             return
         }
-        text = Self.title(of: date, daysBefore: calendar.dateComponents([.day], from: date, to: todayDate).day, in: calendar)
+        text = Self.title(
+            of: date, daysBefore: calendar.dateComponents([.day], from: date, to: todayDate).day, in: calendar)
     }
 
     private static var wallClock: Calendar {

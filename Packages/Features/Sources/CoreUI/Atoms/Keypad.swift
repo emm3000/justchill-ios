@@ -79,7 +79,10 @@ private struct KeypadKeyFace<Label: View>: View {
 
     var body: some View {
         label
-            .foregroundStyle(isEnabled ? Palette.textPrimary : Palette.textTertiary, isEnabled ? Palette.textSecondary : Palette.textTertiary)
+            .foregroundStyle(
+                isEnabled ? Palette.textPrimary : Palette.textTertiary,
+                isEnabled ? Palette.textSecondary : Palette.textTertiary
+            )
             .background {
                 if isPressed {
                     RoundedRectangle(cornerRadius: Radius.m)

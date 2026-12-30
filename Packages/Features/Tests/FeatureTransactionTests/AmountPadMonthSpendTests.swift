@@ -13,7 +13,9 @@ struct AmountPadMonthSpendTests {
 
     @Test("moves the Month's Spend from the prior total to the prior total plus the saved Spend")
     func monthSpendFollowsSave() async throws {
-        let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [try fixture.makeMarketSpend()])
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
+            try fixture.makeMarketSpend()
+        ])
         let model: AmountPadModel = fixture.makeModel(movements: movements)
         async let recorded: [Amount] = model.recordMonthSpend(count: 2)
         let observing: Task<Void, Never> = Task { await model.observe() }

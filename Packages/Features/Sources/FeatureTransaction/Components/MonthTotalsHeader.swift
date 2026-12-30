@@ -70,9 +70,11 @@ private struct MonthFigure: View {
 }
 
 #Preview("Neto positive") {
-    MonthTotalsHeader(spend: (try? Amount(cents: 184_250)) ?? Amount.zero, income: (try? Amount(cents: 350_000)) ?? Amount.zero)
-        .padding(Spacing.s4)
-        .background(Palette.background)
+    MonthTotalsHeader(
+        spend: (try? Amount(cents: 184_250)) ?? Amount.zero, income: (try? Amount(cents: 350_000)) ?? Amount.zero
+    )
+    .padding(Spacing.s4)
+    .background(Palette.background)
 }
 
 #Preview("Neto zero") {
@@ -82,14 +84,18 @@ private struct MonthFigure: View {
 }
 
 #Preview("Accessibility size") {
-    MonthTotalsHeader(spend: (try? Amount(cents: 384_250)) ?? Amount.zero, income: (try? Amount(cents: 350_000)) ?? Amount.zero)
-        .padding(Spacing.s4)
-        .background(Palette.background)
-        .environment(\.dynamicTypeSize, .accessibility5)
+    MonthTotalsHeader(
+        spend: (try? Amount(cents: 384_250)) ?? Amount.zero, income: (try? Amount(cents: 350_000)) ?? Amount.zero
+    )
+    .padding(Spacing.s4)
+    .background(Palette.background)
+    .environment(\.dynamicTypeSize, .accessibility5)
 }
 
 #Preview("Neto negative") {
-    MonthTotalsHeader(spend: (try? Amount(cents: 184_250)) ?? Amount.zero, income: (try? Amount(cents: 100_000)) ?? Amount.zero)
-        .padding(Spacing.s4)
-        .background(Palette.background)
+    MonthTotalsHeader(
+        spend: (try? Amount(cents: 184_250)) ?? Amount.zero, income: (try? Amount(cents: 100_000)) ?? Amount.zero
+    )
+    .padding(Spacing.s4)
+    .background(Palette.background)
 }

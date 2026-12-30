@@ -116,8 +116,8 @@ public enum Motion {
     }
 }
 
-private extension Color {
-    init(rgb: UInt32, opacity: Double = 1) {
+extension Color {
+    fileprivate init(rgb: UInt32, opacity: Double = 1) {
         let red: Double = Double((rgb >> 16) & 0xFF) / 255
         let green: Double = Double((rgb >> 8) & 0xFF) / 255
         let blue: Double = Double(rgb & 0xFF) / 255

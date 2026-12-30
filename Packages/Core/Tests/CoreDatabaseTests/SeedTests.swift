@@ -1,7 +1,8 @@
-@testable import CoreDatabase
 import Foundation
 import GRDB
 import Testing
+
+@testable import CoreDatabase
 
 struct SeedTests {
     private struct SeededCategory: Hashable {
@@ -79,10 +80,10 @@ struct SeedTests {
             try Row.fetchAll(
                 db,
                 sql: """
-                SELECT categoryId AS id, createdAt, updatedAt, syncState FROM categories
-                UNION ALL
-                SELECT accountId AS id, createdAt, updatedAt, syncState FROM accounts
-                """
+                    SELECT categoryId AS id, createdAt, updatedAt, syncState FROM categories
+                    UNION ALL
+                    SELECT accountId AS id, createdAt, updatedAt, syncState FROM accounts
+                    """
             )
         }
 

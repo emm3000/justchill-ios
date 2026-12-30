@@ -48,7 +48,8 @@ struct AmountEntry: Hashable, Sendable {
     }
 
     private var cents: Int64? {
-        let fraction: String = (fractionDigits ?? "").padding(toLength: Self.fractionLength, withPad: "0", startingAt: 0)
+        let fraction: String = (fractionDigits ?? "").padding(
+            toLength: Self.fractionLength, withPad: "0", startingAt: 0)
         return Int64(integerDigits + fraction)
     }
 }
