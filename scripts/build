@@ -18,7 +18,13 @@ if ! lockf -k -s -t 0 "$turn" true; then
   echo "another build is running; waiting for its turn" >&2
 fi
 
-/usr/bin/timeout -k 5 "$longest_wait_and_build" \
+limit=(/usr/bin/timeout -k 5 "$longest_wait_and_build")
+if [[ -n "${CI:-}" ]]; then
+  # GitHub's machine has no timeout command. There, the job's own limit stops the build.
+  limit=()
+fi
+
+"${limit[@]}" \
   lockf -k "$turn" \
   xcodebuild \
   -project justchill.xcodeproj \
