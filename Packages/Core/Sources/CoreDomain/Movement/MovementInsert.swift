@@ -1,5 +1,5 @@
-public struct TransactionInsert: Hashable, Sendable {
-    public let type: TransactionType
+public struct MovementInsert: Hashable, Sendable {
+    public let type: MovementType
     public let amount: Amount
     public let description: String
     public let occurredAt: OccurredAt
@@ -7,7 +7,7 @@ public struct TransactionInsert: Hashable, Sendable {
     public let categoryID: CategoryID?
 
     public init(
-        type: TransactionType,
+        type: MovementType,
         amount: Amount,
         description: String,
         occurredAt: OccurredAt,

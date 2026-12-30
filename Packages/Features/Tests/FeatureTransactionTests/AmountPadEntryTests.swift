@@ -13,7 +13,7 @@ struct AmountPadEntryTests {
 
     @Test("ignores a third decimal")
     func ignoresThirdDecimal() throws {
-        let model: AmountPadModel = fixture.makeModel(transactions: InMemoryTransactionRepository())
+        let model: AmountPadModel = fixture.makeModel(movements: InMemoryMovementRepository())
 
         model.enter(digit: 1)
         model.enterDecimalSeparator()
@@ -26,7 +26,7 @@ struct AmountPadEntryTests {
 
     @Test("ignores a second decimal separator")
     func ignoresSecondSeparator() throws {
-        let model: AmountPadModel = fixture.makeModel(transactions: InMemoryTransactionRepository())
+        let model: AmountPadModel = fixture.makeModel(movements: InMemoryMovementRepository())
 
         model.enter(digit: 1)
         model.enterDecimalSeparator()
@@ -39,7 +39,7 @@ struct AmountPadEntryTests {
 
     @Test("deletes the last key typed, the separator included")
     func deletesLastKey() throws {
-        let model: AmountPadModel = fixture.makeModel(transactions: InMemoryTransactionRepository())
+        let model: AmountPadModel = fixture.makeModel(movements: InMemoryMovementRepository())
 
         model.enter(digit: 1)
         model.enter(digit: 2)
@@ -55,7 +55,7 @@ struct AmountPadEntryTests {
 
     @Test("ignores a digit that would overflow the Amount")
     func ignoresOverflowingDigit() throws {
-        let model: AmountPadModel = fixture.makeModel(transactions: InMemoryTransactionRepository())
+        let model: AmountPadModel = fixture.makeModel(movements: InMemoryMovementRepository())
 
         for _ in 1...20 {
             model.enter(digit: 9)

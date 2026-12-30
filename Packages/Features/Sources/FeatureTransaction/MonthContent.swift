@@ -37,7 +37,7 @@ struct MonthContent: View {
                     .padding(.horizontal, Spacing.s4)
             }
             ForEach(presentation.days) { (day: DayPresentation) in
-                MonthDaySection(title: DayText(day.day, of: month, today: today).text, transactions: day.transactions)
+                MonthDaySection(title: DayText(day.day, of: month, today: today).text, movements: day.movements)
             }
         }
         .padding(.vertical, Spacing.s4)
@@ -56,18 +56,18 @@ struct MonthContent: View {
 private enum MonthPreview {
     static let today: OccurredAt = OccurredAt(Date(timeIntervalSince1970: 1_790_071_200), in: .gmt)
 
-    static func transaction(
+    static func movement(
         _ id: String,
-        _ type: TransactionType,
+        _ type: MovementType,
         cents: Int64,
         day: Int,
         hour: Int,
         description: String
-    ) -> CoreDomain.Transaction? {
+    ) -> Movement? {
         guard let amount: Amount = try? Amount(cents: cents),
               let occurredAt: OccurredAt = try? OccurredAt(year: 2026, month: 9, day: day, hour: hour, minute: 0, second: 0)
         else { return nil }
-        let insert: TransactionInsert = TransactionInsert(
+        let insert: MovementInsert = MovementInsert(
             type: type,
             amount: amount,
             description: description,
@@ -75,11 +75,11 @@ private enum MonthPreview {
             accountID: AccountID("cash"),
             categoryID: nil
         )
-        return CoreDomain.Transaction(id: TransactionID(id), insert)
+        return Movement(id: MovementID(id), insert)
     }
 
-    static func content(_ transactions: [CoreDomain.Transaction?], failure: DomainError? = nil) -> some View {
-        let stored: [CoreDomain.Transaction] = transactions.compactMap { (transaction: CoreDomain.Transaction?) in transaction }
+    static func content(_ movements: [Movement?], failure: DomainError? = nil) -> some View {
+        let stored: [Movement] = movements.compactMap { (movement: Movement?) in movement }
         return NavigationStack {
             MonthContent(
                 month: today.month,
@@ -94,17 +94,17 @@ private enum MonthPreview {
 
 #Preview("Two days") {
     MonthPreview.content([
-        MonthPreview.transaction("salary", .income, cents: 350_000, day: 22, hour: 9, description: "Sueldo"),
-        MonthPreview.transaction("taxi", .spend, cents: 1_200, day: 22, hour: 8, description: ""),
-        MonthPreview.transaction("lunch", .spend, cents: 2_450, day: 21, hour: 13, description: "Almuerzo"),
-        MonthPreview.transaction("market", .spend, cents: 18_000, day: 14, hour: 18, description: "Mercado"),
+        MonthPreview.movement("salary", .income, cents: 350_000, day: 22, hour: 9, description: "Sueldo"),
+        MonthPreview.movement("taxi", .spend, cents: 1_200, day: 22, hour: 8, description: ""),
+        MonthPreview.movement("lunch", .spend, cents: 2_450, day: 21, hour: 13, description: "Almuerzo"),
+        MonthPreview.movement("market", .spend, cents: 18_000, day: 14, hour: 18, description: "Mercado"),
     ])
 }
 
 #Preview("Neto negative") {
     MonthPreview.content([
-        MonthPreview.transaction("rent", .spend, cents: 120_000, day: 1, hour: 9, description: "Alquiler"),
-        MonthPreview.transaction("gig", .income, cents: 50_000, day: 21, hour: 13, description: ""),
+        MonthPreview.movement("rent", .spend, cents: 120_000, day: 1, hour: 9, description: "Alquiler"),
+        MonthPreview.movement("gig", .income, cents: 50_000, day: 21, hour: 13, description: ""),
     ])
 }
 
@@ -118,8 +118,8 @@ private enum MonthPreview {
 
 #Preview("Accessibility size") {
     MonthPreview.content([
-        MonthPreview.transaction("salary", .income, cents: 350_000, day: 22, hour: 9, description: "Sueldo"),
-        MonthPreview.transaction("lunch", .spend, cents: 2_450, day: 21, hour: 13, description: "Almuerzo"),
+        MonthPreview.movement("salary", .income, cents: 350_000, day: 22, hour: 9, description: "Sueldo"),
+        MonthPreview.movement("lunch", .spend, cents: 2_450, day: 21, hour: 13, description: "Almuerzo"),
     ])
     .environment(\.dynamicTypeSize, .accessibility3)
 }

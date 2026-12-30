@@ -1,7 +1,7 @@
 import CoreDomain
 import Foundation
 
-public struct FixedClock: CoreDomain.Clock {
+public struct FixedClock: WallClock {
     public let now: Date
 
     public init(now: Date) {

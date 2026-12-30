@@ -1,5 +1,5 @@
 import Foundation
 
-public protocol Clock: Sendable {
+public protocol WallClock: Sendable {
     var now: Date { get }
 }

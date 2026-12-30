@@ -1,9 +1,9 @@
 import CoreDomain
 import GRDB
 
-struct TransactionRecord: Codable, FetchableRecord, PersistableRecord {
+struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
     enum CodingKeys: String, CodingKey {
-        case transactionID = "transactionId"
+        case movementID = "transactionId"
         case type
         case amount
         case description
@@ -17,7 +17,7 @@ struct TransactionRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName: String = "transactions"
     static let occurredAt: Column = Column(CodingKeys.occurredAt)
 
-    let transactionID: String
+    let movementID: String
     let type: String
     let amount: Int64
     let description: String
@@ -28,33 +28,33 @@ struct TransactionRecord: Codable, FetchableRecord, PersistableRecord {
     let updatedAt: Int64
 }
 
-extension TransactionRecord {
-    static let account: BelongsToAssociation<TransactionRecord, AccountRecord> =
+extension MovementRecord {
+    static let account: BelongsToAssociation<MovementRecord, AccountRecord> =
         belongsTo(AccountRecord.self, using: ForeignKey(["accountId"], to: ["accountId"]))
-    static let category: BelongsToAssociation<TransactionRecord, CategoryRecord> =
+    static let category: BelongsToAssociation<MovementRecord, CategoryRecord> =
         belongsTo(CategoryRecord.self, using: ForeignKey(["categoryId", "type"], to: ["categoryId", "categoryType"]))
 }
 
-extension TransactionRecord {
-    init(_ transaction: Transaction, writtenAt epochMilliseconds: Int64) {
-        transactionID = transaction.id.rawValue
-        type = transaction.type.rawValue
-        amount = transaction.amount.cents
-        description = transaction.description
-        occurredAt = transaction.occurredAt.databaseText
-        categoryID = transaction.categoryID?.rawValue
-        accountID = transaction.accountID.rawValue
+extension MovementRecord {
+    init(_ movement: Movement, writtenAt epochMilliseconds: Int64) {
+        movementID = movement.id.rawValue
+        type = movement.type.rawValue
+        amount = movement.amount.cents
+        description = movement.description
+        occurredAt = movement.occurredAt.databaseText
+        categoryID = movement.categoryID?.rawValue
+        accountID = movement.accountID.rawValue
         createdAt = epochMilliseconds
         updatedAt = epochMilliseconds
     }
 }
 
-extension Transaction {
-    init(_ record: TransactionRecord) throws(DomainError) {
-        guard let type: TransactionType = TransactionType(rawValue: record.type) else { throw DomainError.storageFailure }
+extension Movement {
+    init(_ record: MovementRecord) throws(DomainError) {
+        guard let type: MovementType = MovementType(rawValue: record.type) else { throw DomainError.storageFailure }
         self.init(
-            id: TransactionID(record.transactionID),
-            TransactionInsert(
+            id: MovementID(record.movementID),
+            MovementInsert(
                 type: type,
                 amount: try Amount(cents: record.amount),
                 description: record.description,

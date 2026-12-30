@@ -11,33 +11,33 @@ struct MonthOrderTests {
         fixture = try MonthFixture()
     }
 
-    @Test("groups the Month by day, newest day first, rows newest first and ties by TransactionID")
+    @Test("groups the Month by day, newest day first, rows newest first and ties by MovementID")
     func groupsAndOrders() async throws {
-        let transactions: InMemoryTransactionRepository = InMemoryTransactionRepository(transactions: [
-            try fixture.makeTransaction("lunch", .spend, cents: 1_250, day: 21, hour: 13),
-            try fixture.makeTransaction("taxi-b", .spend, cents: 900, day: 22, hour: 8),
-            try fixture.makeTransaction("salary", .income, cents: 350_000, day: 22, hour: 9),
-            try fixture.makeTransaction("taxi-a", .spend, cents: 800, day: 22, hour: 8),
-            try fixture.makeTransaction("dinner", .spend, cents: 3_000, day: 21, hour: 20),
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
+            try fixture.makeMovement("lunch", .spend, cents: 1_250, day: 21, hour: 13),
+            try fixture.makeMovement("taxi-b", .spend, cents: 900, day: 22, hour: 8),
+            try fixture.makeMovement("salary", .income, cents: 350_000, day: 22, hour: 9),
+            try fixture.makeMovement("taxi-a", .spend, cents: 800, day: 22, hour: 8),
+            try fixture.makeMovement("dinner", .spend, cents: 3_000, day: 21, hour: 20),
         ])
-        let model: MonthModel = fixture.makeModel(transactions: transactions)
+        let model: MonthModel = fixture.makeModel(movements: movements)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
 
         let presentation: MonthPresentation = try #require(await model.waitUntilLoaded())
 
         #expect(presentation.days.map(\.day) == [22, 21])
-        #expect(presentation.days.map { (day: DayPresentation) -> [String] in day.transactions.map(\.id.rawValue) } == [
+        #expect(presentation.days.map { (day: DayPresentation) -> [String] in day.movements.map(\.id.rawValue) } == [
             ["salary", "taxi-a", "taxi-b"],
             ["dinner", "lunch"],
         ])
     }
 
-    @Test("derives the Month and today from the injected Clock in the injected TimeZone, not in UTC")
+    @Test("derives the Month and today from the injected WallClock in the injected TimeZone, not in UTC")
     func derivesMonthFromClock() throws {
         let lastNightOfSeptemberInLima: FixedClock = try FixedClock("2026-10-01T03:00:00Z")
         let model: MonthModel = MonthModel(
-            transactions: InMemoryTransactionRepository(),
+            movements: InMemoryMovementRepository(),
             clock: lastNightOfSeptemberInLima,
             zone: fixture.lima
         )

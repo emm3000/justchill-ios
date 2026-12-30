@@ -3,7 +3,7 @@ import CoreUI
 import SwiftUI
 
 struct DefaultsChips: View {
-    let type: TransactionType
+    let type: MovementType
     let accountName: String?
 
     var body: some View {

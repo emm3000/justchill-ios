@@ -14,24 +14,24 @@ struct AmountPadFixture {
         lateAugustNightInLima = try FixedClock("2026-09-01T04:30:00Z")
     }
 
-    func makeModel(transactions: InMemoryTransactionRepository) -> AmountPadModel {
-        makeModel(transactions: transactions, accounts: InMemoryAccountRepository(accounts: [cashAccount, bankAccount]))
+    func makeModel(movements: InMemoryMovementRepository) -> AmountPadModel {
+        makeModel(movements: movements, accounts: InMemoryAccountRepository(accounts: [cashAccount, bankAccount]))
     }
 
-    func makeModel(transactions: InMemoryTransactionRepository, accounts: any AccountRepository) -> AmountPadModel {
+    func makeModel(movements: InMemoryMovementRepository, accounts: any AccountRepository) -> AmountPadModel {
         AmountPadModel(
             accounts: accounts,
-            createTransaction: CreateTransactionUseCase(transactions: transactions, clock: lateAugustNightInLima, zone: lima),
-            getMonthSpend: GetMonthSpendUseCase(transactions: transactions),
+            createMovement: CreateMovementUseCase(movements: movements, clock: lateAugustNightInLima, zone: lima),
+            getMonthSpend: GetMonthSpendUseCase(movements: movements),
             clock: lateAugustNightInLima,
             zone: lima
         )
     }
 
-    func makeMarketSpend() throws -> Transaction {
-        Transaction(
-            id: TransactionID("market"),
-            TransactionInsert(
+    func makeMarketSpend() throws -> Movement {
+        Movement(
+            id: MovementID("market"),
+            MovementInsert(
                 type: .spend,
                 amount: try Amount(cents: 4_000),
                 description: "",

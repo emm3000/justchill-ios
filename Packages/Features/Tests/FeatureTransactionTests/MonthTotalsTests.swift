@@ -18,12 +18,12 @@ struct MonthTotalsTests {
         (Int64(100_000), Int64(184_250), "\u{2212}S/ 842.50"),
     ])
     func reducesTotals(incomeCents: Int64, spendCents: Int64, expectedNet: String) async throws {
-        let transactions: InMemoryTransactionRepository = InMemoryTransactionRepository(transactions: [
-            try fixture.makeTransaction("salary", .income, cents: incomeCents, day: 1),
-            try fixture.makeTransaction("rent", .spend, cents: spendCents - 1_000, day: 2),
-            try fixture.makeTransaction("lunch", .spend, cents: 1_000, day: 22),
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
+            try fixture.makeMovement("salary", .income, cents: incomeCents, day: 1),
+            try fixture.makeMovement("rent", .spend, cents: spendCents - 1_000, day: 2),
+            try fixture.makeMovement("lunch", .spend, cents: 1_000, day: 22),
         ])
-        let model: MonthModel = fixture.makeModel(transactions: transactions)
+        let model: MonthModel = fixture.makeModel(movements: movements)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
 
@@ -36,16 +36,16 @@ struct MonthTotalsTests {
 
     @Test("moves Gastado from the prior total to the prior total plus a Spend written while observing")
     func followsWrite() async throws {
-        let transactions: InMemoryTransactionRepository = InMemoryTransactionRepository(transactions: [
-            try fixture.makeTransaction("market", .spend, cents: 4_000, day: 3),
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
+            try fixture.makeMovement("market", .spend, cents: 4_000, day: 3),
         ])
-        let model: MonthModel = fixture.makeModel(transactions: transactions)
+        let model: MonthModel = fixture.makeModel(movements: movements)
         async let recorded: [Amount] = model.recordSpend(count: 2)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
         _ = await model.waitUntilLoaded()
 
-        try await transactions.create(try fixture.makeTransaction("lunch", .spend, cents: 1_250, day: 22))
+        try await movements.create(try fixture.makeMovement("lunch", .spend, cents: 1_250, day: 22))
 
         #expect(await recorded == [try Amount(cents: 4_000), try Amount(cents: 5_250)])
     }

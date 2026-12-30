@@ -9,7 +9,7 @@ struct AmountTests {
         #expect(lunch.cents == 1_250)
     }
 
-    @Test("refuses a negative quantity, because the transaction type carries the sign")
+    @Test("refuses a negative quantity, because the movement type carries the sign")
     func refusesNegative() {
         #expect(throws: DomainError.negativeAmount(cents: -1)) {
             try Amount(cents: -1)

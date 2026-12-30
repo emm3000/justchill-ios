@@ -4,11 +4,11 @@ import SwiftUI
 
 struct AmountPadContent: View {
     let amount: Amount
-    let type: TransactionType
+    let type: MovementType
     let accountName: String?
     let monthSpend: Amount?
     let canSave: Bool
-    let savedTransactionID: TransactionID?
+    let savedMovementID: MovementID?
     let failure: DomainError?
     let onKey: (KeypadKey) -> Void
     let onSave: () -> Void
@@ -49,11 +49,11 @@ struct AmountPadContent: View {
     private var typedAmount: some View {
         ZStack {
             AmountDisplay(amount, sign: type == .income ? .positive : .unsigned)
-                .id(savedTransactionID)
+                .id(savedMovementID)
                 .transition(.asymmetric(insertion: .opacity, removal: Motion.signatureTransition(reduceMotion: reduceMotion)))
         }
         .frame(maxWidth: .infinity)
-        .animation(Motion.signature, value: savedTransactionID)
+        .animation(Motion.signature, value: savedMovementID)
     }
 
     private var isShowingFailure: Binding<Bool> {
@@ -73,7 +73,7 @@ struct AmountPadContent: View {
         accountName: "Efectivo",
         monthSpend: (try? Amount(cents: 184_250)) ?? Amount.zero,
         canSave: false,
-        savedTransactionID: nil,
+        savedMovementID: nil,
         failure: nil,
         onKey: { _ in },
         onSave: {},
@@ -89,7 +89,7 @@ struct AmountPadContent: View {
         accountName: "Efectivo",
         monthSpend: (try? Amount(cents: 184_250)) ?? Amount.zero,
         canSave: true,
-        savedTransactionID: nil,
+        savedMovementID: nil,
         failure: nil,
         onKey: { _ in },
         onSave: {},
@@ -105,7 +105,7 @@ struct AmountPadContent: View {
         accountName: "Efectivo",
         monthSpend: (try? Amount(cents: 184_250)) ?? Amount.zero,
         canSave: true,
-        savedTransactionID: nil,
+        savedMovementID: nil,
         failure: nil,
         onKey: { _ in },
         onSave: {},
@@ -121,7 +121,7 @@ struct AmountPadContent: View {
         accountName: nil,
         monthSpend: Amount.zero,
         canSave: false,
-        savedTransactionID: nil,
+        savedMovementID: nil,
         failure: nil,
         onKey: { _ in },
         onSave: {},
@@ -137,7 +137,7 @@ struct AmountPadContent: View {
         accountName: "Efectivo",
         monthSpend: nil,
         canSave: true,
-        savedTransactionID: nil,
+        savedMovementID: nil,
         failure: .storageFailure,
         onKey: { _ in },
         onSave: {},
