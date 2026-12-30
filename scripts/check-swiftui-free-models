@@ -2,11 +2,11 @@
 set -euo pipefail
 
 repo="${0:A:h:h}"
-cd "$repo/Packages"
+cd "$repo/Packages/Features/Sources"
 
 pattern='^\s*(@\w+\s+)*import\s+(\w+\s+)?SwiftUI(\.|\s|$)'
 rg_status=0
-offenders="$(rg --files-with-matches --glob 'Feature*/Sources/**/*Model.swift' "$pattern" .)" || rg_status=$?
+offenders="$(rg --files-with-matches --glob 'Feature*/**/*Model.swift' "$pattern" .)" || rg_status=$?
 
 if (( rg_status == 0 )); then
   echo "check-swiftui-free-models: a screen model imports SwiftUI" >&2
