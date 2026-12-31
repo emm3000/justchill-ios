@@ -9,7 +9,6 @@ public struct HomeScreen: View {
     @State private var isChoosingMonth = false
     @State private var dayToScrollTo: Day?
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let isCovered: Bool
     private let lastSaved: Movement?
@@ -53,7 +52,7 @@ public struct HomeScreen: View {
                 }
                 .sheet(isPresented: $isChoosingMonth) {
                     guard let dayToScrollTo else { return }
-                    list.scrollTo(dayToScrollTo, anchor: placeWithHeadingInSight)
+                    list.scrollTo(MovementDaySection.HeadingID(day: dayToScrollTo), anchor: .top)
                     self.dayToScrollTo = nil
                 } content: {
                     MonthChoiceSheet(model: model) { day in
@@ -62,12 +61,6 @@ public struct HomeScreen: View {
                     }
                 }
         }
-    }
-
-    // The list scrolls to the first row of a day, never to its heading, and `.top` leaves the heading behind the bar.
-    // Large rows fill the space over the centre, so there the row goes to the bottom.
-    private var placeWithHeadingInSight: UnitPoint {
-        dynamicTypeSize.isAccessibilitySize ? .bottom : .center
     }
 
     private var movementList: some View {
