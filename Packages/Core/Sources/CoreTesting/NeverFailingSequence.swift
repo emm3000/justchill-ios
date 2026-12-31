@@ -1,5 +1,6 @@
 import CoreDomain
 
+/// Gives a fake's stream the error type that a repository promises, and never uses it.
 struct NeverFailingSequence<Element: Sendable>: AsyncSequence {
     typealias Failure = DomainError
 
