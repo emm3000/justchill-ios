@@ -13,8 +13,9 @@ public struct MonthLine: Equatable, Sendable {
     public let isClosed: Bool
     /// While every Movement in the ledger is dated today, there is only the dot.
     public let isFirstDay: Bool
-    /// The whole Month went over its limit, also when only a Movement dated after today did it.
-    public let isOverLimit: Bool
+    /// The current Month went over its limit, also when only a Movement dated after today did it. A closed one does not
+    /// ask for anything.
+    public let needsAttention: Bool
 
     init(of month: Month, movements: [Movement], answer: MonthAnswer, ledger: LedgerSpan, limit: Amount?, today: Day) {
         self.month = month
@@ -23,12 +24,12 @@ public struct MonthLine: Equatable, Sendable {
         runningSpend = movements.runningSpend(in: month, upTo: month.lastDayDrawn(on: today))
         if let limit {
             reference = .limit(limit)
-            isOverLimit = answer.spend > limit
+            needsAttention = !isClosed && answer.spend > limit
         } else {
             reference = answer.comparison.flatMap { _ in
                 movements.runningSpend(before: month, isClosed: answer.isClosed).map { .monthBefore($0) }
             }
-            isOverLimit = false
+            needsAttention = false
         }
     }
 

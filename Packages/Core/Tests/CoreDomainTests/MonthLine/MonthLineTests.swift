@@ -127,7 +127,7 @@ struct MonthLineTests {
         let line = try line([spend(spent, on: day(2026, 12, 1))], limitCents: 180_000)
 
         #expect(line.top.cents == 180_000)
-        #expect(!line.isOverLimit)
+        #expect(!line.needsAttention)
     }
 
     @Test("over the limit the top is the line")
@@ -135,7 +135,7 @@ struct MonthLineTests {
         let line = try line([spend(188_640, on: day(2026, 12, 1))], limitCents: 180_000)
 
         #expect(line.top.cents == 188_640)
-        #expect(line.isOverLimit)
+        #expect(line.needsAttention)
     }
 
     @Test("a Movement dated after today takes the Month over its limit, but not the line")
@@ -143,9 +143,18 @@ struct MonthLineTests {
         let line = try line(
             [spend(10_000, on: day(2026, 12, 1)), spend(30_000, on: day(2026, 12, 28))], limitCents: 10_000)
 
-        #expect(line.isOverLimit)
+        #expect(line.needsAttention)
         #expect(line.spentWhereItEnds.cents == 10_000)
         #expect(line.top.cents == 10_000)
+    }
+
+    @Test("a closed Month over its limit asks for no attention")
+    func asksForNoAttentionWhenClosed() throws {
+        let line = try line(
+            [spend(20_000, on: day(2026, 11, 1))], month: Month(year: 2026, month: 11), limitCents: 10_000)
+
+        #expect(line.isClosed)
+        #expect(!line.needsAttention)
     }
 
     @Test("on the first day the dot leaves as much room above as below")
