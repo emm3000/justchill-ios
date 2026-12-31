@@ -32,6 +32,31 @@ struct SearchPauseTests {
         #expect(pause.asked == Array(repeating: .seconds(0.25), count: 3))
     }
 
+    @Test("the fake keeps a pause held when the one before it is cancelled")
+    func holdsEachPause() async {
+        let pause = HeldPause()
+        let first = Task { try await pause.wait(.zero) }
+        await pause.waitUntilAsked(1)
+        var hasSecondEnded = false
+        let second = Task {
+            try await pause.wait(.zero)
+            hasSecondEnded = true
+        }
+        await pause.waitUntilAsked(2)
+
+        first.cancel()
+        _ = await first.result
+        let third = Task { try await pause.wait(.zero) }
+        await pause.waitUntilAsked(3)
+        third.cancel()
+        _ = await third.result
+        #expect(!hasSecondEnded)
+
+        pause.end()
+        _ = await second.result
+        #expect(hasSecondEnded)
+    }
+
     @Test("with only filters it searches at once")
     func searchesFiltersAtOnce() async {
         let pause = HeldPause()

@@ -4,6 +4,8 @@ import SwiftUI
 
 /// "Categorías": those that Buscar looks in. Each tap searches by itself, and the choice stays open.
 struct CategoryFilterSheet: View {
+    private static let failureTitle = "No pudimos leer tus categorías"
+
     let model: SearchModel
 
     /// Gone with the sheet, so it opens with no word.
@@ -19,7 +21,7 @@ struct CategoryFilterSheet: View {
                 case .ready:
                     groups
                 case .failed:
-                    CouldNotReadView("No pudimos leer tus categorías", onRetry: model.readCategoriesAgain)
+                    CouldNotReadView(Self.failureTitle, onRetry: model.readCategoriesAgain)
                         .fittingItsRow()
                 }
             }
@@ -48,6 +50,11 @@ struct CategoryFilterSheet: View {
                     Button("Listo") { dismiss() }
                 }
             }
+        }
+        // The page reads the Categories, so they can have failed before this opens.
+        .onChange(of: model.failedCategoryReads, initial: true) {
+            guard model.categoriesPhase == .failed else { return }
+            AccessibilityNotification.Announcement(Self.failureTitle).post()
         }
     }
 

@@ -98,12 +98,8 @@ struct GRDBFoundMovementsTests {
                     arguments: ["\(number)", CategoryID.seededGroceries.rawValue, AccountID.seededCash.rawValue])
             }
         }
-        let clock = ContinuousClock()
-        let start = clock.now
-
         let found = try await firstFound(MovementFilter(word: FilterWord("almuerzo")))
 
-        print("Read and searched 10,000 stored Movements in \(clock.now - start)")
         #expect(found.count == 200)
     }
 

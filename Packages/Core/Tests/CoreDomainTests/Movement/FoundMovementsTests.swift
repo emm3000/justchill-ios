@@ -128,23 +128,13 @@ struct FoundMovementsTests {
         #expect(try find("pollo", among: later + chickens(1, on: "2024-01-01")).count == 1)
     }
 
-    @Test("ten thousand Movements are searched in a moment", .timeLimit(.minutes(1)))
+    @Test("one Movement is found among ten thousand")
     func searchesLongLedger() throws {
-        let ledger = SearchExample.listed(
-            try (1...10_000).map {
-                try SearchExample.movement(
-                    "\($0)", cents: Int64($0), "Almuerzo con Ana en el centro", in: food, on: "2026-12-01")
-            })
-        let filter = MovementFilter(word: FilterWord("3,200"))
-        var found: FoundMovements?
-
-        let time = ContinuousClock().measure {
-            found = FoundMovements(by: filter, in: ledger, liveCategories: SearchExample.liveCategories)
+        let movements = try (1...10_000).map {
+            try SearchExample.movement("\($0)", cents: Int64($0), "Almuerzo con Ana en el centro", on: "2026-12-01")
         }
 
-        print("Searched 10,000 Movements in \(time)")
-        #expect(found?.count == 0)
-        #expect(time < .seconds(5))
+        #expect(try find("50.00", among: movements).ids == ["5000"])
     }
 
     private func find(

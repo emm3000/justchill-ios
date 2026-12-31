@@ -45,6 +45,9 @@ public final class SearchModel {
     private(set) var chosenCategoryIDs: Set<CategoryID> = []
     private(set) var amounts: AmountRange?
     private(set) var categoriesAttempt = 1
+    /// How many reads failed. It tells a try that failed again from the one before, which looks the same.
+    private(set) var failedReads = 0
+    private(set) var failedCategoryReads = 0
 
     private var answer: Answer?
     /// The last one that waited its pause or was read, which does not wait again.
@@ -215,6 +218,7 @@ public final class SearchModel {
 
     /// A failure never leaves what one Filter found under another.
     private func showFailure(of failedFilter: MovementFilter) {
+        failedReads += 1
         if case .found(let found, _) = answer, found.filter == failedFilter {
             answer = .found(found, isOutdated: true)
         } else {
@@ -224,6 +228,7 @@ public final class SearchModel {
 
     private func followCategories() async {
         await follow(categoryRepository.categories, into: \.categories)
+        if categories.hasFailed { failedCategoryReads += 1 }
     }
 
     private func followCategoryUses() async {

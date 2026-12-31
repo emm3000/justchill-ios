@@ -126,6 +126,19 @@ struct SearchFiltersTests {
         await model.wait { $0.chosenCategories.map(\.name) == ["Pasajes"] }
     }
 
+    @Test("each try to read the Categories that fails counts")
+    func countsFailedCategories() async {
+        let model = fixture.makeModel(categories: FailingCategoryRepository(failure: .storageFailure))
+        for number in 1...2 {
+            let reading = Task { await model.observeCategories() }
+            await model.wait { $0.failedCategoryReads == number }
+            reading.cancel()
+            await reading.value
+        }
+
+        #expect(model.categoriesPhase == .failed)
+    }
+
     @Test("Categories that cannot be read say so, and coming back reads them again")
     func failsCategories() async {
         let model = fixture.makeModel(categories: FailingCategoryRepository(failure: .storageFailure))

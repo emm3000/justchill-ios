@@ -177,6 +177,23 @@ struct SearchStatesTests {
         #expect(model.foundIDs == ["1", "4", "6"])
     }
 
+    @Test("a «Reintentar» that fails again counts as another failure, and what was found stays")
+    func countsFailures() async {
+        let model = fixture.makeModel()
+        model.typedText = "taxi"
+        let reading = model.readLikeTheScreen()
+        defer { reading.cancel() }
+        await model.wait { $0.found != nil }
+        fixture.repository.failLedgerReads(with: .storageFailure)
+        await model.wait { $0.failedReads == 1 }
+
+        fixture.repository.failNextLedgerReads(with: .storageFailure)
+        model.readAgain()
+        await model.wait { $0.failedReads == 2 }
+
+        #expect(model.isOutdated)
+    }
+
     @Test("coming back with nothing wrong reads nothing again")
     func comesBackQuietly() {
         let model = fixture.makeModel()

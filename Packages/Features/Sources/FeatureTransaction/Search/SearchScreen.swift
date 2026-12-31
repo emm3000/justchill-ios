@@ -38,7 +38,8 @@ public struct SearchScreen: View {
         ScrollViewReader { list in
             results
                 .onChange(of: filterOnScreen) {
-                    // Something else that was asked starts at the top.
+                    // Something else that was asked starts at the top. With its bottom as the anchor, what is above
+                    // the summary is on screen too.
                     list.scrollTo(Self.topID, anchor: .bottom)
                 }
         }
@@ -70,8 +71,8 @@ public struct SearchScreen: View {
                 model.dayChanged()
             }
         }
-        .onChange(of: spokenFailure) { _, failure in
-            if let failure { AccessibilityNotification.Announcement(failure).post() }
+        .onChange(of: model.failedReads) {
+            if let spokenFailure { AccessibilityNotification.Announcement(spokenFailure).post() }
         }
         // Coming back from the page of a Movement or from another tab.
         .onAppear {

@@ -29,20 +29,26 @@ struct SearchFixture {
     }
 }
 
-/// Holds each pause until `end()`, or until its task is cancelled.
+/// Holds every pause until `end()`. A cancelled one ends alone, and the others stay held.
 @Observable
 final class HeldPause {
     private(set) var asked: [Duration] = []
-    private let gate = AsyncStream.makeStream(of: Void.self)
+    private var held: [AsyncStream<Void>.Continuation] = []
+    private var hasEnded = false
 
     func wait(_ duration: Duration) async throws {
+        // Each pause has its own stream, because cancelling who waits on a stream finishes it for all.
+        let (stream, continuation) = AsyncStream.makeStream(of: Void.self)
+        held.append(continuation)
+        if hasEnded { continuation.finish() }
         asked.append(duration)
-        for await _ in gate.stream {}
+        for await _ in stream {}
         try Task.checkCancellation()
     }
 
     func end() {
-        gate.continuation.finish()
+        hasEnded = true
+        for continuation in held { continuation.finish() }
     }
 
     func waitUntilAsked(_ count: Int) async {
