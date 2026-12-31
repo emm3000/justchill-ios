@@ -13,8 +13,7 @@ struct MonthChoiceSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    MonthButtons(
-                        months: model.monthsOffered, shown: model.month, today: model.today, onPick: model.show)
+                    monthPicker
                     calendarPlace
                         .padding(.horizontal)
                 }
@@ -28,6 +27,21 @@ struct MonthChoiceSheet: View {
                 }
             }
         }
+    }
+
+    private var monthPicker: some View {
+        Picker("Mes", selection: Binding(get: { model.month }, set: { model.show($0) })) {
+            ForEach(model.monthsOffered, id: \.self) { month in
+                Text(verbatim: MonthText(month).short(today: model.today))
+                    .accessibilityLabel(Text(verbatim: MonthText(month).withYear))
+            }
+        }
+        .pickerStyle(.menu)
+        .buttonStyle(.bordered)
+        // The regular size is less than the 44 points a tap needs.
+        .controlSize(.large)
+        // The system's blue is not one of the app's colours.
+        .tint(.primary)
     }
 
     @ViewBuilder
@@ -57,7 +71,7 @@ struct MonthChoiceSheet: View {
         guard ledger.listed.isEmpty else {
             return "Debajo de cada día, lo que gastaste. Toca uno para ir a él."
         }
-        return EmptyMonthText(ledger.month, isClosed: ledger.month < model.today.month).title
+        return EmptyMonthText(ledger.month, isClosed: ledger.month.isClosed(on: model.today)).title
     }
 }
 

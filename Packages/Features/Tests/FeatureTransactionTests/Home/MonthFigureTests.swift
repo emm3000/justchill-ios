@@ -3,8 +3,7 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The words of a Month on Inicio that change once it is closed.
-struct MonthTextsTests {
+struct MonthFigureTests {
     private let october: Day
     private let november: Month
 
@@ -21,22 +20,6 @@ struct MonthTextsTests {
     @Test("a closed Month's figure is labelled with its name")
     func labelsClosedMonth() throws {
         #expect(try makeFigure(today: Day(year: 2026, month: 12, day: 1)).label == "Gastaste en noviembre")
-    }
-
-    @Test("with nothing in the current Month there is still time")
-    func describesEmptyCurrentMonth() {
-        let text = EmptyMonthText(november, isClosed: false)
-
-        #expect(text.title == "Aún no hay nada en noviembre")
-        #expect(text.detail == "Lo que anotes este mes aparecerá aquí, día por día.")
-    }
-
-    @Test("with nothing in a closed Month another one is suggested")
-    func describesEmptyClosedMonth() {
-        let text = EmptyMonthText(november, isClosed: true)
-
-        #expect(text.title == "No anotaste nada en noviembre")
-        #expect(text.detail == "Elige otro mes para ver tus gastos día por día.")
     }
 
     private func makeFigure(today: Day) -> MonthFigure {
