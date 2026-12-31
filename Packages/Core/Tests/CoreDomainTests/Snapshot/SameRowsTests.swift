@@ -5,10 +5,10 @@ import Testing
 /// `docs/product/copies.md`, "If the ledger changed meanwhile".
 struct SameRowsTests {
     private let shown: Ledger
-    private var phone: ExampleLedger
+    private var phone: EditableLedger
 
     init() throws {
-        phone = try ExampleLedger()
+        phone = try EditableLedger.example()
         shown = phone.ledger
     }
 

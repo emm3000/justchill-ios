@@ -1,7 +1,7 @@
 import CoreDomain
 
-/// What the example file holds, written by hand from the tables of `docs/product/copy-file.md`.
-public struct ExampleLedger: Sendable {
+/// A ledger whose rows a test can change one by one. `Ledger` itself does not change.
+public struct EditableLedger: Sendable {
     public var accounts: [Account]
     public var categories: [LedgerCategory]
     public var movements: [Movement]
@@ -15,7 +15,6 @@ public struct ExampleLedger: Sendable {
             monthlyLimits: monthlyLimits)
     }
 
-    /// Any ledger, to change a row of it.
     public init(_ ledger: Ledger) {
         accounts = ledger.accounts
         categories = ledger.categories
@@ -25,29 +24,30 @@ public struct ExampleLedger: Sendable {
         monthlyLimits = ledger.monthlyLimits
     }
 
-    public init() throws {
+    /// What the example file holds, written by hand from the tables of `docs/product/copy-file.md`.
+    public static func example() throws -> EditableLedger {
         let cash = AccountID("ec1cf1d3-48e3-4237-9aa0-1dd9be3e6da3")
         let yape = AccountID("acc-yape")
         let food = CategoryID("9d2a0c6e-9d3b-4a2e-9d71-1a3e8d5a6b02")
         let salary = CategoryID("e2f3a4b5-6c7d-4f8a-d9e1-f2a3b4c501")
         let pets = CategoryID("cat-mascotas")
-        accounts = [
+        let accounts = [
             Account(id: cash, name: "Efectivo", type: .cash),
             Account(id: yape, name: "Yape", type: .wallet),
         ]
-        categories = [
+        let categories = [
             LedgerCategory(id: food, name: "Comida", iconID: "food", colorID: "orange", type: .spend),
             LedgerCategory(id: salary, name: "Sueldo", iconID: "salary", colorID: "green", type: .income),
             LedgerCategory(id: pets, name: "Mascotas", iconID: "gift", colorID: "teal", type: .spend),
         ]
-        movements = [
+        let movements: [Movement] = [
             try .example("mov-5", .spend, 700, "Taxi, \"ida\"", on: "2026-12-15 08:15:00", cash, nil),
             try .example("mov-4", .spend, 4_590, "", on: "2026-12-14 19:30:00", yape, pets),
             try .example("mov-3", .spend, 1_850, "Menú con Ana", on: "2026-12-14 13:05:20", cash, food),
             try .example("mov-2", .income, 320_000, "", on: "2026-12-01 09:00:00", yape, salary),
             try .example("mov-1", .spend, 125_050, "Cena de la oficina", on: "2026-11-27 20:00:00", cash, food),
         ]
-        loans = [
+        let loans = [
             Loan(
                 id: LoanID("loan-beto"), direction: .borrowed,
                 person: Person(name: "Beto", key: PersonKey(stored: "beto")),
@@ -59,16 +59,20 @@ public struct ExampleLedger: Sendable {
                 principal: try Amount(cents: 30_000), interest: Interest(stored: 1_000),
                 totalDue: try Amount(cents: 33_000), note: "Pasaje", lentAt: try .fixture("2026-10-05 10:30:00")),
         ]
-        payments = [
+        let payments: [Payment] = [
             try .example("pay-3", of: "loan-rosa", 8_000, .transfer, on: "2026-12-05 12:00:00", ""),
             try .example("pay-2", of: "loan-beto", 7_000, .transfer, on: "2026-12-02 09:00:00", "Primera parte"),
             try .example("pay-1", of: "loan-rosa", 5_000, .cash, on: "2026-11-05 17:45:00", ""),
         ]
-        monthlyLimits = [
+        let monthlyLimits = [
             MonthlyLimitChange(month: try Month(year: 2026, month: 10), amount: try Amount(cents: 150_000)),
             MonthlyLimitChange(month: try Month(year: 2026, month: 11), amount: nil),
             MonthlyLimitChange(month: try Month(year: 2026, month: 12), amount: try Amount(cents: 200_000)),
         ]
+        return EditableLedger(
+            Ledger(
+                accounts: accounts, categories: categories, movements: movements, loans: loans, payments: payments,
+                monthlyLimits: monthlyLimits))
     }
 
     public mutating func removeMovements(_ ids: String...) {

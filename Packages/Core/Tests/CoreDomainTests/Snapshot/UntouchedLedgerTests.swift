@@ -5,11 +5,11 @@ import Testing
 
 /// `docs/product/copies.md`, "Untouched ledger" and the third step of "Bringing a copy".
 struct UntouchedLedgerTests {
-    private var phone = ExampleLedger(.seeded)
-    private let example: ExampleLedger
+    private var phone = EditableLedger(.seeded)
+    private let example: EditableLedger
 
     init() throws {
-        example = try ExampleLedger()
+        example = try EditableLedger.example()
     }
 
     @Test("a new install is untouched, whatever the order of its rows")

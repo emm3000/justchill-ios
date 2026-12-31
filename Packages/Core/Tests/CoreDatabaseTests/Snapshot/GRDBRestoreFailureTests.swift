@@ -13,14 +13,14 @@ struct GRDBRestoreFailureTests {
     private let database: AppDatabase
     private let tables: LedgerTables
     private let repository: GRDBSnapshotRepository
-    private var copy: ExampleLedger
+    private var copy: EditableLedger
 
     init() async throws {
         directory = try TemporaryDirectory()
         database = try AppDatabase.open(at: directory.databaseURL)
         tables = LedgerTables(database: database)
         repository = GRDBSnapshotRepository(database: database, clock: try FixedClock("2026-12-28T18:45:00Z"))
-        copy = try ExampleLedger()
+        copy = try EditableLedger.example()
         try await tables.storePhoneInUse()
     }
 
