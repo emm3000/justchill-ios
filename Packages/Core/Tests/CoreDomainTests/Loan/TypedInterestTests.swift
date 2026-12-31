@@ -73,6 +73,17 @@ struct TypedInterestTests {
         #expect(field.text == "10")
     }
 
+    @Test("a sign or a space typed after the number leaves the refusal", arguments: ["10%", "10 "])
+    func keepsTheRefusal(typed: String) {
+        var field = TypedInterest(.none)
+        field.change(to: "10")
+        field.change(to: "101")
+
+        field.change(to: typed)
+
+        #expect(field.isAboveHighest)
+    }
+
     @Test("a sign alone does not empty the field")
     func refusesSignAlone() {
         var field = TypedInterest(.none)

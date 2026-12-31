@@ -23,8 +23,8 @@ public struct TypedInterest: Hashable, Sendable {
     public mutating func change(to changed: String) {
         let number = String(
             changed.trimmingPrefix { Self.isAround($0) }.reversed().trimmingPrefix { Self.isAround($0) }.reversed())
-        // A `%` or a space comes in only with a number, as when "10%" is pasted.
-        guard number == changed || !number.isEmpty else { return }
+        // A `%` or a space comes in only with another number, as when "10%" is pasted.
+        guard number == changed || (number != text && !number.isEmpty) else { return }
         switch Self.read(number) {
         case .fits(let read):
             text = number

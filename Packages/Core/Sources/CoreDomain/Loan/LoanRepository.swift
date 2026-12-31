@@ -3,7 +3,7 @@ public protocol LoanRepository: Sendable {
     /// Follows every write by itself.
     var ledger: any AsyncSequence<LoanLedger, DomainError> { get }
 
-    /// Answers with the Loan as it was stored. An id that is already stored writes nothing.
+    /// Answers with the Loan as it was stored. An id that is already stored writes nothing, and a deleted one is refused.
     func add(_ draft: LoanDraft) async throws(DomainError) -> Loan
     /// Refuses with `changedSinceShown` when the stored Loan is not `shown`.
     func edit(_ shown: Loan, with changes: LoanChanges) async throws(DomainError)
