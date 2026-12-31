@@ -26,8 +26,6 @@ A ticket that matches several rows takes the last one. Say the choice to the own
 
 Reviews: opus:high for row 4, sonnet:medium for docs and renames, opus:medium for the rest. Fixes after a review: sonnet:low. Raise a row one step when two of its tickets come back FIX FIRST for a wrong decision: `docs/agents/dispatch-log.md` keeps the count, and why a row moved.
 
-Until step 1 of ADR 021 is merged, no file in this repo is an example to copy.
-
 ## Steps
 
 1. `gh issue view <n> --json title,labels,body,comments` for each. Give each peer a short name, one lowercase word.
