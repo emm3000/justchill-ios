@@ -28,7 +28,7 @@ extension MonthReportLedger {
             monthLedger: MonthLedger(
                 month: month,
                 listed: listed,
-                monthBefore: movements.filter { $0.occurredAt.month == month.previous },
+                movementsOfMonthBefore: movements.filter { $0.occurredAt.month == month.previous },
                 span: span
             ),
             earlier: movements.filter { earlierMonths.contains($0.occurredAt.month) },

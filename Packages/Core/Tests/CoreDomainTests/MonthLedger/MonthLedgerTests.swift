@@ -7,7 +7,7 @@ struct MonthLedgerTests {
         let december = try spend(1_800, on: try day(2026, 12, 27))
         let november = try spend(900, on: try day(2026, 11, 27))
 
-        let ledger = try makeLedger(listed: [december], monthBefore: [november])
+        let ledger = try makeLedger(listed: [december], movementsOfMonthBefore: [november])
 
         #expect(ledger.comparedMovements == [december, november])
     }
@@ -16,7 +16,7 @@ struct MonthLedgerTests {
     func answersAboutItsMonth() throws {
         let ledger = try makeLedger(
             listed: [spend(1_800, on: day(2026, 12, 27))],
-            monthBefore: [spend(900, on: day(2026, 11, 27))]
+            movementsOfMonthBefore: [spend(900, on: day(2026, 11, 27))]
         )
 
         let answer = try #require(ledger.answer(on: try day(2026, 12, 27)))
@@ -27,12 +27,13 @@ struct MonthLedgerTests {
 
     @Test("a ledger with nothing noted ever has no answer")
     func hasNoAnswerWithNothingNoted() throws {
-        let ledger = MonthLedger(month: try Month(year: 2026, month: 12), listed: [], monthBefore: [], span: nil)
+        let ledger = MonthLedger(
+            month: try Month(year: 2026, month: 12), listed: [], movementsOfMonthBefore: [], span: nil)
 
         #expect(ledger.answer(on: try day(2026, 12, 27)) == nil)
     }
 
-    private func makeLedger(listed: [Movement], monthBefore: [Movement]) throws -> MonthLedger {
+    private func makeLedger(listed: [Movement], movementsOfMonthBefore: [Movement]) throws -> MonthLedger {
         MonthLedger(
             month: try Month(year: 2026, month: 12),
             listed: listed.map {
@@ -42,7 +43,7 @@ struct MonthLedgerTests {
                     account: Account(id: $0.accountID, name: "Efectivo", type: .cash)
                 )
             },
-            monthBefore: monthBefore,
+            movementsOfMonthBefore: movementsOfMonthBefore,
             span: LedgerSpan(first: try day(2026, 11, 27), last: try day(2026, 12, 27))
         )
     }

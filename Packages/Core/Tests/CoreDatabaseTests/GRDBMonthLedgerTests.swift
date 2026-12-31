@@ -55,7 +55,7 @@ struct GRDBMonthLedgerTests {
         let ledger = try await firstLedger()
 
         #expect(ledger.listed.isEmpty)
-        #expect(ledger.monthBefore.isEmpty)
+        #expect(ledger.movementsOfMonthBefore.isEmpty)
     }
 
     @Test("a Movement whose Category was deleted comes with none")
@@ -86,7 +86,7 @@ struct GRDBMonthLedgerTests {
         let ledger = try await firstLedger()
 
         #expect(ledger.listed.isEmpty)
-        #expect(ledger.monthBefore.map(\.id) == [MovementID("november-last")])
+        #expect(ledger.movementsOfMonthBefore.map(\.id) == [MovementID("november-last")])
     }
 
     @Test("1 Dec 00:00:00 belongs to the Month")
@@ -96,7 +96,7 @@ struct GRDBMonthLedgerTests {
         let ledger = try await firstLedger()
 
         #expect(ledger.listed.map(\.movement.id) == [MovementID("december-first")])
-        #expect(ledger.monthBefore.isEmpty)
+        #expect(ledger.movementsOfMonthBefore.isEmpty)
     }
 
     @Test("the Month stops at its last second")
@@ -114,9 +114,9 @@ struct GRDBMonthLedgerTests {
         try await store("october-last", at: "2026-10-31T23:59:59")
         try await store("november-first", at: "2026-11-01T00:00:00")
 
-        let monthBefore = try await firstLedger().monthBefore
+        let movementsOfMonthBefore = try await firstLedger().movementsOfMonthBefore
 
-        #expect(monthBefore.map(\.id) == [MovementID("november-first")])
+        #expect(movementsOfMonthBefore.map(\.id) == [MovementID("november-first")])
     }
 
     @Test("the span covers the whole ledger, far beyond the Month")
@@ -185,7 +185,7 @@ struct GRDBMonthLedgerTests {
         let ledger = try #require(try await iterator.next(isolation: #isolation))
 
         #expect(ledger.listed.map(\.movement.id) == [MovementID("lunch")])
-        #expect(ledger.monthBefore.map(\.id) == [MovementID("taxi")])
+        #expect(ledger.movementsOfMonthBefore.map(\.id) == [MovementID("taxi")])
         #expect(ledger.span?.first == (try Day(year: 2026, month: 11, day: 27)))
     }
 
