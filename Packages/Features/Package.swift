@@ -48,7 +48,11 @@ let package = Package(
         ),
         .testTarget(
             name: "CoreUITests",
-            dependencies: ["CoreUI", .product(name: "CoreDomain", package: "Core")],
+            dependencies: [
+                "CoreUI",
+                .product(name: "CoreDomain", package: "Core"),
+                .product(name: "CoreTesting", package: "Core"),
+            ],
             swiftSettings: swiftSettings
         ),
         .testTarget(
