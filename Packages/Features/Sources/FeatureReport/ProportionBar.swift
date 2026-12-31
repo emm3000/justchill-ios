@@ -1,5 +1,4 @@
 import Charts
-import CoreUI
 import SwiftUI
 
 /// A level bar that says how much of the longest one it is. With a length of 0 there is no bar.

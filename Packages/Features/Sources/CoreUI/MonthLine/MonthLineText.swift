@@ -1,5 +1,4 @@
 import CoreDomain
-import CoreUI
 
 /// The words of the month line: its names, and the one sentence that VoiceOver says of it.
 struct MonthLineText {

@@ -1,17 +1,28 @@
 import CoreDomain
 import Testing
 
-@testable import FeatureTransaction
+@testable import CoreUI
 
 /// The line of a Month, as Inicio gets it. Today is 27 December 2026 and the ledger is old, unless a test says
 /// otherwise.
 struct MonthLineFixture {
-    let home: HomeFixture
     let today: Day
+    private let account = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
 
     init() throws {
-        home = try HomeFixture()
         today = try Day(year: 2026, month: 12, day: 27)
+    }
+
+    func makeSpend(cents: Int64, month: Int, day: Int) throws -> Movement {
+        Movement(
+            id: MovementID("\(cents) \(month)-\(day)"),
+            type: .spend,
+            amount: try Amount(cents: cents),
+            description: "",
+            occurredAt: try OccurredAt(year: 2026, month: month, day: day, hour: 12, minute: 0, second: 0),
+            accountID: account.id,
+            categoryID: nil
+        )
     }
 
     func makeText(
@@ -22,7 +33,7 @@ struct MonthLineFixture {
         let ledger = MonthLedger(
             month: month,
             listed: movements.filter { $0.occurredAt.month == month }.map {
-                ListedMovement(movement: $0, category: nil, account: home.cashAccount)
+                ListedMovement(movement: $0, category: nil, account: account)
             },
             movementsOfMonthBefore: movements.filter { $0.occurredAt.month == month.previous },
             span: LedgerSpan(first: first, last: today),

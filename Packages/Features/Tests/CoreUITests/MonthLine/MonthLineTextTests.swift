@@ -1,7 +1,7 @@
 import CoreDomain
 import Testing
 
-@testable import FeatureTransaction
+@testable import CoreUI
 
 /// The names of the month line, and each row of what VoiceOver says of it in `docs/product/home.md`.
 struct MonthLineTextTests {
@@ -114,7 +114,7 @@ struct MonthLineTextTests {
     }
 
     private func spend(_ cents: Int64, day: Int, month: Int = 12) throws -> Movement {
-        try fixture.home.makeMovement(cents: cents, month: month, day: day)
+        try fixture.makeSpend(cents: cents, month: month, day: day)
     }
 
     private func spoken(

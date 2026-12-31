@@ -9,7 +9,7 @@
 - `HomeModel.readRequest` says what to read. The screen starts `observe()` again when it changes: a new Month, or another try after a failure.
 - `MonthLedger` brings the limits with the Movements, so Inicio and the pad of the limit never show one without the other. `MonthlyLimitRepository` only writes for them.
 - The card that offers a limit follows one rule, `MonthLedger.offersLimit`, in `CoreDomain`. "Ahora no" is in `UserDefaults`, through `LimitOfferStore`.
-- The month line: `MonthLine` in `CoreDomain` has its days, its reference and its top. In `Home/`, `MonthLineShape` says where each piece goes, `MonthLineText` has its words and `MonthLineChart` only draws.
+- The month line: `MonthLine` in `CoreDomain` has its days, its reference and its top. `CoreUI/MonthLine/` draws it: `MonthLineShape` says where each piece goes, `MonthLineText` has its words, and `MonthLineView` has what VoiceOver reads.
 - `SearchModel` reads one Filter at a time, and each answer says which Filter it is of, so what is on screen is never taken for the answer to something else. What was found, its order and its sums are `FoundMovements`, in `CoreDomain`.
 - Every search reads the whole ledger inside the database's own read, away from the main actor. Ten thousand Movements take about 0.2 seconds in a debug build.
 - The tests need a simulator: `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`.

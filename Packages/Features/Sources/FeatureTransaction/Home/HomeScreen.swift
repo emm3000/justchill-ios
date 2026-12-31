@@ -123,7 +123,7 @@ public struct HomeScreen: View {
                     .listRowSeparator(.hidden)
                     .id(Self.figureID)
                 if let line = ledger.line(on: model.today) {
-                    MonthLineChart(line: line, answer: answer, today: model.today)
+                    MonthLineView(line: line, answer: answer, today: model.today)
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 }
