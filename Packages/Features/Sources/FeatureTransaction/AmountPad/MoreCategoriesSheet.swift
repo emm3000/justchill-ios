@@ -21,12 +21,14 @@ struct MoreCategoriesSheet: View {
                 Section {
                     ForEach(found, id: \.id, content: row)
                     if found.isEmpty, !searchedWord.isEmpty {
+                        // Without it the row cuts the searched word off the title.
                         ContentUnavailableView.search(text: searchedWord)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } header: {
                     Text(verbatim: title)
                         .font(.headline)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.primary)
                         .textCase(nil)
                 }
                 Section {
