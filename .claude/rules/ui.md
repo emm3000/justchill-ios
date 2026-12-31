@@ -37,7 +37,7 @@ Bars, sheets and buttons keep the background and the glass that the system gives
 | System red, through `role: .destructive` | It failed, or it will be deleted |
 | `.primary`, `.secondary` | Everything else. A Spend is never red |
 
-The four tokens live in `CoreUI/Theme/`, and that file has the values. No other literal colour. A Category wears its system colour on its icon and its bar, never on text. No meaning rests on colour alone. Lime on white cannot be read: in light mode it is only a fill under dark text.
+The four tokens live in `CoreUI/Theme/`, and that file has the values. No other literal colour. A Category wears its system colour on its icon and its bar, never on text. No meaning rests on colour alone. Lime on white cannot be read: in light mode it is a fill under dark text, or a line with a dark edge, as the month line.
 
 ## Text and money
 
