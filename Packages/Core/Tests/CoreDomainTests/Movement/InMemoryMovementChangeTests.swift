@@ -32,17 +32,17 @@ struct InMemoryMovementChangeTests {
 
         try await movements.save(change, to: lunch.id, today: today)
         try #require(try await reads.next(isolation: #isolation) == lunch.changed(by: change))
-        try await movements.delete(lunch.id)
+        _ = try await movements.delete(lunch.id)
 
         #expect(try await reads.next(isolation: #isolation) == .some(nil))
     }
 
     @Test("a deleted Movement takes no second delete, and its pad does not bring it back")
     func refusesDeleted() async throws {
-        try await movements.delete(lunch.id)
+        _ = try await movements.delete(lunch.id)
 
         await #expect(throws: DomainError.movementNotFound) {
-            try await movements.delete(lunch.id)
+            _ = try await movements.delete(lunch.id)
         }
         await #expect(throws: DomainError.alreadyNoted) {
             try await movements.add(lunch)

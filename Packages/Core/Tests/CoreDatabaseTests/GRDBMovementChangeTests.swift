@@ -60,7 +60,7 @@ struct GRDBMovementChangeTests {
         var movements = repository.movement(lunch.id).makeAsyncIterator()
         try #require(try await movements.next(isolation: #isolation) == lunch)
 
-        try await laterRepository.delete(lunch.id)
+        _ = try await laterRepository.delete(lunch.id)
 
         #expect(try await movements.next(isolation: #isolation) == .some(nil))
     }
@@ -163,21 +163,21 @@ struct GRDBMovementChangeTests {
         expected["deletedAt"] = Self.changedAt.databaseValue
         expected["updatedAt"] = Self.changedAt.databaseValue
 
-        try await laterRepository.delete(lunch.id)
+        _ = try await laterRepository.delete(lunch.id)
 
         #expect(try await lunchRow() == expected)
     }
 
     @Test("a deleted Movement takes no change and no second delete")
     func refusesDeleted() async throws {
-        try await repository.delete(lunch.id)
+        _ = try await repository.delete(lunch.id)
         let deleted = try await lunchRow()
 
         await #expect(throws: DomainError.movementNotFound) {
             try await laterRepository.save(change { $0.note = Note("Cena") }, to: lunch.id, today: today)
         }
         await #expect(throws: DomainError.movementNotFound) {
-            try await laterRepository.delete(lunch.id)
+            _ = try await laterRepository.delete(lunch.id)
         }
         #expect(try await lunchRow() == deleted)
     }

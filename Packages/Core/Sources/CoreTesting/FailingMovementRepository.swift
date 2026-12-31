@@ -15,7 +15,15 @@ public struct FailingMovementRepository: MovementRepository {
         throw failure
     }
 
-    public func delete(_ movementID: MovementID) async throws(DomainError) {
+    public func delete(_ movementID: MovementID) async throws(DomainError) -> DeletedMovement {
+        throw failure
+    }
+
+    public func undoAdding(_ movement: Movement) async throws(DomainError) {
+        throw failure
+    }
+
+    public func undoDeleting(_ deleted: DeletedMovement) async throws(DomainError) {
         throw failure
     }
 

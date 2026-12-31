@@ -17,10 +17,15 @@ public final class InMemoryMovementRepository: MovementRepository {
         var movements: [Movement]
         /// Those changed or deleted after they were saved.
         var touchedIDs: Set<MovementID> = []
+        var deletedAccountIDs: Set<AccountID> = []
+        var deletedCategoryIDs: Set<CategoryID> = []
+        var writes: Int64 = 0
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
         var movementSubscribers: [UUID: MovementSubscriber] = [:]
+
+        var version: LedgerVersion { LedgerVersion(writes) }
 
         func movement(_ movementID: MovementID) -> Movement? {
             movements.first { $0.id == movementID }
@@ -33,11 +38,13 @@ public final class InMemoryMovementRepository: MovementRepository {
                 movements.append(movement)
             }
             touchedIDs.insert(movement.id)
+            writes += 1
         }
 
         mutating func remove(_ movementID: MovementID) {
             movements.removeAll { $0.id == movementID }
             touchedIDs.insert(movementID)
+            writes += 1
         }
     }
 
@@ -104,6 +111,7 @@ public final class InMemoryMovementRepository: MovementRepository {
             } else {
                 state.movements.append(movement)
             }
+            state.writes += 1
             send(state)
             return false
         }
@@ -126,6 +134,22 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
+    /// As the pages of the Accounts would.
+    public func deleteElsewhere(_ accountID: AccountID) {
+        state.withLock { state in
+            state.deletedAccountIDs.insert(accountID)
+            state.writes += 1
+        }
+    }
+
+    /// As the pages of the Categories would.
+    public func deleteElsewhere(_ categoryID: CategoryID) {
+        state.withLock { state in
+            state.deletedCategoryIDs.insert(categoryID)
+            state.writes += 1
+        }
+    }
+
     public func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError) {
         try await waitToWrite()
         try state.withLock { state throws(DomainError) in
@@ -137,11 +161,33 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
-    public func delete(_ movementID: MovementID) async throws(DomainError) {
+    public func delete(_ movementID: MovementID) async throws(DomainError) -> DeletedMovement {
+        try await waitToWrite()
+        return try state.withLock { state throws(DomainError) in
+            guard let stored = state.movement(movementID) else { throw DomainError.movementNotFound }
+            state.remove(movementID)
+            send(state)
+            return DeletedMovement(movement: stored, version: state.version)
+        }
+    }
+
+    public func undoAdding(_ movement: Movement) async throws(DomainError) {
         try await waitToWrite()
         try state.withLock { state throws(DomainError) in
-            guard state.movement(movementID) != nil else { throw DomainError.movementNotFound }
-            state.remove(movementID)
+            guard state.movement(movement.id) == movement, !state.touchedIDs.contains(movement.id),
+                !state.deletedAccountIDs.contains(movement.accountID),
+                !(movement.categoryID.map { state.deletedCategoryIDs.contains($0) } ?? false)
+            else { throw DomainError.changedSinceShown }
+            state.remove(movement.id)
+            send(state)
+        }
+    }
+
+    public func undoDeleting(_ deleted: DeletedMovement) async throws(DomainError) {
+        try await waitToWrite()
+        try state.withLock { state throws(DomainError) in
+            guard deleted.version == state.version else { throw DomainError.changedSinceShown }
+            state.replace(deleted.movement)
             send(state)
         }
     }

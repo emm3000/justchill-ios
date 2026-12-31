@@ -6,7 +6,12 @@ public protocol MovementRepository: Sendable {
     /// Throws `movementNotFound` when the Movement was deleted.
     func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError)
     /// Throws `movementNotFound` when the Movement was already deleted.
-    func delete(_ movementID: MovementID) async throws(DomainError)
+    func delete(_ movementID: MovementID) async throws(DomainError) -> DeletedMovement
+    /// Deletes a Movement just saved. Refuses with `changedSinceShown` when it was changed or deleted since, or its
+    /// Account or its Category was deleted.
+    func undoAdding(_ movement: Movement) async throws(DomainError)
+    /// Refuses with `changedSinceShown` after any other write to the ledger.
+    func undoDeleting(_ deleted: DeletedMovement) async throws(DomainError)
     /// Nil while it is not stored or is deleted. Its Account and its Category can be deleted ones.
     func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError>
     func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError>

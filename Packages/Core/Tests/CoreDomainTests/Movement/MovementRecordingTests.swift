@@ -68,7 +68,21 @@ struct MovementRecordingTests {
         }
     }
 
-    private func makeDraft(cents: Int64, note: String = "", day: Day? = nil) throws -> MovementDraft {
+    @Test("the pad that \"Deshacer\" brought back keeps the hour it had, also with another day picked")
+    func keepsUndoneHour() throws {
+        let undone = try OccurredAt(year: 2026, month: 8, day: 31, hour: 13, minute: 45, second: 10)
+        let draft = try makeDraft(
+            cents: 1_800, day: Day(year: 2026, month: 8, day: 30), undoneOccurredAt: undone)
+
+        let movement = try Movement(recording: draft, now: justAfterMidnight, in: lima)
+
+        #expect(
+            try movement.occurredAt == OccurredAt(year: 2026, month: 8, day: 30, hour: 13, minute: 45, second: 10))
+    }
+
+    private func makeDraft(
+        cents: Int64, note: String = "", day: Day? = nil, undoneOccurredAt: OccurredAt? = nil
+    ) throws -> MovementDraft {
         MovementDraft(
             id: MovementID("lunch"),
             type: .spend,
@@ -76,7 +90,8 @@ struct MovementRecordingTests {
             accountID: AccountID("cash"),
             categoryID: CategoryID("food"),
             note: try #require(Note(note)),
-            day: day
+            day: day,
+            undoneOccurredAt: undoneOccurredAt
         )
     }
 }
