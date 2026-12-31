@@ -40,10 +40,10 @@ extension MovementRecord {
         return live().filter(occurredAt >= start && occurredAt < end)
     }
 
-    init(_ movement: Movement, createdAt: Int64, updatedAt: Int64) {
+    init(_ movement: Movement, createdAt: Int64, updatedAt: Int64) throws(DomainError) {
         movementID = movement.id.rawValue
         type = movement.type.rawValue
-        amount = movement.amount.cents
+        amount = try movement.amount.storedCents()
         description = movement.description
         occurredAt = movement.occurredAt.databaseText
         categoryID = movement.categoryID?.rawValue

@@ -47,6 +47,26 @@ struct TypedAmountTests {
         #expect(try typedAmount(typedSoFar + key) == before)
     }
 
+    @Test("an opened Amount of 8 digits or more takes no more soles", arguments: [1_234_567_800, 100_000_000_000])
+    func refusesDigitOnLongAmount(cents: Int64) throws {
+        var typed = TypedAmount(try Amount(cents: cents))
+        let before = typed
+
+        typed.enter(try #require(Digit(rawValue: 9)))
+
+        #expect(typed == before)
+    }
+
+    @Test("no key takes an opened Amount above the top")
+    func staysWithinTheTop() throws {
+        var typed = TypedAmount(try Amount(cents: 1_000_000_000_000))
+
+        typed.enterDecimalPoint()
+        typed.enter(try #require(Digit(rawValue: 9)))
+
+        #expect(typed.amount.cents == 1_000_000_000_000)
+    }
+
     @Test("holding delete clears everything")
     func clears() throws {
         var typed = try typedAmount("1250.5")

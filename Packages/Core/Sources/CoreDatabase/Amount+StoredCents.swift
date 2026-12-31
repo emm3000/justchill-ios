@@ -1,12 +1,14 @@
 import CoreDomain
 
+/// Every record writes and reads its Amounts through these, so the app never stores one that it cannot read.
 extension Amount {
-    /// The top of every stored Amount: the largest one a copy brings (`copy-file.md`), doubled by the largest
-    /// Interest the app takes. Only a damaged database holds more, and its totals would be wrong in silence.
-    private static let largestStoredCents: Int64 = 2_000_000_000_000
-
     init(storedCents: Int64) throws(DomainError) {
-        guard storedCents <= Amount.largestStoredCents else { throw DomainError.storageFailure }
+        guard storedCents <= Amount.largestStored.cents else { throw DomainError.storageFailure }
         try self.init(cents: storedCents)
+    }
+
+    func storedCents() throws(DomainError) -> Int64 {
+        guard self <= .largestStored else { throw DomainError.storageFailure }
+        return cents
     }
 }

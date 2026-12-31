@@ -30,10 +30,10 @@ struct PaymentRecord: Codable, FetchableRecord, PersistableRecord {
 }
 
 extension PaymentRecord {
-    init(_ payment: Payment, writtenAt epochMilliseconds: Int64) {
+    init(_ payment: Payment, writtenAt epochMilliseconds: Int64) throws(DomainError) {
         paymentID = payment.id.rawValue
         loanID = payment.loanID.rawValue
-        amount = payment.amount.cents
+        amount = try payment.amount.storedCents()
         method = payment.method.rawValue
         paidAt = payment.paidAt.databaseText
         note = payment.note
