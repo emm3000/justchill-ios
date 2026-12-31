@@ -1,7 +1,6 @@
 import CoreDomain
 import Synchronization
 
-/// Refuses and compares as the database does.
 public final class InMemorySnapshotRepository: SnapshotRepository {
     private struct State {
         var ledger: Ledger
@@ -14,7 +13,6 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
     private let state: Mutex<State>
     private let (heldReads, heldRead) = AsyncStream.makeStream(of: Void.self)
 
-    /// With a `readFailure` or a `writeFailure`, each read or Restore fails until `stopFailing()`.
     public init(
         ledger: Ledger = .seeded,
         readFailure: DomainError? = nil,
@@ -35,17 +33,14 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         state.withLock { $0.writeFailure = failure }
     }
 
-    /// Each read from now on waits until `gate` is finished.
     public func holdReads(until gate: AsyncStream<Void>) {
         state.withLock { $0.readGate = gate }
     }
 
-    /// Returns once a read waits for its gate.
     public func waitForRead() async {
         for await _ in heldReads { return }
     }
 
-    /// Each Restore from now on waits until `gate` is finished.
     public func holdWrites(until gate: AsyncStream<Void>) {
         state.withLock { $0.writeGate = gate }
     }
@@ -57,7 +52,6 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         }
     }
 
-    /// As another screen would.
     public func changeElsewhere(_ ledger: Ledger) {
         state.withLock { $0.ledger = ledger }
     }
@@ -99,7 +93,6 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
 }
 
 extension CoreDomain.Category {
-    /// A ledger does not say when a Category was created.
     fileprivate init(_ category: LedgerCategory) {
         self.init(
             id: category.id, name: category.name, iconID: category.iconID, colorID: category.colorID,

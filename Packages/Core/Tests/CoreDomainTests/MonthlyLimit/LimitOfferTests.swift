@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "The card that offers it" in `docs/product/monthly-limit.md`: each condition hides it by itself.
 struct LimitOfferTests {
     private let today: Day
     private let december: Month

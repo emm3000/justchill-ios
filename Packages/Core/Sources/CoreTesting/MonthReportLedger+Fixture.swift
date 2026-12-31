@@ -1,8 +1,6 @@
 import CoreDomain
 
 extension MonthReportLedger {
-    /// What a repository would read with this stored. `accounts` holds the one of each Movement, deleted ones too,
-    /// and `categories` only the live ones.
     public init(
         month: Month,
         movements: [Movement],

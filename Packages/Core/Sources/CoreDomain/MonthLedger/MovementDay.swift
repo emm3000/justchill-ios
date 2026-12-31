@@ -1,13 +1,10 @@
-/// One day of a Month's list, with its Movements in the order they are shown.
 public struct MovementDay: Equatable, Sendable {
     public let day: Day
-    /// Nil on a day with only Incomes, which shows no total.
     public let spend: Amount?
     public let movements: [ListedMovement]
 }
 
 extension [ListedMovement] {
-    /// Newest day first. Days without Movements are not there.
     public var days: [MovementDay] {
         Dictionary(grouping: self) { Day($0.movement.occurredAt) }
             .sorted { $0.key > $1.key }

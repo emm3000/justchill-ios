@@ -2,8 +2,7 @@ import CoreDomain
 import Foundation
 
 extension SnapshotReading {
-    /// The steps of `docs/product/copy-file.md`, "Rows that are left out", in its order. Only the file decides:
-    /// nothing stored on the phone completes a row.
+    // The order of the steps matters: `docs/product/copy-file.md`, "Rows that are left out".
     init(_ rows: FileRows) {
         let accounts = LandingRows(rows.accounts, id: \.id) { Account($0) }
         let categories = LandingRows(rows.categories, id: \.id) { LedgerCategory($0) }
@@ -44,7 +43,6 @@ extension SnapshotReading {
 }
 
 extension Movement {
-    /// Uncategorized when its Category did not land, or is of the other type.
     fileprivate func keepingCategory(ifIn typeOfCategory: [CategoryID: CategoryType]) -> Movement {
         guard let categoryID, typeOfCategory[categoryID] != CategoryType(for: type) else { return self }
         return Movement(

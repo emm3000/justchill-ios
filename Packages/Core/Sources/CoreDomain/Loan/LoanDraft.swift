@@ -1,4 +1,3 @@
-/// What the pad of a new debt has collected when a tap on a Person saves it.
 public struct LoanDraft: Hashable, Sendable {
     public let id: LoanID
     public let direction: LoanDirection

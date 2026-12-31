@@ -1,4 +1,3 @@
-/// What a person changed on the page of a Category. Nil is a value left as it is stored. The type never changes.
 public struct CategoryChanges: Hashable, Sendable {
     public let name: String?
     public let iconID: String?

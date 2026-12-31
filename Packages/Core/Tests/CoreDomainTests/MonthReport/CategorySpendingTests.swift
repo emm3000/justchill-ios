@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "En qué se fue": the order of the Categories and their percentages.
 struct CategorySpendingTests {
     @Test("the Month of the example gives 65, 35 and less than one")
     func sharesTheExampleMonth() throws {
@@ -101,7 +100,7 @@ struct CategorySpendingTests {
 
     @Test("the percentages of any set of Amounts add up to 100")
     func addsUpToAHundred() throws {
-        var numbers = SeededNumbers(seed: 80)
+        var numbers = SplitMix64(seed: 80)
         for _ in 1...500 {
             let count = Int.random(in: 1...12, using: &numbers)
             let largest: Int64 = [3, 1_000, 999_999_999, 1_000_000_000_000].randomElement(using: &numbers) ?? 3
@@ -123,7 +122,6 @@ struct CategorySpendingTests {
         #expect(try stored.report().categories.map(\.percentage) == [100, 0])
     }
 
-    /// In the order of the list, the largest Amount first.
     private func shares(of cents: [Int64]) throws -> [Int] {
         var stored = ReportFixture()
         stored.categories = cents.indices.map { ReportFixture.category("\($0)", "\($0)") }
@@ -134,8 +132,7 @@ struct CategorySpendingTests {
     }
 }
 
-/// SplitMix64: the same seed gives the same numbers on every run.
-private struct SeededNumbers: RandomNumberGenerator {
+private struct SplitMix64: RandomNumberGenerator {
     private var state: UInt64
 
     init(seed: UInt64) {

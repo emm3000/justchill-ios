@@ -1,11 +1,10 @@
 import CoreDomain
 import Foundation
 
-/// The files of a copy on the phone.
 public struct DiskSnapshotFiles: SnapshotFiles {
     private let tableDirectory: URL
 
-    /// `tableDirectory` holds the last table that was shared and nothing else: each new one empties it.
+    // Nothing else can be kept in `tableDirectory`: each new table empties it.
     public init(tableDirectory: URL) {
         self.tableDirectory = tableDirectory
     }

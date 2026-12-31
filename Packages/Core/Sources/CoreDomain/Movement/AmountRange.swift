@@ -1,11 +1,8 @@
-/// The Amounts that a Filter lets pass, both ends included. `docs/product/search.md`, "The Amounts".
 public enum AmountRange: Hashable, Sendable {
     case from(Amount)
     case upTo(Amount)
     case between(ClosedRange<Amount>)
 
-    /// Nil when it lets every Amount pass. Two ends the wrong way round are put in order, and then a lower end at zero
-    /// is the same as none.
     public init?(from first: Amount?, to second: Amount?) {
         var lower = first
         var upper = second

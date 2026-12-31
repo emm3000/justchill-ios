@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The answer, Entró and Salió and the closing sentence.
 struct MonthReportTests {
     @Test("the Month of the example answers what was spent and how much less than a month ago")
     func answersTheMonth() throws {

@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 
-/// The example file of `docs/product/copy-file.md`, with what a worked example changes in it.
 struct ExampleFile {
     private static let idNames = [
         "accounts": "accountId", "categories": "categoryId", "transactions": "transactionId",
@@ -24,7 +23,6 @@ struct ExampleFile {
         get throws { try JSONSerialization.data(withJSONObject: names) }
     }
 
-    /// `json` is the new value as the file has it: a text goes with its quotes. Nil takes the name away.
     mutating func set(_ name: String, to json: String?) throws {
         names[name] = try json.map(ExampleFile.value)
     }
@@ -42,7 +40,6 @@ struct ExampleFile {
         names[list] = rows
     }
 
-    /// Adds at the end a copy of a row with one name changed.
     mutating func repeatRow(_ id: String, in list: String, with name: String, as json: String) throws {
         var rows = try rows(of: list)
         var row = try #require(try rows.first(where: isRow(id, of: list)))

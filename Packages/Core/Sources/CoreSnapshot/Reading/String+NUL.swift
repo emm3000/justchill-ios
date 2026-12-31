@@ -1,5 +1,4 @@
-/// The database keeps a text only up to its first NUL, so none can go past the reader.
-/// `docs/product/copy-file.md`, "A NUL in a text".
+// The database keeps a text only up to its first NUL, so none can go past the reader.
 extension String {
     private static let nul: Unicode.Scalar = "\0"
 

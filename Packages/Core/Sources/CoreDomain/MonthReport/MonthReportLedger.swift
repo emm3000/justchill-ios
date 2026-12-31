@@ -1,9 +1,6 @@
-/// What is read about a Month for Resumen and for the page of a Category, all of it from the same moment.
 public struct MonthReportLedger: Equatable, Sendable {
     public let monthLedger: MonthLedger
-    /// The Movements of the last Months that come before the two of `monthLedger`, in no order.
     public let earlier: [Movement]
-    /// The live ones.
     public let categories: [Category]
     public let liveAccountIDs: Set<AccountID>
 
@@ -23,12 +20,10 @@ public struct MonthReportLedger: Equatable, Sendable {
         monthLedger.month
     }
 
-    /// The Movements of all the last Months.
     var movements: [Movement] {
         monthLedger.comparedMovements + earlier
     }
 
-    /// Nil when the Movement is Uncategorized or its Category was deleted.
     func liveCategoryID(of movement: Movement) -> CategoryID? {
         categories.first { $0.id == movement.categoryID }?.id
     }

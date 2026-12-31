@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// `docs/product/copies.md`, "If the ledger changed meanwhile".
 struct GRDBRestoreRefusalTests {
     private let directory: TemporaryDirectory
     private let tables: LedgerTables

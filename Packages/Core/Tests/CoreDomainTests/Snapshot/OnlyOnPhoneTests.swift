@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// `docs/product/copies.md`, "What is only on this phone" and its worked examples. The copy is the example file.
 struct OnlyOnPhoneTests {
     private let copy: Ledger
     private var phone: EditableLedger
@@ -91,7 +90,6 @@ struct OnlyOnPhoneTests {
         #expect(onlyHere.accounts == [wallet])
     }
 
-    /// The copy has S/ 1,500 from October, none from November and S/ 2,000 from December.
     @Test("a limit in force that is the one of the copy is not lost")
     mutating func sameLimitInForce() throws {
         phone.monthlyLimits = [try limit(12, 200_000)]

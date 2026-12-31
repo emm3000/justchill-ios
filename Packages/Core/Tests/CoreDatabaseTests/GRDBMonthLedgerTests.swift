@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// The one read of a Month: its Movements, the ones of the Month before and the span of the ledger.
 struct GRDBMonthLedgerTests {
     private let december: Month
     private let directory: TemporaryDirectory

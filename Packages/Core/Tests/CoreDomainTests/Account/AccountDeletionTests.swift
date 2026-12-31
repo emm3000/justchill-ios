@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// What stops a delete. `docs/product/accounts.md`, "Deleting".
 struct AccountDeletionTests {
     private let cash = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     private let bank = Account(id: AccountID("bank"), name: "BCP", type: .bank)

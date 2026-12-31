@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The fake behind "Read before, and now it fails".
 struct InMemoryMonthLedgerTests {
     @Test("the fake can fail a read after its first value", .timeLimit(.minutes(1)))
     func failsAfterAValue() async throws {

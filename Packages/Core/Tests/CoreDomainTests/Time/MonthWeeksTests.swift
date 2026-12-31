@@ -4,7 +4,6 @@ import Testing
 struct MonthWeeksTests {
     @Test("a week goes from Monday to Sunday, with empty places outside the Month")
     func startsWeeksOnMonday() throws {
-        // 1 December 2026 is a Tuesday, and the 31st a Thursday.
         let weeks = try Month(year: 2026, month: 12).weeks
 
         #expect(
@@ -19,7 +18,6 @@ struct MonthWeeksTests {
 
     @Test("a Month that starts on a Sunday leaves six empty places before it")
     func startsOnSunday() throws {
-        // 1 November 2026 is a Sunday.
         let weeks = try Month(year: 2026, month: 11).weeks
 
         #expect(weeks.first.map(numbers) == [nil, nil, nil, nil, nil, nil, 1])
@@ -28,7 +26,6 @@ struct MonthWeeksTests {
 
     @Test("a Month that starts on Monday and ends on Sunday has no empty place")
     func fillsWholeWeeks() throws {
-        // February 2027 goes from a Monday to a Sunday, in 28 days.
         let weeks = try Month(year: 2027, month: 2).weeks
 
         #expect(weeks.count == 4)

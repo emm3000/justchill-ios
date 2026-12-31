@@ -71,7 +71,6 @@ public final class GRDBCategoryRepository: CategoryRepository {
         }
     }
 
-    /// One transaction: when `change` throws, nothing it wrote stays.
     private func write<Value: Sendable>(
         _ change: @escaping @Sendable (Database, Date) throws -> Value
     ) async throws(DomainError) -> Value {

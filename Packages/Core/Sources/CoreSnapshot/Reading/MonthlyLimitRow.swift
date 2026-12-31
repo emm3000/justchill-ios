@@ -2,7 +2,6 @@ import CoreDomain
 
 struct MonthlyLimitRow: Decodable {
     let month: String
-    /// `null` when the limit was removed.
     let amountCents: Nullable<Int64>
 }
 

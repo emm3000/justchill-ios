@@ -1,7 +1,4 @@
-/// What a Restore would lose: the rows of the phone whose id does not land.
-/// `docs/product/copies.md`, "What is only on this phone".
 public struct OnlyOnPhone: Hashable, Sendable {
-    /// Which Monthly limits would be lost.
     public enum LostLimits: Hashable, Sendable {
         case inForce(Amount)
         case inForceAndEarlier(Amount)
@@ -10,10 +7,8 @@ public struct OnlyOnPhone: Hashable, Sendable {
 
     public let movements: Int
     public let loans: Int
-    /// Only those of a Loan that lands. The others are part of a lost Loan.
     public let payments: Int
     public let limits: LostLimits?
-    /// Made by hand: not in the seed as it came. So are the Categories.
     public let accounts: [Account]
     public let categories: [LedgerCategory]
 
@@ -41,7 +36,6 @@ public struct OnlyOnPhone: Hashable, Sendable {
 }
 
 extension OnlyOnPhone.LostLimits {
-    /// Both lists come in order of Month. A row with no Amount sets no limit.
     fileprivate init?(on phone: [MonthlyLimitChange], landing copy: [MonthlyLimitChange]) {
         let landingMonths = Set(copy.filter { $0.amount != nil }.map(\.month))
         let lostMonths = phone.count { $0.amount != nil && !landingMonths.contains($0.month) }

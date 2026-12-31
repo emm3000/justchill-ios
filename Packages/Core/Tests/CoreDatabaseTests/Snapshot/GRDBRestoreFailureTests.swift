@@ -7,7 +7,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// A Restore that stops half way leaves the phone as it was. `docs/product/copies.md`, "What a Restore writes".
 struct GRDBRestoreFailureTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase
@@ -24,7 +23,6 @@ struct GRDBRestoreFailureTests {
         try await tables.storePhoneInUse()
     }
 
-    /// Where a trigger stops the write, as a full disk would.
     struct Stop: CustomTestStringConvertible, Sendable {
         let step: String
         let trigger: String
@@ -82,7 +80,7 @@ struct GRDBRestoreFailureTests {
         #expect(try await tables.everything() == before)
     }
 
-    /// The database keeps an id up to its first NUL, so these two are the same there. The reader lets none through.
+    // The database keeps an id up to its first NUL, so these two are the same there.
     @Test("two rows that would share one id are refused, not joined")
     mutating func refusesToJoinRows() async throws {
         for id in ["acc\0a", "acc\0b"] {
@@ -160,7 +158,6 @@ struct GRDBRestoreFailureTests {
         #expect(try await tables.everything() == before)
     }
 
-    /// Runs `action` inside the transaction, when all is written but the last limit.
     private func onLastRow(_ action: @escaping @Sendable () throws -> Void) async throws {
         try await database.writer.write { db in
             db.add(

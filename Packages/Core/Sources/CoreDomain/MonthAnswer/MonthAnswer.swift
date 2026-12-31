@@ -1,10 +1,7 @@
-/// How one Month is going: what was spent, and what to say about it.
 public struct MonthAnswer: Equatable, Sendable {
     public let spend: Amount
-    /// Only in a Month with a limit that is not closed.
     public let leftToSpend: LeftToSpend?
     public let sentence: MonthSentence
-    /// Against the Month before, also when the sentence is about the limit. Nil when the ledger is too young.
     public let comparison: MonthlyComparison?
     public let isClosed: Bool
     public let income: MonthIncome?

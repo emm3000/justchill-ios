@@ -145,7 +145,7 @@ struct PadOrderTests {
         #expect(ordered.map(\.name) == ["Sueldo"])
     }
 
-    /// Ropa was created after Comida, so it comes first only when its use counts.
+    // Ropa was created after Comida, so it comes first only when its use counts.
     private func isCounted(_ uses: [CategoryUse], now: Date) throws -> Bool {
         let ordered = [category("Comida", createdAt: 1), category("Ropa", createdAt: 2)]
             .inPadOrder(of: .spend, uses: uses, now: now, in: .gmt)

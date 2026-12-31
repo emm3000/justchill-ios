@@ -1,4 +1,3 @@
-/// A row of "Con qué pagaste": what was spent with an Account, never a balance.
 public struct AccountSpending: Equatable, Sendable {
     public let account: Account
     public let isDeleted: Bool
@@ -7,7 +6,6 @@ public struct AccountSpending: Equatable, Sendable {
 }
 
 extension [AccountSpending] {
-    /// One row for each Account of `spends`, the largest first, then by name and by id.
     init(of spends: [ListedMovement], liveAccountIDs: Set<AccountID>) {
         self = Dictionary(grouping: spends, by: \.account)
             .map { account, listed in

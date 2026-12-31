@@ -9,7 +9,6 @@ public struct Movement: Hashable, Sendable {
     public let accountID: AccountID
     public let categoryID: CategoryID?
 
-    /// A stored Movement, as it was. What a person asks to save now uses `init(recording:now:in:)`.
     public init(
         id: MovementID,
         type: MovementType,

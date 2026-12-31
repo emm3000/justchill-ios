@@ -1,4 +1,3 @@
-/// Tells whether anything in the ledger was written since a delete. `docs/product/undo.md`, "What is stored".
 public struct LedgerVersion: Hashable, Sendable {
     private let rawValue: Int64
 

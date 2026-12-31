@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The fake refuses and compares as the database does.
 struct InMemorySnapshotTests {
     private let copy: Ledger
 

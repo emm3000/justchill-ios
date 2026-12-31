@@ -1,5 +1,4 @@
 extension [Movement] {
-    /// What was spent up to each day, from the first of the Month to `lastDay`.
     func runningSpend(in month: Month, upTo lastDay: Int) -> [Amount] {
         let spends = filter { $0.type == .spend && $0.occurredAt.month == month }
         var spent = Amount.zero
@@ -9,8 +8,6 @@ extension [Movement] {
         }
     }
 
-    /// The one of the Month before `month`, on no more days than `month` has. Beside a closed Month its last point
-    /// carries all it spent. Nil when it spent nothing on those days.
     func runningSpend(before month: Month, isClosed: Bool) -> [Amount]? {
         let before = month.previous
         let whole = runningSpend(in: before, upTo: before.length)

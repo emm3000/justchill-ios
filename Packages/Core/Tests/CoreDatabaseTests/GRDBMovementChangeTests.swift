@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// Reading, changing and deleting one stored Movement. `docs/product/edit-movement.md`, "What is stored".
 @Suite(.timeLimit(.minutes(1)))
 struct GRDBMovementChangeTests {
     private static let savedAt: Int64 = 1_798_400_000_000
@@ -16,7 +15,6 @@ struct GRDBMovementChangeTests {
     private let lunch: Movement
     private let directory: TemporaryDirectory
     private let database: AppDatabase
-    /// The clock of the first save, and that of what comes after.
     private let repository: GRDBMovementRepository
     private let laterRepository: GRDBMovementRepository
 

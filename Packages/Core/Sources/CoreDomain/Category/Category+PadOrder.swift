@@ -1,8 +1,6 @@
 import Foundation
 
 extension [Category] {
-    /// The Categories of one type, most useful first. Nothing saved in the Month of `now` moves them, except what a
-    /// Restore wrote. `uses` holds every one, of both types and any date.
     public func inPadOrder(
         of type: CategoryType,
         uses: [CategoryUse],
@@ -33,7 +31,6 @@ extension [Category] {
 extension [CategoryUse] {
     private static let monthsCounted = 3
 
-    /// The uses dated in the three Months before the current one, and saved before it began or by a Restore.
     fileprivate func counted(now: Date, in timeZone: TimeZone) -> [CategoryUse] {
         let current = OccurredAt(now, in: timeZone).month
         let first = (1...Self.monthsCounted).reduce(current) { month, _ in month.previous }
@@ -45,7 +42,6 @@ extension [CategoryUse] {
         }
     }
 
-    /// A Restore saves all its new Movements at the same instant, and a person saves one at a time.
     private var instantsOfRestores: Set<Date> {
         Set(Dictionary(grouping: self, by: \.savedAt).filter { $0.value.count > 1 }.keys)
     }

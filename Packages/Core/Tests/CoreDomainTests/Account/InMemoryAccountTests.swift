@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The fake the models are tested with refuses as the database does.
 struct InMemoryAccountTests {
     @Test("an add under a taken name is refused and stores nothing")
     func refusesATakenName() async {

@@ -4,7 +4,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// `docs/product/copy-file.md`, "Worked examples: the whole file".
 struct RefusedFilesTests {
     @Test("a file with nothing, or only spaces and line breaks, is empty", arguments: ["", " \n", "\r\n", "\u{FEFF} "])
     func empty(text: String) {

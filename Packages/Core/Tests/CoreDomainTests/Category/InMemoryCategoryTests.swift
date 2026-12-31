@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// The fake the models are tested with refuses as the database does.
 struct InMemoryCategoryTests {
     @Test("an add under a taken name is refused and stores nothing")
     func refusesATakenName() async {

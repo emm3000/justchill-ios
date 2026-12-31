@@ -2,7 +2,6 @@ import CoreDomain
 import GRDB
 
 extension MonthReportLedger {
-    /// Every part is read through the same `db`, so all of them are from the same moment.
     init(reading month: Month, from db: Database) throws {
         let start = month.lastMonths[0].start.databaseText
         let end = month.previous.start.databaseText

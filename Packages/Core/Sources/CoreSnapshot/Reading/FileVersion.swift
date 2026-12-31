@@ -1,4 +1,3 @@
-/// The version of a file, which is looked at before anything else in it: another version can have another shape.
 enum FileVersion: Decodable {
     case older
     case readable

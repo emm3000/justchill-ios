@@ -4,7 +4,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// `docs/product/copy-file.md`, "Date and time" and "A Month".
 struct FileDateTests {
     @Test("a day of a leap year is read")
     func leapDay() throws {

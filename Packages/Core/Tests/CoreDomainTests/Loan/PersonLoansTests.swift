@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The page of a Person: what is left, what was given and what happened.
 struct PersonLoansTests {
     @Test("Ana owes the sum of what is left, since her oldest Loan")
     func addsRemaining() throws {

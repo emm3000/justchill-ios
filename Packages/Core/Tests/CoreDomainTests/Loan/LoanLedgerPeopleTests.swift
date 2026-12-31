@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// The lists of Deudas, and who is offered on the pad of a new debt.
 struct LoanLedgerPeopleTests {
     @Test("each direction has its own total, never one minus the other")
     func keepsTotalsApart() throws {

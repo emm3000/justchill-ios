@@ -1,5 +1,4 @@
 extension [Category] {
-    /// Which of these, already in the pad's order, fit in `room` places. `uses` holds every live one.
     public func inPadPlaces(room: Int, uses: [CategoryUse]) -> [Category] {
         guard room > 0 else { return [] }
         guard count > room else { return self }

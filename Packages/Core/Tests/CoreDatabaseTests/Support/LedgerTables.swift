@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// The six tables, written and read with no repository.
 struct LedgerTables {
     static let ids = [
         "accounts": "accountId", "categories": "categoryId", "transactions": "transactionId", "loans": "loanId",
@@ -12,7 +11,6 @@ struct LedgerTables {
 
     let database: AppDatabase
 
-    /// Every row and column, deleted rows too, to see that nothing changed.
     func everything() async throws -> [String] {
         try await database.writer.read { db in
             try Self.ids.sorted { $0.key < $1.key }.flatMap { table, id in
@@ -21,7 +19,6 @@ struct LedgerTables {
         }
     }
 
-    /// The ids of a table, those of deleted rows too.
     func ids(in table: String, where condition: String = "1") async throws -> Set<String> {
         let id = try #require(Self.ids[table])
         return try await database.writer.read { db in
@@ -29,7 +26,6 @@ struct LedgerTables {
         }
     }
 
-    /// The columns of the row with this id, one after another.
     func row(_ columns: String, of id: String, in table: String) async throws -> StatementArguments? {
         let idColumn = try #require(Self.ids[table])
         return try await database.writer.read { db in
@@ -42,8 +38,8 @@ struct LedgerTables {
         try await database.writer.write { db in try db.execute(sql: sql) }
     }
 
-    /// A phone with rows of its own in the six tables. Some have an id of the example file with other content,
-    /// `cat-mascotas` is stored with the other type, and one Movement was deleted.
+    // The Restore tests need these: ids of the example file with other content, `cat-mascotas` with the other type,
+    // and one deleted Movement.
     func storePhoneInUse() async throws {
         try await execute(
             """

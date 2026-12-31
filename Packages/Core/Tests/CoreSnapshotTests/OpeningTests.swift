@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// The file on disk: its size, and a file the system does not give.
 struct OpeningTests {
     private static let limit = 67_108_864
 

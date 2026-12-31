@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// `docs/product/copy-file.md`, "What iOS writes".
 struct GRDBLedgerReadTests {
     private let directory: TemporaryDirectory
     private let tables: LedgerTables

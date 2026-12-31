@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// The worked examples of `docs/product/monthly-limit.md`, and what a write owes the table.
 struct GRDBMonthlyLimitRepositoryTests {
     private static let inNovember = "2026-11-15T17:00:00Z"
     private static let inDecember = "2026-12-15T17:00:00Z"
@@ -222,7 +221,6 @@ struct GRDBMonthlyLimitRepositoryTests {
         }
     }
 
-    /// `createdAt`, `updatedAt` and `deletedAt` of the row of a Month.
     private func times(of month: String) async throws -> [Int64?] {
         try await database.writer.read { db in
             let row = try #require(

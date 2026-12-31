@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "Months offered" in `docs/product/home.md`. Today is Sunday 27 December 2026.
 struct MonthsOfferedTests {
     private let december: Month
     private let today: Day

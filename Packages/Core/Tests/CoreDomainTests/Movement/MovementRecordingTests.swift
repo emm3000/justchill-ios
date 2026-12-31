@@ -5,9 +5,7 @@ import Testing
 
 struct MovementRecordingTests {
     private let lima: TimeZone
-    /// 31 Aug 2026, 23:30 in Lima, and already September in UTC.
     private let lastNightOfAugust: Date
-    /// 1 Sep 2026, 00:05 in Lima.
     private let justAfterMidnight: Date
 
     init() throws {

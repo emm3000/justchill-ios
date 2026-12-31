@@ -3,8 +3,7 @@ import Foundation
 import GRDB
 
 extension Ledger {
-    /// Leaves these rows as the only live ones, and answers with how many landed. No row is ever removed.
-    /// The steps and their order are those of `docs/product/copies.md`, "What a Restore writes".
+    // The order of the steps matters: `docs/product/copies.md`, "What a Restore writes".
     func replaceLiveRows(in db: Database, at now: Date) throws -> LedgerCounts {
         let writtenAt = now.epochMilliseconds
         try Ledger.markEveryRowDeleted(at: writtenAt, in: db)
@@ -25,8 +24,8 @@ extension Ledger {
         try MonthlyLimitRecord.markLiveDeleted(at: writtenAt, in: db)
     }
 
-    /// A Category can be stored with the other type. The database refuses to change it while a Movement, deleted or
-    /// not, names it with the old one (ADR 008).
+    // The database refuses another type for a Category while a Movement, deleted or not, names it with the old one
+    // (ADR 008).
     private func uncategorizeMovementsOfOtherType(at writtenAt: Int64, in db: Database) throws {
         for category in categories {
             try MovementRecord
@@ -37,7 +36,7 @@ extension Ledger {
         }
     }
 
-    /// Each row finds what it names already written.
+    // In this order, so that each row finds what it names already written.
     private func write(at writtenAt: Int64, in db: Database) throws {
         // One millisecond apart: both lists are read in the order they were created.
         for (createdAt, account) in zip(writtenAt..., accounts) {
@@ -95,7 +94,6 @@ extension TableRecord {
 }
 
 extension PersistableRecord where Self: FetchableRecord {
-    /// Adds the row, or takes the place of the one with its id, live or deleted, which keeps its `createdAt`.
     fileprivate func land(at writtenAt: Int64, in db: Database) throws {
         _ = try upsertAndFetch(db) { _ in
             [

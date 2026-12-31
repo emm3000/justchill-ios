@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// Today is 27 December 2026 and the ledger is old, unless a test says otherwise.
 struct CurrentMonthSentenceTests {
     private let today: Day
     private let ledger: LedgerSpan

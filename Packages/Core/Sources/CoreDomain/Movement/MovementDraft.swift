@@ -1,4 +1,3 @@
-/// What the amount pad has collected when the person taps to save.
 public struct MovementDraft: Hashable, Sendable {
     public let id: MovementID
     public let type: MovementType
@@ -6,9 +5,7 @@ public struct MovementDraft: Hashable, Sendable {
     public let accountID: AccountID
     public let categoryID: CategoryID?
     public let note: Note
-    /// Nil until the person picks a day: the Movement then takes the day it is saved.
     public let day: Day?
-    /// When the Movement that "Deshacer" took back had occurred: the new one keeps its hour. Nil on any other pad.
     public let undoneOccurredAt: OccurredAt?
 
     public init(

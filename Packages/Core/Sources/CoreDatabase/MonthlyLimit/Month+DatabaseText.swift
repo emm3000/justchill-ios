@@ -12,7 +12,7 @@ extension Month {
         try self.init(year: components[0], month: components[1])
     }
 
-    /// The order of the text is the order of the calendar.
+    // The queries compare Months as text, so the order of the text has to be the one of the calendar.
     var databaseText: String {
         String(format: Month.databaseTextFormat, year, number)
     }

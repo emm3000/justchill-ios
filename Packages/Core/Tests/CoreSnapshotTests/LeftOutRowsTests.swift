@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// `docs/product/copy-file.md`, "Rows that are left out" and "Worked examples: one row changed".
 struct LeftOutRowsTests {
     private var file: ExampleFile
     private var expected: EditableLedger
@@ -43,7 +42,6 @@ struct LeftOutRowsTests {
         try expectLeftOut(2)
     }
 
-    /// `ñ` as one scalar, and as `n` followed by U+0303: equal as Swift texts, and other bytes.
     @Test("two Accounts whose ids look alike are two Accounts")
     mutating func idsThatLookAlike() throws {
         try file.repeatRow("acc-yape", in: "accounts", with: "accountId", as: "\"ba\u{F1}o\"")

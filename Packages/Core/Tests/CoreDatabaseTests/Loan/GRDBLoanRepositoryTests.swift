@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// A debt: how it is read, saved, edited and deleted. `docs/product/debts.md`, "What is stored".
 struct GRDBLoanRepositoryTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase

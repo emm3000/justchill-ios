@@ -21,9 +21,6 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
     private let deletedAccountIDs: Set<AccountID>
     private let limitChanges: [MonthlyLimitChange]
 
-    /// `accounts` holds the one of each Movement, deleted ones too, and `categories` only the live ones.
-    /// With a `readFailure`, each read fails until `stopFailing()`.
-    /// With `withholdsReads`, nothing arrives until `answerReads()`.
     public init(
         movements: [Movement] = [],
         categories: [CoreDomain.Category] = [],
@@ -60,7 +57,6 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         return ResultSequence(stream)
     }
 
-    /// What is stored from now on, which the reads already running get.
     public func store(_ movements: [Movement]) {
         state.withLock { state in
             state.movements = movements
@@ -68,7 +64,6 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         }
     }
 
-    /// The live Categories from now on, which the reads already running get.
     public func store(categories: [CoreDomain.Category]) {
         state.withLock { state in
             state.categories = categories
@@ -76,7 +71,6 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         }
     }
 
-    /// Ends `withholdsReads`: the reads already running get their ledger.
     public func answerReads() {
         state.withLock { state in
             state.withholdsReads = false
@@ -84,7 +78,6 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         }
     }
 
-    /// The reads already running fail, and each one asked for until `stopFailing()`.
     public func failReads(with failure: DomainError) {
         let running = state.withLock { state in
             state.readFailure = failure
@@ -96,7 +89,6 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         }
     }
 
-    /// Each read asked for until `stopFailing()` fails. The ones already running go on.
     public func failNextReads(with failure: DomainError) {
         state.withLock { $0.readFailure = failure }
     }

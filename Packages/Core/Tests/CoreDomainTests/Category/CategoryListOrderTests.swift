@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The order of the list of Categorías. `docs/product/categories.md`, "The list".
 struct CategoryListOrderTests {
     @Test("most Movements first, then by name ignoring accents")
     func ordersByCountThenName() {

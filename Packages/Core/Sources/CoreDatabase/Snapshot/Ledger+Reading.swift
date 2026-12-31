@@ -2,8 +2,6 @@ import CoreDomain
 import GRDB
 
 extension Ledger {
-    /// What a copy carries. `docs/product/copy-file.md`, "What iOS writes".
-    /// Every part is read through the same `db`, so all of them are from the same moment.
     init(reading db: Database) throws {
         let categories = try CategoryRecord.live()
             .order(CategoryRecord.createdAt, CategoryRecord.categoryID)
@@ -27,7 +25,6 @@ extension Ledger {
 }
 
 extension AccountRecord {
-    /// A live Movement never goes without its Account, even if that one was deleted.
     fileprivate static func liveOrNamedByMovement() -> QueryInterfaceRequest<AccountRecord> {
         let named = MovementRecord.live().select(Column(MovementRecord.CodingKeys.accountID))
         return filter(liveFilter || named.contains(accountID)).order(createdAt, accountID)
@@ -43,7 +40,6 @@ extension LedgerCategory {
 }
 
 extension Movement {
-    /// Uncategorized when its Category was deleted.
     fileprivate func keepingCategory(ifIn liveIDs: Set<CategoryID>) -> Movement {
         guard let categoryID, !liveIDs.contains(categoryID) else { return self }
         return Movement(

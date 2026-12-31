@@ -1,8 +1,6 @@
 import CoreDomain
 import Foundation
 
-/// The names and their order are those of the tables in `docs/product/copy-file.md`.
-/// Every name is written, also with `null` or `[]`: Android refuses a file that lacks one.
 extension JSONValue {
     private static let currency = "PEN"
 
@@ -88,7 +86,6 @@ extension JSONValue {
 }
 
 extension OccurredAt {
-    /// `2026-12-14T13:05:20`.
     fileprivate var fileText: String {
         Day(self).fileText + String(format: "T%02d:%02d:%02d", hour, minute, second)
     }

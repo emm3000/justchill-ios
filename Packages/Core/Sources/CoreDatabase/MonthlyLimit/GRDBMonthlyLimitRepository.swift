@@ -31,8 +31,6 @@ public final class GRDBMonthlyLimitRepository: MonthlyLimitRepository {
         try await writeCurrentMonth(nil)
     }
 
-    /// One transaction: the later Months, which only a clock that was ahead leaves, go only if the current one is
-    /// written.
     private func writeCurrentMonth(_ amount: Amount?) async throws(DomainError) {
         let now = clock.now
         let month = Day(now, in: timeZone).month.databaseText

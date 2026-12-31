@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// How "Deshacer" is told of a write that no longer lets it undo. `docs/product/undo.md`, "What ends it".
 @Suite(.timeLimit(.minutes(1)))
 struct GRDBLedgerVersionTests {
     private let directory: TemporaryDirectory
@@ -22,7 +21,6 @@ struct GRDBLedgerVersionTests {
         var versions = GRDBLedgerVersionRepository(database: database).versions.makeAsyncIterator()
         let before = try #require(try await versions.next(isolation: #isolation))
 
-        // An earlier time, as with the clock moved back.
         try await tables.execute("UPDATE \(table) SET updatedAt = updatedAt - 1")
 
         let after = try #require(try await versions.next(isolation: #isolation))

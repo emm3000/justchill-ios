@@ -2,7 +2,6 @@ import CoreDomain
 import GRDB
 
 extension MonthLedger {
-    /// Every part is read through the same `db`, so all of them are from the same moment.
     init(reading month: Month, from db: Database) throws {
         self.init(
             month: month,

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// What a model of Resumen can count on from the fake.
 struct InMemoryMonthReportTests {
     private let december: Month
 

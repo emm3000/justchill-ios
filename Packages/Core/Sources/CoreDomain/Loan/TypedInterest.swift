@@ -1,4 +1,3 @@
-/// The field where a percentage is typed. A change that does not fit is refused whole.
 public struct TypedInterest: Hashable, Sendable {
     private enum Reading {
         case fits(Interest)
@@ -12,7 +11,6 @@ public struct TypedInterest: Hashable, Sendable {
 
     public private(set) var text: String
     public private(set) var interest: Interest
-    /// Stays until the next change that fits.
     public private(set) var isAboveHighest = false
 
     public init(_ interest: Interest) {
@@ -23,7 +21,6 @@ public struct TypedInterest: Hashable, Sendable {
     public mutating func change(to changed: String) {
         let number = String(
             changed.trimmingPrefix { Self.isAround($0) }.reversed().trimmingPrefix { Self.isAround($0) }.reversed())
-        // A `%` or a space comes in only with another number, as when "10%" is pasted.
         guard number == changed || (number != text && !number.isEmpty) else { return }
         switch Self.read(number) {
         case .fits(let read):
@@ -47,7 +44,6 @@ public struct TypedInterest: Hashable, Sendable {
             return .unreadable
         }
         let hundredths = decimals + String(repeating: "0", count: mostDecimals - decimals.count)
-        // Too many digits for an `Int` is also above 100%.
         guard let basisPoints = Int(whole + hundredths), let interest = Interest(basisPoints: basisPoints) else {
             return .aboveHighest
         }

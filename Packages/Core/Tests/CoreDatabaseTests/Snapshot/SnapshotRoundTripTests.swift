@@ -5,7 +5,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// `docs/product/copies.md`, "There and back": from the database of one phone to a file, and to another phone.
 struct SnapshotRoundTripTests {
     @Test("the ledger of the example file, saved and brought to a new phone, is the same", .timeLimit(.minutes(1)))
     func bringsTheSameLedger() async throws {
@@ -24,7 +23,6 @@ struct SnapshotRoundTripTests {
     }
 }
 
-/// A database and a folder of its own.
 private struct Phone {
     let directory: TemporaryDirectory
     let snapshots: GRDBSnapshotRepository

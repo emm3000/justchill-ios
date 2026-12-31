@@ -1,4 +1,3 @@
-/// One of the ten digits a person types in an amount.
 public enum Digit: Int, CaseIterable, Hashable, Sendable {
     case zero
     case one

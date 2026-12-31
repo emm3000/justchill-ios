@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The Movement of `docs/product/edit-movement.md`. Today is 28 December 2026.
 struct MovementChangeTests {
     private let today: Day
     private let lunch: Movement

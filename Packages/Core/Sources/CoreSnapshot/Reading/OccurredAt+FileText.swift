@@ -1,7 +1,6 @@
 import CoreDomain
 
 extension OccurredAt {
-    /// From `2026-12-14T13:05:20`. The seconds can be missing, and a fraction of one is dropped.
     init?(fileText: String) {
         let dayAndTime = fileText.split(separator: "T", omittingEmptySubsequences: false)
         guard

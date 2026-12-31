@@ -1,7 +1,5 @@
-/// What a Movement has to pass to be found. What is empty lets everything pass. `docs/product/search.md`, "The rules".
 public struct MovementFilter: Hashable, Sendable {
     public let word: FilterWord?
-    /// A Movement passes with any of them.
     public let categoryIDs: Set<CategoryID>
     public let amounts: AmountRange?
 
@@ -15,7 +13,6 @@ public struct MovementFilter: Hashable, Sendable {
         word == nil && categoryIDs.isEmpty && amounts == nil
     }
 
-    /// A chosen Category that was deleted leaves the filter.
     func keeping(_ liveCategories: [Category]) -> MovementFilter {
         MovementFilter(
             word: word, categoryIDs: categoryIDs.intersection(liveCategories.map(\.id)), amounts: amounts)

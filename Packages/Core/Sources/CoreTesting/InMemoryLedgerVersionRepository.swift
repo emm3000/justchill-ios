@@ -2,14 +2,13 @@ import CoreDomain
 import Foundation
 import Synchronization
 
-/// A ledger with nothing in it, that a test writes to by hand.
 public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
     private struct Subscriber {
         let continuation: AsyncStream<LedgerVersion>.Continuation
         var sentCount = 0
         var askedCount = 0
 
-        /// Whoever asks for the next version is done with those before it.
+        // Whoever asks for the next version is done with those before it.
         var hasFollowed: Bool { askedCount > sentCount }
 
         mutating func send(_ version: LedgerVersion) {
@@ -65,7 +64,6 @@ public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
         }
     }
 
-    /// Returns once everyone who follows the ledger is done with every version sent so far.
     public func waitUntilFollowed() async {
         await withCheckedContinuation { continuation in
             state.withLock { state in
@@ -76,7 +74,6 @@ public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
     }
 }
 
-/// Says each time that somebody asks it for the next version.
 private struct AskedSequence: AsyncSequence {
     typealias Failure = DomainError
 

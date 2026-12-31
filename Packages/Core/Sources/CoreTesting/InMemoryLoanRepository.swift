@@ -34,9 +34,6 @@ public final class InMemoryLoanRepository: LoanRepository {
     private let clock: any WallClock
     private let timeZone: TimeZone
 
-    /// With a `writeFailure` or a `ledgerFailure`, each write or read fails until `stopFailing()`.
-    /// With a `writeGate`, each write waits until that stream is finished.
-    /// With `withholdsLedger`, no read ever answers.
     public init(
         loans: [LoanWithPayments] = [],
         clock: any WallClock,
@@ -64,7 +61,6 @@ public final class InMemoryLoanRepository: LoanRepository {
         }
     }
 
-    /// Every ledger read already running fails with `failure`. One asked for later works again.
     public func failLedgerReads(with failure: DomainError) {
         let running = state.withLock { Array($0.subscribers.values) }
         for subscriber in running {
@@ -73,7 +69,6 @@ public final class InMemoryLoanRepository: LoanRepository {
         }
     }
 
-    /// Each ledger read asked for from now on fails, until `stopFailing()`.
     public func failNextLedgerReads(with failure: DomainError) {
         state.withLock { $0.ledgerFailure = failure }
     }
@@ -182,7 +177,6 @@ public final class InMemoryLoanRepository: LoanRepository {
         }
     }
 
-    /// Counts the write before it runs, so that a delete hands out the version it leaves. A refused one changes nothing.
     private func write<Value: Sendable>(
         undoing version: LedgerVersion? = nil,
         _ change: @Sendable (inout State) throws(DomainError) -> Value
@@ -193,6 +187,7 @@ public final class InMemoryLoanRepository: LoanRepository {
             if let writeFailure = state.writeFailure { throw writeFailure }
             if let version, version != state.version { throw DomainError.changedSinceShown }
             var changed = state
+            // Counted before the change, so that a delete hands out the version it leaves.
             changed.writes += 1
             let value = try change(&changed)
             state = changed

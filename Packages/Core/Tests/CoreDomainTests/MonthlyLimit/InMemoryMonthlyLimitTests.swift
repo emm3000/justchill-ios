@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// The fake writes the current Month as the database does.
 struct InMemoryMonthlyLimitTests {
     @Test("a write in the fake takes over from the current Month on")
     func writesTheCurrentMonth() async throws {

@@ -17,7 +17,6 @@ struct GRDBMovementRepositoryTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase
     private let repository: GRDBMovementRepository
-    /// The same database, a few minutes after.
     private let laterRepository: GRDBMovementRepository
 
     init() throws {

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The fake answers as the database does, so the tests of a model can trust it.
 @Suite(.timeLimit(.minutes(1)))
 struct InMemoryMovementChangeTests {
     private let today: Day

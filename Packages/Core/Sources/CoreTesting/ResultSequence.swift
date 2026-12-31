@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// Sends what a fake yields, and throws when what it yields is a failure.
 struct ResultSequence<Element: Sendable>: AsyncSequence {
     typealias Failure = DomainError
 

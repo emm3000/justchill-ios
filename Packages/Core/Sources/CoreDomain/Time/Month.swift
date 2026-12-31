@@ -33,12 +33,10 @@ public struct Month: Hashable, Comparable, Sendable {
         return Month(validYear: year, validNumber: number + 1)
     }
 
-    /// From the day after its last one.
     public func isClosed(on today: Day) -> Bool {
         self < today.month
     }
 
-    /// How many days it has.
     public var length: Int {
         switch number {
         case 2: isInLeapYear ? 29 : 28

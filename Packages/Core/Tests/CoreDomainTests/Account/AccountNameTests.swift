@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The name of an Account. `docs/product/accounts.md`, "The rules".
 struct AccountNameTests {
     private let accounts = [
         Account(id: AccountID("cash"), name: "Efectivo", type: .cash),

@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// `docs/product/copies.md`, "The table for a spreadsheet".
 struct MovementTableTests {
     private let header = "\u{FEFF}fecha,tipo,monto,cuenta,categoría,nota\r\n"
 

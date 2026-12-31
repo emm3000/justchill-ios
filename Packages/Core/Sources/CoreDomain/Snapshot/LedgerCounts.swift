@@ -1,4 +1,3 @@
-/// How many rows of each kind a ledger holds. A Restore answers with those that landed.
 public struct LedgerCounts: Hashable, Sendable {
     public let accounts: Int
     public let categories: Int

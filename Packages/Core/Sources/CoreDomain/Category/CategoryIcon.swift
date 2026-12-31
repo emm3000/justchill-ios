@@ -1,8 +1,6 @@
 import Foundation
 
-/// An icon a person can choose. Its symbol is drawn by `CoreUI`. `docs/product/categories.md`, "Icons".
 public struct CategoryIcon: Hashable, Sendable {
-    /// What is stored.
     public let id: String
     public let name: String
     public let words: [String]
@@ -13,7 +11,6 @@ public struct CategoryIcon: Hashable, Sendable {
         self.words = words
     }
 
-    /// Those whose name or words hold `text`, ignoring case and accents, so `n` also finds `ñ`.
     public static func matching(_ text: String) -> [CategoryIcon] {
         let word = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !word.isEmpty else { return all }
@@ -24,7 +21,6 @@ public struct CategoryIcon: Hashable, Sendable {
         }
     }
 
-    /// In the order they are offered.
     public static let all = [
         CategoryIcon("food", "Restaurante", ["comida", "almuerzo", "cena", "menú", "restaurant"]),
         CategoryIcon("fast_food", "Comida rápida", ["hamburguesa", "fast food", "pollo broaster", "salchipapa"]),

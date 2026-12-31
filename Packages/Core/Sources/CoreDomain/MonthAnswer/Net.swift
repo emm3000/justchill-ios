@@ -1,4 +1,3 @@
-/// Income minus Spend for one Month. An Amount is never negative, so the sign is the case.
 public enum Net: Equatable, Sendable {
     case positive(Amount)
     case zero

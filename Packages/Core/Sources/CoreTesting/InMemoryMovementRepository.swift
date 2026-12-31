@@ -20,7 +20,6 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     private struct State {
         var movements: [Movement]
-        /// Those changed or deleted after they were saved.
         var touchedIDs: Set<MovementID> = []
         var deletedAccountIDs: Set<AccountID> = []
         var deletedCategoryIDs: Set<CategoryID> = []
@@ -65,14 +64,6 @@ public final class InMemoryMovementRepository: MovementRepository {
     private let categories: [CoreDomain.Category]
     private let accounts: [Account]
 
-    /// A Movement carries no save time, so what is read about past ones is given here and `add` leaves it alone.
-    /// A ledger read needs the Account of each Movement among `accounts`, deleted ones too, and only the live
-    /// `categories`.
-    /// With a `ledgerFailure`, each read of a Month or of what a Filter finds fails until `stopFailing()`.
-    /// With a `writeFailure`, each write fails until `stopFailing()`.
-    /// `limitChanges` come with each read of a Month.
-    /// With `withholdsLedgerReads`, the first answer to a read of a Month never arrives.
-    /// With a `writeGate`, each write waits until that stream is finished.
     public init(
         movements: [Movement] = [],
         categories: [CoreDomain.Category] = [],
@@ -116,7 +107,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         state.withLock { $0.splitLoans }
     }
 
-    /// Every Filter that was read, in order, those that failed too.
     public var askedFilters: [MovementFilter] {
         state.withLock { $0.askedFilters }
     }
@@ -144,7 +134,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         if isTouched { throw DomainError.alreadyNoted }
     }
 
-    /// As another screen would, a deleted one that comes back included. Its save counts as touched from then on.
     public func changeElsewhere(_ movement: Movement) {
         state.withLock { state in
             state.replace(movement)
@@ -152,7 +141,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
-    /// As another screen would. Its save counts as touched from then on.
     public func deleteElsewhere(_ movementID: MovementID) {
         state.withLock { state in
             state.remove(movementID)
@@ -160,7 +148,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
-    /// As the pages of the Accounts would.
     public func deleteElsewhere(_ accountID: AccountID) {
         state.withLock { state in
             state.deletedAccountIDs.insert(accountID)
@@ -168,7 +155,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
-    /// As the pages of the Categories would.
     public func deleteElsewhere(_ categoryID: CategoryID) {
         state.withLock { state in
             state.deletedCategoryIDs.insert(categoryID)
@@ -177,7 +163,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
-    /// As the pad of the limit or a Restore would.
     public func changeElsewhere(_ limitChanges: [MonthlyLimitChange]) {
         state.withLock { state in
             state.limitChanges = limitChanges
@@ -295,8 +280,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         return ResultSequence(stream)
     }
 
-    /// Every read already running, of a Month or of what a Filter finds, fails with `failure`. One asked for later
-    /// works again.
     public func failLedgerReads(with failure: DomainError) {
         let (ledgers, founds) = state.withLock {
             (Array($0.ledgerSubscribers.values), Array($0.foundSubscribers.values))
@@ -311,7 +294,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
-    /// Each read of a Month or of what a Filter finds, asked for from now on, fails, until `stopFailing()`.
     public func failNextLedgerReads(with failure: DomainError) {
         state.withLock { $0.ledgerFailure = failure }
     }

@@ -1,4 +1,3 @@
-/// What the pad of a Payment has collected. The Amount is for the Person, and one save can reach several Loans.
 public struct PaymentDraft: Hashable, Sendable {
     public let amount: Amount
     public let method: PaymentMethod

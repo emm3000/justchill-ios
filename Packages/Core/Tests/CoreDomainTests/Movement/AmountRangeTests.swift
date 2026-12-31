@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "The Amounts" in `docs/product/search.md`.
 struct AmountRangeTests {
     @Test(
         "the two ends make the range of the document",
