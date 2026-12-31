@@ -1,0 +1,111 @@
+import CoreDomain
+import CoreTesting
+import Testing
+
+@testable import FeatureTransaction
+
+@Suite(.timeLimit(.minutes(1)))
+struct AmountPadMoreTests {
+    private let fixture: AmountPadFixture
+
+    init() throws {
+        fixture = try AmountPadFixture()
+    }
+
+    @Test("a tap on Guardar sin categoría saves the Movement with no Category")
+    func savesWithoutCategory() async {
+        let movements = InMemoryMovementRepository()
+        let model = fixture.makeModel(movements: movements)
+        let observing = await model.open()
+        defer { observing.cancel() }
+        model.type(.five)
+
+        _ = await model.save(in: nil)
+
+        #expect(movements.stored.map(\.categoryID) == [nil])
+    }
+
+    @Test("with no Amount a tap on Guardar sin categoría saves nothing")
+    func refusesNoAmount() async {
+        let movements = InMemoryMovementRepository()
+        let model = fixture.makeModel(movements: movements)
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        _ = await model.save(in: nil)
+
+        #expect(movements.stored.isEmpty)
+    }
+
+    @Test("a tap on Guardar sin categoría with no Amount asks for it")
+    func asksForAmount() async {
+        let model = fixture.makeModel()
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        _ = await model.save(in: nil)
+
+        #expect(model.prompt == .missingAmount)
+    }
+
+    @Test("a failed save with no Category keeps what was typed")
+    func keepsWhatWasTyped() async {
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let observing = await model.open()
+        defer { observing.cancel() }
+        model.change(to: .income)
+        model.type(.one, .eight)
+
+        _ = await model.save(in: nil)
+
+        #expect(model.type == .income)
+        #expect(model.typedAmount.shown == "18")
+    }
+
+    @Test("a failed save with no Category says so on the pad")
+    func saysSaveFailed() async {
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let observing = await model.open()
+        defer { observing.cancel() }
+        model.type(.five)
+
+        _ = await model.save(in: nil)
+
+        #expect(model.prompt == .saveFailed)
+    }
+
+    @Test("Más lists the Categories that have no place on the pad too")
+    func listsEveryCategory() async {
+        let categories = (1...13).map { Category(id: "\($0)", name: "\($0)", type: .spend, order: Double($0)) }
+        let model = fixture.makeModel(categories: InMemoryCategoryRepository(categories: categories))
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        #expect(model.allCategories == categories)
+    }
+
+    @Test("Más lists the Categories of its type")
+    func listsType() async {
+        let model = fixture.makeModel()
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        model.change(to: .income)
+
+        #expect(model.allCategories == [fixture.salary])
+    }
+
+    @Test(
+        "Más is titled by the question of the type, and says a tap saves once there is an Amount",
+        arguments: [
+            (MovementType.spend, 0, "¿En qué?"),
+            (.income, 0, "¿De dónde vino?"),
+            (.spend, 1_800, "¿En qué? Toca y queda guardado"),
+            (.income, 1_800, "¿De dónde vino? Toca y queda guardado"),
+        ])
+    func titles(type: MovementType, cents: Int64, expected: String) throws {
+        let sheet = MoreCategoriesSheet(type: type, amount: try Amount(cents: cents), categories: [], onTap: { _ in })
+
+        #expect(sheet.title == expected)
+    }
+}

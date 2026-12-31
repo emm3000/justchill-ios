@@ -2,11 +2,12 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The Categories that get a place on the pad. A tap on one saves.
+/// The Categories that get a place on the pad, and "Más" for the rest. A tap on a Category saves.
 struct CategoryGrid: View {
     let categories: [CoreDomain.Category]
     let amount: Amount
     let onTap: (CoreDomain.Category) -> Void
+    let onMore: () -> Void
 
     /// Four to a row at the usual text size, and fewer as the text grows.
     @ScaledMetric(relativeTo: .footnote) private var smallestWidth: CGFloat = 76
@@ -14,25 +15,28 @@ struct CategoryGrid: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: smallestWidth), spacing: 8)], spacing: 8) {
             ForEach(categories, id: \.id) { category in
+                let look = CategoryLook(iconID: category.iconID, colorID: category.colorID)
                 Button {
                     onTap(category)
                 } label: {
-                    CategoryFace(category: category)
+                    GridFace(name: category.name, symbolName: look?.symbolName, symbolColor: look?.color)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: spokenName(of: category)))
+                .accessibilityLabel(Text(verbatim: category.spokenName(saving: amount)))
             }
+            Button(action: onMore) {
+                GridFace(name: "Más", symbolName: "ellipsis", symbolColor: .secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: "Más categorías"))
         }
-    }
-
-    private func spokenName(of category: CoreDomain.Category) -> String {
-        guard amount > .zero else { return category.name }
-        return "Guardar \(MoneyText(amount).text) en \(category.name)"
     }
 }
 
-private struct CategoryFace: View {
-    let category: CoreDomain.Category
+private struct GridFace: View {
+    let name: String
+    let symbolName: String?
+    let symbolColor: Color?
 
     /// The symbols differ in height. One height for all keeps the names of a row level.
     @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 28
@@ -45,13 +49,13 @@ private struct CategoryFace: View {
 
     var body: some View {
         layout {
-            if let look = CategoryLook(iconID: category.iconID, colorID: category.colorID) {
-                Image(systemName: look.symbolName)
+            if let symbolName, let symbolColor {
+                Image(systemName: symbolName)
                     .font(.title3)
-                    .foregroundStyle(look.color)
+                    .foregroundStyle(symbolColor)
                     .frame(height: iconHeight)
             }
-            Text(verbatim: category.name)
+            Text(verbatim: name)
                 .font(.footnote)
                 .multilineTextAlignment(.center)
         }

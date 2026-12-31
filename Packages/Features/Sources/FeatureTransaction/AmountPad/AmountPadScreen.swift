@@ -7,11 +7,14 @@ public struct AmountPadScreen: View {
     @State private var model: AmountPadModel
     @State private var readAttempt = 0
     @State private var scrollPosition = ScrollPosition(edge: .top)
+    @State private var isMoreOpen = false
+    /// A tap in "Más" saved nothing, and the pad still has to say why.
+    @State private var isAnswerUnread = false
     @Environment(\.dismiss) private var dismiss
 
-    private let onSaved: (Movement, CoreDomain.Category) -> Void
+    private let onSaved: (Movement, CoreDomain.Category?) -> Void
 
-    public init(model: AmountPadModel, onSaved: @escaping (Movement, CoreDomain.Category) -> Void) {
+    public init(model: AmountPadModel, onSaved: @escaping (Movement, CoreDomain.Category?) -> Void) {
         _model = State(initialValue: model)
         self.onSaved = onSaved
     }
@@ -35,6 +38,7 @@ public struct AmountPadScreen: View {
                 ToolbarItem(placement: .principal) { typePicker }
             }
         }
+        .sheet(isPresented: $isMoreOpen, onDismiss: readUnreadAnswer) { moreCategories }
         .task(id: readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -61,7 +65,12 @@ public struct AmountPadScreen: View {
         case .ready(let categories):
             VStack(spacing: 16) {
                 PromptLine(prompt: model.prompt, type: model.type)
-                CategoryGrid(categories: categories, amount: model.typedAmount.amount, onTap: save)
+                CategoryGrid(
+                    categories: categories,
+                    amount: model.typedAmount.amount,
+                    onTap: save,
+                    onMore: { isMoreOpen = true }
+                )
             }
         case .failed:
             ContentUnavailableView {
@@ -75,6 +84,16 @@ public struct AmountPadScreen: View {
                     .tint(.primary)
             }
         }
+    }
+
+    private var moreCategories: some View {
+        MoreCategoriesSheet(
+            type: model.type,
+            amount: model.typedAmount.amount,
+            categories: model.allCategories,
+            onTap: save
+        )
+        .disabled(!model.acceptsTaps)
     }
 
     private func press(_ key: AmountKeypadKey) {
@@ -91,18 +110,32 @@ public struct AmountPadScreen: View {
         announce(model.typedAmount.spokenText)
     }
 
-    private func save(in category: CoreDomain.Category) {
+    private func save(in category: CoreDomain.Category?) {
         Task {
-            if let movement = await model.save(in: category.id) {
+            if let movement = await model.save(in: category?.id) {
                 onSaved(movement, category)
-                return
+            } else if isMoreOpen {
+                // Said once "Más" is gone, because closing it cuts off what VoiceOver is saying.
+                isAnswerUnread = true
+                isMoreOpen = false
+            } else {
+                readAnswer()
             }
-            let line = PromptLine(prompt: model.prompt, type: model.type)
-            guard line.isAnswer else { return }
-            // At the largest text sizes the line may be scrolled away.
-            scrollPosition.scrollTo(edge: .top)
-            announce(line.text)
         }
+    }
+
+    private func readUnreadAnswer() {
+        guard isAnswerUnread else { return }
+        isAnswerUnread = false
+        readAnswer()
+    }
+
+    private func readAnswer() {
+        let line = PromptLine(prompt: model.prompt, type: model.type)
+        guard line.isAnswer else { return }
+        // At the largest text sizes the line may be scrolled away.
+        scrollPosition.scrollTo(edge: .top)
+        announce(line.text)
     }
 
     private func announce(_ text: String) {
