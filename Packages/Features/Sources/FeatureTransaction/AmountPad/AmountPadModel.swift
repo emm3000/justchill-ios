@@ -127,7 +127,7 @@ public final class AmountPadModel: NoteEditing {
 
     /// Where the date picker opens.
     var dayAsDate: Date {
-        day.noon(in: timeZone) ?? dayStartedAt
+        day.noon(in: timeZone)
     }
 
     /// The date picker offers nothing after it.
