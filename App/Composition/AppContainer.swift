@@ -1,5 +1,6 @@
 import CoreDatabase
 import CoreDomain
+import FeatureLoan
 import FeatureTransaction
 import Foundation
 
@@ -11,6 +12,7 @@ final class AppContainer {
     private let zone = TimeZone.current
     private let accounts: any AccountRepository
     private let categories: any CategoryRepository
+    private let loans: any LoanRepository
     private let movements: any MovementRepository
     let unsavedStore: UnsavedMovementStore
 
@@ -19,6 +21,7 @@ final class AppContainer {
         let database = try AppDatabase.open(at: directory.appending(path: Self.databaseFileName))
         accounts = GRDBAccountRepository(database: database, clock: clock)
         categories = GRDBCategoryRepository(database: database, clock: clock)
+        loans = GRDBLoanRepository(database: database, clock: clock, timeZone: zone)
         movements = GRDBMovementRepository(database: database, clock: clock)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
     }
@@ -34,6 +37,10 @@ final class AppContainer {
         )
     }
 
+    func makeDebtsModel() -> DebtsModel {
+        DebtsModel(loans: loans, clock: clock, timeZone: zone)
+    }
+
     func makeEditMovementModel(for movementID: MovementID) -> EditMovementModel {
         EditMovementModel(
             movementID: movementID,
@@ -47,6 +54,10 @@ final class AppContainer {
 
     func makeHomeModel() -> HomeModel {
         HomeModel(movements: movements, clock: clock, timeZone: zone)
+    }
+
+    func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {
+        PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: zone)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {

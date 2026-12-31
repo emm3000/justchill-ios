@@ -1,0 +1,144 @@
+import CoreDomain
+import CoreUI
+import SwiftUI
+
+/// The page of a Person: what is left in one direction, how it got there, and the way to the other direction.
+public struct PersonDebtsScreen: View {
+    @State private var model: PersonDebtsModel
+    @Environment(\.scenePhase) private var scenePhase
+
+    public init(model: PersonDebtsModel) {
+        _model = State(initialValue: model)
+    }
+
+    public var body: some View {
+        List {
+            switch model.phase {
+            case .loading:
+                EmptyView()
+            case .loaded(let debts, let isOutdated):
+                if isOutdated {
+                    Section {
+                        OutdatedNotice("No pudimos volver a leer estas deudas.", onRetry: model.readAgain)
+                    }
+                }
+                contents(of: debts)
+            case .failed:
+                CouldNotReadView("No pudimos leer estas deudas", onRetry: model.readAgain)
+                    .fittingItsRow()
+            }
+        }
+        .overlay {
+            if model.phase == .loading { WaitIndicator() }
+        }
+        .navigationTitle(Text(verbatim: model.person.name))
+        .task(id: model.readAttempt) { await model.observe() }
+        .task {
+            for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
+                model.dayChanged()
+            }
+        }
+        // Coming back from another tab.
+        .onAppear(perform: model.comeBack)
+        .onChange(of: scenePhase) { _, scenePhase in
+            if scenePhase == .active { model.comeBack() }
+        }
+    }
+
+    @ViewBuilder
+    private func contents(of debts: PersonDebts) -> some View {
+        let shown = debts[model.direction]
+        Section {
+            FigureView(figure: FigureText(of: shown, in: model.direction, today: model.today))
+                .listRowBackground(Color.clear)
+        }
+        if let other = debts[model.direction.opposite] {
+            Section {
+                OtherDirectionRow(
+                    text: OtherDirectionText(other, isShownOpen: shown?.balance.open != nil, today: model.today),
+                    onShow: model.showOtherDirection
+                )
+            }
+        }
+        if let shown {
+            Section {
+                ForEach(shown.events, id: \.self) { event in
+                    LoanEventRow(event: LoanEventText(event, among: shown, today: model.today))
+                }
+            } header: {
+                Text(verbatim: "Lo que pasó")
+            }
+        }
+    }
+}
+
+#if DEBUG
+import CoreTesting
+
+private struct PersonDebtsPreview: View {
+    var loans = PreviewLoans.repository()
+    var name = "Ana Torres"
+    var direction = LoanDirection.lent
+    /// Reads well first, and fails a second later.
+    var failsLater = false
+
+    var body: some View {
+        NavigationStack {
+            PersonDebtsScreen(
+                model: PersonDebtsModel(
+                    person: Person(name: name, key: PersonKey(name)),
+                    direction: direction,
+                    loans: loans,
+                    clock: PreviewLoans.clock,
+                    timeZone: .gmt
+                ))
+        }
+        .task {
+            guard failsLater else { return }
+            try? await Task.sleep(for: .seconds(1))
+            loans.failLedgerReads(with: .storageFailure)
+        }
+    }
+}
+
+#Preview("Open, and the other direction too") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.everybody))
+}
+
+#Preview("Open, with nothing paid") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.rosa), name: "Rosa", direction: .borrowed)
+}
+
+#Preview("Paid, and the other direction too") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.juan), name: "Juan")
+}
+
+#Preview("No debt left in this direction") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.rosa), name: "Rosa")
+}
+
+#Preview("No debt left") {
+    PersonDebtsPreview()
+}
+
+#Preview("Loading") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(withholdsLedger: true))
+}
+
+#Preview("Could not be read") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(ledgerFailure: .storageFailure))
+}
+
+#Preview("Read before, and now it fails") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.everybody), failsLater: true)
+}
+
+#Preview("Very long name") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.longName), name: PreviewLoans.veryLongName)
+}
+
+#Preview("Largest text") {
+    PersonDebtsPreview(loans: PreviewLoans.repository(PreviewLoans.everybody))
+        .dynamicTypeSize(.accessibility5)
+}
+#endif
