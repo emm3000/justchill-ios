@@ -45,8 +45,8 @@ public final class EditMovementModel: NoteEditing {
     public private(set) var isNoteRefused = false
 
     private(set) var storedMovement = Reading<Movement?>.waiting
-    private var accounts = Reading<[Account]>.waiting
-    private var categories = Reading<[CoreDomain.Category]>.waiting
+    private var accounts = LiveList<Account>()
+    private var categories = LiveList<CoreDomain.Category>()
     private var categoryUses = Reading<[CategoryUse]>.waiting
     /// A read failed after another that did not. The next thing the person does reads again.
     private(set) var isOutdated = false
@@ -83,7 +83,7 @@ public final class EditMovementModel: NoteEditing {
     }
 
     var phase: Phase {
-        if storedMovement.hasFailed || accounts.hasFailed || categories.hasFailed { return .failed }
+        if storedMovement.hasFailed || accounts.reading.hasFailed || categories.reading.hasFailed { return .failed }
         guard isWholeRead else { return .loading }
         return edited.map { .loaded($0) } ?? .gone
     }
@@ -100,7 +100,7 @@ public final class EditMovementModel: NoteEditing {
 
     /// In the order they were created.
     var allAccounts: [Account] {
-        accounts.value ?? []
+        accounts.elements ?? []
     }
 
     var hasChanges: Bool {
@@ -144,17 +144,28 @@ public final class EditMovementModel: NoteEditing {
         return min(Day(edited.movement.occurredAt).noon(in: timeZone), latestDate)
     }
 
-    /// Those of the type on the page first, each group in the pad's order. A group with none is left out.
+    /// Those of the type on the page first, each group in the pad's order. That one is always there, because a new
+    /// Category goes in it. The other is left out with none.
     func categoryGroups(matching word: String) -> [CategoryGroup] {
-        let types: [MovementType] = edited?.movement.type == .income ? [.income, .spend] : [.spend, .income]
+        let types: [MovementType] = typeOnPage == .income ? [.income, .spend] : [.spend, .income]
         return types.compactMap { type in
-            let found = (categories.value ?? [])
+            let found = (categories.elements ?? [])
                 .inPadOrder(
                     of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: timeZone
                 )
                 .matching(word)
-            return found.isEmpty ? nil : CategoryGroup(type: type, categories: found)
+            return found.isEmpty && type != typeOnPage ? nil : CategoryGroup(type: type, categories: found)
         }
+    }
+
+    /// The name a new Category would have, from the word searched. Nil when it cannot be created.
+    func newName(from word: String) -> String? {
+        categories.elements?.name(fromSearch: word, type: CategoryType(for: typeOnPage))
+    }
+
+    /// What the page of a new Category opens with. `name` comes from the search, or is nil.
+    func newCategory(named name: String?) -> NewCategory {
+        NewCategory(type: CategoryType(for: typeOnPage), name: name, amount: nil)
     }
 
     /// Reads until the screen leaves.
@@ -169,8 +180,8 @@ public final class EditMovementModel: NoteEditing {
     /// "Reintentar".
     func readAgain() {
         if storedMovement.hasFailed { storedMovement = .waiting }
-        if accounts.hasFailed { accounts = .waiting }
-        if categories.hasFailed { categories = .waiting }
+        if accounts.reading.hasFailed { accounts.reading = .waiting }
+        if categories.reading.hasFailed { categories.reading = .waiting }
         readAttempt += 1
     }
 
@@ -200,6 +211,18 @@ public final class EditMovementModel: NoteEditing {
 
     func pick(_ accountID: AccountID) {
         edit { $0.accountID = accountID }
+    }
+
+    /// Picks one that was just created, and saves nothing.
+    func pickCreated(_ category: CoreDomain.Category) {
+        categories.add(category)
+        pick(category)
+    }
+
+    /// Picks one that was just added, and saves nothing.
+    func pickAdded(_ account: Account) {
+        accounts.add(account)
+        pick(account.id)
     }
 
     func pickDay(_ day: Day) {
@@ -258,8 +281,12 @@ public final class EditMovementModel: NoteEditing {
         }
     }
 
+    private var typeOnPage: MovementType {
+        edited?.movement.type ?? .spend
+    }
+
     private var isWholeRead: Bool {
-        storedMovement.value != nil && accounts.value != nil && categories.value != nil
+        storedMovement.value != nil && accounts.elements != nil && categories.elements != nil
     }
 
     private var stored: Movement? {
@@ -267,7 +294,7 @@ public final class EditMovementModel: NoteEditing {
     }
 
     private func liveCategory(_ categoryID: CategoryID?) -> CoreDomain.Category? {
-        categories.value?.first { $0.id == categoryID }
+        categories.elements?.first { $0.id == categoryID }
     }
 
     private func edit(_ edit: (inout MovementChange) -> Void) {
@@ -309,13 +336,13 @@ public final class EditMovementModel: NoteEditing {
     }
 
     private func receive(_ live: [Account]) {
-        accounts = .read(live)
-        guard let pickedID = change.accountID, !live.contains(where: { $0.id == pickedID }) else { return }
+        accounts.reading = .read(live)
+        guard let pickedID = change.accountID, !allAccounts.contains(where: { $0.id == pickedID }) else { return }
         change.accountID = nil
     }
 
     private func receive(_ live: [CoreDomain.Category]) {
-        categories = .read(live)
+        categories.reading = .read(live)
         guard let pickedID = change.filing?.categoryID, liveCategory(pickedID) == nil else { return }
         change.filing = nil
     }
@@ -325,11 +352,11 @@ public final class EditMovementModel: NoteEditing {
     }
 
     private func followAccounts() async {
-        await follow(accountRepository.accounts, into: \.accounts) { receive($0) }
+        await follow(accountRepository.accounts, into: \.accounts.reading) { receive($0) }
     }
 
     private func followCategories() async {
-        await follow(categoryRepository.categories, into: \.categories) { receive($0) }
+        await follow(categoryRepository.categories, into: \.categories.reading) { receive($0) }
     }
 
     private func followCategoryUses() async {

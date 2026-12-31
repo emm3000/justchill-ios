@@ -5,6 +5,8 @@
 - A row of Ajustes is not shown until the page behind it exists.
 - Each row of Ajustes is read alone: one that fails says so in its second line, and a later failure says nothing.
 - `AccountsContents` decides what the list shows. While a suggestion is marked as tapped, its Account stays out of the list, so that no suggestion moves.
+- The taps on the suggested Accounts follow one rule here and on the pad, `SuggestionTaps`, in `CoreUI/Suggestions/` with `SuggestionsSection`.
+- `AccountsModel.accountToPick` says when a page opened from a Movement closes, and with which Account.
 - The form has its own model, `AccountFormModel`, and follows the ledger, because a Movement can arrive between a tap on "Borrar" and the write.
 - What the forms share is at the root: `LastTry`, `AnswerLine`, `SaveBar` and `CountedRow`. So are `SettingsRow` and `readingAloud`, which the pages share.
 - `CategoryFormModel` keeps only what the person touched, in `TouchedValues`, so a change made elsewhere is taken for the rest. What the page shows comes from its `phase`.

@@ -3,6 +3,8 @@
 `Home/` is Inicio, from `docs/product/home.md`. `AmountPad/` is Anotar, from `docs/product/amount-pad.md`. `EditMovement/` is the page of a Movement, from `docs/product/edit-movement.md`. `Search/` is Buscar, from `docs/product/search.md`. `LimitPad/` is the pad of the Monthly limit, from `docs/product/monthly-limit.md`. They are examples for the next screens.
 
 - What two of them share is at the root, such as the choice of an Account. What the pads of a debt also need is in `CoreUI/Pad/`: the Amount as it is typed, the details, the line that asks, and the choices of a day and a note.
+- The page of a new Category, the form of an Account and "Con qué pagas" are in `FeatureSettings`. `App` hands them to `AmountPadScreen` and `EditMovementScreen` as view builders, and what they open and close is state of these two. On the page of a Movement nothing else is opened through the tab's path while one of them is up.
+- `LiveList` holds what was just created until a read brings it, so a late read drops no pick.
 - `EditMovementModel` keeps only what differs from the stored Movement, in a `MovementChange`, and compares again with each read. So a change made elsewhere is never lost, and there is nothing to reset.
 - The page hides the system's back button while there is something to ask, because SwiftUI has no way to stop a pop. Its swipe goes with it, so the page has its own.
 - Inicio follows the current Month until another is chosen. `HomeModel.show(_:)` changes it, and choosing the current one follows it again.

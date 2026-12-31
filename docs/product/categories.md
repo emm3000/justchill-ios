@@ -46,6 +46,8 @@ The type is that of the place it was opened from. It is not shown as a choice, a
 | The pad, with no Amount | From the search | "Crear «Mascotas»" | The same tap, so nothing is saved and the pad asks "¿Cuánto fue?" in attention |
 | The page of a Movement | From the search | "Crear «Mascotas»" | Back to that page, with it picked and not saved |
 
+Going back without creating returns to the pad or to the page of the Movement, and not to "Más" or to the choice.
+
 - With no name, the action reads "Escribe un nombre" and is disabled.
 - **The name that comes from the search** is the word typed, without spaces at its ends and with its first letter as a capital, when it can be created. If the word is empty, is taken in that type or is reserved, the search shows "Nueva" and the page opens with no name.
 - What fails in the pad after creating leaves the Category there: `amount-pad.md`, "New Category". On that second try it is one more Category in the list, and is not created again.

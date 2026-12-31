@@ -7,8 +7,12 @@ struct MoreCategoriesSheet: View {
     let type: MovementType
     let amount: Amount
     let categories: [CoreDomain.Category]
+    /// The name a new Category would have, from the word. Nil when it cannot be created.
+    let newName: (String) -> String?
     /// Nil for "Guardar sin categoría".
     let onTap: (CoreDomain.Category?) -> Void
+    /// With the name for it, or nil for "Nueva".
+    let onNew: (String?) -> Void
 
     /// Gone with the sheet, so "Más" opens with no word.
     @State private var searchedWord = ""
@@ -24,6 +28,8 @@ struct MoreCategoriesSheet: View {
                         ContentUnavailableView.search(text: searchedWord)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    let name = newName(searchedWord)
+                    NewCategoryButton(name: name) { onNew(name) }
                 } header: {
                     QuestionHeader(question: title)
                 }
@@ -77,7 +83,9 @@ private struct MoreCategoriesPreview: View {
             type: type,
             amount: (try? Amount(cents: cents)) ?? .zero,
             categories: names.map(makeCategory),
-            onTap: { _ in }
+            newName: { word in word.isEmpty ? nil : word },
+            onTap: { _ in },
+            onNew: { _ in }
         )
     }
 

@@ -16,7 +16,8 @@ extension [Category] {
 
     /// The name a new Category comes with from a search. Nil when the word cannot be created.
     public func name(fromSearch word: String, type: CategoryType) -> String? {
-        guard let name = try? name(word, for: nil, type: type) else { return nil }
-        return name.prefix(1).uppercased() + name.dropFirst()
+        let word = word.withoutOuterSpaces
+        // The page that opens with it checks the same text again, so what is checked here has its capital already.
+        return try? name(word.prefix(1).uppercased() + word.dropFirst(), for: nil, type: type)
     }
 }

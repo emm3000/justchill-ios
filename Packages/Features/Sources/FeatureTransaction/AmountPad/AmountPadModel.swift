@@ -20,6 +20,7 @@ public final class AmountPadModel: NoteEditing {
         /// On the pad that "Deshacer" brought back.
         case askCategoryAgain
         case saveFailed
+        case missingAccount
         case alreadyNoted
     }
 
@@ -27,6 +28,7 @@ public final class AmountPadModel: NoteEditing {
     private enum LastTap {
         case none
         case withoutAmount
+        case withoutAccount
         case saving
         case failed
         case saved
@@ -45,11 +47,14 @@ public final class AmountPadModel: NoteEditing {
         didSet { unsaved.noteText = typedNote.text }
     }
 
-    private var accounts = Reading<[Account]>.waiting
-    private var categories = Reading<[CoreDomain.Category]>.waiting
+    private var accounts = LiveList<Account>()
+    private var categories = LiveList<CoreDomain.Category>()
     private var categoryUses = Reading<[CategoryUse]>.waiting
     private var lastUsedAccountID = Reading<AccountID?>.waiting
     private var lastTap = LastTap.none
+    private var suggestionTaps = SuggestionTaps()
+    /// How many times an Account was picked: one that takes long to be added gives way to a later pick.
+    private var picks = 0
     /// A save can end after the pad was closed. Nothing it changes brings the pad back.
     private var isClosed = false
     /// When the pad opened or the day last changed: what "today" and the order are read from.
@@ -104,13 +109,13 @@ public final class AmountPadModel: NoteEditing {
     /// Every Category of the type, in the pad's order: what "Más" lists.
     var allCategories: [CoreDomain.Category] {
         // Past Movements only help to order. Without them the pad opens all the same.
-        (categories.value ?? [])
+        (categories.elements ?? [])
             .inPadOrder(of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: timeZone)
     }
 
     var phase: Phase {
-        if accounts.hasFailed || categories.hasFailed { return .failed }
-        guard accounts.value != nil, categories.value != nil,
+        if accounts.reading.hasFailed || categories.reading.hasFailed { return .failed }
+        guard accounts.elements != nil, categories.elements != nil,
             !categoryUses.isWaiting, !lastUsedAccountID.isWaiting
         else { return .reading }
         return .ready(allCategories.inPadPlaces(room: Self.roomForCategories, uses: categoryUses.value ?? []))
@@ -118,7 +123,19 @@ public final class AmountPadModel: NoteEditing {
 
     /// In the order they were created.
     var allAccounts: [Account] {
-        accounts.value ?? []
+        accounts.elements ?? []
+    }
+
+    /// The ones to add with a tap.
+    var suggestions: [AccountSuggestion] {
+        allAccounts.missingSuggestions.map {
+            AccountSuggestion(account: $0, isTapped: suggestionTaps.tapped.contains($0))
+        }
+    }
+
+    /// The last tap on a suggestion added nothing.
+    var hasAddFailed: Bool {
+        suggestionTaps.hasFailed
     }
 
     /// The Account a tap would save to.
@@ -151,6 +168,7 @@ public final class AmountPadModel: NoteEditing {
         }
         if unsaved.isAlreadyNoted { return .alreadyNoted }
         if lastTap == .failed { return .saveFailed }
+        if lastTap == .withoutAccount, account == nil { return .missingAccount }
         return unsaved.undoneOccurredAt == nil ? .askCategory : .askCategoryAgain
     }
 
@@ -161,8 +179,8 @@ public final class AmountPadModel: NoteEditing {
 
     /// Reads until the screen leaves. Called again after a failure, it reads everything again.
     func observe() async {
-        if accounts.hasFailed { accounts = .waiting }
-        if categories.hasFailed { categories = .waiting }
+        if accounts.reading.hasFailed { accounts.reading = .waiting }
+        if categories.reading.hasFailed { categories.reading = .waiting }
         async let accountsEnd: Void = followAccounts()
         async let categoriesEnd: Void = followCategories()
         async let categoryUsesEnd: Void = followCategoryUses()
@@ -195,7 +213,51 @@ public final class AmountPadModel: NoteEditing {
 
     func pick(_ accountID: AccountID) {
         guard acceptsTaps else { return }
+        picks += 1
         unsaved.pickedAccountID = accountID
+    }
+
+    /// Adds an Account and picks it. One at a time: nil when the tap did nothing.
+    func add(_ suggestion: SuggestedAccount) async -> SuggestionOutcome? {
+        guard acceptsTaps, !suggestionTaps.isAdding, suggestionTaps.start(suggestion) else { return nil }
+        let picksBefore = picks
+        let outcome = await accountRepository.add(suggestion)
+        suggestionTaps.finish(suggestion, as: outcome)
+        // On the pad it is one more Account, and nothing marks it as just added.
+        suggestionTaps.forgetAdded()
+        if case .added(let account) = outcome {
+            accounts.add(account)
+            if picks == picksBefore { pick(account.id) }
+        }
+        return outcome
+    }
+
+    /// The choice of the Account is gone, and what it said goes with it.
+    func accountChoiceClosed() {
+        suggestionTaps.forgetFailure()
+    }
+
+    /// The form added `account`.
+    func pickAdded(_ account: Account) {
+        accounts.add(account)
+        pick(account.id)
+    }
+
+    /// What the page of a new Category opens with. `name` comes from the search, or is nil.
+    func newCategory(named name: String?) -> NewCategory {
+        let amount = typedAmount.amount
+        return NewCategory(type: CategoryType(for: type), name: name, amount: amount > .zero ? amount : nil)
+    }
+
+    /// The name a new Category would have, from the word searched in "Más". Nil when it cannot be created.
+    func newName(from word: String) -> String? {
+        categories.elements?.name(fromSearch: word, type: CategoryType(for: type))
+    }
+
+    /// Acts as a tap on a Category that was just created. It stays, also when the Movement is not saved.
+    func save(inCreated category: CoreDomain.Category) async -> Movement? {
+        categories.add(category)
+        return await save(in: category.id)
     }
 
     func pickDay(_ day: Day) {
@@ -230,12 +292,16 @@ public final class AmountPadModel: NoteEditing {
 
     /// The Movement this tap saved, or nil when it saved nothing. A nil Category is "sin categoría".
     func save(in categoryID: CategoryID?) async -> Movement? {
-        guard acceptsTaps, let account else { return nil }
+        guard acceptsTaps else { return nil }
         guard typedAmount.amount > .zero else {
             lastTap = .withoutAmount
             return nil
         }
         guard !unsaved.isAlreadyNoted else { return nil }
+        guard let account else {
+            lastTap = .withoutAccount
+            return nil
+        }
         lastTap = .saving
         let draft = MovementDraft(
             id: unsaved.movementID,
@@ -272,11 +338,11 @@ public final class AmountPadModel: NoteEditing {
     }
 
     private func followAccounts() async {
-        await follow(accountRepository.accounts, into: \.accounts)
+        await follow(accountRepository.accounts, into: \.accounts.reading)
     }
 
     private func followCategories() async {
-        await follow(categoryRepository.categories, into: \.categories)
+        await follow(categoryRepository.categories, into: \.categories.reading)
     }
 
     private func followCategoryUses() async {

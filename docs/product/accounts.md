@@ -125,7 +125,7 @@ All are in the failure tone and read aloud. They leave when the name changes or 
 | The page of a Movement, in the choice of the Account | "Agregar otra cuenta" | Closes the choice and opens the page "Con qué pagas" over it. Adding one there, with a tap or with the form, closes the page and picks it |
 
 - **Picking is not saving.** The pad still waits for a Category, and the page of the Movement for "Guardar cambios".
-- Leaving without adding returns to what was there, as it was.
+- Leaving without adding returns to the pad or to the page of the Movement, as it was, and not to the choice.
 - What was added stays, also if the Movement is never saved.
 - Everything else on the page opened from a Movement works as from Ajustes: changing or deleting an Account there does not close it.
 - With two quick taps the page closes once, after both were added, and the last one added is picked. If either fails, the page stays to say it, and nothing is picked.

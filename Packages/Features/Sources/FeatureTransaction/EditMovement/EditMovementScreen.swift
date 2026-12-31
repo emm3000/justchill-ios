@@ -2,8 +2,9 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The page of a Movement: seen whole, corrected or deleted.
-public struct EditMovementScreen: View {
+/// The page of a Movement: seen whole, corrected or deleted. The page of a new Category and the one of the Accounts come
+/// from `App`, because they belong to another feature.
+public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: View {
     /// What can be open over the page. One at a time.
     private enum Sheet: Identifiable {
         case amount, category, account, day, note
@@ -11,25 +12,44 @@ public struct EditMovementScreen: View {
         var id: Self { self }
     }
 
-    private static let shortestSwipeBack: CGFloat = 80
+    /// What can be pushed over the page. One at a time.
+    private enum Page: Hashable {
+        case newCategory(NewCategory)
+        case accounts
+    }
+
+    private static var shortestSwipeBack: CGFloat { 80 }
 
     @State private var model: EditMovementModel
     @State private var openSheet: Sheet?
+    @State private var openPage: Page?
+    /// It waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
+    @State private var nextPage: Page?
+    /// From when a page starts to cover this one until it is gone.
+    @State private var isUnderPage = false
     @State private var isAskingToLeave = false
-    /// The page has to say that an Account is missing, once the sheet over it is gone.
+    /// The page has to say that an Account is missing, once what is over it is gone.
     @State private var isAnswerUnread = false
     @Environment(\.dismiss) private var dismiss
 
+    private let newCategoryPage: (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
+    private let accountsPage: (@escaping (Account) -> Void) -> AccountsPage
     private let onSaved: () -> Void
     private let onDeleted: (DeletedMovement, CoreDomain.Category?) -> Void
 
+    /// Each builder gets what to call with what was created, as it was stored. This page closes what it opened.
     /// `onDeleted` gets the Movement as it was stored, and its Category if it is a live one.
     public init(
         model: EditMovementModel,
+        @ViewBuilder newCategoryPage:
+            @escaping (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
+        @ViewBuilder accountsPage: @escaping (@escaping (Account) -> Void) -> AccountsPage,
         onSaved: @escaping () -> Void,
         onDeleted: @escaping (DeletedMovement, CoreDomain.Category?) -> Void
     ) {
         _model = State(initialValue: model)
+        self.newCategoryPage = newCategoryPage
+        self.accountsPage = accountsPage
         self.onSaved = onSaved
         self.onDeleted = onDeleted
     }
@@ -45,7 +65,12 @@ public struct EditMovementScreen: View {
             // Hiding the system's back button takes its swipe away too, and a swipe also has to ask.
             .simultaneousGesture(DragGesture().onEnded(leaveOnSwipe), isEnabled: holdsBack)
             .accessibilityAction(.escape, leave)
-            .sheet(item: $openSheet, onDismiss: readUnreadAnswer, content: sheet)
+            .sheet(item: $openSheet, onDismiss: sheetClosed, content: sheet)
+            .navigationDestination(item: $openPage) { page in
+                pushed(page)
+                    .onAppear { isUnderPage = true }
+                    .onDisappear(perform: pageClosed)
+            }
             .confirmationDialog(
                 "¿Salir sin guardar?", isPresented: $isAskingToLeave, titleVisibility: .visible
             ) {
@@ -57,6 +82,8 @@ public struct EditMovementScreen: View {
             .onChange(of: model.edited == nil) { _, isNotShown in
                 guard isNotShown else { return }
                 openSheet = nil
+                nextPage = nil
+                openPage = nil
                 isAskingToLeave = false
             }
             .onChange(of: model.answer) { _, answer in
@@ -178,7 +205,9 @@ public struct EditMovementScreen: View {
                     type: edited.movement.type,
                     pickedID: edited.category?.id,
                     groups: model.categoryGroups,
-                    onPick: model.pick
+                    newName: model.newName,
+                    onPick: model.pick,
+                    onNew: { close(then: .newCategory(model.newCategory(named: $0))) }
                 )
             case .account:
                 AccountSheet(
@@ -186,7 +215,11 @@ public struct EditMovementScreen: View {
                     accounts: model.allAccounts,
                     pickedID: edited.account?.id,
                     onPick: model.pick
-                )
+                ) {
+                    Section {
+                        Button("Agregar otra cuenta") { close(then: .accounts) }
+                    }
+                }
             case .day:
                 DaySheet(
                     today: model.today,
@@ -201,6 +234,22 @@ public struct EditMovementScreen: View {
         }
     }
 
+    @ViewBuilder
+    private func pushed(_ page: Page) -> some View {
+        switch page {
+        case .newCategory(let new):
+            newCategoryPage(new) { created in
+                model.pickCreated(created)
+                openPage = nil
+            }
+        case .accounts:
+            accountsPage { added in
+                model.pickAdded(added)
+                openPage = nil
+            }
+        }
+    }
+
     /// The page cannot leave at once: it has changes to ask about, or it is saving or deleting.
     private var holdsBack: Bool {
         model.hasChanges || !model.acceptsTaps
@@ -209,6 +258,22 @@ public struct EditMovementScreen: View {
     private func open(_ sheet: Sheet) {
         model.readAgainIfOutdated()
         openSheet = sheet
+    }
+
+    private func close(then page: Page) {
+        nextPage = page
+        openSheet = nil
+    }
+
+    private func sheetClosed() {
+        readUnreadAnswer()
+        openPage = nextPage
+        nextPage = nil
+    }
+
+    private func pageClosed() {
+        isUnderPage = false
+        readUnreadAnswer()
     }
 
     private func leave() {
@@ -246,9 +311,9 @@ public struct EditMovementScreen: View {
         }
     }
 
-    /// Closing a sheet cuts off what VoiceOver is saying, so what one leaves behind is said after it.
+    /// Closing a sheet or a page cuts off what VoiceOver is saying, so what one leaves behind is said after it.
     private func readOnceUncovered() {
-        if openSheet == nil {
+        if openSheet == nil, !isUnderPage {
             readAnswer()
         } else {
             isAnswerUnread = true
@@ -281,11 +346,17 @@ private struct EditMovementPreview: View {
         if let movement {
             NavigationStack {
                 let model = makeModel(movement)
-                EditMovementScreen(model: model, onSaved: {}, onDeleted: { _, _ in })
-                    .task {
-                        try? await Task.sleep(for: .milliseconds(300))
-                        await act(model)
-                    }
+                EditMovementScreen(
+                    model: model,
+                    newCategoryPage: { new, _ in Text(verbatim: new.name ?? "Categoría nueva") },
+                    accountsPage: { _ in Text(verbatim: "Con qué pagas") },
+                    onSaved: {},
+                    onDeleted: { _, _ in }
+                )
+                .task {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    await act(model)
+                }
             }
         }
     }

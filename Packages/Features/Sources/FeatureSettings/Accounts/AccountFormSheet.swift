@@ -3,22 +3,30 @@ import CoreUI
 import SwiftUI
 
 /// The form to add an Account, or to change or delete one. Closing it asks nothing and loses what was typed.
-struct AccountFormSheet: View {
+public struct AccountFormSheet: View {
     @State private var model: AccountFormModel
     /// What the field holds. It can run ahead of the model, which refuses what does not fit.
     @State private var draft: String
     @Environment(\.dismiss) private var dismiss
 
-    private let onFinished: () -> Void
+    private let onFinished: (Account?) -> Void
 
-    /// `onFinished` is called once something was saved or deleted, and has to close the form.
-    init(model: AccountFormModel, onFinished: @escaping () -> Void) {
+    /// For a new one. `onAdded` gets it as it was stored, and has to close the form.
+    public init(model: AccountFormModel, onAdded: @escaping (Account) -> Void) {
+        self.init(model: model) { (added: Account?) in
+            if let added { onAdded(added) }
+        }
+    }
+
+    /// `onFinished` is called once something was saved or deleted, and has to close the form. It gets the new one, or
+    /// nil when there is none.
+    init(model: AccountFormModel, onFinished: @escaping (Account?) -> Void) {
         _model = State(initialValue: model)
         _draft = State(initialValue: model.name)
         self.onFinished = onFinished
     }
 
-    var body: some View {
+    public var body: some View {
         NavigationStack {
             Form {
                 nameSection
@@ -109,7 +117,7 @@ struct AccountFormSheet: View {
     private func finish(_ write: @escaping () async -> Bool) {
         Task {
             if await write() {
-                onFinished()
+                onFinished(model.added)
             } else if let answer = model.answer {
                 announce(answer.text)
             }
@@ -139,7 +147,7 @@ private struct AccountFormPreview: View {
 
     var body: some View {
         let model = AccountFormModel(account: account, among: [], repository: accounts)
-        AccountFormSheet(model: model, onFinished: {})
+        AccountFormSheet(model: model, onFinished: { _ in })
             .task {
                 try? await Task.sleep(for: .milliseconds(300))
                 await act(model)

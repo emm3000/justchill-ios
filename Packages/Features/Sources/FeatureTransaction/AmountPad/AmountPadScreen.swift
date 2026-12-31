@@ -2,28 +2,49 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Anotar: an Amount, then a tap on its Category, which saves.
-public struct AmountPadScreen: View {
+/// Anotar: an Amount, then a tap on its Category, which saves. The page of a new Category and the form of a new Account
+/// come from `App`, because they belong to another feature.
+public struct AmountPadScreen<NewCategoryPage: View, NewAccountForm: View>: View {
     /// What can be open over the pad. One at a time.
     private enum Sheet: Identifiable {
-        case more, account, day, note
+        case more, account, newAccount, day, note
 
         var id: Self { self }
+    }
+
+    /// What waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
+    private enum Next {
+        case newCategory(NewCategory)
+        case newAccount
     }
 
     @State private var model: AmountPadModel
     @State private var readAttempt = 0
     @State private var scrollPosition = ScrollPosition(edge: .top)
     @State private var openSheet: Sheet?
-    /// A tap in "Más" saved nothing, and the pad still has to say why.
+    @State private var next: Next?
+    /// The page over the pad, when it is open.
+    @State private var newCategory: NewCategory?
+    /// A tap in "Más", or on the page of a new Category, saved nothing, and the pad still has to say why.
     @State private var isAnswerUnread = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
+    private let newCategoryPage: (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
+    private let newAccountForm: (@escaping (Account) -> Void) -> NewAccountForm
     private let onSaved: (Movement, CoreDomain.Category?) -> Void
 
-    public init(model: AmountPadModel, onSaved: @escaping (Movement, CoreDomain.Category?) -> Void) {
+    /// Each builder gets what to call with what was created, as it was stored. The pad closes what it opened.
+    public init(
+        model: AmountPadModel,
+        @ViewBuilder newCategoryPage:
+            @escaping (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
+        @ViewBuilder newAccountForm: @escaping (@escaping (Account) -> Void) -> NewAccountForm,
+        onSaved: @escaping (Movement, CoreDomain.Category?) -> Void
+    ) {
         _model = State(initialValue: model)
+        self.newCategoryPage = newCategoryPage
+        self.newAccountForm = newAccountForm
         self.onSaved = onSaved
     }
 
@@ -43,8 +64,14 @@ public struct AmountPadScreen: View {
                 CloseButton { dismiss() }
                 ToolbarItem(placement: .principal) { typePicker }
             }
+            .navigationDestination(item: $newCategory) { newCategory in
+                newCategoryPage(newCategory, save(inCreated:))
+                    // A swipe down would close the whole pad.
+                    .interactiveDismissDisabled()
+                    .onDisappear(perform: readUnreadAnswer)
+            }
         }
-        .sheet(item: $openSheet, onDismiss: readUnreadAnswer, content: sheet)
+        .sheet(item: $openSheet, onDismiss: sheetClosed, content: sheet)
         .onAppear(perform: model.keep)
         // Reached by "Cerrar" and by a swipe down alike.
         .onDisappear(perform: model.close)
@@ -106,7 +133,21 @@ public struct AmountPadScreen: View {
         switch sheet {
         case .more: moreCategories
         case .account:
-            AccountSheet(type: model.type, accounts: model.allAccounts, pickedID: model.account?.id, onPick: model.pick)
+            AccountSheet(
+                type: model.type, accounts: model.allAccounts, pickedID: model.account?.id, onPick: model.pick
+            ) {
+                SuggestionsSection(
+                    suggestions: model.suggestions,
+                    hasAddFailed: model.hasAddFailed,
+                    onAdd: add,
+                    onAddOther: { close(then: .newAccount) }
+                )
+            }
+        case .newAccount:
+            newAccountForm { added in
+                model.pickAdded(added)
+                openSheet = nil
+            }
         case .day:
             DaySheet(
                 today: model.today,
@@ -125,7 +166,9 @@ public struct AmountPadScreen: View {
             type: model.type,
             amount: model.typedAmount.amount,
             categories: model.allCategories,
-            onTap: save
+            newName: model.newName,
+            onTap: save,
+            onNew: { close(then: .newCategory(model.newCategory(named: $0))) }
         )
         .disabled(!model.acceptsTaps)
     }
@@ -156,6 +199,47 @@ public struct AmountPadScreen: View {
                 readAnswer()
             }
         }
+    }
+
+    /// The page stays until the Movement is saved, which closes the whole pad, or is not, and the pad says why.
+    private func save(inCreated category: CoreDomain.Category) {
+        Task {
+            if let movement = await model.save(inCreated: category) {
+                onSaved(movement, category)
+            } else {
+                isAnswerUnread = true
+                newCategory = nil
+            }
+        }
+    }
+
+    private func add(_ suggestion: SuggestedAccount) {
+        Task {
+            switch await model.add(suggestion) {
+            case .added:
+                if openSheet == .account { openSheet = nil }
+            case .failed:
+                announce(SuggestionsSection.failure)
+            case .alreadyThere, .cancelled, nil:
+                break
+            }
+        }
+    }
+
+    private func close(then next: Next) {
+        self.next = next
+        openSheet = nil
+    }
+
+    private func sheetClosed() {
+        model.accountChoiceClosed()
+        readUnreadAnswer()
+        switch next {
+        case .newCategory(let new): newCategory = new
+        case .newAccount: openSheet = .newAccount
+        case nil: break
+        }
+        next = nil
     }
 
     private func readUnreadAnswer() {
@@ -194,7 +278,12 @@ private struct AmountPadPreview: View {
     ])
 
     var body: some View {
-        AmountPadScreen(model: makeModel(), onSaved: { _, _ in })
+        AmountPadScreen(
+            model: makeModel(),
+            newCategoryPage: { new, _ in Text(verbatim: new.name ?? "Categoría nueva") },
+            newAccountForm: { _ in Text(verbatim: "¿Con qué más pagas?") },
+            onSaved: { _, _ in }
+        )
     }
 
     private func makeModel() -> AmountPadModel {
@@ -245,6 +334,10 @@ private struct AmountPadPreview: View {
 
 #Preview("Could not be read") {
     AmountPadPreview(digits: [.one, .eight], accounts: FailingAccountRepository(failure: .storageFailure))
+}
+
+#Preview("No Account") {
+    AmountPadPreview(digits: [.one, .eight], accounts: InMemoryAccountRepository(accounts: []))
 }
 
 #Preview("Brought back by \"Deshacer\"") {

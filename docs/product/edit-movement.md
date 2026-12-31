@@ -38,10 +38,11 @@ Every choice changes the page and nothing else: nothing is written until "Guarda
 - **The Amount**: "¿Cuánto fue?" with the keypad and "Listo". It opens with the Amount as it would be typed: `18` for S/ 18.00, `18.50` for S/ 18.50. "Listo" is disabled at zero. Closing it any other way keeps what was typed, and at zero what there was.
 - **Category**: "¿En qué fue?" or "¿De dónde vino?", by the type on the page.
   - The search "Buscar o crear", which waits for a tap before the keyboard opens. It looks in both types, and the word is forgotten when the choice closes.
-  - Every live Category in two groups, "Gastos" and "Ingresos", the type on the page first, each in the pad's order. The one the Movement has is marked. A group where the search finds nothing is not shown; when neither finds anything, the system's own message for a search with no results.
+  - Every live Category in two groups, "Gastos" and "Ingresos", the type on the page first, each in the pad's order. The one the Movement has is marked. The group of the other type is not shown when the search finds nothing in it; when neither finds anything, the system's own message for a search with no results.
+  - "Nueva", or "Crear «Mascotas»" with a new name typed, at the end of the group of the type on the page, which always shows. It opens the page of a new Category of that type, with the button "Crear «Mascotas»", and comes back with it picked and not saved. What was created stays, also when the change is not saved. `categories.md` says the rest.
   - "Dejar sin categoría", only when the page shows a Category.
   - A tap picks and closes.
-- **Account**: "¿Con qué pagaste?" or "¿Dónde entró?", with the live Accounts in the order they were created, and the one it has marked. A tap picks and closes.
+- **Account**: "¿Con qué pagaste?" or "¿Dónde entró?", with the live Accounts in the order they were created, and the one it has marked. A tap picks and closes. "Agregar otra cuenta" opens "Con qué pagas" and comes back with the one added picked and not saved (`accounts.md`).
 - **Day**: "¿Cuándo fue?", as on the pad: "Hoy", "Ayer" and "Elegir otro día". Future days cannot be picked.
 - **Note**: "Nota", as on the pad. Any way of closing it keeps the text. A copy can bring a note of more than 120 characters: there, a text that is still over 120 is accepted when it is shorter than what the field had, and refused when it is not. (No such note can reach the pad.) A copy can also bring a note with line breaks: they stay, and only one that was just typed means "Listo".
 - **"Guardar cambios"**: writes, goes back to where the page was opened from and says "Cambios guardados", with no "Deshacer". Inicio stays on the Month it showed, also when the Movement moved to another one.
@@ -112,7 +113,7 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 - Amount opened, everything deleted, closed without "Listo" → S/ 18.00 stays. `25` typed and closed without "Listo" → S/ 25.00 on the page.
 - Day to 22 November, saved → 22 November 13:45:10. Inicio stays on December, and the Movement is no longer in its list.
 - Category to Sueldo → the title is "Ingreso", the Amount "+S/ 18.00", the rows "De dónde vino" and "Dónde entró", and the offer to split is gone. Saved → an Income in Sueldo. Then "Dejar sin categoría" → an Income with no Category.
-- Category search `sueld` on a Spend → only "Ingresos", with Sueldo. `otros` → both groups, each with its "Otros", "Gastos" first.
+- Category search `sueld` on a Spend → "Gastos" with only "Crear «Sueld»", and "Ingresos" with Sueldo. `otros` → both groups, each with its "Otros", "Gastos" first.
 - Note to "  Menú con Ana " → "Menú con Ana". Note with only spaces → "Sin nota".
 - A note of 130 characters, from a copy. One is deleted → 129. One is typed → refused, "Caben 120 caracteres. Lo último no entró."
 - A note of two lines, from a copy. A letter is typed → it is added, and the two lines stay. Return → the note closes, still with two lines.
@@ -146,4 +147,3 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 
 - Step 5: "Repartir" (`split.md`). Until then the offer is not shown.
 - Step 6: the page also opens from the page of a Category in Resumen.
-- Step 7: "Nueva" in the choice of the Category, or "Crear «Mascotas»" with a new name typed. It goes in the group of the type on the page, which then always shows. It creates it in the type on the page, with the button "Crear «Mascotas»", and comes back with it picked and not saved. In the choice of the Account, "Agregar otra cuenta", which does the same. What was created stays, also when the change is not saved. `accounts.md` and `categories.md` say the rest.
