@@ -5,7 +5,7 @@ import Testing
 
 /// The fake writes the current Month as the database does.
 struct InMemoryMonthlyLimitTests {
-    @Test("the fake replaces the current Month and drops the later ones")
+    @Test("a write in the fake takes over from the current Month on")
     func writesTheCurrentMonth() async throws {
         let amount = try Amount(cents: 150_000)
         let november = try Month(year: 2026, month: 11)
