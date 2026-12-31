@@ -14,7 +14,7 @@ public struct LoanWithPayments: Hashable, Sendable {
     }
 
     public var paid: Amount {
-        payments.reduce(.zero) { $0 + $1.amount }
+        payments.total
     }
 
     public var remaining: LoanBalance {
@@ -23,7 +23,7 @@ public struct LoanWithPayments: Hashable, Sendable {
 
     /// The most this Payment can be: the Total due minus the other Payments.
     public func room(for paymentID: PaymentID) -> Amount {
-        let others = payments.filter { $0.id != paymentID }.reduce(.zero) { $0 + $1.amount }
+        let others = payments.filter { $0.id != paymentID }.total
         return LoanBalance(due: loan.totalDue, paid: others).open ?? .zero
     }
 

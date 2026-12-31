@@ -24,7 +24,7 @@ struct AmountSheet: View {
                     .font(.headline)
                 TypedAmountLine(typedAmount: typedAmount)
                 Spacer()
-                AmountKeypad(onKey: press) { edit { $0.clear() } }
+                AmountKeypad(onKey: { key in edit { $0.press(key) } }, onClear: { edit { $0.clear() } })
             }
             .padding([.horizontal, .bottom])
             .navigationBarTitleDisplayMode(.inline)
@@ -41,14 +41,6 @@ struct AmountSheet: View {
         }
         // Reached by "Cerrar" and by a swipe down alike.
         .onDisappear(perform: keepTyped)
-    }
-
-    private func press(_ key: AmountKeypadKey) {
-        switch key {
-        case .digit(let digit): edit { $0.enter(digit) }
-        case .decimalPoint: edit { $0.enterDecimalPoint() }
-        case .delete: edit { $0.deleteLast() }
-        }
     }
 
     private func edit(_ change: (inout TypedAmount) -> Void) {

@@ -63,7 +63,7 @@ private struct StoredMovement: Codable {
         typedAmount = unsaved.typedAmount.shown
         pickedAccountID = unsaved.pickedAccountID?.rawValue
         pickedDay = unsaved.pickedDay.map { PickedDay($0) }
-        note = unsaved.noteText
+        note = unsaved.typedNote.text
         isAlreadyNoted = unsaved.isAlreadyNoted
         undoneTime = unsaved.undoneOccurredAt.map {
             UndoneTime(day: PickedDay(Day($0)), hour: $0.hour, minute: $0.minute, second: $0.second)
@@ -103,7 +103,7 @@ extension UnsavedMovement {
             guard let pickedDay = try? Day(year: day.year, month: day.month, day: day.day) else { return nil }
             self.pickedDay = pickedDay
         }
-        noteText = note.text
+        typedNote = TypedNote(note.text)
     }
 }
 
