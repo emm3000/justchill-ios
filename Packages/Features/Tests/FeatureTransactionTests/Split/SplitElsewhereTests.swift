@@ -179,23 +179,40 @@ struct SplitElsewhereTests {
         await model.wait { $0.contents != nil }
     }
 
-    @Test("a later read that fails says nothing, and the next thing done reads again")
-    func readsAgain() async throws {
+    @Test("a later read that fails leaves the page as it was")
+    func keepsPage() async throws {
         let loans = fixture.makeLoans([])
         let model = try fixture.makeModel(movements: movements, loans: loans)
         let observing = await model.open()
         defer { observing.cancel() }
         model.add("Ana")
         let shown = model.contents
+
+        await failLaterRead(of: loans, in: model)
+
+        #expect(model.contents == shown)
+        #expect(model.failedReads == 0)
+    }
+
+    @Test("after a later read that fails, the next thing done reads again")
+    func readsAgain() async throws {
+        let loans = fixture.makeLoans([])
+        let model = try fixture.makeModel(movements: movements, loans: loans)
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        await failLaterRead(of: loans, in: model)
+
+        #expect(model.readAttempt == 2)
+    }
+
+    private func failLaterRead(of loans: InMemoryLoanRepository, in model: SplitModel) async {
         loans.failLedgerReads(with: .storageFailure)
         // The failure shows in nothing but the read that the next change asks for.
         while model.readAttempt == 1 {
             await Task.yield()
             model.reviewShares()
         }
-
-        #expect(model.contents == shown)
-        #expect(model.failedReads == 0)
     }
 
     private func openWithAna() async throws -> (SplitModel, Task<Void, Never>) {
