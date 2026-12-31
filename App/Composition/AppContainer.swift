@@ -17,8 +17,8 @@ final class AppContainer {
     init() throws(DomainError) {
         let directory = try Self.makeDataDirectory()
         let database = try AppDatabase.open(at: directory.appending(path: Self.databaseFileName))
-        accounts = GRDBAccountRepository(database: database)
-        categories = GRDBCategoryRepository(database: database)
+        accounts = GRDBAccountRepository(database: database, clock: clock)
+        categories = GRDBCategoryRepository(database: database, clock: clock)
         movements = GRDBMovementRepository(database: database, clock: clock)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
     }

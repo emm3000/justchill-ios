@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreTesting
 import GRDB
 import Testing
 
@@ -12,7 +13,7 @@ struct GRDBAccountRepositoryTests {
     init() throws {
         directory = try TemporaryDirectory()
         database = try AppDatabase.open(at: directory.databaseURL)
-        repository = GRDBAccountRepository(database: database)
+        repository = GRDBAccountRepository(database: database, clock: FixedClock(now: .distantPast))
     }
 
     @Test("lists live Accounts oldest createdAt first and leaves soft-deleted ones out")

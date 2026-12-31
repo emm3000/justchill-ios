@@ -171,7 +171,7 @@ struct FixtureMigrationTests {
 
     @Test("reads the Accounts of the v1 fixture through their repository")
     func readsAccountsThroughRepository() async throws {
-        let repository = GRDBAccountRepository(database: database)
+        let repository = GRDBAccountRepository(database: database, clock: FixedClock(now: .distantPast))
         var iterator = repository.accounts.makeAsyncIterator()
 
         let accounts = try #require(try await iterator.next(isolation: #isolation))

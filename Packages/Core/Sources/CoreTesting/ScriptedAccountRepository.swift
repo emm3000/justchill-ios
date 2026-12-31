@@ -2,6 +2,7 @@ import CoreDomain
 import Synchronization
 
 /// Accounts for a test that needs a read to fail after another, or to work after one that failed.
+/// Only `accounts` is scripted: the counted read and every write fail.
 public final class ScriptedAccountRepository: AccountRepository {
     private let reads: Mutex<[[Result<[Account], DomainError>]]>
 
@@ -12,6 +13,22 @@ public final class ScriptedAccountRepository: AccountRepository {
 
     public var accounts: any AsyncSequence<[Account], DomainError> {
         ScriptedSequence(results: reads.withLock { $0.isEmpty ? [] : $0.removeFirst() })
+    }
+
+    public var countedAccounts: any AsyncSequence<[CountedAccount], DomainError> {
+        FailingSequence<[CountedAccount]>(failure: .storageFailure)
+    }
+
+    public func add(name: String, type: AccountType) async throws(DomainError) -> Account {
+        throw DomainError.storageFailure
+    }
+
+    public func edit(_ id: AccountID, name: String, type: AccountType) async throws(DomainError) {
+        throw DomainError.storageFailure
+    }
+
+    public func delete(_ id: AccountID) async throws(DomainError) {
+        throw DomainError.storageFailure
     }
 }
 

@@ -14,6 +14,14 @@ public enum DomainError: Error, Equatable, Sendable {
     case totalDueBelowPaid
     case paymentAboveRemaining
     case changedSinceShown
+    case blankName
+    case accountNameTaken
+    case accountGone
+    case onlyAccount
+    case accountInUse(movements: Int)
+    case categoryNameTaken
+    case reservedCategoryName
+    case categoryGone
     case storageFailure
     case snapshotRefused(SnapshotRefusal)
 }
