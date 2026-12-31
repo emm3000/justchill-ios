@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreTesting
 import Foundation
 import GRDB
 import Testing
@@ -13,7 +14,7 @@ struct GRDBCategoryRepositoryTests {
     init() throws {
         directory = try TemporaryDirectory()
         database = try AppDatabase.open(at: directory.databaseURL)
-        repository = GRDBCategoryRepository(database: database)
+        repository = GRDBCategoryRepository(database: database, clock: FixedClock(now: .distantPast))
     }
 
     @Test("lists the fifteen seeded Categories of both types on a fresh database")
