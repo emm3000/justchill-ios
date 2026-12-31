@@ -121,10 +121,10 @@ The policy of the Android app does not serve: it speaks of another system and of
 JustChill is a manual expense tracker in Spanish, for people in Peru. No account or sign-in is needed. The app makes no network requests: everything is stored on the device. "Deudas" is a personal notebook of informal debts between friends. The app does not lend, move or manage money, and does not connect to any bank. To try it: tap "Anotar mi primer gasto", type an amount and tap a category.
 ```
 
-**For whoever builds step 8:**
+**What the app itself carries:**
 
 - The key of the encryption answer, in `project.yml`.
-- A privacy manifest (`PrivacyInfo.xcprivacy`) that says no tracking and no collected data. The note of the first open lives in the settings of the app (`UserDefaults`), which Apple asks to declare with a reason; `CA92.1` is the one for data that only the app itself reads. GRDB brings its own manifest, which declares nothing, so the app declares only its own use. The privacy report of the archive confirms it.
+- A privacy manifest (`App/PrivacyInfo.xcprivacy`) that says no tracking and no collected data. The note of the first open lives in the settings of the app (`UserDefaults`), which Apple asks to declare with a reason; `CA92.1` is the one for data that only the app itself reads. GRDB brings its own manifest, which declares nothing, so the app declares only its own use. The privacy report of the archive confirms it.
 
 ## Pictures
 
