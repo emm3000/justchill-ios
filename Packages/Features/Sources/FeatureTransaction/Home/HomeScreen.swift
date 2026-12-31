@@ -36,6 +36,9 @@ public struct HomeScreen: View {
                     // With its bottom as the anchor, what is above the figure is on screen too.
                     list.scrollTo(Self.figureID, anchor: .bottom)
                 }
+                .onChange(of: model.monthsOffered.isEmpty) { _, hasNoChoice in
+                    if hasNoChoice { isChoosingMonth = false }
+                }
                 .sheet(isPresented: $isChoosingMonth) {
                     guard let pickedDay else { return }
                     list.scrollTo(pickedDay, anchor: .top)

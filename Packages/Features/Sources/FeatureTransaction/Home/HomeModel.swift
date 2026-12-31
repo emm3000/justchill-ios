@@ -59,6 +59,8 @@ public final class HomeModel {
                 guard requestedMonth == month else { return }
                 phase = .loaded(ledger, isOutdated: false)
                 ledgerSpan = ledger.span
+                // With nothing noted there is no choice of Month, so there would be no way back from a closed one.
+                if ledger.span == nil { show(today.month) }
             }
         } catch {
             guard !Task.isCancelled, requestedMonth == month else { return }
