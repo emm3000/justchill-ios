@@ -2,65 +2,31 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Otra persona": a name typed by hand, or a known one found by it. However it is closed, the name stays.
+/// "Otra persona" on the pad of a new debt, where it saves. However it is closed, the name stays.
 struct OtherPersonSheet: View {
     let model: NewLoanModel
     let onTap: (Person) -> Void
     let onSaveTyped: () -> Void
 
-    @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField(
-                        text: Binding(get: { model.typedName }, set: model.changeName),
-                        prompt: Text(verbatim: "ej. Ana")
-                    ) {
-                        Text(verbatim: "Nombre")
-                    }
-                    .focused($isFocused)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
-                } header: {
-                    QuestionHeader(question: model.direction.whoQuestionInFull)
-                } footer: {
-                    if let refusal = model.refusal {
-                        Text(verbatim: refusal.text)
-                            .foregroundStyle(.red)
-                    }
-                }
-                if !model.foundPeople.isEmpty {
-                    Section {
-                        ForEach(model.foundPeople, id: \.key, content: row)
-                    }
-                }
-            }
-            .neutralTint()
-            .safeAreaInset(edge: .bottom) {
-                AccentButton("Guardar \(MoneyText(model.typedAmount.amount).text)", action: onSaveTyped)
-                    .disabled(model.isNameBlank)
-                    .padding()
-            }
-            .navigationBarTitleDisplayMode(.inline)
+            OtherPersonForm(
+                question: model.direction.whoQuestionInFull,
+                name: Binding(get: { model.typedName }, set: model.changeName),
+                refusal: model.refusal?.text,
+                people: model.foundPeople,
+                doneTitle: "Guardar \(MoneyText(model.typedAmount.amount).text)",
+                isNameBlank: model.isNameBlank,
+                spokenName: { $0.spokenName(saving: model.typedAmount.amount, model.direction) },
+                onTap: onTap,
+                onDone: onSaveTyped
+            )
             .toolbar { CloseButton { dismiss() } }
         }
         .disabled(!model.acceptsTaps)
         .interactiveDismissDisabled(!model.acceptsTaps)
-        .onAppear { isFocused = true }
-    }
-
-    private func row(_ person: Person) -> some View {
-        Button {
-            onTap(person)
-        } label: {
-            Text(verbatim: person.name)
-                .foregroundStyle(.primary)
-        }
-        .accessibilityLabel(
-            Text(verbatim: person.spokenName(saving: model.typedAmount.amount, model.direction)))
     }
 }
 
