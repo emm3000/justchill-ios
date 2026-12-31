@@ -56,10 +56,21 @@ struct WritingTests {
     func ordersRows() async throws {
         var example = try ExampleLedger()
         let movement = example.movements[0]
-        example.movements.append(
+        let loan = example.loans[0]
+        let payment = example.payments[0]
+        example.movements.insert(
             Movement(
                 id: MovementID("mov-0"), type: movement.type, amount: movement.amount, description: "",
-                occurredAt: movement.occurredAt, accountID: movement.accountID, categoryID: nil))
+                occurredAt: movement.occurredAt, accountID: movement.accountID, categoryID: nil), at: 0)
+        example.loans.insert(
+            Loan(
+                id: LoanID("loan-ana"), direction: loan.direction,
+                person: Person(name: "Ana", key: PersonKey(stored: "ana")), principal: loan.principal,
+                interest: loan.interest, totalDue: loan.totalDue, note: "", lentAt: loan.lentAt), at: 0)
+        example.payments.insert(
+            Payment(
+                id: PaymentID("pay-0"), loanID: payment.loanID, amount: payment.amount, method: payment.method,
+                paidAt: payment.paidAt, note: ""), at: 0)
         example.movements.reverse()
         example.loans.reverse()
         example.payments.reverse()
@@ -69,8 +80,8 @@ struct WritingTests {
         let text = String(decoding: await SnapshotFile.bytes(of: snapshot), as: UTF8.self)
 
         #expect(values(of: "transactionId", in: text) == ["mov-0", "mov-5", "mov-4", "mov-3", "mov-2", "mov-1"])
-        #expect(values(of: "personKey", in: text) == ["beto", "rosa"])
-        #expect(values(of: "paymentId", in: text) == ["pay-3", "pay-2", "pay-1"])
+        #expect(values(of: "personKey", in: text) == ["ana", "beto", "rosa"])
+        #expect(values(of: "paymentId", in: text) == ["pay-0", "pay-3", "pay-2", "pay-1"])
         #expect(values(of: "month", in: text) == ["2026-10", "2026-11", "2026-12"])
     }
 
@@ -88,14 +99,15 @@ struct WritingTests {
         #expect(read.ledger.accounts.last?.id == AccountID("acc-\n"))
     }
 
-    @Test("the instant keeps its milliseconds")
-    func keepsMilliseconds() async throws {
-        let instant = Date(timeIntervalSince1970: 1_797_388_859.999)
+    /// Rounded down, the second one would be written 1 ms earlier: a `Date` keeps it a hair below.
+    @Test("the instant keeps its milliseconds", arguments: [1_797_388_859_999, 2_147_483_834_134] as [Int64])
+    func keepsMilliseconds(epochMilliseconds: Int64) async throws {
+        let instant = Date(timeIntervalSince1970: Double(epochMilliseconds) / 1_000)
         let snapshot = Snapshot(ledger: try ExampleLedger().ledger, exportedAt: instant, appVersion: "")
 
         let written = await SnapshotFile.bytes(of: snapshot)
 
-        #expect(String(decoding: written, as: UTF8.self).contains("\"exportedAt\": 1797388859999,"))
+        #expect(String(decoding: written, as: UTF8.self).contains("\"exportedAt\": \(epochMilliseconds),"))
         #expect(try SnapshotFile.read(written).snapshot.exportedAt == instant)
     }
 

@@ -8,6 +8,6 @@ extension Date {
     }
 
     var epochMilliseconds: Int64 {
-        Int64((timeIntervalSince1970 * Date.millisecondsPerSecond).rounded(.down))
+        Int64((timeIntervalSince1970 * Date.millisecondsPerSecond).rounded())
     }
 }
