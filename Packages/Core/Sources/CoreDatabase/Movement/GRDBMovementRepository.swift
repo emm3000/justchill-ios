@@ -11,59 +11,61 @@ public final class GRDBMovementRepository: MovementRepository {
     }
 
     public func add(_ movement: Movement) async throws(DomainError) {
-        let writtenAt = clock.now.epochMilliseconds
-        do {
-            try await database.writer.write { db in
-                let record = try MovementRecord(movement, createdAt: writtenAt, updatedAt: writtenAt)
-                if try record.exists(db) {
-                    try record.replaceUntouched(in: db)
-                } else {
-                    try record.insert(db)
-                }
+        try await write { db, writtenAt in
+            let record = try MovementRecord(movement, createdAt: writtenAt, updatedAt: writtenAt)
+            if try record.exists(db) {
+                try record.replaceUntouched(in: db)
+            } else {
+                try record.insert(db)
             }
-        } catch {
-            throw DomainError(translating: error)
         }
     }
 
     public func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError) {
-        let writtenAt = clock.now.epochMilliseconds
-        do {
-            try await database.writer.write { db in
-                let request = MovementRecord.live().filter(key: movementID.rawValue)
-                guard let record = try request.fetchOne(db) else { throw DomainError.movementNotFound }
-                let stored = try Movement(record)
-                let change = change.differing(from: stored)
-                guard !change.isEmpty else { return }
-                let changed = try Movement(saving: change, over: stored, today: today)
-                try MovementRecord(changed, createdAt: record.createdAt, updatedAt: writtenAt).update(db)
+        try await write { db, writtenAt in
+            guard let record = try MovementRecord.live(movementID).fetchOne(db) else {
+                throw DomainError.movementNotFound
             }
-        } catch {
-            throw DomainError(translating: error)
+            let stored = try Movement(record)
+            let change = change.differing(from: stored)
+            guard !change.isEmpty else { return }
+            let changed = try Movement(saving: change, over: stored, today: today)
+            try MovementRecord(changed, createdAt: record.createdAt, updatedAt: writtenAt).update(db)
         }
     }
 
-    public func delete(_ movementID: MovementID) async throws(DomainError) {
-        let writtenAt = clock.now.epochMilliseconds
-        do {
-            try await database.writer.write { db in
-                let deletedCount = try MovementRecord.live()
-                    .filter(key: movementID.rawValue)
-                    .updateAll(
-                        db,
-                        MovementRecord.deletedAt.set(to: writtenAt),
-                        MovementRecord.updatedAt.set(to: writtenAt))
-                guard deletedCount > 0 else { throw DomainError.movementNotFound }
+    public func delete(_ movementID: MovementID) async throws(DomainError) -> DeletedMovement {
+        try await write { db, writtenAt in
+            guard let record = try MovementRecord.live(movementID).fetchOne(db) else {
+                throw DomainError.movementNotFound
             }
-        } catch {
-            throw DomainError(translating: error)
+            try MovementRecord.live(movementID).setDeletedAt(writtenAt, writtenAt: writtenAt, in: db)
+            return DeletedMovement(movement: try Movement(record), version: try LedgerVersion(reading: db))
+        }
+    }
+
+    public func undoAdding(_ movement: Movement) async throws(DomainError) {
+        try await write { db, writtenAt in
+            guard let record = try MovementRecord.untouched(movement.id).fetchOne(db),
+                try Movement(record) == movement, try record.hasLiveAccountAndCategory(in: db)
+            else { throw DomainError.changedSinceShown }
+            try MovementRecord.live(movement.id).setDeletedAt(writtenAt, writtenAt: writtenAt, in: db)
+        }
+    }
+
+    public func undoDeleting(_ deleted: DeletedMovement) async throws(DomainError) {
+        try await write { db, writtenAt in
+            let request = MovementRecord.filter(key: deleted.movement.id.rawValue).filter(!MovementRecord.liveFilter)
+            guard try deleted.version == LedgerVersion(reading: db), let record = try request.fetchOne(db),
+                try Movement(record) == deleted.movement
+            else { throw DomainError.changedSinceShown }
+            try request.setDeletedAt(nil, writtenAt: writtenAt, in: db)
         }
     }
 
     public func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError> {
         let observation = ValueObservation.tracking { db in
-            try MovementRecord.live()
-                .filter(key: movementID.rawValue)
+            try MovementRecord.live(movementID)
                 .fetchOne(db)
                 .map { try Movement($0) }
         }
@@ -100,15 +102,43 @@ public final class GRDBMovementRepository: MovementRepository {
         }
         return DomainFailingSequence(observation.values(in: database.writer))
     }
+
+    /// One transaction: when `change` throws, nothing it wrote stays.
+    private func write<Value: Sendable>(
+        _ change: @escaping @Sendable (Database, _ writtenAt: Int64) throws -> Value
+    ) async throws(DomainError) -> Value {
+        let writtenAt = clock.now.epochMilliseconds
+        do {
+            return try await database.writer.write { db in try change(db, writtenAt) }
+        } catch {
+            throw DomainError(translating: error)
+        }
+    }
 }
 
 extension MovementRecord {
+    /// The live row that a save left, if nobody has changed it since.
+    fileprivate static func untouched(_ movementID: MovementID) -> QueryInterfaceRequest<MovementRecord> {
+        live(movementID).filter(updatedAt == createdAt)
+    }
+
     /// Writes over the row that an earlier save of the same pad left, if nobody has changed or deleted it since.
     fileprivate func replaceUntouched(in db: Database) throws {
-        let untouched = MovementRecord.live()
-            .filter(key: movementID)
-            .filter(MovementRecord.updatedAt == MovementRecord.createdAt)
-        guard try !untouched.isEmpty(db) else { throw DomainError.alreadyNoted }
+        guard try !Self.untouched(MovementID(movementID)).isEmpty(db) else { throw DomainError.alreadyNoted }
         try update(db)
+    }
+
+    /// True too with no Category.
+    fileprivate func hasLiveAccountAndCategory(in db: Database) throws -> Bool {
+        guard try !AccountRecord.live().filter(key: accountID).isEmpty(db) else { return false }
+        guard let categoryID else { return true }
+        return try !CategoryRecord.live().filter(key: categoryID).isEmpty(db)
+    }
+}
+
+extension QueryInterfaceRequest<MovementRecord> {
+    fileprivate func setDeletedAt(_ deletedAt: Int64?, writtenAt: Int64, in db: Database) throws {
+        try updateAll(
+            db, MovementRecord.deletedAt.set(to: deletedAt), MovementRecord.updatedAt.set(to: writtenAt))
     }
 }
