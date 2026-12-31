@@ -1,3 +1,5 @@
+import Foundation
+
 /// The keys typed on the amount pad. `docs/product/amount-pad.md`, "Typing".
 public struct TypedAmount: Hashable, Sendable {
     private static let mostWholeDigits = 7

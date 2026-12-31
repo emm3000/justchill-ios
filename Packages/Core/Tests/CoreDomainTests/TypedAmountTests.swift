@@ -8,22 +8,24 @@ struct TypedAmountTests {
         let cents: Int64
     }
 
-    @Test(
-        "the keys typed are shown grouped and count as cents",
-        arguments: [
-            Typing(keys: "18", shown: "18", cents: 1_800),
-            Typing(keys: ".", shown: "0.", cents: 0),
-            Typing(keys: "05", shown: "5", cents: 500),
-            Typing(keys: "1250.5", shown: "1,250.5", cents: 125_050),
-            Typing(keys: "18.05", shown: "18.05", cents: 1_805),
-            Typing(keys: "18.⌫", shown: "18", cents: 1_800),
-            Typing(keys: "9999999.99", shown: "9,999,999.99", cents: 999_999_999),
-        ])
-    func showsAndCounts(typing: Typing) {
-        let typed = typedAmount(typing.keys)
+    private static let typings = [
+        Typing(keys: "18", shown: "18", cents: 1_800),
+        Typing(keys: ".", shown: "0.", cents: 0),
+        Typing(keys: "05", shown: "5", cents: 500),
+        Typing(keys: "1250.5", shown: "1,250.5", cents: 125_050),
+        Typing(keys: "18.05", shown: "18.05", cents: 1_805),
+        Typing(keys: "18.⌫", shown: "18", cents: 1_800),
+        Typing(keys: "9999999.99", shown: "9,999,999.99", cents: 999_999_999),
+    ]
 
-        #expect(typed.shown == typing.shown)
-        #expect(typed.amount.cents == typing.cents)
+    @Test("typed keys are shown with the thousands grouped", arguments: typings)
+    func shows(typing: Typing) {
+        #expect(typedAmount(typing.keys).shown == typing.shown)
+    }
+
+    @Test("typed keys count as cents", arguments: typings)
+    func counts(typing: Typing) {
+        #expect(typedAmount(typing.keys).amount.cents == typing.cents)
     }
 
     @Test(

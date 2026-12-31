@@ -40,7 +40,7 @@ struct MovementRecordingTests {
             try movement.occurredAt == OccurredAt(year: 2026, month: 9, day: 1, hour: 0, minute: 5, second: 9))
     }
 
-    @Test("a picked day stays over midnight and takes the time of the tap")
+    @Test("a picked day stays over midnight, at the time of the tap")
     func keepsPickedDay() throws {
         let draft = try makeDraft(cents: 1_800, day: Day(year: 2026, month: 8, day: 31))
 

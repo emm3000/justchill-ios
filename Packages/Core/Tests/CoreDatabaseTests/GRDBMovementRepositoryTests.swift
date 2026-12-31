@@ -119,7 +119,7 @@ struct GRDBMovementRepositoryTests {
                     occurredAt: "2026-08-05T07:08:09", createdAt: 1_790_091_000_250, updatedAt: 1_790_091_000_250))
     }
 
-    @Test("adding an id that is already stored succeeds and writes nothing")
+    @Test("adding an id that is already stored writes nothing")
     func addsOnce() async throws {
         let noon = try OccurredAt(year: 2026, month: 8, day: 12, hour: 12, minute: 0, second: 0)
         let later = try OccurredAt(year: 2026, month: 8, day: 13, hour: 12, minute: 0, second: 0)
@@ -131,16 +131,29 @@ struct GRDBMovementRepositoryTests {
         #expect(augustMovements.map(\.occurredAt) == [noon])
     }
 
+    @Test("adding the id of a deleted movement leaves it deleted")
+    func keepsDeletedRowDeleted() async throws {
+        let noon = try OccurredAt(year: 2026, month: 8, day: 12, hour: 12, minute: 0, second: 0)
+        try await repository.add(makeMovement("lunch", occurredAt: noon))
+        try await database.writer.write { db in
+            try db.execute(sql: "UPDATE transactions SET deletedAt = 1790091000250 WHERE transactionId = 'lunch'")
+        }
+
+        try await repository.add(makeMovement("lunch", occurredAt: noon))
+
+        let augustMovements = try await firstValue(of: repository.movements(in: august))
+        #expect(augustMovements.isEmpty)
+    }
+
     private func makeMovement(
         _ id: String,
         occurredAt: OccurredAt,
-        categoryID: CategoryID? = nil,
-        type: MovementType = .spend
+        categoryID: CategoryID? = nil
     ) throws -> Movement {
         Movement(
             id: MovementID(id),
             MovementInsert(
-                type: type,
+                type: .spend,
                 amount: try Amount(cents: 1_250),
                 description: "Almuerzo",
                 occurredAt: occurredAt,
