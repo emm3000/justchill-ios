@@ -72,6 +72,7 @@ private struct OtherDayPage: View {
                 Text(verbatim: "Día")
             }
             .datePickerStyle(.graphical)
+            .neutralTint()
             // The app is in Spanish whatever the phone is, and its days are those of its zone.
             .environment(\.locale, Locale(identifier: "es_PE"))
             .environment(\.calendar, Calendar(identifier: .gregorian))

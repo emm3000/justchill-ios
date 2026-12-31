@@ -74,6 +74,7 @@ struct RootView: View {
                 )
             }
         }
+        .neutralTint()
         .sheet(item: $places.pad, content: screen)
         .onChange(of: isPadOpen, initial: true) { messages.editingChanged(isEditing: isPadOpen) }
     }
