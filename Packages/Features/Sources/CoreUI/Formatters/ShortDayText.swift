@@ -12,7 +12,7 @@ public struct ShortDayText: Equatable, Sendable {
     public let date: String
 
     public init(_ day: Day, today: Day) {
-        let numberAndMonth = "\(day.number) \(Self.monthNames[day.month.number - 1])"
+        let numberAndMonth = "\(day.number) \(Self.monthName(of: day.month))"
         date = day.month.year == today.month.year ? numberAndMonth : "\(numberAndMonth) \(day.month.year)"
         if day == today {
             text = "Hoy"
@@ -21,5 +21,10 @@ public struct ShortDayText: Equatable, Sendable {
         } else {
             text = numberAndMonth
         }
+    }
+
+    /// "dic"
+    public static func monthName(of month: Month) -> String {
+        monthNames[month.number - 1]
     }
 }

@@ -1,5 +1,6 @@
 import Charts
 import CoreDomain
+import CoreUI
 import SwiftUI
 
 /// The last Months side by side: a standing bar, and under it the short name and the whole soles.

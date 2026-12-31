@@ -120,7 +120,13 @@ public struct HomeScreen: View {
             Section {
                 MonthFigure(answer: answer, month: ledger.month)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .id(Self.figureID)
+                if let line = ledger.line(on: model.today) {
+                    MonthLineChart(line: line, answer: answer, today: model.today)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
             if !answer.totals.isEmpty {
                 Section {
