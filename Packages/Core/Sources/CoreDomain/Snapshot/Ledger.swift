@@ -21,7 +21,7 @@ public struct Ledger: Equatable, Sendable {
     ) {
         self.accounts = accounts
         self.categories = categories
-        self.movements = movements.sorted { ($1.occurredAt, $0.id.rawValue) < ($0.occurredAt, $1.id.rawValue) }
+        self.movements = movements.sorted { ($1.occurredAt, $0.id) < ($0.occurredAt, $1.id) }
         self.loans = loans.sorted { ($1.lentAt, $0.id) < ($0.lentAt, $1.id) }
         self.payments = payments.sorted { ($1.paidAt, $0.id) < ($0.paidAt, $1.id) }
         self.monthlyLimits = monthlyLimits.sorted { $0.month < $1.month }

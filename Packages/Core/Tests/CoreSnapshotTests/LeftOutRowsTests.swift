@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreTesting
 import Foundation
 import Testing
 
@@ -40,6 +41,28 @@ struct LeftOutRowsTests {
         expected.removeMovements("mov-2", "mov-4")
 
         try expectLeftOut(2)
+    }
+
+    /// `ñ` as one scalar, and as `n` followed by U+0303: equal as Swift texts, and other bytes.
+    @Test("two Accounts whose ids look alike are two Accounts")
+    mutating func idsThatLookAlike() throws {
+        try file.repeatRow("acc-yape", in: "accounts", with: "accountId", as: "\"ba\u{F1}o\"")
+        try file.repeatRow("acc-yape", in: "accounts", with: "accountId", as: "\"ban\u{303}o\"")
+        for id in ["ba\u{F1}o", "ban\u{303}o"] {
+            expected.accounts.append(Account(id: AccountID(id), name: "Yape", type: .wallet))
+        }
+
+        try expectLeftOut(0)
+    }
+
+    @Test("a Movement that names its Account with other bytes is left out, as with any missing Account")
+    mutating func accountIDThatLooksAlike() throws {
+        try file.repeatRow("acc-yape", in: "accounts", with: "accountId", as: "\"ba\u{F1}o\"")
+        try file.set("accountId", of: "mov-3", in: "transactions", to: "\"ban\u{303}o\"")
+        expected.accounts.append(Account(id: AccountID("ba\u{F1}o"), name: "Yape", type: .wallet))
+        expected.removeMovements("mov-3")
+
+        try expectLeftOut(1)
     }
 
     @Test("of two Movements with one id the last stays, and the other is counted")

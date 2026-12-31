@@ -1,7 +1,7 @@
 import Foundation
 
 public struct PaymentID: Hashable, Comparable, Sendable {
-    public let rawValue: String
+    @ComparedByBytes public private(set) var rawValue: String
 
     public init(_ rawValue: String) {
         self.rawValue = rawValue
@@ -13,6 +13,6 @@ public struct PaymentID: Hashable, Comparable, Sendable {
     }
 
     public static func < (lhs: PaymentID, rhs: PaymentID) -> Bool {
-        lhs.rawValue < rhs.rawValue
+        lhs._rawValue < rhs._rawValue
     }
 }
