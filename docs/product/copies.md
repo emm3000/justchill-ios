@@ -15,7 +15,7 @@ What the full copy holds, which rows are left out and when a file is refused are
 | Ajustes, under "Tus datos" | "Guardar en un archivo" | When the last full copy was saved, below |
 | Ajustes, under "Tus datos" | "Traer una copia" | "Desde un archivo que guardaste" |
 | Inicio, when nothing was ever noted | "Traer una copia" | |
-| The welcome (step 8) | "Ya tengo una copia" | |
+| The welcome (`first-open.md`) | "Ya tengo una copia" | |
 
 The second line of "Guardar en un archivo": "No tenemos registro de uno"; "La última vez, hoy"; "La última vez, ayer"; "La última vez, hace 3 días"; and "Preparando…" while a file is being made. It counts calendar days on the phone, never below zero. Only a full copy that was saved counts: not the table, not a save that was cancelled or failed. A full copy saved from the question below counts too. The date is kept outside the ledger, so it never travels, and a Restore does not change it.
 
@@ -291,7 +291,3 @@ fecha,tipo,monto,cuenta,categoría,nota
 - **Accounts and sign-in.** There are none.
 - **Merging** a copy with what is on the phone. A Restore always replaces everything.
 - **Files older than version 6.** Android converts them.
-
-## Later
-
-- Step 8: the welcome (`first-open.md`).

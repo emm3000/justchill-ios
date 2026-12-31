@@ -142,4 +142,59 @@ struct MessageTimeTests {
 
         #expect(model.notice == nil)
     }
+
+    @Test("a message with no button said in the background waits for the person, with its 4 seconds whole")
+    func noticeWaitsInTheBackground() {
+        model.backgroundChanged(isInBackground: true)
+        model.say("Volvió tu copia del 15 de diciembre")
+        #expect(model.notice == nil)
+        #expect(model.announcement == nil)
+        fixture.pass(.seconds(60))
+
+        model.backgroundChanged(isInBackground: false)
+
+        #expect(model.announcement?.text == "Volvió tu copia del 15 de diciembre")
+        fixture.pass(.seconds(3))
+        #expect(model.notice == .done("Volvió tu copia del 15 de diciembre"))
+        fixture.pass(.seconds(1))
+        #expect(model.notice == nil)
+    }
+
+    @Test("one that was already on screen keeps its time in the background")
+    func noticeKeepsItsTime() {
+        model.say("Cambios guardados")
+        fixture.pass(.seconds(2))
+        model.backgroundChanged(isInBackground: true)
+        fixture.passUnnoticed(.seconds(1))
+        model.backgroundChanged(isInBackground: false)
+        #expect(model.notice != nil)
+
+        fixture.pass(.seconds(1))
+
+        #expect(model.notice == nil)
+    }
+
+    @Test("one that waits through the background still waits for the pad that is open")
+    func noticeWaitsForThePadToo() {
+        model.editingChanged(isEditing: true)
+        model.backgroundChanged(isInBackground: true)
+        model.say("Volvió tu copia del 15 de diciembre")
+
+        model.backgroundChanged(isInBackground: false)
+        #expect(model.notice == nil)
+        model.editingChanged(isEditing: false)
+
+        #expect(model.notice != nil)
+    }
+
+    @Test("an offer made in the background does not wait")
+    func offerDoesNotWait() {
+        model.backgroundChanged(isInBackground: true)
+        fixture.save()
+        fixture.pass(.seconds(10))
+
+        model.backgroundChanged(isInBackground: false)
+
+        #expect(model.offer == nil)
+    }
 }

@@ -28,7 +28,7 @@ public struct UnsavedMovementStore {
         try? JSONEncoder().encode(StoredMovement(unsaved)).write(to: file, options: .atomic)
     }
 
-    func forget() {
+    public func forget() {
         try? FileManager.default.removeItem(at: file)
     }
 }

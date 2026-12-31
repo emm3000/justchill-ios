@@ -3,25 +3,46 @@ import CoreUI
 import FeatureLoan
 import FeatureSettings
 import FeatureTransaction
+import FeatureWelcome
 import SwiftUI
 
-/// The places of the app, one tab each, with the pad and the messages that go over any of them.
-/// Every tab keeps where it was while another is on screen.
+/// The welcome while it has to be seen, and then the places of the app, one tab each, with the pad and the messages
+/// that go over any of them. Every tab keeps where it was while another is on screen.
 struct RootView: View {
     let container: AppContainer
 
+    @State private var welcome: WelcomeModel
     @State private var places: OpenPlaces
     @State private var messages: MessageModel
     @State private var lastSaved: Movement?
 
-    /// The pad opens by itself when the app closed with it open.
+    /// The pad opens by itself, over the tabs, when the app closed with it open.
     init(container: AppContainer) {
         self.container = container
+        _welcome = State(initialValue: container.makeWelcomeModel())
         _messages = State(initialValue: container.makeMessageModel())
         _places = State(initialValue: OpenPlaces(pad: container.unsavedStore.isEmpty ? nil : .movement(undone: nil)))
     }
 
     var body: some View {
+        // Not a `Group`, which would start its modifiers again with each phase.
+        ZStack {
+            switch welcome.phase {
+            case .deciding:
+                // As the launch screen.
+                Color(.systemBackground).ignoresSafeArea()
+            case .showing:
+                WelcomeStack(
+                    container: container, messages: messages, onStartNoting: startNoting, onRestored: finishRestore)
+            case .over:
+                tabs
+            }
+        }
+        .task { await welcome.decide() }
+        .modifier(MessageUpkeep(messages: messages))
+    }
+
+    private var tabs: some View {
         TabView(selection: $places.tab) {
             Tab("Inicio", systemImage: "house", value: OpenPlaces.Tab.home) {
                 HomeTab(
@@ -55,7 +76,6 @@ struct RootView: View {
         }
         .sheet(item: $places.pad, content: screen)
         .onChange(of: isPadOpen, initial: true) { messages.editingChanged(isEditing: isPadOpen) }
-        .modifier(MessageUpkeep(messages: messages))
     }
 
     @ViewBuilder
@@ -71,6 +91,11 @@ struct RootView: View {
                 onSaved: { finish($0, with: person, direction) }
             )
         }
+    }
+
+    private func startNoting() {
+        guard welcome.startNoting() else { return }
+        places.pad = .movement(undone: nil)
     }
 
     private func finish(_ movement: Movement, in category: CoreDomain.Category?) {
@@ -102,8 +127,11 @@ struct RootView: View {
         places.pad = nil
     }
 
-    /// Everything open is about a ledger that is no longer there. A pad that closes forgets what was typed.
+    /// Everything open is about a ledger that is no longer there, and so is what was typed on a pad that the system
+    /// closed and nobody has seen again.
     private func finishRestore(_ restored: RestoredCopy) {
+        welcome.restoreLanded()
+        container.unsavedStore.forget()
         places = OpenPlaces()
         messages.say(restored.text)
     }
