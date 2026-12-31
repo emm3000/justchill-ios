@@ -8,7 +8,7 @@ public final class PersonDebtsModel {
     enum Phase: Equatable {
         case loading
         /// Outdated when a later read failed. What was read before stays.
-        case loaded(PersonDebts, isOutdated: Bool)
+        case loaded(LoansByDirection, isOutdated: Bool)
         case failed
     }
 
@@ -44,7 +44,7 @@ public final class PersonDebtsModel {
         do {
             for try await ledger in loans.ledger {
                 person = ledger.person(person.key) ?? person
-                phase = .loaded(PersonDebts(with: person.key, in: ledger), isOutdated: false)
+                phase = .loaded(LoansByDirection(with: person.key, in: ledger), isOutdated: false)
             }
         } catch {
             guard !Task.isCancelled else { return }
@@ -84,7 +84,8 @@ public final class PersonDebtsModel {
     private func showFailure() {
         switch phase {
         case .loading, .failed: phase = .failed
-        case .loaded(let debts, _): phase = debts.isEmpty ? .failed : .loaded(debts, isOutdated: true)
+        case .loaded(let loansByDirection, _):
+            phase = loansByDirection.isEmpty ? .failed : .loaded(loansByDirection, isOutdated: true)
         }
     }
 }

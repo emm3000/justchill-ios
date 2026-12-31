@@ -26,8 +26,8 @@ struct PersonDebtsStatesTests {
         let rosa = try LoanWithPayments.fixture("rosa", person: "Rosa", cents: 8_000, on: "2026-12-01")
         let model = try await makeReadModel(try AnaLoans.both() + [rosa])
 
-        #expect(model.debts?[.lent]?.loans == (try AnaLoans.both()))
-        #expect(model.debts?[.borrowed] == nil)
+        #expect(model.loansByDirection?[.lent]?.loans == (try AnaLoans.both()))
+        #expect(model.loansByDirection?[.borrowed] == nil)
     }
 
     @Test("a Payment changed while the page is open changes what is left")
@@ -36,14 +36,14 @@ struct PersonDebtsStatesTests {
         let model = fixture.makePersonDebtsModel(loans: loans)
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
-        await model.wait { $0.debts != nil }
-        #expect(model.debts?[.lent]?.balance.open == (try Amount(cents: 24_500)))
+        await model.wait { $0.loansByDirection != nil }
+        #expect(model.loansByDirection?[.lent]?.balance.open == (try Amount(cents: 24_500)))
 
         let payment = try #require(try AnaLoans.concert().payments.first)
         try await loans.edit(payment, with: PaymentChanges(amount: try Amount(cents: 18_000)))
-        await model.wait { $0.debts?[.lent]?.loans.first?.payments != [payment] }
+        await model.wait { $0.loansByDirection?[.lent]?.loans.first?.payments != [payment] }
 
-        #expect(model.debts?[.lent]?.balance.open == (try Amount(cents: 12_000)))
+        #expect(model.loansByDirection?[.lent]?.balance.open == (try Amount(cents: 12_000)))
     }
 
     @Test("the title follows the spelling of the latest debt")
@@ -60,10 +60,10 @@ struct PersonDebtsStatesTests {
         let model = fixture.makePersonDebtsModel(loans: loans)
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
-        await model.wait { $0.debts != nil }
+        await model.wait { $0.loansByDirection != nil }
 
         _ = try await loans.delete(LoanID("lunch"))
-        await model.wait { $0.debts?.isEmpty == true }
+        await model.wait { $0.loansByDirection?.isEmpty == true }
 
         #expect(model.person.name == "Ana Torres")
     }
@@ -91,7 +91,7 @@ struct PersonDebtsStatesTests {
         let model = try await makeModelThatFailedLater(try AnaLoans.both())
 
         #expect(model.isOutdated)
-        #expect(model.debts?[.lent]?.loans == (try AnaLoans.both()))
+        #expect(model.loansByDirection?[.lent]?.loans == (try AnaLoans.both()))
     }
 
     @Test("a later read that fails with no debt on the page says that they could not be read")
@@ -121,7 +121,7 @@ struct PersonDebtsStatesTests {
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
         await model.wait { !$0.isOutdated }
-        #expect(model.debts != nil)
+        #expect(model.loansByDirection != nil)
     }
 
     @Test("coming back after a failure reads again")
@@ -155,7 +155,7 @@ struct PersonDebtsStatesTests {
     private func makeReadModel(_ stored: [LoanWithPayments]) async throws -> PersonDebtsModel {
         let model = fixture.makePersonDebtsModel(loans: fixture.makeRepository(stored))
         let reading = Task { await model.observe() }
-        await model.wait { $0.debts != nil }
+        await model.wait { $0.loansByDirection != nil }
         reading.cancel()
         await reading.value
         return model
@@ -166,7 +166,7 @@ struct PersonDebtsStatesTests {
         let loans = fixture.makeRepository(stored)
         let model = fixture.makePersonDebtsModel(loans: loans)
         let reading = Task { await model.observe() }
-        await model.wait { $0.debts != nil }
+        await model.wait { $0.loansByDirection != nil }
         loans.failLedgerReads(with: .storageFailure)
         await reading.value
         return model

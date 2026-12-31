@@ -16,13 +16,13 @@ public struct PersonDebtsScreen: View {
             switch model.phase {
             case .loading:
                 EmptyView()
-            case .loaded(let debts, let isOutdated):
+            case .loaded(let loansByDirection, let isOutdated):
                 if isOutdated {
                     Section {
                         OutdatedNotice("No pudimos volver a leer estas deudas.", onRetry: model.readAgain)
                     }
                 }
-                contents(of: debts)
+                contents(of: loansByDirection)
             case .failed:
                 CouldNotReadView("No pudimos leer estas deudas", onRetry: model.readAgain)
                     .fittingItsRow()
@@ -46,13 +46,13 @@ public struct PersonDebtsScreen: View {
     }
 
     @ViewBuilder
-    private func contents(of debts: PersonDebts) -> some View {
-        let shown = debts[model.direction]
+    private func contents(of loansByDirection: LoansByDirection) -> some View {
+        let shown = loansByDirection[model.direction]
         Section {
             FigureView(figure: FigureText(of: shown, in: model.direction, today: model.today))
                 .listRowBackground(Color.clear)
         }
-        if let other = debts[model.direction.opposite] {
+        if let other = loansByDirection[model.direction.opposite] {
             Section {
                 OtherDirectionRow(
                     text: OtherDirectionText(other, isShownOpen: shown?.balance.open != nil, today: model.today),

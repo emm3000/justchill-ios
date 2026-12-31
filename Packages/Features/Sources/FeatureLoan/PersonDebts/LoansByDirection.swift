@@ -1,7 +1,7 @@
 import CoreDomain
 
 /// Every live Loan with one Person, each direction apart.
-struct PersonDebts: Equatable {
+struct LoansByDirection: Equatable {
     private let lent: PersonLoans?
     private let borrowed: PersonLoans?
 

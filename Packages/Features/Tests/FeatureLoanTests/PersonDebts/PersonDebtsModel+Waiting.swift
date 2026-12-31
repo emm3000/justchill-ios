@@ -5,8 +5,8 @@ import Observation
 
 extension PersonDebtsModel {
     /// The debts on screen, or nil while there are none.
-    var debts: PersonDebts? {
-        if case .loaded(let debts, _) = phase { debts } else { nil }
+    var loansByDirection: LoansByDirection? {
+        if case .loaded(let loansByDirection, _) = phase { loansByDirection } else { nil }
     }
 
     var isOutdated: Bool {
