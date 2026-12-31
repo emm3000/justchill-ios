@@ -67,6 +67,25 @@ struct DebtsStatesTests {
         #expect(model.phase == .failed)
     }
 
+    @Test("each failed read is told, also one like the one before")
+    func tellsEachFailedRead() async {
+        let model = fixture.makeDebtsModel(loans: FailingLoanRepository(failure: .storageFailure))
+
+        await model.observe()
+        #expect(model.failedReads == 1)
+        model.readAgain()
+        await model.observe()
+
+        #expect(model.failedReads == 2)
+    }
+
+    @Test("a later read that fails is told once, whatever was on screen", arguments: [true, false])
+    func tellsLaterFailedRead(hasDebts: Bool) async throws {
+        let model = try await makeModelThatFailedLater(hasDebts ? AnaLoans.both() : [])
+
+        #expect(model.failedReads == 1)
+    }
+
     @Test("reading again with nothing on screen goes back to loading")
     func loadsAgain() async {
         let model = fixture.makeDebtsModel(loans: FailingLoanRepository(failure: .storageFailure))
