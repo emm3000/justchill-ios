@@ -28,6 +28,7 @@ struct PadDetails: View {
 
     var accountDetail: PadDetail {
         PadDetail(
+            id: "account",
             text: account?.name ?? "Crear cuenta",
             symbolName: account.map { AccountLook.symbolName(of: $0.type) } ?? "creditcard",
             spokenText: account.map { "Con qué: \($0.name)" } ?? "Crear cuenta",
