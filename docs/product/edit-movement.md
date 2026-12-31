@@ -43,7 +43,7 @@ Every choice changes the page and nothing else: nothing is written until "Guarda
   - A tap picks and closes.
 - **Account**: "¿Con qué pagaste?" or "¿Dónde entró?", with the live Accounts in the order they were created, and the one it has marked. A tap picks and closes.
 - **Day**: "¿Cuándo fue?", as on the pad: "Hoy", "Ayer" and "Elegir otro día". Future days cannot be picked.
-- **Note**: "Nota", as on the pad. Any way of closing it keeps the text. A copy can bring a note of more than 120 characters: there, a text that is still over 120 is accepted when it is shorter than what the field had, and refused when it is not. (No such note can reach the pad.)
+- **Note**: "Nota", as on the pad. Any way of closing it keeps the text. A copy can bring a note of more than 120 characters: there, a text that is still over 120 is accepted when it is shorter than what the field had, and refused when it is not. (No such note can reach the pad.) A copy can also bring a note with line breaks: they stay, and only one that was just typed means "Listo".
 - **"Guardar cambios"**: writes, goes back to where the page was opened from and says "Cambios guardados", with no "Deshacer". Inicio stays on the Month it showed, also when the Movement moved to another one.
 - **"Dejar como estaba"**: puts every value back as it is stored. It asks nothing.
 - **"Borrar"**: asks nothing. It deletes, goes back to where the page was opened from, and offers "Deshacer" (`undo.md`).
@@ -115,6 +115,7 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 - Category search `sueld` on a Spend → only "Ingresos", with Sueldo. `otros` → both groups, each with its "Otros", "Gastos" first.
 - Note to "  Menú con Ana " → "Menú con Ana". Note with only spaces → "Sin nota".
 - A note of 130 characters, from a copy. One is deleted → 129. One is typed → refused, "Caben 120 caracteres. Lo último no entró."
+- A note of two lines, from a copy. A letter is typed → it is added, and the two lines stay. Return → the note closes, still with two lines.
 - "Guardar cambios" tapped twice → written once.
 
 **What is no longer as it was**

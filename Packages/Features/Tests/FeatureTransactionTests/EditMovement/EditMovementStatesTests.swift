@@ -26,9 +26,27 @@ struct EditMovementStatesTests {
 
         model.readAgain()
         #expect(model.phase == .loading)
-        await model.wait { $0.edited?.account != nil && $0.phase != .loading }
+        await model.wait { $0.edited != nil }
 
         #expect(model.edited?.account == fixture.yapeAccount)
+    }
+
+    @Test("with the Accounts not read, nothing of the Movement shows and it cannot be deleted")
+    func hidesMovementWithoutAccounts() async throws {
+        let movements = InMemoryMovementRepository(movements: [try fixture.makeLunch()])
+        let model = fixture.makeModel(
+            movements: movements, accounts: FailingAccountRepository(failure: .storageFailure))
+
+        try await expectNothingToDelete(in: model, storedIn: movements)
+    }
+
+    @Test("with the Categories not read, nothing of the Movement shows and it cannot be deleted")
+    func hidesMovementWithoutCategories() async throws {
+        let movements = InMemoryMovementRepository(movements: [try fixture.makeLunch()])
+        let model = fixture.makeModel(
+            movements: movements, categories: FailingCategoryRepository(failure: .storageFailure))
+
+        try await expectNothingToDelete(in: model, storedIn: movements)
     }
 
     @Test("a later read that fails says nothing, and the next thing the person does reads again")
@@ -48,5 +66,18 @@ struct EditMovementStatesTests {
 
         await model.wait { $0.allAccounts.count == 2 }
         #expect(model.hasChanges)
+    }
+
+    private func expectNothingToDelete(
+        in model: EditMovementModel, storedIn movements: InMemoryMovementRepository
+    ) async throws {
+        let reading = model.readLikeTheScreen()
+        defer { reading.cancel() }
+        await model.wait { $0.storedMovement.value != nil && $0.phase == .failed }
+
+        #expect(model.edited == nil)
+        #expect(await model.delete() == nil)
+        #expect(movements.stored == [try fixture.makeLunch()])
+        #expect(model.phase == .failed)
     }
 }

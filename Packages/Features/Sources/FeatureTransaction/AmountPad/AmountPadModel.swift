@@ -4,7 +4,7 @@ import Observation
 
 /// Types one Movement and saves it. `docs/product/amount-pad.md`.
 @Observable
-public final class AmountPadModel: NoteEditor {
+public final class AmountPadModel: NoteEditing {
     enum Phase: Equatable {
         case reading
         /// The Categories that get a place, most useful first.

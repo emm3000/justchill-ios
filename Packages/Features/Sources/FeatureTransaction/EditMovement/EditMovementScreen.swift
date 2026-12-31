@@ -38,6 +38,8 @@ public struct EditMovementScreen: View {
         page
             .navigationTitle(Text(verbatim: model.edited?.movement.type.name ?? "Movimiento"))
             .navigationBarTitleDisplayMode(.inline)
+            // `dismissalConfirmationDialog` asks before a window closes. No other modifier asks before a page is popped,
+            // so while there is something to ask the page has its own way back.
             .navigationBarBackButtonHidden(holdsBack)
             .toolbar { barButtons }
             // Hiding the system's back button takes its swipe away too, and a swipe also has to ask.
