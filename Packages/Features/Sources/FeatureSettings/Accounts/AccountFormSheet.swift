@@ -100,16 +100,10 @@ struct AccountFormSheet: View {
     }
 
     private var saveBar: some View {
-        VStack(spacing: 12) {
-            if let answer = model.answer, !answer.isAboutName {
-                AnswerLine(text: answer.text)
-                    .font(.headline)
-            }
-            AccentButton(model.account == nil ? "Agregar" : "Guardar cambios") { finish(model.save) }
-                .disabled(!model.canSave)
-        }
-        .padding()
-        .background(.bar)
+        let answer = model.answer.flatMap { $0.isAboutName ? nil : $0.text }
+        return SaveBar(
+            answer: answer, title: model.account == nil ? "Agregar" : "Guardar cambios", canSave: model.canSave
+        ) { finish(model.save) }
     }
 
     private func finish(_ write: @escaping () async -> Bool) {
@@ -131,22 +125,6 @@ struct AccountFormSheet: View {
 
     private func announce(_ text: String) {
         AccessibilityNotification.Announcement(text).post()
-    }
-}
-
-/// Why nothing was written, or what did not fit.
-private struct AnswerLine: View {
-    let text: String
-
-    var body: some View {
-        // Without the icon only the colour would say that something is wrong.
-        Label {
-            Text(verbatim: text)
-        } icon: {
-            Image(systemName: "exclamationmark.circle.fill")
-                .accessibilityHidden(true)
-        }
-        .foregroundStyle(.red)
     }
 }
 

@@ -9,23 +9,12 @@ struct AccountRow: View {
 
     var body: some View {
         Button(action: onOpen) {
-            IconRow(symbolName: AccountLook.symbolName(of: counted.account.type), color: .secondary) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: counted.account.name)
-                    Text(verbatim: countText)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            CountedRow(
+                symbolName: AccountLook.symbolName(of: counted.account.type), color: .secondary,
+                name: counted.account.name, movements: counted.movements)
         }
         .neutralTint()
-        .accessibilityLabel(Text(verbatim: "\(counted.account.name), \(countText)"))
         .accessibilityHint(Text(verbatim: "Cambiar \(counted.account.name)"))
-    }
-
-    private var countText: String {
-        MovementCountText(counted.movements).text
     }
 }
 
