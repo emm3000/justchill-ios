@@ -2,15 +2,12 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Whose debt it is: the known people, and "Otra persona" for anybody else. A tap chooses and closes, and saves nothing.
 struct PersonSheet: View {
     let direction: LoanDirection
-    /// What was already paid of the debt, which goes with it.
     let paid: Amount
     let pickedPerson: Person
     let people: [Person]
     let onPick: (Person) -> Void
-    /// False when the name is refused.
     let onPickTyped: (String) -> Bool
 
     @Environment(\.dismiss) private var dismiss
@@ -59,7 +56,6 @@ struct PersonSheet: View {
     }
 }
 
-/// "Otra persona" here. It is a new page each time, so it always starts empty.
 private struct TypedPersonForm: View {
     private static let refusal = "Tú no puedes ser la otra persona"
 

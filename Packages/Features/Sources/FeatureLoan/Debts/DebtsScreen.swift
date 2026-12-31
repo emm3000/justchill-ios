@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Deudas: who owes the user, whom the user owes, and who has already paid.
 public struct DebtsScreen: View {
     private static let couldNotRead = "No pudimos leer tus deudas"
     private static let couldNotReadAgain = "No pudimos volver a leer tus deudas."
@@ -60,7 +59,6 @@ public struct DebtsScreen: View {
                 model.dayChanged()
             }
         }
-        // Coming back from a page or from another tab.
         .onAppear(perform: model.comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
@@ -112,7 +110,6 @@ import CoreTesting
 
 private struct DebtsPreview: View {
     var loans = PreviewLoans.repository()
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     var body: some View {

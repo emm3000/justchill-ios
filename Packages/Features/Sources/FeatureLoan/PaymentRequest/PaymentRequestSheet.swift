@@ -3,13 +3,12 @@ import CoreUI
 import SwiftUI
 import UIKit
 
-/// "Pedirle la plata": the message that asks for it, to send from another app or to copy.
 struct PaymentRequestSheet: View {
     let request: PaymentRequest
     let today: Day
     let onCopied: () -> Void
 
-    /// Gone with the sheet, so the next one is written from the debts again.
+    // Gone with the sheet, so the next one is written from the debts again.
     @State private var message = RequestMessage()
     @State private var isChanging = false
     @FocusState private var isFocused: Bool
@@ -80,7 +79,6 @@ struct PaymentRequestSheet: View {
 
 #if DEBUG
 extension PaymentRequestSheet {
-    /// With its field open and that text in it.
     fileprivate init(request: PaymentRequest, today: Day, typed: String) {
         self.init(request: request, today: today, onCopied: {})
         var changed = RequestMessage()
@@ -92,7 +90,6 @@ extension PaymentRequestSheet {
 
 private struct PaymentRequestSample: View {
     var loans = PreviewLoans.ana
-    /// Nil with the field closed.
     var typed: String?
 
     var body: some View {

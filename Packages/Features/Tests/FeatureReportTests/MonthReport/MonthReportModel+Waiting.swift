@@ -4,7 +4,6 @@ import Observation
 @testable import FeatureReport
 
 extension MonthReportModel {
-    /// Something was read, also when it was nothing.
     var isLoaded: Bool {
         if case .loaded = phase { true } else { false }
     }
@@ -13,7 +12,6 @@ extension MonthReportModel {
         if case .loaded(_, isOutdated: true) = phase { true } else { false }
     }
 
-    /// Reads as the screen does, which starts again at each new request. The caller cancels what it returns.
     func readLikeTheScreen() -> Task<Void, Never> {
         Task {
             var reading: Task<Void, Never>?

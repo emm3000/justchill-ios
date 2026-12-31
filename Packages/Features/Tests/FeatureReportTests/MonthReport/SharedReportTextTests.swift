@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// "Sharing as text" in `docs/product/report.md`, character by character.
 struct SharedReportTextTests {
     private let fixture: ReportFixture
 

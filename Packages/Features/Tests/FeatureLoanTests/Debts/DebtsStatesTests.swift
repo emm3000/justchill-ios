@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The table of states of Deudas in `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct DebtsStatesTests {
     private let fixture: LoanFixture
@@ -149,8 +148,7 @@ struct DebtsStatesTests {
 
     @Test("past midnight a debt of today is one of yesterday, with no new read", arguments: DayChange.allCases)
     func movesToday(change: DayChange) async throws {
-        // 28 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2026-12-29T04:59:00Z")
+        let clock = try MovableClock(LoanFixture.lastMinuteOfDecember28InLima)
         let lunch = try LoanWithPayments.fixture("lunch", cents: 12_000, on: "2026-12-28")
         let model = fixture.makeDebtsModel(loans: fixture.makeRepository([lunch]), clock: clock)
         let reading = model.readLikeTheScreen()
@@ -168,7 +166,6 @@ struct DebtsStatesTests {
         #expect(ana.dateLine(today: model.today) == "Desde ayer")
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater(_ stored: [LoanWithPayments]) async throws -> DebtsModel {
         let loans = fixture.makeRepository(stored)
         let model = fixture.makeDebtsModel(loans: loans)

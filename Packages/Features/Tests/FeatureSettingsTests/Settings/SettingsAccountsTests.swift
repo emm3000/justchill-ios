@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The row "Con qué pagas" in `docs/product/settings.md`, "What the person sees" and its worked examples.
 @Suite(.timeLimit(.minutes(1)))
 struct SettingsAccountsTests {
     private let fixture: AccountsFixture
@@ -118,7 +117,6 @@ struct SettingsAccountsTests {
         try LimitsFixture().makeModel(accounts: accounts, categories: CategoriesFixture().makeRepository())
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater() async throws -> SettingsModel {
         let accounts = fixture.makeRepository()
         let model = try makeModel(accounts)

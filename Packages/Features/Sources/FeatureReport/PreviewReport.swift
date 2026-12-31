@@ -3,12 +3,10 @@ import CoreDomain
 import CoreTesting
 import Foundation
 
-/// What the previews of this module show: the worked examples of `docs/product/report.md`.
-/// It is Sunday 27 December 2026.
 enum PreviewReport {
-    static let noon = Date(timeIntervalSince1970: 1_798_372_800)
-    static let noonOfNextMonth = noon.addingTimeInterval(7 * 86_400)
-    static let today = Day(noon, in: .gmt)
+    static let noonOfDecember27 = Date(timeIntervalSince1970: 1_798_372_800)
+    static let noonOfNextMonth = noonOfDecember27.addingTimeInterval(7 * 86_400)
+    static let today = Day(noonOfDecember27, in: .gmt)
 
     static let veryLongCategory = ReportExample.category(
         "long", "Regalos, cumpleaños y todo lo que compramos para la fiesta de la abuela", iconID: "gift",
@@ -22,7 +20,6 @@ enum PreviewReport {
     static let longName = movements {
         [try ReportExample.movement(999_999_999, on: "2026-12-20", in: veryLongCategory, with: ReportExample.yape)]
     }
-    /// Comida, with and without a note.
     static let food = movements {
         [
             try ReportExample.movement(
@@ -47,7 +44,6 @@ enum PreviewReport {
         )
     }
 
-    /// The figures of December.
     static func report(hasLimits: Bool) -> MonthReport? {
         MonthReport(
             MonthReportLedger(
@@ -57,7 +53,6 @@ enum PreviewReport {
             today: today)
     }
 
-    /// A fixture that cannot be made shows an empty preview.
     private static func movements(_ make: () throws -> [Movement]) -> [Movement] {
         (try? make()) ?? []
     }

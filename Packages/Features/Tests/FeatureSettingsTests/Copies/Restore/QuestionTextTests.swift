@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The two sides and what was left out, in `docs/product/copies.md`, "The question".
 @Suite(.timeLimit(.minutes(1)))
 struct QuestionTextTests {
     @Test("the two sides of the worked example")

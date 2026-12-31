@@ -3,10 +3,9 @@ import CoreDomain
 import CoreTesting
 import Foundation
 
-/// The phone and the file of `docs/product/copies.md`, for the previews. It is 28 December 2026.
 enum PreviewCopies {
     static let pickedFile = URL(filePath: "/justchill-backup-2026-12-15.json")
-    static let noon = Date(timeIntervalSince1970: 1_798_459_200)
+    static let noonOfDecember28 = Date(timeIntervalSince1970: 1_798_459_200)
 
     private static let copyMadeAt = Date(timeIntervalSince1970: 1_797_388_800)
 
@@ -23,7 +22,6 @@ enum PreviewCopies {
         return question
     }
 
-    /// With `neverEnds`, a file goes on being made for as long as the preview is open.
     static func exports(
         phone: Ledger = phone, readFailure: DomainError? = nil, lastSavedAt: Date? = nil, neverEnds: Bool = false
     ) -> ExportModel {
@@ -32,7 +30,8 @@ enum PreviewCopies {
         if let lastSavedAt { store.keep(lastSavedAt) }
         return ExportModel(
             snapshots: InMemorySnapshotRepository(ledger: phone, readFailure: readFailure),
-            files: files(neverEnds: neverEnds), store: store, appVersion: "1.0.0", clock: FixedClock(now: noon),
+            files: files(neverEnds: neverEnds), store: store, appVersion: "1.0.0",
+            clock: FixedClock(now: noonOfDecember28),
             timeZone: .gmt)
     }
 
@@ -43,7 +42,7 @@ enum PreviewCopies {
         if let refusal { files.answerReads(with: .failure(.snapshotRefused(refusal))) }
         return RestoreModel(
             exports: exports(), snapshots: InMemorySnapshotRepository(ledger: phone, readFailure: readFailure),
-            files: files, clock: FixedClock(now: noon), timeZone: .gmt)
+            files: files, clock: FixedClock(now: noonOfDecember28), timeZone: .gmt)
     }
 
     private static func files(neverEnds: Bool) -> InMemorySnapshotFiles {
@@ -64,7 +63,6 @@ enum PreviewCopies {
             leftOutCount: leftOutCount)
     }
 
-    /// The seed, with these Movements and these names added by hand.
     private static func ledger(movements: Int, accounts: [String], categories: [String]) -> Ledger {
         Ledger(
             accounts: Ledger.seeded.accounts

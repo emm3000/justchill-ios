@@ -2,26 +2,19 @@ import CoreDomain
 import Foundation
 import Observation
 
-/// Reads the file the person picked and replaces the whole ledger with it, asking first when something can be lost.
-/// One lives as long as the app: a Restore that has begun goes on when the page is left, and another file waits for it.
-/// `docs/product/copies.md`, "Bringing a copy" and "The question".
 @Observable
 public final class RestoreModel {
     enum Phase: Equatable {
         case idle
-        /// Read and compared. Leaving the page stops it.
         case reading
-        /// Lands without asking. It finishes even if the page is left.
         case landing
         case refused(SnapshotRefusal)
         case asking(RestoreQuestion)
         case restored
     }
 
-    /// What the page says under its row.
     enum Answer: Equatable {
         case notBrought
-        /// Of a copy that was being saved from the question when it was closed.
         case export(ExportModel.Answer)
     }
 
@@ -31,7 +24,7 @@ public final class RestoreModel {
     private var isPageLeft = false
     private var hasFailed = false
     private var failures = 0
-    /// It changes when a file is picked, refused or given up, so that a late answer finds that it is not awaited.
+    // It changes when a file is picked, refused or given up, so that a late answer finds that it is not awaited.
     private var attempt = 0
     private let snapshots: any SnapshotRepository
     private let files: any SnapshotFiles
@@ -64,12 +57,10 @@ public final class RestoreModel {
         hasFailed ? .notBrought : exports.answer(on: .restore).map(Answer.export)
     }
 
-    /// It tells an answer from an equal one before it.
     var answersGiven: Int {
         failures + exports.answersGiven
     }
 
-    /// The copy and this phone. Empty when there is no question.
     var sides: [QuestionSide] {
         guard let question else { return [] }
         let madeAt = OccurredAt(question.copy.snapshot.exportedAt, in: timeZone)
@@ -81,14 +72,12 @@ public final class RestoreModel {
         if phase == .restored { phase = .idle }
     }
 
-    /// "Desde un archivo". True when the system's dialog can open.
     func chooseFile() -> Bool {
         guard phase == .idle else { return false }
         hasFailed = false
         return exports.allowOpening(on: .restore)
     }
 
-    /// A file was picked. What landed, when it did without asking.
     func bring(from url: URL) async -> RestoredCopy? {
         guard phase == .idle, exports.acceptsTaps else { return nil }
         hasFailed = false
@@ -111,13 +100,11 @@ public final class RestoreModel {
         }
     }
 
-    /// The system's dialog closed with an error in place of a file.
     func fileNotGiven() {
         guard phase == .idle else { return }
         phase = .refused(.cannotBeOpened)
     }
 
-    /// "Reemplazar todo". What landed, when it did.
     func replace() async -> RestoredCopy? {
         guard var question, question.step == .waiting, exports.acceptsTaps else { return nil }
         question.start(.replacing)
@@ -134,8 +121,6 @@ public final class RestoreModel {
         return nil
     }
 
-    /// "Guardar antes en un archivo". True when the page has to say that the copy was saved: the question was closed
-    /// meanwhile.
     func saveFirst() async -> Bool {
         guard var question, question.step == .waiting else { return false }
         question.start(.savingFirst)
@@ -150,7 +135,6 @@ public final class RestoreModel {
         return false
     }
 
-    /// "Cancelar", or the sheet was closed. A copy being saved goes on, and the page says how it ends.
     func close() {
         switch phase {
         case .idle, .reading, .landing, .restored: return
@@ -161,7 +145,6 @@ public final class RestoreModel {
         }
     }
 
-    /// A file that was still being read is given up, and what the page said goes with it.
     func pageLeft() {
         isPageLeft = true
         hasFailed = false

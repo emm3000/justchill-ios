@@ -1,19 +1,15 @@
 import CoreDomain
 import Observation
 
-/// Collects the name, the icon and the colour of a Category, and creates, changes or deletes it.
-/// `docs/product/categories.md`, "A new Category" and "The page of a Category".
 @Observable
 public final class CategoryFormModel {
     enum Phase: Equatable {
         case loading
         case loaded(EditedCategory)
-        /// It was deleted, or a copy that did not have it was brought back.
         case gone
         case failed
     }
 
-    /// Why the last thing the person did was refused.
     enum Answer: Equatable {
         case nameTaken
         case nameReserved
@@ -28,14 +24,11 @@ public final class CategoryFormModel {
 
     private enum Reading {
         case waiting
-        /// Outdated when a later read failed. What was read before stays.
         case read(CountedCategory, isOutdated: Bool)
-        /// With the one that was on the page, if there was any.
         case gone(CountedCategory?)
         case failed
     }
 
-    /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
 
     private var reading = Reading.waiting
@@ -44,8 +37,6 @@ public final class CategoryFormModel {
     private let subject: Subject
     private let repository: any CategoryRepository
 
-    /// For a new one, which will always be of `type`. `name` is what a search brought, and `amount` what the pad under
-    /// the page saves once it is created.
     public init(
         newOf type: CategoryType, named name: String? = nil, saving amount: Amount? = nil,
         categories: any CategoryRepository
@@ -54,7 +45,6 @@ public final class CategoryFormModel {
         repository = categories
     }
 
-    /// For one that exists.
     public init(for categoryID: CategoryID, categories: any CategoryRepository) {
         subject = .stored(categoryID)
         repository = categories
@@ -76,7 +66,6 @@ public final class CategoryFormModel {
         }
     }
 
-    /// Only when `phase` is `.loaded`.
     var edited: EditedCategory? {
         if case .loaded(let edited) = phase { edited } else { nil }
     }
@@ -85,7 +74,6 @@ public final class CategoryFormModel {
         edited?.hasChanges ?? false
     }
 
-    /// How many Movements deleting it would leave without a Category. Nil when they could not be counted.
     var movements: Int? {
         switch reading {
         case .read(let counted, isOutdated: false): counted.movements
@@ -98,12 +86,10 @@ public final class CategoryFormModel {
         lastTry.answer
     }
 
-    /// False while it saves or deletes, and after it until the page is gone.
     var acceptsTaps: Bool {
         lastTry.acceptsTaps
     }
 
-    /// Follows the ledger until the page leaves. A new one has nothing to read.
     func observe() async {
         guard case .stored(let categoryID) = subject else { return }
         do {
@@ -120,7 +106,6 @@ public final class CategoryFormModel {
         }
     }
 
-    /// "Reintentar".
     func readAgain() {
         reading = .waiting
         readAttempt += 1
@@ -141,7 +126,6 @@ public final class CategoryFormModel {
         touch { $0.colorID = color.rawValue }
     }
 
-    /// The new Category as it was stored. Nil when it was not created.
     func create() async -> CoreDomain.Category? {
         guard acceptsTaps, let edited, edited.stored == nil, edited.canSave else { return nil }
         let draft = CategoryDraft(
@@ -151,7 +135,6 @@ public final class CategoryFormModel {
         }
     }
 
-    /// True when the changes were saved, and the page has to go.
     func save() async -> Bool {
         guard acceptsTaps, let edited, let stored = edited.stored, edited.canSave else { return false }
         let changes = stored.changes(name: edited.name, iconID: edited.iconID, colorID: edited.colorID)
@@ -161,7 +144,6 @@ public final class CategoryFormModel {
         return saved != nil
     }
 
-    /// What was deleted, without the changes on the page. Nil when it was not deleted.
     func delete() async -> CoreDomain.Category? {
         guard acceptsTaps, let stored = edited?.stored else { return nil }
         return await write(failingAs: .deleteFailed) { [repository] () throws(DomainError) in
@@ -170,7 +152,6 @@ public final class CategoryFormModel {
         }
     }
 
-    /// The question before deleting was closed, and what it said goes with it.
     func deletionClosed() {
         if answer == .deleteFailed { lastTry = .none }
     }

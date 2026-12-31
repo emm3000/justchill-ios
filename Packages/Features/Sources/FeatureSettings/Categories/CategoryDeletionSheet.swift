@@ -1,13 +1,9 @@
 import CoreUI
 import SwiftUI
 
-/// "¿Borrar «Comida»?", with what is lost. The system's dialog closes with any tap, and this one has to stay open
-/// while it deletes and when it could not.
 struct CategoryDeletionSheet: View {
     let name: String
-    /// Nil when they could not be counted.
     let movements: Int?
-    /// Why it was not deleted. Nil when nothing was tried.
     let answer: String?
     let isDeleting: Bool
     let onDelete: () -> Void

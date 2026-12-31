@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Resumen: where the money of a Month went, how the last Months compare, and with what it was paid.
 public struct MonthReportScreen: View {
     private static let figureID = "figure"
 
@@ -12,7 +11,6 @@ public struct MonthReportScreen: View {
 
     private let onOpenCategory: (CoreDomain.Category?, Month) -> Void
 
-    /// `onOpenCategory` gets no Category for the row "Sin categoría".
     public init(model: MonthReportModel, onOpenCategory: @escaping (CoreDomain.Category?, Month) -> Void) {
         _model = State(initialValue: model)
         self.onOpenCategory = onOpenCategory
@@ -74,14 +72,13 @@ public struct MonthReportScreen: View {
                 model.dayChanged()
             }
         }
-        // Coming back from a page or from another tab.
         .onAppear(perform: model.comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
         }
     }
 
-    /// With its bottom as the anchor, what is above the figure is on screen too.
+    // With its bottom as the anchor, what is above the figure is on screen too.
     private func showTop(of list: ScrollViewProxy) {
         list.scrollTo(Self.figureID, anchor: .bottom)
     }
@@ -135,9 +132,7 @@ import CoreTesting
 
 private struct MonthReportPreview: View {
     var reports = PreviewReport.repository()
-    /// December, once January started.
     var showsClosedMonth = false
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     var body: some View {
@@ -152,7 +147,7 @@ private struct MonthReportPreview: View {
     }
 
     private func makeModel() -> MonthReportModel {
-        let now = showsClosedMonth ? PreviewReport.noonOfNextMonth : PreviewReport.noon
+        let now = showsClosedMonth ? PreviewReport.noonOfNextMonth : PreviewReport.noonOfDecember27
         let model = MonthReportModel(reports: reports, clock: FixedClock(now: now), timeZone: .gmt)
         if showsClosedMonth { model.show(PreviewReport.today.month) }
         return model

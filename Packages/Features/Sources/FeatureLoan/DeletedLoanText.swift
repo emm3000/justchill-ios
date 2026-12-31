@@ -1,11 +1,9 @@
 import CoreDomain
 import CoreUI
 
-/// What the app says after a debt or a Payment is deleted: "Borraste Entradas al concierto, S/ 180.00, y su pago".
 public struct DeletedLoanText: Equatable, Sendable {
     public let text: String
 
-    /// It says the Total due, and the Payments that were deleted with it.
     init(_ deleted: DeletedLoan, today: Day) {
         let loan = deleted.loan.loan
         let payments =

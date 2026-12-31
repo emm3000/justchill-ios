@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// Choosing the Month that Resumen shows.
 @Suite(.timeLimit(.minutes(1)))
 struct MonthReportChoiceTests {
     private let fixture: ReportFixture
@@ -157,7 +156,6 @@ struct MonthReportChoiceTests {
         #expect(model.monthsOffered == [fixture.november, fixture.december])
     }
 
-    /// Showing December. Nobody is reading when it returns.
     private func makeReadModel() async -> MonthReportModel {
         let model = fixture.makeModel(reports: reports)
         let reading = Task { await model.observe() }

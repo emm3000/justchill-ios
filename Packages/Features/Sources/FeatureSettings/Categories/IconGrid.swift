@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The icons a Category can have. A tap picks one, which is drawn in the colour of the Category.
 struct IconGrid: View {
     let icons: [CategoryIcon]
     let pickedID: String

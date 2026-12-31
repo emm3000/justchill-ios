@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The table of states of the list in `docs/product/categories.md`, and its worked examples.
 @Suite(.timeLimit(.minutes(1)))
 struct CategoriesModelTests {
     private let fixture = CategoriesFixture()
@@ -146,7 +145,6 @@ struct CategoriesModelTests {
         model.contents?.categories.map(\.category.name)
     }
 
-    /// The caller cancels the reading.
     private func openList(_ categories: InMemoryCategoryRepository) async -> (CategoriesModel, Task<Void, Never>) {
         let model = CategoriesModel(categories: categories)
         let reading = Task { await model.observe() }
@@ -154,7 +152,6 @@ struct CategoriesModelTests {
         return (model, reading)
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater(_ categories: InMemoryCategoryRepository) async -> CategoriesModel {
         let (model, reading) = await openList(categories)
         categories.failReads(with: .storageFailure)

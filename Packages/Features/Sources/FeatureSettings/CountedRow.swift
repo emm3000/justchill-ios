@@ -1,7 +1,6 @@
 import CoreUI
 import SwiftUI
 
-/// An icon, a name, and how many Movements it has. VoiceOver reads it as one stop.
 struct CountedRow: View {
     let symbolName: String
     let color: Color

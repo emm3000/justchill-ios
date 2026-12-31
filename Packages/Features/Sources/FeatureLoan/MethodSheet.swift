@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "¿Cómo se pagó?". Picking one closes it.
 struct MethodSheet: View {
     let pickedMethod: PaymentMethod
     let onPick: (PaymentMethod) -> Void

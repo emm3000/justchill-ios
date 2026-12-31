@@ -2,9 +2,7 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The pad of a new debt: an Amount, then a tap on a Person, which saves.
 public struct NewLoanScreen: View {
-    /// What can be open over the pad. One at a time.
     private enum Sheet: Identifiable {
         case day, note, interest, otherPerson
 
@@ -200,7 +198,6 @@ private struct NewLoanPreview: View {
     var direction = LoanDirection.lent
     var digits: [Digit] = [.five, .zero]
     var undone: Loan?
-    /// Taps on Ana as soon as it opens.
     var taps = false
 
     @State private var model: NewLoanModel?

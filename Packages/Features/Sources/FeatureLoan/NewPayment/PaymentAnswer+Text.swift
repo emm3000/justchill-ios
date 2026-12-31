@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// The line under the Amount.
 extension PaymentAnswer {
     func text(_ direction: LoanDirection) -> String {
         switch self {
@@ -21,7 +20,6 @@ extension PaymentAnswer {
         }
     }
 
-    /// These two say why the Payment cannot be saved.
     var isReadAloud: Bool {
         switch self {
         case .nothingLeft, .aboveBalance: true

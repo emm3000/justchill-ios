@@ -1,15 +1,13 @@
 import CoreDomain
 
 extension Amount {
-    /// Under it a bar could not be seen.
-    private static let shortestBar = 0.03
+    private static let shortestVisibleBar = 0.03
 
-    /// From 0, which is no bar, to 1, which is the whole length.
     func barLength(outOf longest: Amount) -> Double {
-        self > .zero ? max(fraction(of: longest), Self.shortestBar) : 0
+        self > .zero ? max(fraction(of: longest), Self.shortestVisibleBar) : 0
     }
 
-    /// `whole` is above zero.
+    // `whole` has to be above zero.
     func fraction(of whole: Amount) -> Double {
         Double(cents) / Double(whole.cents)
     }

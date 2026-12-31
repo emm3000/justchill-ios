@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// The words of Categorías that depend on the type on screen.
 extension CategoryType {
     static let inOrderOfChoice: [CategoryType] = [.spend, .income]
 

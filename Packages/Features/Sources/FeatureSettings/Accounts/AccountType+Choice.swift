@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// The types as the form offers them. `docs/product/accounts.md`, "The types".
 extension AccountType {
     static let inOrderOfChoice: [AccountType] = [.cash, .bank, .creditCard, .wallet, .investment]
 

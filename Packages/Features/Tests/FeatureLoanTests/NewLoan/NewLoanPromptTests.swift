@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The table of prompts of the pad of a new debt in `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct NewLoanPromptTests {
     private let fixture: LoanFixture
@@ -118,7 +117,6 @@ struct NewLoanPromptTests {
         #expect(prompt.isAnswer == isReadAloud)
     }
 
-    /// With S/ 5.00 typed.
     private func makeModelThatFailedToSave() async -> NewLoanModel {
         let model = fixture.makeNewLoanModel(loans: fixture.makeRepository(writeFailure: .storageFailure))
         model.type(.five)

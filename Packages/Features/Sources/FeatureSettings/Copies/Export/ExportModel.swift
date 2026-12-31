@@ -2,21 +2,15 @@ import CoreDomain
 import Foundation
 import Observation
 
-/// Makes the full copy and the table for a spreadsheet, one at a time, and remembers when a copy was last saved.
-/// One lives as long as the app: a file goes on being made when Ajustes is left. `docs/product/copies.md`.
 @Observable
 public final class ExportModel {
     enum Phase: Equatable {
         case idle
-        /// Abandoned when the person left the page meanwhile.
         case making(isAbandoned: Bool)
-        /// The system's dialog asks where this copy goes.
         case placing(ExportedFile)
-        /// The system's share sheet has this table.
         case sharing(URL)
     }
 
-    /// Why there is no file, or why no other can be made.
     enum Answer: Equatable {
         case copyNotSaved
         case ledgerUnreadable
@@ -24,16 +18,13 @@ public final class ExportModel {
         case busy
     }
 
-    /// What came of the system's dialog.
     enum Placement {
         case saved
         case cancelled
         case failed
     }
 
-    /// What came of a full copy. Whoever asked for it says so.
     enum CopyEnd: Equatable {
-        /// With what the file holds.
         case saved(Ledger)
         case cancelled
         case failed(Answer)
@@ -41,12 +32,10 @@ public final class ExportModel {
 
     private(set) var phase = Phase.idle
     private(set) var answer: Answer?
-    /// How many answers there were. It tells one from an equal one before it.
     private(set) var answersGiven = 0
     private(set) var lastSavedAt: Date?
     private(set) var today: Day
 
-    /// The page that asked for the file being made or placed.
     private var asker = CopiesPage.settings
     private var answerPage = CopiesPage.settings
     private var placement: CheckedContinuation<Placement, Never>?
@@ -75,7 +64,6 @@ public final class ExportModel {
         today = Day(clock.now, in: timeZone)
     }
 
-    /// False from the tap until the file has its place, or is not going to have one.
     var acceptsTaps: Bool {
         phase == .idle
     }
@@ -88,7 +76,7 @@ public final class ExportModel {
         if case .placing(let file) = phase { file } else { nil }
     }
 
-    /// Only one page opens the system's dialog: a second one would answer for a file that is not its own.
+    // Only one page opens the system's dialog: a second one would answer for a file that is not its own.
     func asksForPlace(on page: CopiesPage) -> Bool {
         page == asker && fileToPlace != nil
     }
@@ -97,22 +85,18 @@ public final class ExportModel {
         page == answerPage ? answer : nil
     }
 
-    /// Only Ajustes shares it.
     var tableToShare: URL? {
         if case .sharing(let table) = phase { table } else { nil }
     }
 
-    /// Nil when no full copy was ever saved.
     var daysSinceLastCopy: Int? {
         lastSavedAt.map { today.daysSince(Day($0, in: timeZone)) }
     }
 
-    /// "Copia completa", in Ajustes. True when it was saved, which has to be said.
     func saveCopy() async -> Bool {
         report(await makeCopy(for: .settings))
     }
 
-    /// Makes the copy and waits for its place. It says nothing by itself: the question has its own words.
     func makeCopy(for page: CopiesPage) async -> CopyEnd {
         guard acceptsTaps else { return .failed(.busy) }
         startMaking(for: page)
@@ -135,7 +119,6 @@ public final class ExportModel {
         }
     }
 
-    /// Says on the page that asked for it how a copy ended. True when it was saved.
     @discardableResult
     func report(_ end: CopyEnd) -> Bool {
         switch end {
@@ -147,7 +130,6 @@ public final class ExportModel {
         }
     }
 
-    /// The system's dialog closed.
     func placed(_ placement: Placement) {
         guard case .placing = phase else { return }
         phase = .idle
@@ -155,7 +137,6 @@ public final class ExportModel {
         self.placement = nil
     }
 
-    /// "Tabla para Excel".
     func shareTable() async {
         guard allowOpening(on: .settings) else { return }
         startMaking(for: .settings)
@@ -172,12 +153,10 @@ public final class ExportModel {
         }
     }
 
-    /// The system's share sheet closed.
     func shared() {
         if case .sharing = phase { phase = .idle }
     }
 
-    /// True when something can open. While a file is being made or placed it says why not.
     func allowOpening(on page: CopiesPage) -> Bool {
         guard acceptsTaps else {
             say(.busy, on: page)
@@ -191,8 +170,6 @@ public final class ExportModel {
         answer = nil
     }
 
-    /// What the page said goes with it, and nothing that it asked for opens over another one. Its failure waits in
-    /// Ajustes, also when "Traer una copia" had asked.
     func pageLeft(_ page: CopiesPage) {
         if page == answerPage { answer = nil }
         guard page == asker else { return }
@@ -205,7 +182,6 @@ public final class ExportModel {
         }
     }
 
-    /// The day can change while nobody looks.
     func refreshDay() {
         today = Day(clock.now, in: timeZone)
     }
@@ -216,7 +192,6 @@ public final class ExportModel {
         phase = .making(isAbandoned: false)
     }
 
-    /// False when the page was left, so there is nowhere to open the system's dialog.
     @discardableResult
     private func finishMaking() -> Bool {
         let isAbandoned = phase == .making(isAbandoned: true)

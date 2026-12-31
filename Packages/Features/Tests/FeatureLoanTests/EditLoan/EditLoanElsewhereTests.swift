@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// A debt that changes, or cannot be read, while its page is open. `docs/product/debts.md`, "The pages that edit".
 @Suite(.timeLimit(.minutes(1)))
 struct EditLoanElsewhereTests {
     private static let changedElsewhere =
@@ -52,7 +51,7 @@ struct EditLoanElsewhereTests {
     @Test("a change that the page was not told of writes nothing, and it shows the new value with what was typed")
     func refusesChangedLoan() async throws {
         let model = fixture.makeEditLoanModel(loans: loans)
-        await model.openOnce()
+        await model.openAndStopReading()
         model.changeNote(to: "Pasajes")
         try await loans.edit(concert, with: LoanChanges(principal: try Amount(cents: 17_000)))
         let changed = loans.stored
@@ -70,7 +69,7 @@ struct EditLoanElsewhereTests {
     @Test("a value that no longer fits writes nothing, and what is left to change goes before \"Algo cambió\"")
     func refusesWhatNoLongerFits() async throws {
         let model = fixture.makeEditLoanModel(loans: loans)
-        await model.openOnce()
+        await model.openAndStopReading()
         model.changePrincipal(to: try Amount(cents: 9_000))
         try await pay(4_500)
         let changed = loans.stored
@@ -116,7 +115,7 @@ struct EditLoanElsewhereTests {
     @Test("a save or a delete of a debt that is no longer there says that it is gone", arguments: [true, false])
     func saysGoneAfterTry(saves: Bool) async throws {
         let model = fixture.makeEditLoanModel(loans: loans)
-        await model.openOnce()
+        await model.openAndStopReading()
         model.changeNote(to: "Pasajes")
         _ = try await loans.delete(concert.id)
 
@@ -164,7 +163,6 @@ struct EditLoanElsewhereTests {
         return (model, await model.open())
     }
 
-    /// Ana pays the oldest debt, which is the one on the page.
     private func pay(_ cents: Int64) async throws {
         let ana = try #require(loans.stored.loans(with: fixture.ana.key, .lent))
         let draft = PaymentDraft(amount: try Amount(cents: cents), method: .cash, note: .none, moment: LoanMoment())

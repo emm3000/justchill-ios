@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Otra persona" on the pad of a new debt, where it saves. However it is closed, the name stays.
 struct OtherPersonSheet: View {
     let model: NewLoanModel
     let onTap: (Person) -> Void

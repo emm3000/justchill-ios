@@ -4,7 +4,6 @@ import Foundation
 
 @testable import FeatureSettings
 
-/// The ledger of the worked examples in `docs/product/categories.md`.
 struct CategoriesFixture {
     let food = makeCategory("Comida", iconID: "food", colorID: "orange")
     let transport = makeCategory("Transporte", iconID: "car", colorID: "blue")
@@ -38,7 +37,6 @@ struct CategoriesFixture {
         )
     }
 
-    /// The page of `category`, already read. The caller cancels the reading.
     func openPage(
         of category: CoreDomain.Category, in categories: InMemoryCategoryRepository
     ) async -> (CategoryFormModel, Task<Void, Never>) {

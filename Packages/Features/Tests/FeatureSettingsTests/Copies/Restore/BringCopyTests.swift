@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/copies.md`, "Bringing a copy" and "When the file is refused".
 @Suite(.timeLimit(.minutes(1)))
 struct BringCopyTests {
     private let picked = URL(filePath: "/picked.json")

@@ -4,8 +4,6 @@ import Foundation
 
 @testable import FeatureSettings
 
-/// The phone and the file of the worked examples in `docs/product/copies.md`: 28 December 2026, in Lima, and the
-/// example file, made on the 15th.
 final class CopiesFixture {
     let snapshots: InMemorySnapshotRepository
     let files: InMemorySnapshotFiles
@@ -33,7 +31,6 @@ final class CopiesFixture {
             snapshot: Snapshot(ledger: ledger, exportedAt: madeAt, appVersion: "1.0.0"), leftOutCount: leftOutCount)
     }
 
-    /// The phone in use of the worked example.
     static func phoneInUse() throws -> EditableLedger {
         var phone = try EditableLedger.example()
         let interbank = Account(id: AccountID("acc-interbank"), name: "Interbank", type: .bank)
@@ -75,7 +72,6 @@ final class CopiesFixture {
             month: try Month(year: year, month: month), amount: try cents.map { try Amount(cents: $0) })
     }
 
-    /// Another one reads the same date of the last copy, as the app does when it opens again.
     func makeExports() -> ExportModel {
         ExportModel(
             snapshots: snapshots, files: files, store: LastExportStore(file: storeFile), appVersion: "1.0.0",
@@ -87,7 +83,6 @@ final class CopiesFixture {
             exports: exports ?? makeExports(), snapshots: snapshots, files: files, clock: clock, timeZone: lima)
     }
 
-    /// A model with the question open.
     func ask() async -> RestoreModel {
         let model = makeModel()
         _ = await model.bring(from: picked)

@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/copies.md`, "The table for a spreadsheet".
 @Suite(.timeLimit(.minutes(1)))
 struct ShareTableTests {
     private let fixture: CopiesFixture

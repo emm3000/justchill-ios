@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The ten colours a Category can have. A tap picks one.
 struct ColorGrid: View {
     let pickedID: String
     let onPick: (CategoryColor) -> Void

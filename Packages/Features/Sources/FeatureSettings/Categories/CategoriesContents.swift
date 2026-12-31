@@ -1,10 +1,7 @@
 import CoreDomain
 
-/// What Categorías lists of one type.
 struct CategoriesContents: Equatable {
-    /// In the order of the list.
     let categories: [CountedCategory]
-    /// The Movements of the row "Sin categoría". Nil when there is no such row.
     let uncategorized: Int?
 
     init(_ list: CategoryList, of type: CategoryType) {

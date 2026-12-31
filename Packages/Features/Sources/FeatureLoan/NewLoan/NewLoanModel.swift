@@ -3,12 +3,10 @@ import CoreUI
 import Foundation
 import Observation
 
-/// Types one debt, and saves it with a tap on a Person. `docs/product/debts.md`, "The pad of a new debt".
 @Observable
 public final class NewLoanModel: NoteEditing, InterestEditing {
     enum Phase: Equatable {
         case reading
-        /// Everybody a tap can save with, in order.
         case ready([Person])
         case failed
     }
@@ -17,12 +15,10 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         case askAmount
         case missingAmount
         case askPerson
-        /// On the pad that "Deshacer" brought back.
         case askPersonAgain
         case saveFailed
     }
 
-    /// Why "Otra persona" saved nothing.
     enum Refusal {
         case personIsUser
         case saveFailed
@@ -34,7 +30,6 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         case failed
     }
 
-    /// What came of the last tap that tried to save.
     private enum LastTap {
         case none
         case withoutAmount
@@ -46,30 +41,24 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
     private(set) var direction: LoanDirection
     private(set) var typedAmount: TypedAmount
     private(set) var typedInterest: TypedInterest
-    /// The name written in "Otra persona".
     private(set) var typedName = ""
     private(set) var refusal: Refusal?
     private(set) var today: Day
-    /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
-    /// How many failed reads the person was told of. It tells one from an equal one before it.
     private(set) var failedReads = 0
 
     private var typedNote: TypedNote
-    /// Nil until a day is picked, so an untouched one is the day of the tap that saves.
     private var pickedDay: Day?
     private var reading = Reading.waiting
     private var lastTap = LastTap.none
 
-    /// One for the whole pad, so that a save tried again never writes a second debt.
+    // One for the whole pad, so that a save tried again never writes a second debt.
     private let loanID = LoanID(UUID().uuidString)
     private let undone: Loan?
     private let loans: any LoanRepository
     private let clock: any WallClock
     let timeZone: TimeZone
 
-    /// Starts with `undone`, the debt that "Deshacer" took back: all of it but the Person, which is the question.
-    /// It saves under another id, because the deleted row keeps the old one.
     public init(undone: Loan? = nil, loans: any LoanRepository, clock: any WallClock, timeZone: TimeZone) {
         self.undone = undone
         direction = undone?.direction ?? .lent
@@ -99,12 +88,10 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         return undone == nil ? .askPerson : .askPersonAgain
     }
 
-    /// One save per pad: false while it runs, and after it until the pad is gone.
     var acceptsTaps: Bool {
         lastTap != .saving && lastTap != .saved
     }
 
-    /// The known people that "Otra persona" lists for the name typed there.
     var foundPeople: [Person] {
         guard case .ready(let people) = phase else { return [] }
         return people.matching(typedName)
@@ -119,12 +106,10 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         }
     }
 
-    /// The day a tap would save on.
     var day: Day {
         pickedDay ?? today
     }
 
-    /// The date picker offers nothing after it.
     var latestDate: Date {
         clock.now
     }
@@ -137,21 +122,18 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         typedNote.isRefused
     }
 
-    /// Reads the people, and every change in them, until the screen leaves.
     func observe() async {
         do {
             for try await ledger in loans.ledger {
                 reading = .read(ledger)
             }
         } catch {
-            // A read that fails after another leaves the pad as it was.
             guard !Task.isCancelled, case .waiting = reading else { return }
             reading = .failed
             failedReads += 1
         }
     }
 
-    /// "Reintentar".
     func readAgain() {
         reading = .waiting
         readAttempt += 1
@@ -194,7 +176,6 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         typedInterest.change(to: text)
     }
 
-    /// The percentage stays, written as everywhere else, and what did not fit is forgotten.
     func closeInterest() {
         typedInterest = TypedInterest(typedInterest.interest)
     }
@@ -205,12 +186,10 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         refusal = nil
     }
 
-    /// The day, the note or the Interest. The failure of the last tap was read by then.
     func openDetail() {
         forgetFailure()
     }
 
-    /// False when there is no Amount yet, and then it does not open.
     func openOtherPerson() -> Bool {
         guard acceptsTaps else { return false }
         guard typedAmount.amount > .zero else {
@@ -221,7 +200,6 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         return true
     }
 
-    /// The button of "Otra persona". Nil when it saved nothing.
     func saveWithTypedName() async -> Loan? {
         guard acceptsTaps else { return nil }
         do {
@@ -232,7 +210,6 @@ public final class NewLoanModel: NoteEditing, InterestEditing {
         }
     }
 
-    /// The debt this tap saved, or nil when it saved nothing.
     func save(with person: Person) async -> Loan? {
         guard acceptsTaps else { return nil }
         guard typedAmount.amount > .zero else {

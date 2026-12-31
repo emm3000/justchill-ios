@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// "Otra persona" on the pad of a new debt. `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct OtherPersonTests {
     private let fixture: LoanFixture
@@ -102,7 +101,6 @@ struct OtherPersonTests {
         #expect(direction.whoQuestionInFull == expected)
     }
 
-    /// With S/ 5.00 typed, and "Otra persona" open.
     private func makeOpenModel(loans: InMemoryLoanRepository? = nil) -> NewLoanModel {
         let model = fixture.makeNewLoanModel(loans: loans)
         model.type(.five)

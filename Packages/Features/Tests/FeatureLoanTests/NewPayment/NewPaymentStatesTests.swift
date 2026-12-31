@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The table of states of the pad of a Payment in `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct NewPaymentStatesTests {
     private let fixture: LoanFixture
@@ -109,8 +108,7 @@ struct NewPaymentStatesTests {
 
     @Test("past midnight an untouched day is the new today")
     func movesToday() throws {
-        // 28 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2026-12-29T04:59:00Z")
+        let clock = try MovableClock(LoanFixture.lastMinuteOfDecember28InLima)
         let model = fixture.makeNewPaymentModel(loans: fixture.makeRepository(), clock: clock)
 
         try clock.move(to: "2026-12-29T05:00:00Z")

@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// "Guardar el pago". `docs/product/debts.md`, "The pad of a Payment".
 @Suite(.timeLimit(.minutes(1)))
 struct NewPaymentSaveTests {
     private let fixture: LoanFixture
@@ -49,8 +48,7 @@ struct NewPaymentSaveTests {
         "saved past midnight, an untouched day is the new one and a picked day stays",
         arguments: [(nil, "2026-12-29 00:05:00"), ("2026-12-28", "2026-12-28 00:05:00")])
     func datesSave(picked: String?, expected: String) async throws {
-        // 28 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2026-12-29T04:59:00Z")
+        let clock = try MovableClock(LoanFixture.lastMinuteOfDecember28InLima)
         let loans = fixture.makeRepository(try AnaLoans.both(), clock: clock)
         let (model, observing) = await openModel(loans, typing: "20", clock: clock)
         defer { observing.cancel() }

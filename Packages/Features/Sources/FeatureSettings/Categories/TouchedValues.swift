@@ -1,12 +1,10 @@
 import CoreDomain
 
-/// What the person typed or picked on the page of a Category. Nil is a value nobody touched.
 struct TouchedValues: Equatable {
     var name: String?
     var iconID: String?
     var colorID: String?
 
-    /// `stored` is about to become `next`. What was put back by hand counts as not touched, and takes the new value.
     mutating func follow(from stored: CoreDomain.Category, to next: CoreDomain.Category) {
         let edited = EditedCategory(stored, touched: self)
         let changes = stored.changes(name: edited.name, iconID: edited.iconID, colorID: edited.colorID)

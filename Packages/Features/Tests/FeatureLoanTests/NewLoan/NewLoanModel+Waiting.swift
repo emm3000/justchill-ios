@@ -8,7 +8,6 @@ extension NewLoanModel {
         if case .ready(let people) = phase { people } else { [] }
     }
 
-    /// Reads until the people are on the pad. The caller cancels what it returns.
     func open() async -> Task<Void, Never> {
         let observing = Task { await observe() }
         await wait { $0.phase != .reading }

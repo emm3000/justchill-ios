@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// "Guardar antes en un archivo" in `docs/product/copies.md`, "Saving the phone first" and "When something goes wrong".
 @Suite(.timeLimit(.minutes(1)))
 struct SaveFirstTests {
     private static let usualLine = "Así puedes volver a como está ahora"
@@ -250,7 +249,6 @@ struct SaveFirstTests {
         #expect(model.answer == nil)
     }
 
-    /// `meanwhile` runs with the dialog open.
     private func saveFirst(
         _ model: RestoreModel, _ placement: ExportModel.Placement, meanwhile: () -> Void = {}
     ) async {

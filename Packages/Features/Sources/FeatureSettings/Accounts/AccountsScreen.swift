@@ -2,11 +2,8 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Con qué pagas": every Account, those that are added with a tap, and the form for any other.
 public struct AccountsScreen: View {
-    /// What the form over the page is about.
     private struct OpenForm: Identifiable {
-        /// Nil for a new one.
         let account: Account?
 
         var id: AccountID? { account?.id }
@@ -21,7 +18,6 @@ public struct AccountsScreen: View {
 
     private let onAdded: (Account) -> Void
 
-    /// `onAdded` is for a page that was opened to pick an Account, and has to close it.
     public init(model: AccountsModel, onAdded: @escaping (Account) -> Void = { _ in }) {
         _model = State(initialValue: model)
         self.onAdded = onAdded
@@ -132,9 +128,7 @@ import CoreTesting
 
 private struct AccountsPreview: View {
     var accounts = PreviewAccounts.repository()
-    /// Tapped a moment after the page opens.
     var tapped: String?
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     var body: some View {

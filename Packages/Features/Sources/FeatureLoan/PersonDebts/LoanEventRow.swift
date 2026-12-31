@@ -1,7 +1,6 @@
 import CoreUI
 import SwiftUI
 
-/// A debt or a Payment in "Lo que pasó". A tap opens its page. Its words are in `LoanEventText.swift`.
 struct LoanEventRow: View {
     let event: LoanEventText
     let onTap: () -> Void

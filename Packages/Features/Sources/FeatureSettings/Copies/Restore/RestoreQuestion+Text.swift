@@ -1,5 +1,4 @@
 extension RestoreQuestion {
-    /// Nil when every row of the file lands.
     var leftOutText: String? {
         switch copy.leftOutCount {
         case 0: nil
@@ -9,7 +8,6 @@ extension RestoreQuestion {
         }
     }
 
-    /// Under "Guardar antes en un archivo".
     var savingLine: String {
         isPhoneSaved ? "Listo, ya guardaste lo de ahora" : "Así puedes volver a como está ahora"
     }

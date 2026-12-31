@@ -3,17 +3,15 @@ import CoreDomain
 import CoreTesting
 import Foundation
 
-/// What the previews of this module show: the worked examples of `docs/product/debts.md`.
-/// It is Monday 28 December 2026.
 enum PreviewLoans {
-    static let clock = FixedClock(now: Date(timeIntervalSince1970: 1_798_459_200))
+    private static let noonOfDecember28 = Date(timeIntervalSince1970: 1_798_459_200)
+    static let clock = FixedClock(now: noonOfDecember28)
     static let veryLongName = "María Fernanda de los Ángeles Quispe Huamán de Villanueva"
 
     static let ana = loans { try AnaLoans.both() }
     static let rosa = loans {
         [try .fixture("rosa", .borrowed, person: "Rosa", cents: 8_000, on: "2026-12-01")]
     }
-    /// Paid in both directions.
     static let juan = loans {
         [
             try .fixture("juan-1", person: "Juan", cents: 15_000, on: "2026-10-03", paid: [(15_000, "2026-11-05")]),
@@ -65,7 +63,6 @@ enum PreviewLoans {
         )
     }
 
-    /// A fixture that cannot be made shows an empty preview.
     private static func loans(_ make: () throws -> [LoanWithPayments]) -> [LoanWithPayments] {
         (try? make()) ?? []
     }

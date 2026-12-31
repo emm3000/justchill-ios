@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Entró" and "Salió", each with its bar, and what a closed Month says of both.
 struct IncomeAndSpendSection: View {
     let income: MonthIncome
     let spend: Amount

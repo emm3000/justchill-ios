@@ -1,7 +1,6 @@
 import CoreUI
 import SwiftUI
 
-/// "Guardar en un archivo": the full copy or the table for a spreadsheet.
 struct ExportSheet: View {
     let exports: ExportModel
     let onSaveCopy: () -> Void
@@ -40,7 +39,6 @@ struct ExportSheet: View {
 #if DEBUG
 private struct ExportSheetPreview: View {
     var exports = PreviewCopies.exports()
-    /// What the person does once the sheet is open.
     var act: (ExportModel) async -> Void = { _ in }
 
     var body: some View {

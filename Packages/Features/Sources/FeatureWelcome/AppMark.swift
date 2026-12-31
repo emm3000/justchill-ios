@@ -1,11 +1,10 @@
 import CoreUI
 import SwiftUI
 
-/// The drawing of the app's mark: a month line that goes up to its dot. Provisional, until the final icon exists.
 struct AppMark: View {
     private static let side: CGFloat = 112
     private static let dotRadius: CGFloat = 8
-    /// From the bottom left corner of the tile to the top right one, from 0 to 1.
+    // From the bottom left corner of the tile to the top right one, from 0 to 1.
     private static let line: [UnitPoint] = [
         UnitPoint(x: 0.2, y: 0.24), UnitPoint(x: 0.34, y: 0.24), UnitPoint(x: 0.44, y: 0.42),
         UnitPoint(x: 0.56, y: 0.42), UnitPoint(x: 0.76, y: 0.72),

@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// What is left at the top of the page of a Person, and the row of the other direction, in `docs/product/debts.md`.
 struct PersonFigureTests {
     private let today: Day
 

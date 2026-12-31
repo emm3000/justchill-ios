@@ -2,7 +2,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The text on the sheet of "Pedirle la plata". `docs/product/debts.md`.
 struct RequestMessageTests {
     private var message = RequestMessage()
 

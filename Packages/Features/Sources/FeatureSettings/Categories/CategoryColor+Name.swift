@@ -1,7 +1,6 @@
 import CoreDomain
 
 extension CategoryColor {
-    /// What VoiceOver says.
     var name: String {
         switch self {
         case .red: "Rojo"

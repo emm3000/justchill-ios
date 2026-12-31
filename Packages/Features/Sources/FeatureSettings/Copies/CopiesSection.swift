@@ -1,10 +1,8 @@
 import CoreUI
 import SwiftUI
 
-/// "Tus datos" in Ajustes: saving a copy and bringing one back.
 struct CopiesSection: View {
     let exports: ExportModel
-    /// Nil too while the sheet that is over the page says it.
     let answer: String?
     let onOpenExport: () -> Void
     let onOpenRestore: () -> Void

@@ -4,7 +4,6 @@ import Observation
 @testable import FeatureReport
 
 extension CategoryReportModel {
-    /// Something was read, also when the Category is gone.
     var isLoaded: Bool {
         if case .loaded = phase { true } else { false }
     }

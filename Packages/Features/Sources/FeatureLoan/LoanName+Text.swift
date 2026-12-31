@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension LoanName {
-    /// "Entradas al concierto", "Almuerzo del 2 dic", or "Deuda del 2 dic" with no note.
     func text(today: Day) -> String {
         switch self {
         case .note(let note): note
@@ -11,7 +10,6 @@ extension LoanName {
         }
     }
 
-    /// The same inside a sentence: "la deuda del 2 dic" with no note.
     func textInSentence(today: Day) -> String {
         switch self {
         case .note, .noteAndDay: text(today: today)

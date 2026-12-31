@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The values of the page of a Payment. `docs/product/debts.md`, "The pages that edit".
 @Suite(.timeLimit(.minutes(1)))
 struct EditPaymentChangeTests {
     private let fixture: LoanFixture
@@ -113,7 +112,6 @@ struct EditPaymentChangeTests {
     }
 }
 
-/// Each value that the page of the Payment for the concert can change.
 enum EditedPaymentValue: CaseIterable {
     case amount, method, day, note
 

@@ -1,10 +1,8 @@
 import CoreUI
 
-/// What "¿Borrar «Comida»?" says is lost: the Category of its Movements, and nothing else.
 struct DeletionText: Equatable {
     let text: String
 
-    /// `movements` is nil when they could not be counted.
     init(movements: Int?) {
         let loss =
             switch movements {

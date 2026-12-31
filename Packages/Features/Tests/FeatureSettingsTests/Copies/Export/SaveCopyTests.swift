@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/copies.md`, "Saving the full copy" and the second line of "Guardar en un archivo".
 @Suite(.timeLimit(.minutes(1)))
 struct SaveCopyTests {
     private let fixture: CopiesFixture

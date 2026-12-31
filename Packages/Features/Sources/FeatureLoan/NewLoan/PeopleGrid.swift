@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The known people, and "Otra persona" for anybody else. A tap on a Person saves.
 struct PeopleGrid: View {
     let people: [Person]
     let amount: Amount
@@ -10,7 +9,7 @@ struct PeopleGrid: View {
     let onTap: (Person) -> Void
     let onOther: () -> Void
 
-    /// Three to a row at the usual text size, and fewer as the text grows.
+    // Three to a row at the usual text size, and fewer as the text grows.
     @ScaledMetric(relativeTo: .subheadline) private var smallestWidth: CGFloat = 104
 
     var body: some View {

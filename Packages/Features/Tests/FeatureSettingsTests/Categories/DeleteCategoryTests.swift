@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/categories.md`, "Deleting".
 @Suite(.timeLimit(.minutes(1)))
 struct DeleteCategoryTests {
     private let fixture = CategoriesFixture()

@@ -2,10 +2,8 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The last Months, each with its bar. Resumen and the page of a Category show it.
 struct LastMonthsSection: View {
     let lastMonths: LastMonths
-    /// Whether the last one, which is the one shown, is the current Month.
     let isCurrent: Bool
 
     var body: some View {

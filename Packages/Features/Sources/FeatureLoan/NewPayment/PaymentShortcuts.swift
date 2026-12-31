@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Todo" and "La mitad", which fill in the Amount. With nothing left to pay they are not shown.
 struct PaymentShortcuts: View {
     let loans: PersonLoans
     let onAll: () -> Void

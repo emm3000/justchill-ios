@@ -1,15 +1,11 @@
 import CoreDomain
 
-/// How tall the bars of the last Months and the lines of their limits are, from 0 to 1.
 struct MonthBars: Equatable {
-    /// One dotted line, over neighbouring Months with the same limit.
     struct LimitLine: Equatable {
-        /// Where those Months are, counted from 0.
         let places: ClosedRange<Int>
         let height: Double
     }
 
-    /// One for each Month. The tallest thing, bar or limit, is 1.
     let heights: [Double]
     let limitLines: [LimitLine]
 

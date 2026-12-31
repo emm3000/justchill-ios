@@ -1,14 +1,11 @@
 import Charts
 import SwiftUI
 
-/// A level bar that says how much of the longest one it is. With a length of 0 there is no bar.
 struct ProportionBar: View {
     private static let thickness: CGFloat = 8
 
-    /// From 0 to 1.
     let length: Double
     let color: Color
-    /// Where a dotted line crosses it, from 0 to 1.
     var limit: Double?
 
     var body: some View {

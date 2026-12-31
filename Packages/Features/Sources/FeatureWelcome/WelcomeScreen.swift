@@ -1,7 +1,6 @@
 import CoreUI
 import SwiftUI
 
-/// The first page of a new install: what the app does, and the way to the first Spend or to a copy.
 public struct WelcomeScreen: View {
     private static let shortestTapHeight: CGFloat = 44
 

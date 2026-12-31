@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// The words around the last Months.
 struct LastMonthsTextTests {
     private let fixture: ReportFixture
 
@@ -78,7 +77,6 @@ struct LastMonthsTextTests {
         #expect(months.last?.solesUnderBar == "1,158")
     }
 
-    /// What stands beside the title. The limit of September lasts until the one of December, which may remove it.
     private func caption(
         month: Month? = nil, september: Int64? = 150_000, december: Int64?
     ) throws -> String? {

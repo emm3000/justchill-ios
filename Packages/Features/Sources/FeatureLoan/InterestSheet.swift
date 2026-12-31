@@ -2,14 +2,13 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The Interest of what a pad or a page has open. However it is closed, the percentage stays.
 struct InterestSheet: View {
     private static let label = "Porcentaje sobre el monto"
     private static let refusal = "El interés llega hasta 100%"
 
     let model: any InterestEditing
 
-    /// What the field holds. It can run ahead of the model, which refuses what does not fit.
+    // It can run ahead of the model, which refuses what does not fit.
     @State private var draft: String
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss

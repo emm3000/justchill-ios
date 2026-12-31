@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// What each direction is called on screen: `lent` is what they owe the user, `borrowed` what the user owes them.
 extension LoanDirection {
     var everybodyOwes: String {
         switch self {
@@ -52,7 +51,6 @@ extension LoanDirection {
         }
     }
 
-    /// The title of a debt with no note.
     var loanGiven: String {
         switch self {
         case .lent: "Le prestaste"
@@ -67,7 +65,6 @@ extension LoanDirection {
         }
     }
 
-    /// What a tap on a Person does, as VoiceOver says it.
     var seeDebts: String {
         switch self {
         case .lent: "Ver sus deudas"
@@ -75,7 +72,6 @@ extension LoanDirection {
         }
     }
 
-    /// How the pad of a new debt calls it.
     var padName: String {
         switch self {
         case .lent: "Presté"
@@ -83,7 +79,6 @@ extension LoanDirection {
         }
     }
 
-    /// What the pad of a new debt asks before a tap on a Person.
     var whoQuestion: String {
         switch self {
         case .lent: "¿A quién?"
@@ -91,7 +86,6 @@ extension LoanDirection {
         }
     }
 
-    /// What it asks after "Ya no está guardado."
     var whoQuestionAgain: String {
         switch self {
         case .lent: "¿A quién fue?"
@@ -99,7 +93,6 @@ extension LoanDirection {
         }
     }
 
-    /// The title of "Otra persona".
     var whoQuestionInFull: String {
         switch self {
         case .lent: "¿A quién le prestaste?"
@@ -107,7 +100,6 @@ extension LoanDirection {
         }
     }
 
-    /// The label of the Person on the page of a debt.
     var whoLabel: String {
         switch self {
         case .lent: "A quién"
@@ -115,7 +107,6 @@ extension LoanDirection {
         }
     }
 
-    /// What follows the Amount of a debt in a sentence.
     func loanGiven(with person: Person) -> String {
         switch self {
         case .lent: "que le prestaste a \(person.name)"
@@ -123,7 +114,6 @@ extension LoanDirection {
         }
     }
 
-    /// What follows the Amount of a Payment in a sentence.
     func paymentGiven(with person: Person) -> String {
         switch self {
         case .lent: "que te pagó \(person.name)"
@@ -131,7 +121,6 @@ extension LoanDirection {
         }
     }
 
-    /// The title of the pad of a Payment.
     func paymentTitle(with person: Person) -> String {
         switch self {
         case .lent: "\(person.name) te pagó"
@@ -139,7 +128,6 @@ extension LoanDirection {
         }
     }
 
-    /// The title of the page of a Payment, where a whole name would be cut.
     func shortPaymentTitle(with person: Person) -> String {
         switch self {
         case .lent: "\(person.firstName) te pagó"
@@ -147,7 +135,6 @@ extension LoanDirection {
         }
     }
 
-    /// "Ana ya te dio S/ 55.00".
     func alreadyPaid(_ amount: Amount, by person: Person) -> String {
         switch self {
         case .lent: "\(person.firstName) ya te dio \(MoneyText(amount).text)"
@@ -169,7 +156,6 @@ extension LoanDirection {
         }
     }
 
-    /// What a Payment of all that is left does.
     var settles: String {
         switch self {
         case .lent: "Con esto queda al día"
@@ -177,7 +163,6 @@ extension LoanDirection {
         }
     }
 
-    /// What goes before the Amount that a Payment would leave.
     var wouldBeLeft: String {
         switch self {
         case .lent: "Le faltarían"
@@ -185,7 +170,6 @@ extension LoanDirection {
         }
     }
 
-    /// The action of the page of a Person that opens the pad of a Payment.
     var addPayment: String {
         switch self {
         case .lent: "Me pagó"

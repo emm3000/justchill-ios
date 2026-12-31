@@ -2,14 +2,12 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Traer una copia": the file to bring back, why it was refused, and the question before everything is replaced.
 public struct RestoreScreen: View {
-    /// What is open over the page.
     private enum OpenSheet: Identifiable {
         case refusal(SnapshotRefusal)
         case question(RestoreQuestion)
 
-        /// The same while the question changes, so that its sheet stays.
+        // The same while the question changes, so that its sheet stays.
         var id: Bool {
             switch self {
             case .refusal: false
@@ -28,15 +26,13 @@ public struct RestoreScreen: View {
 
     @State private var model: RestoreModel
     @State private var isChoosingFile = false
-    /// The system opens nothing while a sheet is still closing.
+    // The system opens nothing while a sheet is still closing.
     @State private var isSheetGone = true
     @State private var wantsAnotherFile = false
 
     private let onRestored: (RestoredCopy) -> Void
     private let onCopySaved: () -> Void
 
-    /// `onRestored` is called once the ledger was replaced, and has to leave every page. `onCopySaved` is called when
-    /// a copy was saved after its question was closed.
     public init(
         model: RestoreModel,
         onRestored: @escaping (RestoredCopy) -> Void,

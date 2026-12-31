@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// Adding and changing in the form of `docs/product/accounts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct AccountFormSaveTests {
     private let fixture: AccountsFixture

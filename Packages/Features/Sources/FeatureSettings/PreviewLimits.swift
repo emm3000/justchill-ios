@@ -3,7 +3,6 @@ import CoreDomain
 import CoreTesting
 import Foundation
 
-/// The limit that the previews of Ajustes show.
 enum PreviewLimits {
     static let clock = FixedClock(now: Date(timeIntervalSince1970: 1_798_372_800))
 

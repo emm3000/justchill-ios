@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// Every live Loan with one Person, each direction apart.
 struct LoansByDirection: Equatable {
     private let lent: PersonLoans?
     private let borrowed: PersonLoans?
@@ -14,7 +13,6 @@ struct LoansByDirection: Equatable {
         lent == nil && borrowed == nil
     }
 
-    /// Nil when no Loan is left in this direction.
     subscript(direction: LoanDirection) -> PersonLoans? {
         switch direction {
         case .lent: lent

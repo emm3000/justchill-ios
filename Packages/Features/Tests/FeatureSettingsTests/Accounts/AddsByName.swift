@@ -1,11 +1,9 @@
 import CoreDomain
 import CoreTesting
 
-/// Accounts whose adds end one by one, when the test says so. Everything else is the usual fake.
 struct AddsByName: AccountRepository {
     struct Ending {
         let gate: AsyncStream<Void>
-        /// Nil when it is added.
         let failure: DomainError?
     }
 

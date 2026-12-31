@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// "Guardar cambios" on the page of a debt, and the line above it. `docs/product/debts.md`, "The pages that edit".
 @Suite(.timeLimit(.minutes(1)))
 struct EditLoanSaveTests {
     private let fixture: LoanFixture

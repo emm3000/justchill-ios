@@ -2,7 +2,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The table of `docs/product/categories.md`, "Deleting".
 struct DeletionTextTests {
     @Test(
         "the question says what happens to the Movements",

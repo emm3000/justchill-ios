@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The name in the form of `docs/product/accounts.md`: "What is said", "The name" and their examples.
 struct AccountFormNameTests {
     private let fixture: AccountsFixture
 

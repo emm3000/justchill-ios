@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension FigureText {
-    /// The two directions are never subtracted.
     init(totalsOf ledger: LoanLedger) {
         let lent = ledger.total(.lent).map { MoneyText($0) }
         let borrowed = ledger.total(.borrowed).map { MoneyText($0) }

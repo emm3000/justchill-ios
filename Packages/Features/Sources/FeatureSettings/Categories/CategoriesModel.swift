@@ -1,12 +1,10 @@
 import CoreDomain
 import Observation
 
-/// Lists the Categories of one type at a time. `docs/product/categories.md`, "The list".
 @Observable
 public final class CategoriesModel {
     enum Phase: Equatable {
         case loading
-        /// Outdated when a later read failed. What was read before stays.
         case loaded(CategoriesContents, isOutdated: Bool)
         case failed
     }
@@ -17,9 +15,7 @@ public final class CategoriesModel {
         case failed
     }
 
-    /// The type on screen.
     var type = CategoryType.spend
-    /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
 
     private var reading = Reading.waiting
@@ -41,7 +37,6 @@ public final class CategoriesModel {
         }
     }
 
-    /// Reads the Categories, and every change in them, until the screen leaves.
     func observe() async {
         do {
             for try await list in repository.list {
@@ -57,13 +52,11 @@ public final class CategoriesModel {
         }
     }
 
-    /// "Reintentar". The rows that were read stay until the answer comes.
     func readAgain() {
         readAttempt += 1
         if case .failed = reading { reading = .waiting }
     }
 
-    /// A read that failed gets another try.
     func comeBack() {
         switch reading {
         case .waiting, .read(_, isOutdated: false): return

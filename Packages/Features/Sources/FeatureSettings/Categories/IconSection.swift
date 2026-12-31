@@ -2,16 +2,13 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Dibujo": the icons, and the search that leaves only some of them.
 struct IconSection: View {
     let edited: EditedCategory
     let onPick: (CategoryIcon) -> Void
 
-    /// Nil while the search is closed.
     @State private var searchedWord: String?
     @FocusState private var isSearchFocused: Bool
 
-    /// With a `searchedWord` the search starts open.
     init(edited: EditedCategory, searchedWord: String? = nil, onPick: @escaping (CategoryIcon) -> Void) {
         self.edited = edited
         self.onPick = onPick

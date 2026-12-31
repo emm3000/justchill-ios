@@ -2,24 +2,20 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The form to add an Account, or to change or delete one. Closing it asks nothing and loses what was typed.
 public struct AccountFormSheet: View {
     @State private var model: AccountFormModel
-    /// What the field holds. It can run ahead of the model, which refuses what does not fit.
+    // It can run ahead of the model, which refuses what does not fit.
     @State private var draft: String
     @Environment(\.dismiss) private var dismiss
 
     private let onFinished: (Account?) -> Void
 
-    /// For a new one. `onAdded` gets it as it was stored, and has to close the form.
     public init(model: AccountFormModel, onAdded: @escaping (Account) -> Void) {
         self.init(model: model) { (added: Account?) in
             if let added { onAdded(added) }
         }
     }
 
-    /// `onFinished` is called once something was saved or deleted, and has to close the form. It gets the new one, or
-    /// nil when there is none.
     init(model: AccountFormModel, onFinished: @escaping (Account?) -> Void) {
         _model = State(initialValue: model)
         _draft = State(initialValue: model.name)
@@ -142,7 +138,6 @@ import CoreTesting
 private struct AccountFormPreview: View {
     var account: Account?
     var accounts = PreviewAccounts.repository()
-    /// What the person does once the form is open.
     var act: (AccountFormModel) async -> Void = { _ in }
 
     var body: some View {

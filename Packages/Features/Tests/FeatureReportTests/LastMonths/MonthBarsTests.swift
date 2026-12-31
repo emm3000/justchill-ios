@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// How tall the bars and the dotted lines are.
 struct MonthBarsTests {
     private let fixture: ReportFixture
 

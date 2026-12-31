@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension FigureText {
-    /// What is left with a Person in this direction. `loans` is nil when no Loan is left in it.
     init(of loans: PersonLoans?, in direction: LoanDirection, today: Day) {
         guard let loans else {
             self.init(title: direction.nothingOwed, money: nil, detail: "Ya no hay deudas anotadas aquí.")

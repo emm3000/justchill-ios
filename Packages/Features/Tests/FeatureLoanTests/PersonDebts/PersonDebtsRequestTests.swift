@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// When the page of a Person offers "Pedirle la plata". `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct PersonDebtsRequestTests {
     private let fixture: LoanFixture

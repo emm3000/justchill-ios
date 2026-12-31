@@ -10,7 +10,6 @@ extension ExportModel.Answer {
 }
 
 extension ExportModel {
-    /// Under "Guardar en un archivo", in Ajustes.
     var secondLine: String {
         guard !isMaking else { return "Preparando…" }
         return switch daysSinceLastCopy {

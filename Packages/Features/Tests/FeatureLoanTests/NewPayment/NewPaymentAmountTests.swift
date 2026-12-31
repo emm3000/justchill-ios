@@ -5,8 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// What the pad of a Payment says of the Amount typed, with S/ 245.00 left. `docs/product/debts.md`,
-/// "A Payment by Ana".
 @Suite(.timeLimit(.minutes(1)))
 struct NewPaymentAmountTests {
     private let fixture: LoanFixture

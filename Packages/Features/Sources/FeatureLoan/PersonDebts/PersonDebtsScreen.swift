@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The page of a Person: what is left in one direction, how it got there, and the way to the other direction.
 public struct PersonDebtsScreen: View {
     private static let couldNotRead = "No pudimos leer estas deudas"
     private static let couldNotReadAgain = "No pudimos volver a leer estas deudas."
@@ -62,7 +61,6 @@ public struct PersonDebtsScreen: View {
                 model.dayChanged()
             }
         }
-        // Coming back from another tab.
         .onAppear(perform: model.comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
@@ -146,7 +144,6 @@ private struct PersonDebtsPreview: View {
     var loans = PreviewLoans.repository()
     var name = "Ana Torres"
     var direction = LoanDirection.lent
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     var body: some View {

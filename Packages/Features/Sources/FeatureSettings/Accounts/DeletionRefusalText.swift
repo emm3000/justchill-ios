@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// In place of "Borrar BCP": why that Account cannot be deleted.
 struct DeletionRefusalText: Equatable {
     let text: String
 

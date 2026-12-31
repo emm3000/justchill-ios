@@ -11,3 +11,5 @@
 - A choice that a pad and a page share is at the root: `InterestSheet`, `MethodSheet` and `OtherPersonForm`. What every page that edits has, also outside this module, is in `CoreUI/Editing/`.
 - A page that edits keeps only what differs from the stored value, and works it out again with each read. `EditTry` is its last try: from the tap until the page is gone it keeps what was on screen, so its own save or delete is no news to it.
 - `PaymentRequest` in `CoreDomain` says what the message counts, and `PaymentRequest+Text.swift` writes it.
+- A screen starts `observe()` again each time `readAttempt` changes. `failedReads` and `answersGiven` go up with each one, so that one equal to the last is told too.
+- No screen closes itself after a save or a delete: whoever gives it `onSaved` and `onDeleted` closes it there.

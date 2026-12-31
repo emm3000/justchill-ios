@@ -1,7 +1,6 @@
 import Foundation
 
-/// Remembers that the welcome was seen, for good. It is a setting of the phone and not part of the ledger, so no copy
-/// carries it.
+// A setting of the phone and not part of the ledger, so no copy carries it.
 public struct WelcomeStore {
     private static let seenKey = "isWelcomeSeen"
 

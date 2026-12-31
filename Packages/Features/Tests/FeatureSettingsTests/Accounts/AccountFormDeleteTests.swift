@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/accounts.md`, "Deleting".
 @Suite(.timeLimit(.minutes(1)))
 struct AccountFormDeleteTests {
     private let fixture: AccountsFixture
