@@ -51,7 +51,21 @@ A stored property with no initial value and every function result carry their ty
 
 ## Comments
 
-Names first. A comment gives a reason the code cannot show: a platform bug, an order that matters, an ADR. One or two lines, in the present tense. Never what the line does, never history, never code left commented out. `// MARK:` is a sign that the file holds two things.
+The code explains itself. `///` and `/* */` are not used, in code or in tests, and `scripts/check-comments` fails on each one.
+
+A piece that needs one is made plainer first. What it said goes to the first of these that can hold it:
+
+1. **A name or a type**: `remainingAfterPayments`, or an `enum` where nil had a meaning.
+2. **A test**, whose name says the rule and which fails when somebody breaks it.
+3. **The module's `CLAUDE.md`** or an ADR, for what is true of more than one file.
+
+`//` stays for one thing: a reason that the code cannot show and that somebody would break without knowing it, such as a trap of the system or an order that matters. It goes beside the line it protects, one or two lines, in the present tense:
+
+```swift
+// Not a `Group`, which would start its modifiers again with each phase.
+```
+
+Never what the line does, never history, never code left commented out. `// MARK:` is a sign that the file holds two things.
 
 ## Habits
 
