@@ -33,6 +33,13 @@ struct AmountPadDetailsTextTests {
         #expect(details(accountType: type, note: "").accountDetail.symbolName == expected)
     }
 
+    @Test("another type of Account keeps the same detail")
+    func keepsDetailWhenTypeChanges() {
+        let cash = details(accountType: .cash, note: "").accountDetail
+        let bank = details(accountType: .bank, note: "").accountDetail
+        #expect(cash.id == bank.id)
+    }
+
     private func details(accountType: AccountType = .wallet, note: String) -> PadDetails {
         let account = Account(id: AccountID("account"), name: "Yape", type: accountType)
         return PadDetails(account: account, dayText: "Ayer", note: note, onAccount: {}, onDay: {}, onNote: {})

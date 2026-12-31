@@ -13,6 +13,7 @@ extension PaymentMethod {
 extension PadDetail {
     static func method(_ method: PaymentMethod, onTap: @escaping () -> Void) -> PadDetail {
         PadDetail(
+            id: "method",
             text: method.name,
             symbolName: "banknote",
             spokenText: "Cómo: \(method.name)",
