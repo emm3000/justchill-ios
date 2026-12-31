@@ -8,23 +8,24 @@ public final class MessageModel {
     public typealias Instant = ContinuousClock.Instant
 
     public struct Offer: Equatable, Identifiable {
-        enum Phase {
-            case offered
-            case undoing
-            /// It failed and can be tried again.
-            case failed
-        }
-
         public let id: Int
         /// What was done: "Guardaste S/ 18.00 en Comida".
         public let text: String
-        fileprivate(set) var phase = Phase.offered
+        fileprivate(set) var isUndoing = false
+        /// It stays while it is tried again, so that the failure is not taken back before it is known.
+        fileprivate(set) var hasFailed = false
     }
 
     public enum Notice: Hashable {
         case done(String)
         /// "Deshacer" failed when its message had already ended.
         case undoFailed
+    }
+
+    /// What VoiceOver reads. Its id tells it from an equal one before it.
+    public struct Announcement: Equatable {
+        let id: Int
+        public let text: String
     }
 
     private struct Undoing {
@@ -36,6 +37,8 @@ public final class MessageModel {
     static let timeToReadNotice = Duration.seconds(4)
 
     public private(set) var offer: Offer?
+    /// The last one: each new offer, each failure, and each message with no button when it is seen.
+    public private(set) var announcement: Announcement?
     private var undoing: Undoing?
     /// Nil while "Deshacer" does not end by time.
     private var offerEndsAt: Instant?
@@ -85,6 +88,7 @@ public final class MessageModel {
         offer = Offer(id: offersMade, text: text)
         undoing = Undoing(undo: undo, onUndone: onUndone)
         startOfferTime()
+        announce(offer?.shownText)
     }
 
     /// A message with no button.
@@ -94,8 +98,8 @@ public final class MessageModel {
 
     public func undo() async {
         endWhatIsOver()
-        guard let offer, let undoing, offer.phase != .undoing else { return }
-        self.offer?.phase = .undoing
+        guard let offer, let undoing, !offer.isUndoing else { return }
+        self.offer?.isUndoing = true
         offerEndsAt = nil
         do {
             try await undoing.undo()
@@ -109,14 +113,16 @@ public final class MessageModel {
                 show(.undoFailed)
                 return
             }
-            self.offer?.phase = .failed
+            self.offer?.isUndoing = false
+            self.offer?.hasFailed = true
             startOfferTime()
+            announce(self.offer?.shownText)
         }
     }
 
     /// "Descartar". What was done stays done.
     public func dismissOffer() {
-        guard offer?.phase != .undoing else { return }
+        guard offer?.isUndoing != true else { return }
         endOffer()
     }
 
@@ -142,7 +148,7 @@ public final class MessageModel {
         endWhatIsOver()
         guard isOn != isVoiceOverOn else { return }
         isVoiceOverOn = isOn
-        guard let offer, offer.phase != .undoing else { return }
+        guard let offer, !offer.isUndoing else { return }
         startOfferTime()
     }
 
@@ -157,7 +163,7 @@ public final class MessageModel {
                     continue
                 }
                 // While it undoes, the write can be its own.
-                if version != versionOffered, offer?.phase != .undoing { endOffer() }
+                if version != versionOffered, offer?.isUndoing != true { endOffer() }
             }
         } catch {
             // The undo itself checks the ledger again before it writes.
@@ -189,7 +195,17 @@ public final class MessageModel {
 
     private func show(_ notice: Notice) {
         lastNotice = notice
-        noticeEndsAt = isEditing ? nil : now().advanced(by: Self.timeToReadNotice)
+        guard !isEditing else {
+            noticeEndsAt = nil
+            return
+        }
+        noticeEndsAt = now().advanced(by: Self.timeToReadNotice)
+        announce(notice.text)
+    }
+
+    private func announce(_ text: String?) {
+        guard let text else { return }
+        announcement = Announcement(id: (announcement?.id ?? 0) + 1, text: text)
     }
 
     private func endNotice() {

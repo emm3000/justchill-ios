@@ -22,17 +22,20 @@ struct AmountPadFixture {
     }
 
     func makeModel(
+        undone: Movement? = nil,
         accounts: (any AccountRepository)? = nil,
         categories: (any CategoryRepository)? = nil,
         movements: any MovementRepository = InMemoryMovementRepository(),
+        unsavedStore: UnsavedMovementStore? = nil,
         clock: (any WallClock)? = nil
     ) -> AmountPadModel {
         AmountPadModel(
+            undone: undone,
             accounts: accounts ?? InMemoryAccountRepository(accounts: [cashAccount, bankAccount]),
             categories: categories
                 ?? InMemoryCategoryRepository(categories: [food, transport, salary], clock: decemberNoon),
             movements: movements,
-            unsavedStore: unsavedStore,
+            unsavedStore: unsavedStore ?? self.unsavedStore,
             clock: clock ?? decemberNoon,
             timeZone: lima
         )

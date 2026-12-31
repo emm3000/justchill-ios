@@ -61,10 +61,10 @@ struct MessageTimeTests {
         fixture.save(gate: gate)
         fixture.pass(.seconds(9))
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
 
         fixture.pass(.seconds(5))
-        #expect(model.offer?.phase == .undoing)
+        #expect(model.offer?.isUndoing == true)
         continuation.finish()
         await undoing.value
 
@@ -122,7 +122,7 @@ struct MessageTimeTests {
         model.voiceOverChanged(isOn: true)
         fixture.save(gate: gate)
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
         model.voiceOverChanged(isOn: false)
 
         fixture.pass(.seconds(10))

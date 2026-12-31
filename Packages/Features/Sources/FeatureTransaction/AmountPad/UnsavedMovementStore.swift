@@ -15,11 +15,6 @@ public struct UnsavedMovementStore {
         load() == nil
     }
 
-    /// The next pad to open is the one that "Deshacer" brings back.
-    public func bringBack(_ undone: Movement) {
-        keep(UnsavedMovement(undone: undone))
-    }
-
     /// Nil too when the file cannot be read: the pad then starts empty.
     func load() -> UnsavedMovement? {
         guard let data = try? Data(contentsOf: file),

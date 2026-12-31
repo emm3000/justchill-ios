@@ -16,7 +16,7 @@ struct UnsavedMovement: Equatable {
     /// The person was told "Ya lo habías anotado", which stands until the Amount changes.
     private(set) var isAlreadyNoted: Bool
     /// When the Movement that "Deshacer" took back had occurred: this pad keeps its hour. Nil on any other pad.
-    let undoneOccurredAt: OccurredAt?
+    private(set) var undoneOccurredAt: OccurredAt?
 
     init(movementID: MovementID = .new, isAlreadyNoted: Bool = false, undoneOccurredAt: OccurredAt? = nil) {
         self.movementID = movementID
@@ -46,6 +46,7 @@ struct UnsavedMovement: Equatable {
         guard isAlreadyNoted, typedAmount.amount != amountBefore else { return }
         movementID = .new
         isAlreadyNoted = false
+        undoneOccurredAt = nil
     }
 }
 
