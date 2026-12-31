@@ -1,7 +1,7 @@
 import CoreDomain
 
 public struct MoneyText: Equatable, Sendable {
-    private static let symbol: String = "S/ "
+    private static let symbol: String = "S/\u{00A0}"
     private static let groupSeparator: String = ","
     private static let decimalSeparator: String = "."
     private static let groupSize: Int = 3

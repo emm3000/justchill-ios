@@ -15,9 +15,9 @@ struct MonthTotalsTests {
     @Test(
         "reduces Gastado, Entró and Neto for a positive, a zero and a negative Month",
         arguments: [
-            (Int64(350_000), Int64(184_250), "+S/ 1,657.50"),
-            (Int64(184_250), Int64(184_250), "S/ 0.00"),
-            (Int64(100_000), Int64(184_250), "\u{2212}S/ 842.50"),
+            (Int64(350_000), Int64(184_250), "+S/\u{00A0}1,657.50"),
+            (Int64(184_250), Int64(184_250), "S/\u{00A0}0.00"),
+            (Int64(100_000), Int64(184_250), "\u{2212}S/\u{00A0}842.50"),
         ])
     func reducesTotals(incomeCents: Int64, spendCents: Int64, expectedNet: String) async throws {
         let movements: InMemoryMovementRepository = InMemoryMovementRepository(movements: [
