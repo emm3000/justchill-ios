@@ -47,6 +47,24 @@ struct InMemorySnapshotTests {
         #expect(repository.stored == copy)
     }
 
+    @Test("the Movements of the table come with their Category and their Account")
+    func listsMovements() async throws {
+        let repository = InMemorySnapshotRepository(ledger: copy)
+
+        let listed = try await repository.listedMovements()
+
+        #expect(listed.map(\.movement) == copy.movements)
+        #expect(listed.map(\.account.name) == ["Efectivo", "Yape", "Efectivo", "Yape", "Efectivo"])
+        #expect(listed.map { $0.category?.name } == [nil, "Mascotas", "Comida", "Sueldo", "Comida"])
+    }
+
+    @Test("a read of the table that fails hands over nothing")
+    func failsToList() async {
+        let repository = InMemorySnapshotRepository(readFailure: .storageFailure)
+
+        await #expect(throws: DomainError.storageFailure) { try await repository.listedMovements() }
+    }
+
     @Test("a read that fails hands over nothing")
     func failsToRead() async {
         let repository = InMemorySnapshotRepository(readFailure: .storageFailure)

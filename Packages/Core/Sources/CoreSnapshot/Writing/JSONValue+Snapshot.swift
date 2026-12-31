@@ -90,13 +90,6 @@ extension JSONValue {
 extension OccurredAt {
     /// `2026-12-14T13:05:20`.
     fileprivate var fileText: String {
-        month.fileText + String(format: "-%02d", day) + String(format: "T%02d:%02d:%02d", hour, minute, second)
-    }
-}
-
-extension Month {
-    /// `2026-07`.
-    fileprivate var fileText: String {
-        String(format: "%04d-%02d", year, number)
+        Day(self).fileText + String(format: "T%02d:%02d:%02d", hour, minute, second)
     }
 }

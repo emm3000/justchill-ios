@@ -72,6 +72,37 @@ struct GRDBLedgerReadTests {
         #expect(try await repository.ledger().payments.isEmpty)
     }
 
+    @Test("the Movements of the table are every live one, of every Month, with their Category and their Account")
+    func listsMovements() async throws {
+        try await tables.storePhoneInUse()
+
+        let listed = try await repository.listedMovements().sorted { $0.movement.id < $1.movement.id }
+
+        #expect(listed.map(\.movement.id.rawValue) == ["mov-1", "mov-6"])
+        #expect(listed.map(\.category?.name) == ["Mascotas", "Gato"])
+        #expect(listed.map(\.account.name) == ["Interbank", "Interbank"])
+    }
+
+    @Test("in the table, a Movement keeps the name of a deleted Account, and not of a deleted Category")
+    func listsDeletedNames() async throws {
+        try await tables.storePhoneInUse()
+        try await tables.execute("UPDATE categories SET deletedAt = 9 WHERE categoryId = 'cat-gato'")
+        try await tables.execute("UPDATE accounts SET deletedAt = 9")
+
+        let listed = try await repository.listedMovements().sorted { $0.movement.id < $1.movement.id }
+
+        #expect(listed.map(\.category?.name) == ["Mascotas", nil])
+        #expect(listed.map(\.account.name) == ["Interbank", "Interbank"])
+    }
+
+    @Test("a table with a row that cannot be read is not handed over in part")
+    func unreadableListedRow() async throws {
+        try await tables.storePhoneInUse()
+        try await tables.execute("UPDATE accounts SET type = 'Gold'")
+
+        await #expect(throws: DomainError.storageFailure) { try await repository.listedMovements() }
+    }
+
     @Test("Accounts and Categories created at the same instant go by id")
     func ordersTiesByID() async throws {
         try await tables.execute(

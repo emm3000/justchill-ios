@@ -18,6 +18,14 @@ public final class GRDBSnapshotRepository: SnapshotRepository {
         }
     }
 
+    public func listedMovements() async throws(DomainError) -> [ListedMovement] {
+        do {
+            return try await database.writer.read { db in try [ListedMovement](readingEveryMonth: db) }
+        } catch {
+            throw DomainError(translating: error)
+        }
+    }
+
     public func restore(_ ledger: Ledger, replacing shown: Ledger) async throws(DomainError) -> LedgerCounts {
         guard !Task.isCancelled else { throw DomainError.storageFailure }
         let now = clock.now
