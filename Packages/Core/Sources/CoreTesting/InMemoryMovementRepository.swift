@@ -3,11 +3,6 @@ import Foundation
 import Synchronization
 
 public final class InMemoryMovementRepository: MovementRepository {
-    private struct MonthSubscriber {
-        let month: Month
-        let continuation: AsyncStream<[Movement]>.Continuation
-    }
-
     private struct LedgerSubscriber {
         let month: Month
         let continuation: AsyncStream<Result<MonthLedger, DomainError>>.Continuation
@@ -17,7 +12,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         var movements: [Movement]
         var addFailure: DomainError?
         var ledgerFailure: DomainError?
-        var monthSubscribers: [UUID: MonthSubscriber] = [:]
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
     }
 
@@ -81,9 +75,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         state.withLock { (state: inout State) in
             guard !state.movements.contains(where: { $0.id == movement.id }) else { return }
             state.movements.append(movement)
-            for subscriber: MonthSubscriber in state.monthSubscribers.values {
-                subscriber.continuation.yield(state.movements.inMonth(subscriber.month))
-            }
             for subscriber in state.ledgerSubscribers.values {
                 subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: state.movements)))
             }
@@ -136,20 +127,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
         let category = categories.first { $0.id == movement.categoryID }
         return ListedMovement(movement: movement, category: category, account: account)
-    }
-
-    public func movements(in month: Month) -> any AsyncSequence<[Movement], DomainError> {
-        let (stream, continuation): (AsyncStream<[Movement]>, AsyncStream<[Movement]>.Continuation) =
-            AsyncStream.makeStream(of: [Movement].self)
-        let subscriberID: UUID = UUID()
-        state.withLock { (state: inout State) in
-            state.monthSubscribers[subscriberID] = MonthSubscriber(month: month, continuation: continuation)
-            continuation.yield(state.movements.inMonth(month))
-        }
-        continuation.onTermination = { [weak self] (_: AsyncStream<[Movement]>.Continuation.Termination) in
-            self?.state.withLock { (state: inout State) in state.monthSubscribers[subscriberID] = nil }
-        }
-        return NeverFailingSequence(stream)
     }
 }
 

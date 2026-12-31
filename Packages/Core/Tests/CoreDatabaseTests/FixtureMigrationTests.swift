@@ -149,14 +149,14 @@ struct FixtureMigrationTests {
     func readsMovementThroughRepository() async throws {
         let repository = GRDBMovementRepository(
             database: database, clock: FixedClock(now: Date(timeIntervalSince1970: 0)))
-        var iterator: any AsyncIteratorProtocol<[Movement], DomainError> = repository.movements(
-            in: try Month(year: 2026, month: 8)
+        var iterator: any AsyncIteratorProtocol<MonthLedger, DomainError> = repository.ledger(
+            for: try Month(year: 2026, month: 8)
         ).makeAsyncIterator()
 
         let august = try #require(try await iterator.next(isolation: #isolation))
 
         #expect(
-            august == [
+            august.listed.map(\.movement) == [
                 Movement(
                     id: MovementID("f46c3ef1-e46c-479c-87a7-1562dc321ef3"),
                     type: .spend,
