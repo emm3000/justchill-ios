@@ -1,10 +1,11 @@
 #!/usr/bin/env zsh
 # Opens one Claude session per peer, side by side in a new herdr tab.
-# Each peer gets its own folder, ../justchill-<name>, made from origin/trunk.
+# Each peer gets its own folder, ../justchill-<name>, made from origin/trunk,
+# or from origin/$JUSTCHILL_BASE when it is set.
 set -euo pipefail
 
 usage() {
-  echo "usage: scripts/justchill-wave <name>:<model>:<effort> [<name>:<model>:<effort>]" >&2
+  echo "usage: scripts/justchill-wave <name>:<model>:<effort> ..." >&2
   exit 64
 }
 
@@ -13,7 +14,8 @@ refuse() {
   exit 1
 }
 
-most_peers=2
+most_peers=3
+base="${JUSTCHILL_BASE:-trunk}"
 main="$(git -C "${0:A:h}" rev-parse --path-format=absolute --git-common-dir)"
 main="${main:h}"
 
@@ -26,17 +28,16 @@ if [[ "${HERDR_ENV:-}" != 1 || -z "${HERDR_WORKSPACE_ID:-}" ]]; then
   refuse "this session does not run inside herdr"
 fi
 
-open_peers=()
-while read -r key folder; do
-  if [[ "$key" == worktree && "$folder" == "$main"-* ]]; then
-    open_peers+=("${folder#"$main"-}")
-  fi
-done <<< "$(git -C "$main" worktree list --porcelain)"
+agents="$(herdr agent list)" || refuse "herdr did not list its agents"
+# A peer is a session in a folder of its own. A folder with no session uses no memory.
+open_peers=("${(@f)$(jq -r --arg prefix "$main-" \
+  '.result.agents[].cwd // empty | select(startswith($prefix)) | ltrimstr($prefix)' <<< "$agents")}")
+open_peers=("${(@)open_peers:#}")
 if (( $# + ${#open_peers} > most_peers )); then
   refuse "$most_peers peers at once is the maximum; already open: ${open_peers[*]:-none}"
 fi
 
-names_in_use="$(herdr agent list | jq -r '.result.agents[].name // empty')" || refuse "herdr did not list its agents"
+names_in_use="$(jq -r '.result.agents[].name // empty' <<< "$agents")"
 for peer in "$@"; do
   name="${peer%%:*}"
   if [[ -e "$main-$name" ]] || rg --quiet --line-regexp "$name" <<< "$names_in_use"; then
@@ -45,7 +46,7 @@ for peer in "$@"; do
   names_in_use+=$'\n'"$name"
 done
 
-git -C "$main" fetch -q origin trunk
+git -C "$main" fetch -q origin "$base" || refuse "GitHub does not have $base"
 
 start_claude() {
   local name="$1" model="$2" effort="$3" pane="$4" answer
@@ -67,7 +68,7 @@ pane=""
 for peer in "$@"; do
   IFS=: read -r name model effort <<< "$peer"
   folder="$main-$name"
-  git -C "$main" worktree add -q --detach "$folder" origin/trunk
+  git -C "$main" worktree add -q --detach "$folder" "origin/$base"
   if [[ -z "$pane" ]]; then
     pane="$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$folder" --label justchill-peers --no-focus |
       jq -er .result.root_pane.pane_id)"

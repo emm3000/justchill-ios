@@ -21,13 +21,30 @@ check "refuses outside herdr" launches_nothing 1 "does not run inside herdr"
 
 new_repo
 run justchill-wave pad:opus:medium month:opus:medium loans:opus:medium
-check "refuses three peers" launches_nothing 1 "2 peers at once is the maximum"
+check "opens three peers" eval 'exits 0 && has_folder_at_trunk loans'
+
+new_repo
+run justchill-wave pad:opus:medium month:opus:medium loans:opus:medium limit:opus:medium
+check "refuses four peers" launches_nothing 1 "3 peers at once is the maximum"
 
 new_repo; new_peer
+echo "{\"result\":{\"agents\":[{\"name\":\"page\",\"cwd\":\"$peer\"},{\"name\":\"other\",\"cwd\":\"$repo\"}]}}" > "$FAKE/agents.json"
+run justchill-wave pad:opus:medium month:opus:medium loans:opus:medium
+check "counts the peers already open, and not the owner's session" launches_nothing 1 "already open: page"
 run justchill-wave pad:opus:medium month:opus:medium
-check "counts the peers already open" launches_nothing 1 "already open: page"
-run justchill-wave pad:opus:medium
-check "opens a second peer beside an open one" exits 0
+check "opens two peers beside an open one" exits 0
+
+new_repo; new_peer
+run justchill-wave pad:opus:medium month:opus:medium loans:opus:medium
+check "does not count a folder with no session" exits 0
+
+new_repo; new_peer
+JUSTCHILL_BASE=feat/page run justchill-wave pad:opus:medium
+check "starts from another branch when it is asked to" eval 'exits 0 && [[ "$(git -C "$repo-pad" rev-parse HEAD)" == "$tip" ]]'
+
+new_repo
+JUSTCHILL_BASE=feat/nothing run justchill-wave pad:opus:medium
+check "refuses a branch that GitHub does not have" launches_nothing 1 "does not have feat/nothing"
 
 new_repo
 run justchill-wave pad:opus:medium pad:opus:medium

@@ -7,6 +7,16 @@ What every peer reads: the session that does one ticket, from its dispatch to it
 - The conditions of the issue are the contract. Read it with `gh issue view <n> --json title,labels,body,comments`: a correction to the body lives in the comments.
 - One ticket, one small pull request. If it has to grow, stop and say so. What you find on the way and the issue does not name is one line in the pull request.
 
+## Until the whole app is written
+
+The code is written first and tried in the simulator once, at the end. Until then this section wins over the page and over the ticket:
+
+- Your folder starts at `origin/feat/step-1-code`. Your pull request targets it (`gh pr create --base feat/step-1-code`), and a rebase goes on top of it.
+- **Never turn a simulator on**: no `scripts/gate`, no `scripts/build test`, no pictures. Leave out the conditions of the ticket that need one, and list in the pull request, under `To check in the simulator`, what somebody has to look at later.
+- Before each commit, all green: `swift test --package-path Packages/Core`; `JUSTCHILL_SIMULATOR=justchill-agent scripts/build build-for-testing`, which compiles the app and every test and turns nothing on; `xcrun swift-format lint --strict --recursive App Packages`; `scripts/check-swiftui-free-models`; `scripts/check-imports`. Run together the ones that do not wait for each other.
+- The tests of a feature are only compiled there. To see a model's tests fail and pass, copy the model and its tests to a temporary Swift package in your own scratch folder, run them with a time limit, and delete it. The pull request says which tests ran and which were only compiled.
+- Write a preview for each state of a screen.
+
 ## Your folder
 
 - Work only in `../justchill-<your name>`. It starts at `origin/trunk` with no branch: `git switch -c <branch>` first. `git checkout trunk` fails there, because the owner's folder has it.

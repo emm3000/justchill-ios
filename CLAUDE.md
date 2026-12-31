@@ -76,7 +76,7 @@ Stack: Xcode 27, Swift 6.4, iOS 27.0, SwiftUI, Observation, GRDB, Swift Testing,
 - A bug of unknown cause: `mattpocock-skills:diagnosing-bugs`. New or changed behaviour: `mattpocock-skills:tdd`.
 - A decision on the domain, or a term: `mattpocock-skills:domain-modeling`.
 - `/agents-review` reviews the pending diff, `/release` tags a version.
-- `/wave <issues>` opens one session per ticket, two at most. Read `docs/agents/multi-session.md` first. A session that got its ticket that way reads `docs/agents/peer.md` instead.
+- `/wave <issues>` opens one session per ticket, three at most. Read `docs/agents/multi-session.md` first. A session that got its ticket that way reads `docs/agents/peer.md` instead.
 - `docs/release.md` before a release or a privacy change.
 
 If a doc and the code disagree on what exists, the code is right and the doc gets fixed. The section above on today's code is the one exception.

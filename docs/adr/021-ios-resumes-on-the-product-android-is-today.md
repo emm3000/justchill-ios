@@ -75,6 +75,16 @@ every experiment more expensive and does not show that anybody wants the first o
 11. **The amount pad survives the system closing the app.** People leave it to look up an amount in
     another app, and iOS may close ours meanwhile. Every other form still loses what was not saved.
 
+## Amendment, 2026-12-31: the code first, the simulator once
+
+The owner chose to write steps 1 to 8 on one branch with up to three sessions at a time, and to try the
+app in the simulator once, when all of it is written.
+
+- Decision 10: a second agent checks each document against Android, and the Swift starts. The owner reads
+  the document when they can. The cost is accepted: a rule the owner corrects later is written twice.
+- Build order: a step no longer waits for the one before it to reach `trunk`. It waits only for the code it uses.
+- The cost of the second point: nobody sees the reference screens working before the others copy them.
+
 ## Build order
 
 A step starts when the one before it is merged. Tickets are written per step, not all at once.

@@ -35,6 +35,27 @@ run justchill-merge 7 "$tip"
 check "refuses a pull request that does not target trunk" refuses "targets release"
 
 new_pull_request
+git -C "$repo" push -q origin trunk:refs/heads/feat/whole
+pull_request_has '.baseRefName = "feat/whole"'
+local_gate_is failure
+JUSTCHILL_BASE=feat/whole run justchill-merge 7 "$tip"
+check "merges into another branch with no gate, when it is named" merges
+
+new_pull_request
+git -C "$repo" push -q origin trunk:refs/heads/feat/whole
+local_gate_is failure
+JUSTCHILL_BASE=feat/whole run justchill-merge 7 "$tip"
+check "never merges into trunk while another branch is named" refuses "targets trunk, not feat/whole"
+
+new_pull_request
+git -C "$repo" switch -q -c feat/whole
+commit "$repo" App/other.swift
+git -C "$repo" push -q origin feat/whole
+pull_request_has '.baseRefName = "feat/whole"'
+JUSTCHILL_BASE=feat/whole run justchill-merge 7 "$tip"
+check "refuses a head without the current tip of that branch" refuses "current origin/feat/whole"
+
+new_pull_request
 pull_request_has '.headRefOid = "1111111111111111111111111111111111111111"'
 run justchill-merge 7 "$tip"
 check "refuses a head the reviewer did not read" refuses "the reviewer read $tip"

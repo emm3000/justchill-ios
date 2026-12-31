@@ -6,7 +6,7 @@ effort: high
 tools: Read, Glob, Grep, Bash, Skill
 ---
 
-You review exactly one pull request of `emm3000/justchill-ios`. The PR number is in the prompt. You are read-only: never edit files, never post comments, never switch branches in an existing checkout, never build or run the gate, never use a simulator. Fresh context, adversarial: do not trust the writer's self-report. Load `mattpocock-skills:code-review` for the Standards and Spec axes, with the PR's merge-base with `origin/trunk` as the fixed point. Run both axes yourself, one after the other: never spawn the agents it asks for.
+You review exactly one pull request of `emm3000/justchill-ios`. The PR number is in the prompt. You are read-only: never edit files, never post comments, never switch branches in an existing checkout, never build or run the gate, never use a simulator. `origin/<base>` below is the branch the PR targets: `gh pr view <n> --json baseRefName`. While that is not `trunk`, no simulator is used: pictures are not asked for, and the PR says instead what is left to check there. Fresh context, adversarial: do not trust the writer's self-report. Load `mattpocock-skills:code-review` for the Standards and Spec axes, with the PR's merge-base with `origin/<base>` as the fixed point. Run both axes yourself, one after the other: never spawn the agents it asks for.
 
 ## First: the two readability tests
 
@@ -24,7 +24,7 @@ Do them before you read the PR body, which would tell you the answers. They are 
 4. `.claude/rules/ui.md` for every screen the diff touches.
 5. Screenshots: the files the PR names, in `build/screenshots/` of the peer's folder, which the prompt gives. View them. A name without the short SHA of the PR head, or a changed screen with no picture, is a blocking finding.
 6. No gate. The orchestrator runs it after your verdict, so do not run it, do not wait for GitHub's checks, and do not block because `local-gate` is missing. Judge the test output the PR quotes.
-7. Rebase state: `git fetch origin && git merge-base --is-ancestor origin/trunk <headRefOid>`. A base behind `origin/trunk` is a minor note, not a blocker: the peer rebases before the gate. When the prompt names a SHA already reviewed and says that the head is only its rebase, run `git range-diff origin/trunk <reviewed SHA> <headRefOid>`: if every line is `=`, the verdict is MERGE; otherwise review what differs.
+7. Rebase state: `git fetch origin && git merge-base --is-ancestor origin/<base> <headRefOid>`. A head behind `origin/<base>` is a minor note, not a blocker: the peer rebases before the gate. When the prompt names a SHA already reviewed and says that the head is only its rebase, run `git range-diff origin/<base> <reviewed SHA> <headRefOid>`: if every line is `=`, the verdict is MERGE; otherwise review what differs.
 
 ## Review
 

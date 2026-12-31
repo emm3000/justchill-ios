@@ -1,5 +1,7 @@
 #!/usr/bin/env zsh
 # Merges one pull request by rebase, only at the commit that was reviewed and gated.
+# With JUSTCHILL_BASE it merges into that branch and asks for no gate: trunk asks for
+# it when the branch gets there.
 set -euo pipefail
 
 refuse() {
@@ -13,21 +15,22 @@ if (( $# != 2 )) || [[ ! "$1" =~ '^[1-9][0-9]*$' || ! "$2" =~ '^[0-9a-f]{40}$' ]
 fi
 pull_request="$1"
 sha="$2"
+target="${JUSTCHILL_BASE:-trunk}"
 cd "${0:A:h:h}"
 
 view="$(gh pr view "$pull_request" --json state,baseRefName,headRefOid --jq '"\(.state) \(.baseRefName) \(.headRefOid)"')" ||
   refuse "GitHub did not show #$pull_request"
 read -r state base head <<< "$view"
 [[ "$state" == OPEN ]] || refuse "#$pull_request is $state"
-[[ "$base" == trunk ]] || refuse "#$pull_request targets $base, not trunk"
+[[ "$base" == "$target" ]] || refuse "#$pull_request targets $base, not $target"
 [[ "$head" == "$sha" ]] || refuse "#$pull_request is at $head, and the reviewer read $sha"
 
-git fetch -q origin trunk "refs/pull/$pull_request/head"
-git merge-base --is-ancestor origin/trunk "$sha" ||
-  refuse "$sha does not contain the current origin/trunk: rebase, then review and gate the new head"
+git fetch -q origin "$target" "refs/pull/$pull_request/head"
+git merge-base --is-ancestor "origin/$target" "$sha" ||
+  refuse "$sha does not contain the current origin/$target: rebase, then review and gate the new head"
 
 needs_gate="$(git diff --name-only origin/trunk "$sha" -- ':(exclude)*.md')"
-if [[ -n "$needs_gate" ]]; then
+if [[ "$target" == trunk && -n "$needs_gate" ]]; then
   gate="$(gh api "repos/{owner}/{repo}/commits/$sha/status?per_page=100" \
     --jq '[.statuses[] | select(.context == "local-gate") | .state][0] // "missing"')" ||
     refuse "GitHub did not show the statuses of $sha"

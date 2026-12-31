@@ -9,7 +9,7 @@ metadata:
   version: "2.0"
 ---
 
-Open one session per issue and give each its ticket. Two peers at once is the maximum. Read `docs/agents/multi-session.md` first: it says what can run together, which peer gets the simulator and what a dispatch says.
+Open one session per issue and give each its ticket. Three peers at once is the maximum, and two when one has the simulator. Read `docs/agents/multi-session.md` first: it says what can run together, which peer gets the simulator and what a dispatch says.
 
 Stop and report when a number is not an open `ready-for-agent` issue, when two tickets cannot run together, when more than one needs a simulator, or when a pull request of the last wave is not merged.
 
