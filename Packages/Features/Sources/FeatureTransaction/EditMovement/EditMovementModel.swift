@@ -241,16 +241,16 @@ public final class EditMovementModel: NoteEditing {
         }
     }
 
-    /// The Movement as it was stored, without the changes on the page. Nil when it was not deleted.
-    func delete() async -> (movement: Movement, category: CoreDomain.Category?)? {
-        guard acceptsTaps, edited != nil, let stored else { return nil }
+    /// What was deleted, without the changes on the page, and its Category if it is a live one.
+    /// Nil when it was not deleted.
+    func delete() async -> (movement: DeletedMovement, category: CoreDomain.Category?)? {
+        guard acceptsTaps, edited != nil else { return nil }
         readAgainIfOutdated()
-        let category = liveCategory(stored.categoryID)
         lastTry = .deleting
         do {
-            try await movementRepository.delete(movementID)
+            let deleted = try await movementRepository.delete(movementID)
             lastTry = .done
-            return (stored, category)
+            return (deleted, liveCategory(deleted.movement.categoryID))
         } catch {
             settle(error, as: .deleteFailed)
             return nil

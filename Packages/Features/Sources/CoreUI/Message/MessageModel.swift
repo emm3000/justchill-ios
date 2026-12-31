@@ -8,7 +8,7 @@ public final class MessageModel {
     public typealias Instant = ContinuousClock.Instant
 
     public struct Offer: Equatable, Identifiable {
-        public enum Phase {
+        enum Phase {
             case offered
             case undoing
             /// It failed and can be tried again.
@@ -18,7 +18,7 @@ public final class MessageModel {
         public let id: Int
         /// What was done: "Guardaste S/ 18.00 en Comida".
         public let text: String
-        public fileprivate(set) var phase = Phase.offered
+        fileprivate(set) var phase = Phase.offered
     }
 
     public enum Notice: Hashable {

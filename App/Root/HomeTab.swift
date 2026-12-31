@@ -9,47 +9,31 @@ struct HomeTab: View {
     private static let spaceUnderMessage: CGFloat = 12
 
     let container: AppContainer
-    /// False while another tab is on screen.
-    let isSelected: Bool
+    let messages: MessageModel
+    /// While another tab or the pad is over it.
+    let isCovered: Bool
+    let lastSaved: Movement?
+    let onOpenPad: () -> Void
 
     @State private var place = TabPlace()
-    @State private var isPadOpen: Bool
-    @State private var lastSaved: Movement?
-
-    /// The pad opens by itself when the app closed with it open.
-    init(container: AppContainer, isSelected: Bool) {
-        self.container = container
-        self.isSelected = isSelected
-        _isPadOpen = State(initialValue: !container.unsavedStore.isEmpty)
-    }
 
     var body: some View {
-        TabStack(container: container, place: $place) {
+        TabStack(container: container, messages: messages, place: $place) {
             HomeScreen(
                 model: container.makeHomeModel(),
-                isCovered: isPadOpen || !place.path.isEmpty || !isSelected,
+                isCovered: isCovered || !place.path.isEmpty,
                 lastSaved: lastSaved,
                 onOpenMovement: { place.open(.movement($0)) }
             )
         } bottomButton: {
-            AccentButton("Anotar", action: openPad)
+            AccentButton("Anotar", action: onOpenPad)
                 .accessibilityLabel(Text(verbatim: "Anotar movimiento"))
                 .padding([.horizontal, .bottom])
-                .padding(.top, place.message == nil ? Self.spaceAbove : Self.spaceUnderMessage)
-        }
-        .sheet(isPresented: $isPadOpen) {
-            MessageLine.announce(place.message)
-        } content: {
-            AmountPadScreen(model: container.makeAmountPadModel()) { movement, category in
-                lastSaved = movement
-                place.message = SavedText(movement, in: category).text
-                isPadOpen = false
-            }
+                .padding(.top, hasMessage ? Self.spaceUnderMessage : Self.spaceAbove)
         }
     }
 
-    private func openPad() {
-        place.message = nil
-        isPadOpen = true
+    private var hasMessage: Bool {
+        messages.offer != nil || messages.notice != nil
     }
 }
