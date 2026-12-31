@@ -88,8 +88,20 @@ struct SplitPeopleTests {
         #expect(!model.hasChanges)
     }
 
-    @Test("a tap on somebody known adds them and empties the field, and another takes them out")
-    func togglesKnown() async throws {
+    @Test("a refusal leaves when the Person it was about is taken out")
+    func forgetsRefusalOfTakenOut() async {
+        let observing = await model.open()
+        defer { observing.cancel() }
+        model.add("Ana", "ana")
+
+        model.remove(PersonKey("Ana"))
+
+        #expect(model.nameRefusal == nil)
+        #expect(model.line == .nameNotAdded("ana"))
+    }
+
+    @Test("a tap on somebody known adds them, with the field empty")
+    func addsKnown() async throws {
         let observing = await model.open()
         defer { observing.cancel() }
         model.changeName(to: "ana")
@@ -100,8 +112,18 @@ struct SplitPeopleTests {
         #expect(model.names == ["Ana Torres"])
         #expect(model.typedName.isEmpty)
         #expect(model.contents?.knownPeople.map(\.isIn) == [true])
+    }
+
+    @Test("a tap on somebody known who takes part takes them out")
+    func takesKnownOut() async throws {
+        let observing = await model.open()
+        defer { observing.cancel() }
+        model.add("Ana Torres")
+        let ana = try #require(model.contents?.knownPeople.first)
+        try #require(ana.isIn)
 
         model.toggle(ana.person)
+
         #expect(model.names.isEmpty)
     }
 

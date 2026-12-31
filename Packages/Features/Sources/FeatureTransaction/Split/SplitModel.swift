@@ -182,7 +182,10 @@ public final class SplitModel {
     }
 
     func remove(_ key: PersonKey) {
-        touch { people.removeAll { $0.person.key == key } }
+        touch {
+            people.removeAll { $0.person.key == key }
+            nameRefusal = nil
+        }
     }
 
     func reviewShares() {
