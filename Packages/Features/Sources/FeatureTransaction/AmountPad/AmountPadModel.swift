@@ -116,10 +116,6 @@ public final class AmountPadModel: NoteEditing {
         Day(dayStartedAt, in: timeZone)
     }
 
-    var yesterday: Day {
-        today.previous
-    }
-
     /// The day a tap would save on.
     var day: Day {
         unsaved.pickedDay ?? today

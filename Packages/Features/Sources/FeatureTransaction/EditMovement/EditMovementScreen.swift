@@ -196,7 +196,6 @@ public struct EditMovementScreen: View {
             case .day:
                 DaySheet(
                     today: model.today,
-                    yesterday: model.today.previous,
                     pickedDay: Day(edited.movement.occurredAt),
                     pickedDate: model.pickedDate,
                     latestDate: model.latestDate,

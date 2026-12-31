@@ -5,7 +5,6 @@ import SwiftUI
 /// "¿Cuándo fue?": today, yesterday or an earlier day. Picking one closes it.
 struct DaySheet: View {
     let today: Day
-    let yesterday: Day
     let pickedDay: Day
     /// Where the date picker opens, and the last date it offers.
     let pickedDate: Date
@@ -20,7 +19,7 @@ struct DaySheet: View {
             List {
                 Section {
                     row("Hoy", today)
-                    row("Ayer", yesterday)
+                    row("Ayer", today.previous)
                     NavigationLink {
                         OtherDayPage(date: pickedDate, latestDate: latestDate, timeZone: timeZone) { date in
                             pick(Day(date, in: timeZone))
@@ -89,16 +88,36 @@ private struct OtherDayPage: View {
 }
 
 #if DEBUG
+private struct DaySheetSample: View {
+    /// 2026-12-15 and 2026-12-10, at noon in GMT.
+    private static let todayNoon = Date(timeIntervalSince1970: 1_797_336_000)
+    private static let earlierNoon = Date(timeIntervalSince1970: 1_796_904_000)
+
+    var isEarlierDayPicked = false
+
+    var body: some View {
+        let pickedDate = isEarlierDayPicked ? Self.earlierNoon : Self.todayNoon
+        DaySheet(
+            today: Day(Self.todayNoon, in: .gmt),
+            pickedDay: Day(pickedDate, in: .gmt),
+            pickedDate: pickedDate,
+            latestDate: Self.todayNoon,
+            timeZone: .gmt,
+            onPick: { _ in }
+        )
+    }
+}
+
 #Preview("Today") {
-    let today = Day(Date(timeIntervalSince1970: 1_797_350_400), in: .gmt)
-    DaySheet(
-        today: today,
-        yesterday: Day(Date(timeIntervalSince1970: 1_797_264_000), in: .gmt),
-        pickedDay: today,
-        pickedDate: Date(timeIntervalSince1970: 1_797_350_400),
-        latestDate: Date(timeIntervalSince1970: 1_797_350_400),
-        timeZone: .gmt,
-        onPick: { _ in }
-    )
+    DaySheetSample()
+}
+
+#Preview("Another day picked") {
+    DaySheetSample(isEarlierDayPicked: true)
+}
+
+#Preview("Largest text") {
+    DaySheetSample()
+        .dynamicTypeSize(.accessibility5)
 }
 #endif

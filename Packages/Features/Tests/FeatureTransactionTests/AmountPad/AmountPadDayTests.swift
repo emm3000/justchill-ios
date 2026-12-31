@@ -21,7 +21,7 @@ struct AmountPadDayTests {
     func knowsYesterday() throws {
         let clock = try FixedClock("2026-09-01T17:00:00Z")
 
-        #expect(try fixture.makeModel(clock: clock).yesterday == Day(year: 2026, month: 8, day: 31))
+        #expect(try fixture.makeModel(clock: clock).today.previous == Day(year: 2026, month: 8, day: 31))
     }
 
     @Test("a picked day stays picked over midnight")

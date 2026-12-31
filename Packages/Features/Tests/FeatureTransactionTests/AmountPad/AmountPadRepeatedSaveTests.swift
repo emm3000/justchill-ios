@@ -86,7 +86,7 @@ struct AmountPadRepeatedSaveTests {
         _ = await model.save(in: fixture.transport.id)
         model.change(to: .income)
         model.pick(fixture.bankAccount.id)
-        model.pickDay(model.yesterday)
+        model.pickDay(model.today.previous)
         model.changeNote(to: "Cena")
 
         let saved = await model.save(in: fixture.salary.id)
