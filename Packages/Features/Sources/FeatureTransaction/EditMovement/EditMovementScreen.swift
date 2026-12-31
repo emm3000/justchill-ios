@@ -97,7 +97,8 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     }
 
     private func details(of edited: EditedMovement) -> some View {
-        List {
+        let categoryLook = CategoryLook(of: edited.category)
+        return List {
             Section {
                 AmountButton(money: edited.movement.money) { open(.amount) }
                     .listRowBackground(Color.clear)
@@ -106,11 +107,13 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
                 DetailRow(
                     label: edited.movement.type.categoryLabel,
                     value: edited.category.nameOrNone,
-                    look: CategoryLook(of: edited.category),
+                    symbolName: categoryLook.symbolName,
+                    symbolColor: categoryLook.color,
                     onTap: { open(.category) })
                 DetailRow(
                     label: edited.movement.type.accountLabel,
                     value: edited.account?.name ?? "Sin cuenta",
+                    symbolName: edited.account.map { AccountLook.symbolName(of: $0.type) },
                     onTap: { open(.account) })
                 DetailRow(
                     label: "Cuándo",

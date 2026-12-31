@@ -17,7 +17,7 @@ The Amount, the keypad, the note, the choice of a day and the order of the Categ
 | Row | Spend | Income | Value | With nothing |
 |---|---|---|---|---|
 | Category | "En qué" | "De dónde vino" | Its name, icon and colour | "Sin categoría", the `wallet` icon and no colour |
-| Account | "Con qué" | "Dónde entró" | Its name | "Sin cuenta" |
+| Account | "Con qué" | "Dónde entró" | Its name and the symbol of its type (`accounts.md`) | "Sin cuenta", with no symbol |
 | Day | "Cuándo" | "Cuándo" | "Hoy", "Ayer", "Domingo 22 de noviembre", or "Miércoles 31 de diciembre de 2025" in another year | It always has one |
 | Note | "Nota" | "Nota" | The note | "Sin nota" |
 
