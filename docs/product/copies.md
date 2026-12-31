@@ -291,5 +291,5 @@ fecha,tipo,monto,cuenta,categoría,nota
 
 ## Later
 
-- Step 7: the page of Ajustes, which holds the two rows.
-- Step 8: the welcome.
+- Step 7: the page of Ajustes, which holds the two rows (`settings.md`).
+- Step 8: the welcome (`first-open.md`).

@@ -197,5 +197,5 @@ With "al 27 de diciembre" the Amount is what the line draws, up to today. With "
 - Step 2: "Traer una copia" when nothing was ever noted.
 - Step 3: a tap on a row opens the Movement (`edit-movement.md`); "Buscar", beside the title (`search.md`).
 - Step 4: all that this document says of the limit and of the month line, and the card in `monthly-limit.md`. Until then Inicio shows the states with no limit, without the line.
-- Steps 5, 6 and 7: Deudas, Resumen, "Ajustes".
-- Step 8: the welcome before the first Movement.
+- Steps 5, 6 and 7: Deudas, Resumen, "Ajustes" (`settings.md`).
+- Step 8: the welcome before the first Movement (`first-open.md`).
