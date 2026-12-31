@@ -13,7 +13,7 @@ struct AmountPadFailureTests {
 
     @Test("holds a storage failure and keeps the typed Amount until the failure is dismissed")
     func holdsStorageFailure() async throws {
-        let movements: InMemoryMovementRepository = InMemoryMovementRepository(createFailure: .storageFailure)
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(addFailure: .storageFailure)
         let model: AmountPadModel = fixture.makeModel(movements: movements)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }
@@ -45,7 +45,7 @@ struct AmountPadFailureTests {
 
     @Test("holds no failure when the save is cancelled")
     func cancelledSaveIsNoFailure() async throws {
-        let movements: InMemoryMovementRepository = InMemoryMovementRepository(createFailure: .storageFailure)
+        let movements: InMemoryMovementRepository = InMemoryMovementRepository(addFailure: .storageFailure)
         let model: AmountPadModel = fixture.makeModel(movements: movements)
         let observing: Task<Void, Never> = Task { await model.observe() }
         defer { observing.cancel() }

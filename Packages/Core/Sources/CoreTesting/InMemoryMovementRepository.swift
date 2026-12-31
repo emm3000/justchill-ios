@@ -14,11 +14,11 @@ public final class InMemoryMovementRepository: MovementRepository {
     }
 
     private let state: Mutex<State>
-    private let createFailure: DomainError?
+    private let addFailure: DomainError?
 
-    public init(movements: [Movement] = [], createFailure: DomainError? = nil) {
+    public init(movements: [Movement] = [], addFailure: DomainError? = nil) {
         state = Mutex(State(movements: movements))
-        self.createFailure = createFailure
+        self.addFailure = addFailure
     }
 
     public var stored: [Movement] {
@@ -27,7 +27,7 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     public func add(_ movement: Movement) async throws(DomainError) {
         await Task.yield()
-        if let createFailure: DomainError = createFailure { throw createFailure }
+        if let addFailure: DomainError = addFailure { throw addFailure }
         state.withLock { (state: inout State) in
             guard !state.movements.contains(where: { $0.id == movement.id }) else { return }
             state.movements.append(movement)
