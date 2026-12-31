@@ -7,7 +7,7 @@ extension EditMovementModel {
     /// Reads until the page shows its Movement. The caller cancels what it returns.
     func open() async -> Task<Void, Never> {
         let reading = readLikeTheScreen()
-        await wait { $0.edited != nil && $0.phase != .loading }
+        await wait { $0.edited != nil }
         return reading
     }
 

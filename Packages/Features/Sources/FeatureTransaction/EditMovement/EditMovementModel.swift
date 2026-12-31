@@ -5,7 +5,7 @@ import Observation
 /// Shows one stored Movement, collects what the person changes in it, and saves or deletes it.
 /// `docs/product/edit-movement.md`.
 @Observable
-public final class EditMovementModel: NoteEditor {
+public final class EditMovementModel: NoteEditing {
     enum Phase: Equatable {
         case loading
         case loaded(EditedMovement)
@@ -43,7 +43,7 @@ public final class EditMovementModel: NoteEditor {
     private(set) var readAttempt = 1
     private(set) var isNoteRefused = false
 
-    private var storedMovement = Reading<Movement?>.waiting
+    private(set) var storedMovement = Reading<Movement?>.waiting
     private var accounts = Reading<[Account]>.waiting
     private var categories = Reading<[CoreDomain.Category]>.waiting
     private var categoryUses = Reading<[CategoryUse]>.waiting
@@ -83,15 +83,13 @@ public final class EditMovementModel: NoteEditor {
 
     var phase: Phase {
         if storedMovement.hasFailed || accounts.hasFailed || categories.hasFailed { return .failed }
-        guard let movement = storedMovement.value, accounts.value != nil, categories.value != nil else {
-            return .loading
-        }
-        return movement == nil ? .gone : edited.map { .loaded($0) } ?? .loading
+        guard isWholeRead else { return .loading }
+        return edited.map { .loaded($0) } ?? .gone
     }
 
-    /// Nil until it is read, and when it is gone.
+    /// Only when `phase` is `.loaded`. Without the Accounts or the Categories the page would show and name wrong things.
     var edited: EditedMovement? {
-        guard let movement = stored?.changed(by: change) else { return nil }
+        guard isWholeRead, let movement = stored?.changed(by: change) else { return nil }
         return EditedMovement(
             movement: movement,
             category: liveCategory(movement.categoryID),
@@ -245,7 +243,7 @@ public final class EditMovementModel: NoteEditor {
 
     /// The Movement as it was stored, without the changes on the page. Nil when it was not deleted.
     func delete() async -> (movement: Movement, category: CoreDomain.Category?)? {
-        guard acceptsTaps, let stored else { return nil }
+        guard acceptsTaps, edited != nil, let stored else { return nil }
         readAgainIfOutdated()
         let category = liveCategory(stored.categoryID)
         lastTry = .deleting
@@ -257,6 +255,10 @@ public final class EditMovementModel: NoteEditor {
             settle(error, as: .deleteFailed)
             return nil
         }
+    }
+
+    private var isWholeRead: Bool {
+        storedMovement.value != nil && accounts.value != nil && categories.value != nil
     }
 
     private var stored: Movement? {

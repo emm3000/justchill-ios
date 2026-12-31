@@ -19,6 +19,17 @@ public struct Note: Hashable, Sendable {
         self.init(trimming: typed)
     }
 
+    /// `typed` without the line breaks that `previous` did not have: a person cannot type one, but a copy can bring some.
+    public static func withoutTypedLineBreaks(_ typed: String, replacing previous: String) -> String {
+        var characters = Array(typed)
+        // Last first, so taking one out does not move the ones still to come.
+        for case .insert(let offset, let character, _) in typed.difference(from: previous).insertions.reversed()
+        where character.isNewline {
+            characters.remove(at: offset)
+        }
+        return String(characters)
+    }
+
     private init(trimming typed: String) {
         text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
     }

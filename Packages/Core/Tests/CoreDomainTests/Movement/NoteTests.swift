@@ -33,6 +33,20 @@ struct NoteTests {
         #expect(Note(String(repeating: "b", count: count), replacing: stored) == nil)
     }
 
+    @Test(
+        "a line break just typed is taken out, and those that a copy brought stay",
+        arguments: [
+            ("Menú\ncon Ana", "Menú\ncon Ana!", "Menú\ncon Ana!"),
+            ("Menú\ncon Ana", "Menú\ncon Ana\n", "Menú\ncon Ana"),
+            ("Menú\ncon Ana", "Menú\n\ncon Ana", "Menú\ncon Ana"),
+            ("Menú\r\ncon Ana", "Menú\r\ncon An", "Menú\r\ncon An"),
+            ("Menú", "Menú\n", "Menú"),
+            ("", "Menú\ncon\nAna", "MenúconAna"),
+        ])
+    func takesOutTypedLineBreaks(previous: String, typed: String, expected: String) {
+        #expect(Note.withoutTypedLineBreaks(typed, replacing: previous) == expected)
+    }
+
     @Test("a note of 121 characters is refused")
     func refusesLonger() {
         #expect(Note(String(repeating: "a", count: 121)) == nil)
