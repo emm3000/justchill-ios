@@ -36,7 +36,7 @@ public struct AmountKeypad: View {
             .accessibilityAction(named: Text(verbatim: "Borrar todo"), onClear)
     }
 
-    private func button(for key: AmountKeypadKey) -> some View {
+    func button(for key: AmountKeypadKey) -> some View {
         Button {
             onKey(key)
         } label: {
@@ -53,7 +53,7 @@ public struct AmountKeypad: View {
     @ViewBuilder
     private func face(of key: AmountKeypadKey) -> some View {
         switch key {
-        case .digit(let digit): Text(verbatim: String(digit))
+        case .digit(let digit): Text(verbatim: String(digit.rawValue))
         case .decimalPoint: Text(verbatim: ".")
         case .delete: Image(systemName: "delete.left")
         }

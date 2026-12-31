@@ -10,25 +10,28 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     private struct State {
         var movements: [Movement]
+        var addFailure: DomainError?
         var monthSubscribers: [UUID: MonthSubscriber] = [:]
     }
 
     private let state: Mutex<State>
-    private let addFailure: DomainError?
+    private let addGate: AsyncStream<Void>?
     private let uses: [CategoryUse]
     private let lastUsed: AccountID?
 
     /// A Movement carries no save time, so what is read about past ones is given here and `add` leaves it alone.
+    /// With an `addGate`, `add` waits until that stream is finished.
     public init(
         movements: [Movement] = [],
         categoryUses: [CategoryUse] = [],
         lastUsedAccountID: AccountID? = nil,
-        addFailure: DomainError? = nil
+        addFailure: DomainError? = nil,
+        addGate: AsyncStream<Void>? = nil
     ) {
-        state = Mutex(State(movements: movements))
+        state = Mutex(State(movements: movements, addFailure: addFailure))
         uses = categoryUses
         lastUsed = lastUsedAccountID
-        self.addFailure = addFailure
+        self.addGate = addGate
     }
 
     public var categoryUses: any AsyncSequence<[CategoryUse], DomainError> {
@@ -47,9 +50,14 @@ public final class InMemoryMovementRepository: MovementRepository {
         state.withLock { (state: inout State) -> [Movement] in state.movements }
     }
 
+    public func stopFailing() {
+        state.withLock { $0.addFailure = nil }
+    }
+
     public func add(_ movement: Movement) async throws(DomainError) {
         await Task.yield()
-        if let addFailure: DomainError = addFailure { throw addFailure }
+        if let addGate { for await _ in addGate {} }
+        if let addFailure = state.withLock({ $0.addFailure }) { throw addFailure }
         state.withLock { (state: inout State) in
             guard !state.movements.contains(where: { $0.id == movement.id }) else { return }
             state.movements.append(movement)

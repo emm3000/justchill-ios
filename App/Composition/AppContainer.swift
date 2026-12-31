@@ -9,19 +9,21 @@ final class AppContainer {
     private let clock: any WallClock = SystemClock()
     private let zone: TimeZone = TimeZone.current
     private let accounts: any AccountRepository
+    private let categories: any CategoryRepository
     private let movements: any MovementRepository
 
     init() throws(DomainError) {
         let database: AppDatabase = try AppDatabase.open(at: Self.makeDatabaseURL())
         accounts = GRDBAccountRepository(database: database)
+        categories = GRDBCategoryRepository(database: database)
         movements = GRDBMovementRepository(database: database, clock: clock)
     }
 
     func makeAmountPadModel() -> AmountPadModel {
         AmountPadModel(
             accounts: accounts,
-            createMovement: CreateMovementUseCase(movements: movements, clock: clock, zone: zone),
-            getMonthSpend: GetMonthSpendUseCase(movements: movements),
+            categories: categories,
+            movements: movements,
             clock: clock,
             zone: zone
         )

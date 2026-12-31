@@ -9,19 +9,27 @@ public struct Movement: Hashable, Sendable {
     public let accountID: AccountID
     public let categoryID: CategoryID?
 
-    public init(id: MovementID, _ insert: MovementInsert) {
+    /// A stored Movement, as it was. What a person asks to save now uses `init(recording:now:in:)`.
+    public init(
+        id: MovementID,
+        type: MovementType,
+        amount: Amount,
+        description: String,
+        occurredAt: OccurredAt,
+        accountID: AccountID,
+        categoryID: CategoryID?
+    ) {
         self.id = id
-        type = insert.type
-        amount = insert.amount
-        description = insert.description
-        occurredAt = insert.occurredAt
-        accountID = insert.accountID
-        categoryID = insert.categoryID
+        self.type = type
+        self.amount = amount
+        self.description = description
+        self.occurredAt = occurredAt
+        self.accountID = accountID
+        self.categoryID = categoryID
     }
 }
 
 extension Movement {
-    /// Records what a person asks to save now. A stored row is a fact and uses `init(id:_:)`.
     public init(recording draft: MovementDraft, now: Date, in zone: TimeZone) throws(DomainError) {
         guard draft.amount != .zero else { throw DomainError.zeroAmount }
         let tap = OccurredAt(now, in: zone)
@@ -30,15 +38,13 @@ extension Movement {
         guard day <= today else { throw DomainError.occurredAfterToday }
         self.init(
             id: draft.id,
-            MovementInsert(
-                type: draft.type,
-                amount: draft.amount,
-                description: draft.note.text,
-                occurredAt: OccurredAt(
-                    month: day.month, day: day.number, hour: tap.hour, minute: tap.minute, second: tap.second),
-                accountID: draft.accountID,
-                categoryID: draft.categoryID
-            )
+            type: draft.type,
+            amount: draft.amount,
+            description: draft.note.text,
+            occurredAt: OccurredAt(
+                month: day.month, day: day.number, hour: tap.hour, minute: tap.minute, second: tap.second),
+            accountID: draft.accountID,
+            categoryID: draft.categoryID
         )
     }
 }

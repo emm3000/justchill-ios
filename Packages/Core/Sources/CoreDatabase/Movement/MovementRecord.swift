@@ -50,14 +50,12 @@ extension Movement {
         guard let type: MovementType = MovementType(rawValue: record.type) else { throw DomainError.storageFailure }
         self.init(
             id: MovementID(record.movementID),
-            MovementInsert(
-                type: type,
-                amount: try Amount(cents: record.amount),
-                description: record.description,
-                occurredAt: try OccurredAt(databaseText: record.occurredAt),
-                accountID: AccountID(record.accountID),
-                categoryID: record.categoryID.map { (rawValue: String) -> CategoryID in CategoryID(rawValue) }
-            )
+            type: type,
+            amount: try Amount(cents: record.amount),
+            description: record.description,
+            occurredAt: try OccurredAt(databaseText: record.occurredAt),
+            accountID: AccountID(record.accountID),
+            categoryID: record.categoryID.map { CategoryID($0) }
         )
     }
 }

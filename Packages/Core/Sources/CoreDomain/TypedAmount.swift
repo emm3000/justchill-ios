@@ -35,8 +35,7 @@ public struct TypedAmount: Hashable, Sendable {
         text.firstIndex(of: Self.decimalPoint).map { String(text[$0...].dropFirst()) }
     }
 
-    public mutating func enter(digit: Int) {
-        guard (0...9).contains(digit) else { return }
+    public mutating func enter(_ digit: Digit) {
         if let decimals {
             guard decimals.count < Self.mostDecimals else { return }
         } else if text == "0" {
@@ -44,7 +43,7 @@ public struct TypedAmount: Hashable, Sendable {
         } else if wholeDigits.count == Self.mostWholeDigits {
             return
         }
-        text += String(digit)
+        text += String(digit.rawValue)
     }
 
     public mutating func enterDecimalPoint() {

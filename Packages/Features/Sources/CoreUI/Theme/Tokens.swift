@@ -43,20 +43,10 @@ public enum Spacing {
     public static let touchTarget: CGFloat = 48
 }
 
-public enum Radius {
-    public static let xs: CGFloat = 8
-    public static let s: CGFloat = 10
-    public static let m: CGFloat = 12
-    public static let l: CGFloat = 14
-    public static let xl: CGFloat = 16
-    public static let xxl: CGFloat = 20
-}
-
 public enum Typography {
     public static let body: Font = TypeRole.body.font
     public static let label: Font = TypeRole.label.font
     public static let caption: Font = TypeRole.caption.font
-    public static let key: Font = TypeRole.key.font
     public static let amountRow: Font = TypeRole.amountRow.font
     public static let amountHeroMinor: Font = TypeRole.amountHeroMinor.font
     public static let amountHero: Font = TypeRole.amountHero.font
@@ -66,14 +56,13 @@ enum TypeRole: CaseIterable {
     case body
     case label
     case caption
-    case key
     case amountRow
     case amountHeroMinor
     case amountHero
 
     var face: FontFace {
         switch self {
-        case .body, .caption, .key: FontFace.interRegular
+        case .body, .caption: FontFace.interRegular
         case .label: FontFace.interSemiBold
         case .amountRow, .amountHeroMinor, .amountHero: FontFace.plexMonoRegular
         }
@@ -83,7 +72,6 @@ enum TypeRole: CaseIterable {
         switch self {
         case .body, .label, .amountRow: 17
         case .caption: 12
-        case .key: 28
         case .amountHeroMinor: 32
         case .amountHero: 56
         }
@@ -94,7 +82,6 @@ enum TypeRole: CaseIterable {
         case .body, .amountRow: Font.TextStyle.body
         case .label: Font.TextStyle.headline
         case .caption: Font.TextStyle.caption
-        case .key: Font.TextStyle.title
         case .amountHeroMinor: Font.TextStyle.title
         case .amountHero: Font.TextStyle.largeTitle
         }
@@ -103,16 +90,6 @@ enum TypeRole: CaseIterable {
     var font: Font {
         FontFace.registerBundledFaces()
         return Font.custom(face.postScriptName, size: size, relativeTo: textStyle)
-    }
-}
-
-public enum Motion {
-    public static let signatureDuration: TimeInterval = 0.4
-    public static let signature: Animation = Animation.smooth(duration: signatureDuration)
-
-    public static func signatureTransition(reduceMotion: Bool) -> AnyTransition {
-        guard !reduceMotion else { return AnyTransition.opacity }
-        return AnyTransition.move(edge: .top).combined(with: AnyTransition.opacity)
     }
 }
 

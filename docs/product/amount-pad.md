@@ -18,6 +18,7 @@ Writing down one Movement in under fifteen seconds: Anotar, the digits, the Cate
 | First use | The same pad with the seed below. Nothing has to be created first |
 | Reading Accounts and Categories | The Amount and the keypad already work. Details, prompt and Categories appear when read |
 | Could not be read | "No pudimos leer tus cuentas y categorías", "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla." and "Reintentar". What was typed is kept. The type can still be changed |
+| Past Movements could not be read | The pad opens anyway, with the Categories in the order they were created, and nothing is said |
 | A later read fails | The pad stays as it was, and nothing is said |
 | Saving | Keys are disabled. Every tap on a key, Category, type or detail is ignored |
 
@@ -33,7 +34,7 @@ The prompt. With no Amount, the first two rows win over all others:
 
 ## What each action does
 
-- **Category**: saves the Movement in it, closes the pad, shows Inicio on that Movement's Month, at the top, and says "Guardaste S/ 18.00 en Comida".
+- **Category**: saves the Movement in it, closes the pad, shows Inicio on that Movement's Month, at the top, and says "Guardaste S/ 18.00 en Comida". The message leaves by itself after four seconds, or when Anotar is opened again.
 - **"Más"**: titled "¿En qué?" or "¿De dónde vino?", plus " Toca y queda guardado" when there is an Amount. It has a search, "Buscar o crear", which waits for a tap before the keyboard opens; every Category of the type in the pad's order; "Nueva" (step 7); and "Guardar sin categoría", which saves and says "Guardaste S/ 18.00 sin categoría".
 - **Search**: from step 7, a new name offers "Crear «Mascotas»" in place of "Nueva". The word is forgotten when "Más" closes.
 - **New Category (step 7)**: "Categoría nueva" has a name (example "ej. Comida" or "ej. Sueldo"), an icon (starts at `food`) and a colour (starts at `blue`). Its type is the pad's and cannot be changed. The button reads "Escribe un nombre" while empty, then "Crear y guardar S/ 18.00", or "Crear «Mascotas»" with no Amount. It creates the Category, returns to the pad and acts as a tap on it. If the Movement then fails to save, the Category stays. Leaving with changes asks "¿Salir sin guardar?": "La categoría no se crea y se pierde lo que elegiste.", with "Salir sin guardar" and "Seguir editando".
