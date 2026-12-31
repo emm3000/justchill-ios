@@ -71,6 +71,7 @@ public struct AmountPadScreen: View {
             } actions: {
                 Button("Reintentar") { readAttempt += 1 }
                     .buttonStyle(.bordered)
+                    .tint(.primary)
             }
         }
     }
