@@ -32,8 +32,7 @@ public struct DayText: Equatable, Sendable {
     private static func weekdayAndNumber(of day: Day) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
-        let components = DateComponents(year: day.month.year, month: day.month.number, day: day.number)
-        guard let date = calendar.date(from: components) else { return "\(day.number)" }
-        return "\(weekdays[calendar.component(.weekday, from: date) - 1]) \(day.number)"
+        let weekday = calendar.component(.weekday, from: day.noon(in: .gmt))
+        return "\(weekdays[weekday - 1]) \(day.number)"
     }
 }

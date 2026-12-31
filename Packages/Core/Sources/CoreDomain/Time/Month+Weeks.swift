@@ -18,9 +18,7 @@ extension Month {
     /// How many days of its first week, counted from Monday, belong to the Month before.
     private var daysBeforeFirst: Int {
         let calendar = Calendar.wallClock(in: .gmt)
-        guard let first = calendar.date(from: DateComponents(year: year, month: number, day: 1)) else {
-            preconditionFailure("The calendar has every Month")
-        }
+        let first = Day(OccurredAt(month: self, day: 1, hour: 0, minute: 0, second: 0)).noon(in: .gmt)
         // The system counts from Sunday, which is 1.
         return (calendar.component(.weekday, from: first) + 5) % Self.daysInWeek
     }
