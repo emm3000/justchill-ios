@@ -107,6 +107,11 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
+    /// Each ledger read asked for from now on fails, until `stopFailing()`.
+    public func failNextLedgerReads(with failure: DomainError) {
+        state.withLock { $0.ledgerFailure = failure }
+    }
+
     private func ledger(for month: Month, of movements: [Movement]) -> MonthLedger {
         let days = movements.map { Day($0.occurredAt) }
         var span: LedgerSpan?
