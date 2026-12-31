@@ -29,7 +29,7 @@ The message with one button, "Deshacer", over the page they are on, whatever the
 | Undoing | The same. More taps do nothing |
 | Done | The message leaves. After a save, the pad opens over the page the person is on |
 | It failed or was refused | "No se pudo deshacer. Prueba otra vez" and "Deshacer", with its whole time again |
-| It failed or was refused, and the message had already ended | A message with no button, "No se pudo deshacer" |
+| It failed or was refused, and the message had already ended | A message with no button, "No se pudo deshacer". If a pad or a page that edits or splits is open by then, it waits and shows when that closes |
 
 ## The rules
 
@@ -65,7 +65,7 @@ The ledger is the Accounts, Categories, Movements, Loans, Payments and monthly l
 
 Another write also ends the message, so a refusal is rarely seen. The check is what protects the ledger if both arrive at once.
 
-A pad that the system closed during its save can come back and save again under the same id. If the first save had been written, the second writes nothing, and its "Deshacer" is refused unless the two are equal in everything, hour included.
+A pad that the system closed during its save can come back and save the same Movement again. `amount-pad.md`, "A repeated save", says when that replaces the first save and when it writes nothing. If it replaced it, "Deshacer" undoes the second, and that leaves no Movement. If it wrote nothing, there is no "Guardaste" and no "Deshacer".
 
 ## The pad that comes back
 
@@ -79,7 +79,7 @@ After undoing a save, the pad opens with what was saved: type, Amount, Account, 
 - **Closing it saves nothing and asks nothing.** The Movement stays deleted.
 - A Category or an Account created on the way to the first save stays (step 7).
 
-**Saving again really saves, because the pad comes back with a new id.** Adding a Movement whose id is already stored writes nothing, also when that row is deleted: that is what stops a repeated save from making two. The deleted row keeps the old id. The new id is given once, when the pad comes back, and stays while that pad is open, so its own repeated saves still make one Movement.
+**Saving again really saves, because the pad comes back with a new id.** A deleted row is never written over: with its id, the save would write nothing and the pad would say "Ya lo habías anotado". So the deleted row keeps the old id. The new id is given once, when the pad comes back, and stays until the Amount changes, so repeated saves of that pad still make one Movement.
 
 **If the system closes the app** with this pad open, it comes back as it was, as every amount pad does. That includes the hour it keeps, its new id and its prompt. (The pads of a debt and of a Payment do not: `debts.md`.)
 
@@ -96,15 +96,15 @@ There is no table for this. What a message can undo is kept only in memory. Each
 | Action | Inside the transaction |
 |---|---|
 | Undo a save | Read the row, deleted or not. Go on only if it is live, each value is what the save wrote, `updatedAt` is equal to `createdAt`, and its Account and its Category, if it has one, are live. Write `deletedAt` and `updatedAt`, with the same time |
-| Undo a delete | Read the row, deleted or not. Go on only if it is as the delete left it and no other row of the ledger was added or changed since. Clear `deletedAt` and write `updatedAt`. `createdAt` stays |
+| Undo a delete | Read the row, deleted or not. Go on only if it is as the delete left it and nothing else in the ledger was written since, by the check below. Clear `deletedAt` and write `updatedAt`. `createdAt` stays |
 
-Comparing the latest `updatedAt` of the ledger is not enough for the second: with the clock moved back, a new write has an earlier time than one already stored.
+**The check of the second** compares the sum of `updatedAt` over every row of the six tables, `accounts`, `categories`, `transactions`, `loans`, `loan_payments` and `monthly_limits`, deleted rows included. It is read right after the delete, in its same transaction, and again before undoing. If the two sums differ, something was written. It works because every write sets `updatedAt` and no row is ever removed. The latest `updatedAt` is not enough: with the clock moved back, a new write has an earlier time than one already stored.
 
 ## Worked examples
 
 **Undoing a save**
 
-- S/ 18.00, "Almuerzo", Yape, saved in Transporte at 13:45:10 with id `A`. "Deshacer" at 13:45:16 → `A` is deleted, and the pad shows `18`, Yape, "Hoy", "Almuerzo" and "Ya no está guardado. ¿En qué fue?". A tap on Comida at 13:47:00 → a new row with id `B`, in Comida, 28 December 13:45:10. The ledger has one live Movement, and the Month counts S/ 18.00 once. With id `A` again, nothing would have been written, and the app would have said that it was.
+- S/ 18.00, "Almuerzo", Yape, saved in Transporte at 13:45:10 with id `A`. "Deshacer" at 13:45:16 → `A` is deleted, and the pad shows `18`, Yape, "Hoy", "Almuerzo" and "Ya no está guardado. ¿En qué fue?". A tap on Comida at 13:47:00 → a new row with id `B`, in Comida, 28 December 13:45:10. The ledger has one live Movement, and the Month counts S/ 18.00 once. With id `A` again, nothing would have been written: "Ya lo habías anotado".
 - The same, and Comida is tapped twice, quickly → one row, `B`.
 - The same, and the pad is closed → no Movement. "Deshacer" is not offered for that.
 - The same, but Ayer is picked before the tap on Comida → 27 December 13:45:10.
