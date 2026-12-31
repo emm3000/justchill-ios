@@ -92,7 +92,7 @@ All are in the failure tone and read aloud. They leave when the name changes or 
 
 **No two alike.** Two live Accounts cannot share a name, ignoring case and accents but not ñ, the rule that `amount-pad.md` has for Categories. (Different from Android on purpose: there accents make another name, but only in Accounts.) A deleted Account does not count, and its name can be used again: it makes a new Account, and does not bring the old one back.
 
-**Keeping its own name is always allowed**, also with other capitals or accents, and also when a copy brought two alike. So the type of either can still be changed.
+**Keeping its own name is always allowed**, also with other capitals or accents, and also when a copy brought two alike. So the type of either can still be changed. (Different from Android on purpose: there, with two alike, only the name exactly as stored is kept, and changing its capitals is refused.)
 
 **The type** changes only the icon. No rule and no figure looks at it.
 
@@ -132,7 +132,7 @@ All are in the failure tone and read aloud. They leave when the name changes or 
 
 (Android's "Otra" on the pad opens the whole page first, with the suggestions just seen. Here it goes straight to the form, on purpose.)
 
-**With no Account at all** the pad saves nothing and says "Crea una cuenta primero". Its detail reads "Crear cuenta" and opens the same choice.
+**With no Account at all** the pad saves nothing and says "Crea una cuenta primero". Its detail reads "Crear cuenta" and opens the same choice, with no Account in it, "Agregar con un toque" and "Otra". (Different from Android on purpose: there it opens the whole page.)
 
 **If the system closes the app** with the form open, what was typed there is lost (ADR 012). The pad under it comes back, as `amount-pad.md` says.
 
@@ -143,7 +143,7 @@ An Account is a row of `accounts`. Each action is one database transaction; if a
 | Action | Inside the transaction |
 |---|---|
 | Add | Read the live Accounts; with the name taken, refuse. Write a new row with a new random id, the name without spaces at its ends, the type, `currency` `PEN`, and the same time in `createdAt` and `updatedAt` |
-| Change | Read the live row; with none, it is no longer there. Read the others; with the name taken, refuse. Write `name`, `type` and `updatedAt` |
+| Change | Read the live row; with none, it is no longer there. Unless the new name is its own, ignoring case and accents, read the others; with the name taken, refuse. Write `name`, `type` and `updatedAt` |
 | Delete | Read the live Accounts; with only this one, refuse. Count the live Movements that name it; with any, refuse. Write `deletedAt` and `updatedAt`, with the same time. If it was already deleted, write nothing and close the form as if it had been deleted now |
 
 (Android checks the name and counts the Movements before the write, in separate steps. Here nothing can slip in between.)
@@ -169,6 +169,7 @@ The ledger has Efectivo (141 Movements), Yape (214) and BCP (none), created in t
 - A name of 40 letters from a copy → opens whole. Its type can be changed. One letter less → 39, accepted. One more → refused.
 - BCP opened → "Guardar cambios" disabled. Type to Tarjeta → enabled. Back to Banco → disabled. "BCP " → disabled.
 - "Yape" to "YAPE" on its own row → saved.
+- Two called "Yape", from a copy: one changes only its type, or its name to "YAPE" → saved. BCP to "Yape" → "Ya tienes una con ese nombre".
 - Something typed, and the form is closed → nothing is asked and nothing is saved.
 
 **Deleting**

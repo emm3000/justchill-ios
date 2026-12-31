@@ -71,7 +71,7 @@ Lo que no hace
 
 **What's new** is written for each release and is not kept here. The first version does not have it.
 
-**What the texts never say**: another phone system, by name (guideline 2.3.10); a price, or the name of another brand, in the name, the subtitle, the keywords or a picture (2.3.7); anything the app does not do yet; "presupuesto", because one limit that informs is not a budget (W-05).
+**What the texts never say**: another phone system, by name (guideline 2.3.10, which covers the texts, the pictures and the app itself, so no text on screen names one either); a price, or the name of another brand, in the name, the subtitle, the keywords or a picture (2.3.7); anything the app does not do yet; "presupuesto", because one limit that informs is not a budget (W-05).
 
 ## Counting
 
@@ -124,11 +124,11 @@ JustChill is a manual expense tracker in Spanish, for people in Peru. No account
 **For whoever builds step 8:**
 
 - The key of the encryption answer, in `project.yml`.
-- A privacy manifest (`PrivacyInfo.xcprivacy`) that says no tracking and no collected data. The note of the first open lives in the settings of the app (`UserDefaults`), which Apple asks to declare with a reason; `CA92.1` is the one for data that only the app itself reads. Whether anything else in the app needs a reason is checked then, GRDB included.
+- A privacy manifest (`PrivacyInfo.xcprivacy`) that says no tracking and no collected data. The note of the first open lives in the settings of the app (`UserDefaults`), which Apple asks to declare with a reason; `CA92.1` is the one for data that only the app itself reads. GRDB brings its own manifest, which declares nothing, so the app declares only its own use. The privacy report of the archive confirms it.
 
 ## Pictures
 
-From 1 to 10, in JPEG or PNG with no transparency. For the iPhone with the large screen, 1320 × 2868 upright. App Store Connect says which sizes are missing.
+From 1 to 10, in JPEG or PNG with no transparency. Only one size is made: 1320 × 2868 upright, for the iPhone with the large screen. App Store Connect confirms that no other is missing.
 
 | # | Page | What is on it | Words over it |
 |---|---|---|---|
@@ -152,13 +152,14 @@ From 1 to 10, in JPEG or PNG with no transparency. For the iPhone with the large
 - [ ] The countries. Suggested: Peru first, as on Android.
 - [ ] The address of the policy and of the support page, which is required too, and the contact address that will be public.
 - [ ] The name shown as the seller, and the one of the copyright.
+- [ ] Whether to publish as a person or as a company. **There is a risk here**: guideline 3.2.1 (viii) wants apps of money management sent by the financial institution that does it, and 5.1.1 (ix) wants those of regulated fields, such as financial services, sent by a legal entity and not by a person. This app only keeps notes and moves no money, and the notes for the review say so, but a reviewer can still ask.
 - [ ] The first version number that is published.
 
 **Do:**
 
 - [ ] Be in the Apple Developer Program, and accept its agreements.
 - [ ] Create the app in App Store Connect with `com.emm.justchill`.
-- [ ] Publish the policy and the support page. Until then "Leer la política completa" is not shown in the app (`settings.md`), and the app cannot be sent to review.
+- [ ] Publish the policy and the support page **before the review**. Guideline 5.1.1 (i) wants the link to the policy in the store and inside the app, so the build that is sent already shows "Leer la política completa" (`settings.md`) and it opens.
 - [ ] Answer privacy, age and encryption, as above, and whatever the store asks by country about who sells.
 - [ ] Take the pictures, and give the final icon.
 - [ ] Read the texts once against the build that is sent.
@@ -167,7 +168,7 @@ From 1 to 10, in JPEG or PNG with no transparency. For the iPhone with the large
 
 - Lengths of name, subtitle, texts and keywords: App Store Connect Help, "App information" and "Platform version information"; keywords with commas and no spaces, "Creating Your Product Page".
 - "Collect", and the answer: "App privacy details on the App Store" and App Store Connect Help, "Manage app privacy".
-- Names, prices and other systems in the texts, and the policy: App Review Guidelines 2.3.7, 2.3.10 and 5.1.1.
+- Names, prices and other systems in the texts, and the policy: App Review Guidelines 2.3.7, 2.3.10 and 5.1.1 (i). Who can send the app: 3.2.1 (viii) and 5.1.1 (ix).
 - Sizes of the pictures: App Store Connect Help, "Screenshot specifications".
 - Encryption and reasons: Apple's documentation of `ITSAppUsesNonExemptEncryption` and of the reasons for `UserDefaults`.
 
