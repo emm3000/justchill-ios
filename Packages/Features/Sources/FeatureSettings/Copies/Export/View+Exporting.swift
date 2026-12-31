@@ -1,8 +1,6 @@
 import SwiftUI
 
 extension View {
-    /// Everything that "Guardar en un archivo" opens over Ajustes: its sheet, and the system's dialog or share sheet
-    /// after it.
     func exporting(with exports: ExportModel, isSheetOpen: Binding<Bool>, onSaved: @escaping () -> Void) -> some View {
         modifier(ExportDialogs(exports: exports, isSheetOpen: isSheetOpen, onSaved: onSaved))
     }
@@ -13,7 +11,7 @@ private struct ExportDialogs: ViewModifier {
     @Binding var isSheetOpen: Bool
     let onSaved: () -> Void
 
-    /// The system opens nothing while the sheet is still closing.
+    // The system opens nothing while the sheet is still closing.
     @State private var isSheetGone = true
     @State private var isSharing = false
 
@@ -47,7 +45,6 @@ private struct ExportDialogs: ViewModifier {
         isSheetGone && exports.tableToShare != nil
     }
 
-    /// By hand. What the sheet said goes with it.
     private func closeSheet() {
         isSheetOpen = false
         exports.forgetAnswer()

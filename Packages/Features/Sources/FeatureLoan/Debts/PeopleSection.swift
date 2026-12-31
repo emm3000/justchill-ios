@@ -2,10 +2,8 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// One list of people in Deudas. With nobody in it there is no title either.
 struct PeopleSection: View {
     let title: String
-    /// "2 personas". "Al día" has none.
     var count: String?
     let people: [PersonLoans]
     let today: Day

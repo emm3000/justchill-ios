@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// What takes the place of the Categories in a Month with nothing noted.
 struct EmptyReportText {
     let title: String
     let detail: String

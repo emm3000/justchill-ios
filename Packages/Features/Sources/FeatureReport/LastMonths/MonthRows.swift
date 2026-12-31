@@ -2,10 +2,8 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The last Months one under another, when their names do not fit side by side.
 struct MonthRows: View {
     let months: [PastMonth]
-    /// The colour of the last one, which is the Month shown.
     let shownColor: Color
 
     var body: some View {

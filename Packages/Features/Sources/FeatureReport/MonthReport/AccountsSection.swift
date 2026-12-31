@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Con qué pagaste": what was spent with each Account. Its words are in `AccountSpending+RowText.swift`.
 struct AccountsSection: View {
     let accounts: [AccountSpending]
 

@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// The table of states of Resumen in `docs/product/report.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct MonthReportStatesTests {
     private let fixture: ReportFixture
@@ -132,7 +131,6 @@ struct MonthReportStatesTests {
         #expect(model.readRequest == request)
     }
 
-    /// Read once. Nobody is reading when it returns.
     private func makeReadModel(_ stored: [Movement]) async throws -> MonthReportModel {
         let model = fixture.makeModel(reports: fixture.makeRepository(stored))
         let reading = Task { await model.observe() }
@@ -146,7 +144,6 @@ struct MonthReportStatesTests {
         try await makeModelThatFailedLater(fixture.makeRepository(stored))
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater(_ reports: InMemoryMonthReportRepository) async throws -> MonthReportModel {
         let model = fixture.makeModel(reports: reports)
         let reading = Task { await model.observe() }

@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// The table of states of the page of a Category in `docs/product/report.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct CategoryReportStatesTests {
     private let fixture: ReportFixture
@@ -132,8 +131,7 @@ struct CategoryReportStatesTests {
 
     @Test("a Month that ends while the page is open becomes a closed one", arguments: DayChange.allCases)
     func closesMonth(change: DayChange) async throws {
-        // 31 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2027-01-01T04:59:00Z")
+        let clock = try MovableClock(ReportFixture.lastMinuteOfDecemberInLima)
         let model = fixture.makeCategoryModel(reports: reports, clock: clock)
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
@@ -150,7 +148,6 @@ struct CategoryReportStatesTests {
         #expect(model.report?.isCurrent == false)
     }
 
-    /// Read once, and still reading. The caller cancels the task.
     private func makeReadingModel(
         of category: CoreDomain.Category? = ReportExample.food
     ) async -> (CategoryReportModel, Task<Void, Never>) {
@@ -160,7 +157,6 @@ struct CategoryReportStatesTests {
         return (model, reading)
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater() async -> CategoryReportModel {
         let (model, reading) = await makeReadingModel()
         reports.failReads(with: .storageFailure)

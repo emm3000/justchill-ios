@@ -2,9 +2,7 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The pad of a Payment: an Amount for the Person, and the debts it goes to.
 public struct NewPaymentScreen: View {
-    /// What can be open over the pad. One at a time.
     private enum Sheet: Identifiable {
         case method, day, note
 
@@ -21,7 +19,6 @@ public struct NewPaymentScreen: View {
 
     private let onSaved: ([Payment]) -> Void
 
-    /// `onSaved` gets a Payment for each debt that the save reached.
     public init(model: NewPaymentModel, onSaved: @escaping ([Payment]) -> Void) {
         _model = State(initialValue: model)
         self.onSaved = onSaved
@@ -56,12 +53,12 @@ public struct NewPaymentScreen: View {
         }
     }
 
-    /// With large text the title and the answer would leave no room for the shortcuts, or be cut themselves.
+    // With large text the title and the answer would leave no room for the shortcuts, or be cut themselves.
     private var scrollsWords: Bool {
         dynamicTypeSize.isAccessibilitySize
     }
 
-    /// Not in the bar, which would cut a long name.
+    // Not in the bar, which would cut a long name.
     private var title: some View {
         Text(verbatim: model.direction.paymentTitle(with: model.person))
             .font(.headline)
@@ -89,7 +86,6 @@ public struct NewPaymentScreen: View {
         }
     }
 
-    /// `loans` is nil while they are read, and when none is left.
     @ViewBuilder
     private func pad(of loans: PersonLoans?) -> some View {
         TypedAmountLine(typedAmount: model.typedAmount)
@@ -201,7 +197,7 @@ public struct NewPaymentScreen: View {
         announce(model.answer?.text, spokenAmountAnswer)
     }
 
-    /// The debts also change when a save is refused for it, and both are said together then.
+    // The debts also change when a save is refused for it, and both are said together then.
     private func readNewLoans() {
         if model.answer == .loansChanged {
             readAnswer()
@@ -210,7 +206,6 @@ public struct NewPaymentScreen: View {
         }
     }
 
-    /// Why the Amount cannot be saved. Nil when the line says anything else.
     private var spokenAmountAnswer: String? {
         guard let answer = model.amountAnswer, answer.isReadAloud else { return nil }
         return answer.text(model.direction)
@@ -221,7 +216,7 @@ public struct NewPaymentScreen: View {
         AccessibilityNotification.Announcement.postAsPadOpens(answer.text)
     }
 
-    /// In one announcement, because a second one would cut the first off.
+    // In one announcement, because a second one would cut the first off.
     private func announce(_ texts: String?...) {
         let said = texts.compactMap(\.self)
         guard !said.isEmpty else { return }
@@ -238,7 +233,6 @@ private struct NewPaymentPreview: View {
     var direction = LoanDirection.lent
     var digits: [Digit] = [.two, .zero, .zero]
     var undone: [Payment] = []
-    /// Taps on "Guardar el pago" as soon as it can.
     var taps = false
 
     @State private var model: NewPaymentModel?

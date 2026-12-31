@@ -7,13 +7,12 @@ import Testing
 @Suite(.timeLimit(.minutes(1)))
 struct MonthReportMidnightTests {
     private let fixture: ReportFixture
-    /// 31 Dec 2026, 23:59 in Lima. In UTC it is already January.
     private let clock: MovableClock
     private let reports: InMemoryMonthReportRepository
 
     init() throws {
         fixture = try ReportFixture()
-        clock = try MovableClock("2027-01-01T04:59:00Z")
+        clock = try MovableClock(ReportFixture.lastMinuteOfDecemberInLima)
         reports = fixture.makeRepository(try ReportExample.movements())
     }
 

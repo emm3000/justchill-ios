@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension FigureText {
-    /// The answer of the page of a Category: "65 % de lo que gastaste. S/ 52.50 más que hace un mes."
     init(of report: CategoryReport, today: Day) {
         let sentences = [
             report.share.map { "\(PercentageText($0).text) de lo que gastaste." },

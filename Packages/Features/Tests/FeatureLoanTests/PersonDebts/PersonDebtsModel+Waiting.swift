@@ -4,7 +4,6 @@ import Observation
 @testable import FeatureLoan
 
 extension PersonDebtsModel {
-    /// The debts on screen, or nil while there are none.
     var loansByDirection: LoansByDirection? {
         if case .loaded(let loansByDirection, _) = phase { loansByDirection } else { nil }
     }
@@ -13,7 +12,6 @@ extension PersonDebtsModel {
         if case .loaded(_, isOutdated: true) = phase { true } else { false }
     }
 
-    /// Reads as the screen does, which starts again at each new attempt. The caller cancels what it returns.
     func readLikeTheScreen() -> Task<Void, Never> {
         Task {
             var reading: Task<Void, Never>?

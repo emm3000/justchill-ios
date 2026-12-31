@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// A tap on a Person saves the debt. `docs/product/debts.md`, "The pad of a new debt" and "Day and hour of a save".
 @Suite(.timeLimit(.minutes(1)))
 struct NewLoanSaveTests {
     private let fixture: LoanFixture
@@ -146,8 +145,7 @@ struct NewLoanSaveTests {
         "saved past midnight, an untouched day is the new one and a picked day stays",
         arguments: [(nil, "2026-12-29 00:05:00"), ("2026-12-28", "2026-12-28 00:05:00")])
     func datesSave(picked: String?, expected: String) async throws {
-        // 28 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2026-12-29T04:59:00Z")
+        let clock = try MovableClock(LoanFixture.lastMinuteOfDecember28InLima)
         let model = fixture.makeNewLoanModel(loans: fixture.makeRepository(clock: clock), clock: clock)
         model.type(.five)
         if let picked { model.pickDay(try .fixture(picked)) }
@@ -160,7 +158,7 @@ struct NewLoanSaveTests {
 
     @Test("past midnight an untouched day is the new today")
     func movesToday() throws {
-        let clock = try MovableClock("2026-12-29T04:59:00Z")
+        let clock = try MovableClock(LoanFixture.lastMinuteOfDecember28InLima)
         let model = fixture.makeNewLoanModel(clock: clock)
 
         try clock.move(to: "2026-12-29T05:00:00Z")

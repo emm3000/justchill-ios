@@ -5,7 +5,6 @@ import Testing
 @testable import CoreUI
 @testable import FeatureLoan
 
-/// "Borrar" on the page of a debt, and "Deshacer" after it. `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct EditLoanDeleteTests {
     private let fixture: LoanFixture
@@ -124,7 +123,6 @@ struct EditLoanDeleteTests {
         return (model, await model.open())
     }
 
-    /// Nil when it was refused.
     private func undo(
         _ deleted: DeletedLoan, in loans: InMemoryLoanRepository, saying text: String
     ) async -> DeletedLoan? {

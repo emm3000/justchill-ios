@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Categorías": those of one type, the most used first, and the way to a new one.
 public struct CategoriesScreen: View {
     @State private var model: CategoriesModel
     @Environment(\.scenePhase) private var scenePhase
@@ -10,7 +9,6 @@ public struct CategoriesScreen: View {
     private let onOpen: (CategoryID) -> Void
     private let onNew: (CategoryType) -> Void
 
-    /// `onNew` gets the type on screen.
     public init(
         model: CategoriesModel,
         onOpen: @escaping (CategoryID) -> Void,
@@ -52,7 +50,6 @@ public struct CategoriesScreen: View {
             }
         }
         .task(id: model.readAttempt) { await model.observe() }
-        // Coming back from the page of a Category or from another tab.
         .onAppear(perform: model.comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
@@ -120,7 +117,6 @@ import CoreTesting
 private struct CategoriesPreview: View {
     var categories = PreviewCategories.repository()
     var type = CategoryType.spend
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     var body: some View {

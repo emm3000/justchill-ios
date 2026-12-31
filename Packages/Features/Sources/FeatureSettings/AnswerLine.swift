@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Why nothing was written, or what did not fit.
 struct AnswerLine: View {
     let text: String
 

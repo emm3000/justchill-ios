@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension CategoryFormModel.Answer {
-    /// Where the page says it.
     enum Place {
         case underName, overMainAction, inDeletion
     }

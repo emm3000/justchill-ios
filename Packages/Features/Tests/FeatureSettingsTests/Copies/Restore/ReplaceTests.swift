@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// "Reemplazar todo" in `docs/product/copies.md`, "The question" and "If the ledger changed meanwhile".
 @Suite(.timeLimit(.minutes(1)))
 struct ReplaceTests {
     private let fixture: CopiesFixture

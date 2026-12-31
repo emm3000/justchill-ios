@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/categories.md`, "The page of a Category" and the examples of "Changing".
 @Suite(.timeLimit(.minutes(1)))
 struct EditCategoryTests {
     private let fixture = CategoriesFixture()

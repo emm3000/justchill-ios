@@ -2,10 +2,8 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Opened by the title of Resumen. Picking a Month closes it.
 struct MonthChoiceSheet: View {
     let shown: Month
-    /// Oldest first.
     let months: [Month]
     let today: Day
     let onPick: (Month) -> Void

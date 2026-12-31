@@ -1,12 +1,10 @@
 import CoreUI
 import SwiftUI
 
-/// The rows of a page that edits, with what the last try answered and what to do with the changes under them.
 struct EditList<Rows: View>: View {
     private static var answerID: String { "answer" }
 
     let answer: String?
-    /// When it changes, the answer is brought into sight.
     let answersGiven: Int
     let hasChanges: Bool
     let canSave: Bool
@@ -42,7 +40,7 @@ struct EditList<Rows: View>: View {
         }
     }
 
-    /// With large text it would leave no room for the rows, so it goes over them.
+    // With large text it would leave no room for the rows, so it goes over them.
     private var scrollsAnswer: Bool {
         dynamicTypeSize.isAccessibilitySize
     }

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension RowReading<[Account]> {
-    /// Under "Con qué pagas". Nothing while it is read the first time.
     var secondLine: String? {
         switch self {
         case .waiting: nil
@@ -13,7 +12,6 @@ extension RowReading<[Account]> {
 }
 
 extension RowReading<Amount?> {
-    /// Under "Límite del mes". Nothing while it is read the first time.
     var secondLine: String? {
         switch self {
         case .waiting: nil
@@ -25,7 +23,6 @@ extension RowReading<Amount?> {
 }
 
 extension RowReading<Int> {
-    /// Under "Categorías", with how many there are. Nothing while it is read the first time.
     var secondLine: String? {
         switch self {
         case .waiting: nil

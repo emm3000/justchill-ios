@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The table of states of the page of a Person in `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct PersonDebtsStatesTests {
     private let fixture: LoanFixture
@@ -155,8 +154,7 @@ struct PersonDebtsStatesTests {
 
     @Test("past midnight today is the next day, with no new read", arguments: DayChange.allCases)
     func movesToday(change: DayChange) throws {
-        // 28 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2026-12-29T04:59:00Z")
+        let clock = try MovableClock(LoanFixture.lastMinuteOfDecember28InLima)
         let model = fixture.makePersonDebtsModel(loans: fixture.makeRepository(), clock: clock)
         let attempt = model.readAttempt
 
@@ -170,7 +168,6 @@ struct PersonDebtsStatesTests {
         #expect(model.readAttempt == attempt)
     }
 
-    /// Read once. Nobody is reading when it returns.
     private func makeReadModel(_ stored: [LoanWithPayments]) async throws -> PersonDebtsModel {
         let model = fixture.makePersonDebtsModel(loans: fixture.makeRepository(stored))
         let reading = Task { await model.observe() }
@@ -180,7 +177,6 @@ struct PersonDebtsStatesTests {
         return model
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater(_ stored: [LoanWithPayments]) async throws -> PersonDebtsModel {
         let loans = fixture.makeRepository(stored)
         let model = fixture.makePersonDebtsModel(loans: loans)

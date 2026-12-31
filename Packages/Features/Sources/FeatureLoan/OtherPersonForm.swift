@@ -2,16 +2,13 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Otra persona": a name typed by hand, or a known one found by it.
 struct OtherPersonForm: View {
     let question: String
     @Binding var name: String
-    /// Why the name was not taken. Nil when there is nothing to say.
     let refusal: String?
     let people: [Person]
     let doneTitle: String
     let isNameBlank: Bool
-    /// What VoiceOver says of a known Person, before the tap.
     let spokenName: (Person) -> String
     let onTap: (Person) -> Void
     let onDone: () -> Void

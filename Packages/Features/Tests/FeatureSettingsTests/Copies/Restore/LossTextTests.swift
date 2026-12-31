@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The sentence and the lines of "What is only on this phone" in `docs/product/copies.md`, and its worked examples.
 struct LossTextTests {
     private static let nothing =
         "Nada de lo que tienes aquí falta en esa copia. Lo que cambiaste después vuelve a como estaba."

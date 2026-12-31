@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "En qué se fue": the Categories of the Month, the largest first. Its words are in `CategorySpending+RowText.swift`.
 struct CategoriesSection: View {
     let categories: [CategorySpending]
     let onOpen: (CoreDomain.Category?) -> Void
@@ -17,7 +16,6 @@ struct CategoriesSection: View {
 
     private func row(of spending: CategorySpending) -> some View {
         let look = CategoryLook(of: spending.category)
-        // They come with the largest first.
         let largest = categories.first?.spend ?? spending.spend
         return Button {
             onOpen(spending.category)

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// One side of the question, with each figure over its word. VoiceOver reads it as one stop.
 struct QuestionSideView: View {
     let side: QuestionSide
 

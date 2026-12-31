@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension PaymentRequest {
-    /// The message: how much, where it comes from, and thanks.
     func text(today: Day) -> String {
         let question = "Hola, \(person.name). ¿Me puedes pagar los \(MoneyText(amount).text) cuando tengas?"
         return [question, origin(today: today), "¡Gracias!"].compactMap(\.self).joined(separator: " ")
@@ -24,10 +23,10 @@ extension PaymentRequest {
 }
 
 extension LoanName {
-    /// "de «Almuerzo»", or "del 3 de diciembre" with no note. It is read on another day, so never "de hoy".
     fileprivate func textAsOrigin(today: Day) -> String {
         switch self {
         case .note, .noteAndDay: "de «\(text(today: today))»"
+        // It is read on another day, so never "de hoy".
         case .day(let day): "del \(DayText(day, today: today).date)"
         }
     }

@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The row "Límite del mes" in `docs/product/settings.md`, "What the person sees" and its worked examples.
 @Suite(.timeLimit(.minutes(1)))
 struct SettingsLimitTests {
     private let fixture: LimitsFixture
@@ -85,8 +84,7 @@ struct SettingsLimitTests {
 
     @Test("a new Month leaves the old limit out of the row, and reads its own", arguments: [true, false])
     func movesToTheNewMonth(isComingBack: Bool) async throws {
-        // 31 Dec 2026, 23:59 in Lima.
-        let clock = try MovableClock("2027-01-01T04:59:00Z")
+        let clock = try MovableClock(LimitsFixture.lastMinuteOfDecemberInLima)
         let limits = fixture.makeRepository(
             try fixture.makeChange(cents: 180_000, month: 11),
             try fixture.makeChange(cents: 200_000, year: 2027, month: 1))
@@ -110,7 +108,7 @@ struct SettingsLimitTests {
 
     @Test("the limit of the old Month that arrives late is not shown in the new one")
     func ignoresLateLimit() async throws {
-        let clock = try MovableClock("2027-01-01T04:59:00Z")
+        let clock = try MovableClock(LimitsFixture.lastMinuteOfDecemberInLima)
         let limits = fixture.makeRepository(try fixture.makeChange(cents: 180_000, month: 11))
         let accounts = InMemoryAccountRepository(accounts: [])
         let categories = CategoriesFixture().makeRepository()

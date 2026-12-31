@@ -2,10 +2,8 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "¿Reemplazar todo lo de este teléfono?", with what comes, what is lost and a way to save it first.
 struct RestoreQuestionSheet: View {
     let question: RestoreQuestion
-    /// The copy and this phone.
     let sides: [QuestionSide]
     let onReplace: () -> Void
     let onSaveFirst: () -> Void

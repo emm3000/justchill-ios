@@ -3,7 +3,6 @@ import CoreDomain
 import CoreTesting
 import Foundation
 
-/// The Categories of the worked examples in `docs/product/categories.md`, for the previews.
 enum PreviewCategories {
     static let food = make("Comida", iconID: "food", colorID: "orange")
     static let transport = make("Transporte", iconID: "car", colorID: "blue")
@@ -11,7 +10,6 @@ enum PreviewCategories {
     static let salary = make("Sueldo", iconID: "salary", colorID: "green", type: .income)
     static let longName = make(
         "Regalos y celebraciones de toda la familia de mi hermana", iconID: "party", colorID: "purple")
-    /// Only a copy made by a newer app brings one.
     static let unknownIcon = make("Viajes al espacio", iconID: "spaceship", colorID: "teal")
 
     static func repository(

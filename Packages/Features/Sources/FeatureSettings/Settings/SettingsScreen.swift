@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Ajustes: what is changed now and then, and what the app does with the data.
 public struct SettingsScreen: View {
     @State private var model: SettingsModel
     @State private var isExportOpen = false
@@ -17,7 +16,6 @@ public struct SettingsScreen: View {
     private let onOpenPrivacy: () -> Void
     private let onCopySaved: () -> Void
 
-    /// `exports` outlives the page: a copy goes on being made when it is left. `version` is the one the App Store shows.
     public init(
         model: SettingsModel,
         exports: ExportModel,
@@ -79,14 +77,13 @@ public struct SettingsScreen: View {
                 exports.refreshDay()
             }
         }
-        // Coming back from a page or from another tab.
         .onAppear(perform: comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { comeBack() }
         }
     }
 
-    /// While the sheet is open it says it, over the page.
+    // While the sheet is open it says it, over the page.
     private var copiesAnswer: String? {
         isExportOpen ? nil : exports.answer(on: .settings)?.text
     }
@@ -109,7 +106,6 @@ private struct SettingsPreview: View {
     var categories = PreviewCategories.repository()
     var limits = PreviewLimits.repository(cents: 180_000)
     var exports = PreviewCopies.exports()
-    /// A full copy is asked for as the page opens.
     var savesCopy = false
 
     var body: some View {
@@ -168,7 +164,8 @@ private struct SettingsPreview: View {
 
 #Preview("A copy saved three days ago") {
     SettingsPreview(
-        exports: PreviewCopies.exports(lastSavedAt: PreviewCopies.noon.addingTimeInterval(-3 * 24 * 60 * 60)))
+        exports: PreviewCopies.exports(
+            lastSavedAt: PreviewCopies.noonOfDecember28.addingTimeInterval(-3 * 24 * 60 * 60)))
 }
 
 #Preview("Making a copy") {

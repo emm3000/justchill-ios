@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// What "Compartir el resumen" sends. `docs/product/report.md`, "Sharing as text".
 struct SharedReportText {
     let text: String
 

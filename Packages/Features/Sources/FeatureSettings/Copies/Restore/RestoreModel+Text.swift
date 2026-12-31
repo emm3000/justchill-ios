@@ -1,5 +1,4 @@
 extension RestoreModel {
-    /// Under "Desde un archivo".
     var secondLine: String {
         isBringing ? "Trayendo tu copia…" : "El que guardaste antes"
     }

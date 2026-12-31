@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/categories.md`: "If it changes elsewhere while the page is open", and "It is no longer there".
 @Suite(.timeLimit(.minutes(1)))
 struct CategoryChangedElsewhereTests {
     private let fixture = CategoriesFixture()

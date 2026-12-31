@@ -6,8 +6,9 @@ import Testing
 @testable import FeatureReport
 
 struct ReportFixture {
+    static let lastMinuteOfDecemberInLima = "2027-01-01T04:59:00Z"
+
     let lima: TimeZone
-    /// Sunday 27 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
     let today: Day
     let october: Month
@@ -35,7 +36,6 @@ struct ReportFixture {
         MonthReportModel(reports: reports, clock: clock ?? decemberNoon, timeZone: lima)
     }
 
-    /// The page of Comida in December.
     func makeCategoryModel(
         of category: CoreDomain.Category? = ReportExample.food,
         reports: any MonthReportRepository,
@@ -54,7 +54,6 @@ struct ReportFixture {
             accounts: ReportExample.accounts, deletedAccountIDs: deletedAccountIDs, limitChanges: limitChanges)
     }
 
-    /// The figures of December, or of another Month.
     func report(
         _ movements: [Movement], month: Month? = nil, limitChanges: [MonthlyLimitChange] = [],
         deletedAccountIDs: Set<AccountID> = [], today: Day? = nil
@@ -73,13 +72,11 @@ struct ReportFixture {
     }
 }
 
-/// When the app learns that the day changed.
 enum DayChange: CaseIterable {
     case midnight, comingBack
 }
 
 extension String {
-    /// The Amounts of a text with a plain space, to compare it with one written by hand.
     var withPlainSpaces: String {
         replacing("\u{00A0}", with: " ")
     }

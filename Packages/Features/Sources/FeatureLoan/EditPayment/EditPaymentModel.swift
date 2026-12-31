@@ -3,21 +3,16 @@ import CoreUI
 import Foundation
 import Observation
 
-/// Shows one stored Payment, collects what the person changes in it, and saves or deletes it.
-/// `docs/product/debts.md`, "The pages that edit".
 @Observable
 public final class EditPaymentModel: NoteEditing {
     enum Phase: Equatable {
         case loading
         case loaded(EditedPayment)
-        /// It was deleted, or a copy that did not have it was brought back.
         case gone
         case failed
     }
 
-    /// The line above the button.
     enum Answer: Equatable {
-        /// Its debt can take no more than `room`.
         case aboveRoom(Amount, in: Loan)
         case failed(EditFailure)
     }
@@ -29,20 +24,14 @@ public final class EditPaymentModel: NoteEditing {
     }
 
     private(set) var today: Day
-    /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
-    /// How many failed reads the person was told of. It tells one from an equal one before it.
     private(set) var failedReads = 0
-    /// How many answers the person was given. It tells one from an equal one before it.
     private(set) var answersGiven = 0
     public private(set) var isNoteRefused = false
 
     private var reading = Reading.waiting
-    /// A read failed after another that did not. The next thing the person does reads again.
     private var isOutdated = false
-    /// Only what differs from the stored Payment.
     private var changes = PaymentChanges()
-    /// As typed: the spaces at its ends stay until the note is closed. Nil when nobody is typing it.
     private var typedNote: String?
     private var lastTry = EditTry<EditedPayment>.none
 
@@ -69,7 +58,6 @@ public final class EditPaymentModel: NoteEditing {
         }
     }
 
-    /// Only when `phase` is `.loaded`.
     var edited: EditedPayment? {
         if case .loaded(let edited) = phase { edited } else { nil }
     }
@@ -83,12 +71,10 @@ public final class EditPaymentModel: NoteEditing {
         return edited.hasChanges && !edited.isAboveRoom
     }
 
-    /// False while it saves or deletes, and after it until the page is gone.
     var acceptsTaps: Bool {
         lastTry.kept == nil
     }
 
-    /// The first that applies, in the order of the document.
     var answer: Answer? {
         guard let edited else { return nil }
         if lastTry.failure == .deleteFailed { return .failed(.deleteFailed) }
@@ -100,18 +86,15 @@ public final class EditPaymentModel: NoteEditing {
         typedNote ?? edited?.note ?? ""
     }
 
-    /// The date picker offers nothing after it.
     var latestDate: Date {
         clock.now
     }
 
-    /// Where the date picker opens. A Payment dated after today opens it on today.
     var pickedDate: Date {
         guard let edited else { return latestDate }
         return min(edited.day.noon(in: timeZone), latestDate)
     }
 
-    /// Reads the Payment, and every change in it, until the screen leaves.
     func observe() async {
         do {
             for try await ledger in loans.ledger {
@@ -123,13 +106,11 @@ public final class EditPaymentModel: NoteEditing {
         }
     }
 
-    /// "Reintentar".
     func readAgain() {
         reading = .waiting
         readAttempt += 1
     }
 
-    /// Called with each thing the person does, because a read that failed later is not said.
     func readAgainIfOutdated() {
         guard isOutdated else { return }
         isOutdated = false
@@ -140,7 +121,6 @@ public final class EditPaymentModel: NoteEditing {
         today = Day(clock.now, in: timeZone)
     }
 
-    /// Zero is no Amount: the page keeps the one it had.
     func changeAmount(to amount: Amount) {
         guard amount > .zero else { return }
         edit { $0.amount = amount }
@@ -169,12 +149,10 @@ public final class EditPaymentModel: NoteEditing {
         isNoteRefused = false
     }
 
-    /// "Dejar como estaba".
     func forgetChanges() {
         edit { $0 = PaymentChanges() }
     }
 
-    /// True when it was saved, and the page has to go.
     func save() async -> Bool {
         guard acceptsTaps, canSave, let edited else { return false }
         readAgainIfOutdated()
@@ -189,7 +167,6 @@ public final class EditPaymentModel: NoteEditing {
         }
     }
 
-    /// What was deleted, without the changes on the page. Nil when it was not deleted.
     func delete() async -> DeletedPayment? {
         guard acceptsTaps, let edited else { return nil }
         readAgainIfOutdated()
@@ -255,7 +232,6 @@ public final class EditPaymentModel: NoteEditing {
         if answer != answerBefore { countAnswer() }
     }
 
-    /// It is not there any more. If it comes back, it shows as it is stored.
     private func forgetEverything() {
         changes = PaymentChanges()
         closeNote()

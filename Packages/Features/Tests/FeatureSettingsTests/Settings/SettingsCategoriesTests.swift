@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The row "Categorías" in `docs/product/settings.md`, "What the person sees" and its worked examples.
 @Suite(.timeLimit(.minutes(1)))
 struct SettingsCategoriesTests {
     private let fixture = CategoriesFixture()

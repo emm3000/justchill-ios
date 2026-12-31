@@ -1,6 +1,4 @@
-/// The message on the sheet that asks for the money: as it is written from the debts, until the person changes it.
 struct RequestMessage: Equatable {
-    /// Nil until it is changed.
     private var typed: String?
 
     func text(from written: String) -> String {

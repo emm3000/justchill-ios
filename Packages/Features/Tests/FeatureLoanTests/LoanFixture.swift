@@ -5,8 +5,9 @@ import Foundation
 @testable import FeatureLoan
 
 struct LoanFixture {
+    static let lastMinuteOfDecember28InLima = "2026-12-29T04:59:00Z"
+
     let lima: TimeZone
-    /// Monday 28 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
     let today: Day
     let ana = Person(name: "Ana Torres", key: PersonKey("Ana Torres"))
@@ -41,7 +42,6 @@ struct LoanFixture {
             undone: undone, loans: loans ?? makeRepository(), clock: clock ?? decemberNoon, timeZone: lima)
     }
 
-    /// The pad of a Payment with Ana Torres.
     func makeNewPaymentModel(
         _ direction: LoanDirection = .lent,
         undone: [Payment] = [],
@@ -53,14 +53,12 @@ struct LoanFixture {
             timeZone: lima)
     }
 
-    /// The page of a debt, or of the debt of the concert.
     func makeEditLoanModel(
         _ id: String = "concert", loans: any LoanRepository, clock: (any WallClock)? = nil
     ) -> EditLoanModel {
         EditLoanModel(loanID: LoanID(id), loans: loans, clock: clock ?? decemberNoon, timeZone: lima)
     }
 
-    /// The page of a Payment, or of the one of S/ 55.00 for the concert.
     func makeEditPaymentModel(
         _ id: String = "concert-paid-1", loans: any LoanRepository, clock: (any WallClock)? = nil
     ) -> EditPaymentModel {
@@ -71,7 +69,6 @@ struct LoanFixture {
         DebtsModel(loans: loans, clock: clock ?? decemberNoon, timeZone: lima)
     }
 
-    /// The page of Ana Torres.
     func makePersonDebtsModel(
         _ direction: LoanDirection = .lent, loans: any LoanRepository, clock: (any WallClock)? = nil
     ) -> PersonDebtsModel {
@@ -85,7 +82,6 @@ struct LoanFixture {
     }
 }
 
-/// When the app learns that the day changed.
 enum DayChange: CaseIterable {
     case midnight, comingBack
 }

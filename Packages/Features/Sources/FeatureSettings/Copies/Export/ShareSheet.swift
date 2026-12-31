@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The system's share sheet. `ShareLink` only opens with a tap on itself, and the table is made after the tap.
+// `ShareLink` only opens with a tap on itself, and the table is made after the tap.
 struct ShareSheet: UIViewControllerRepresentable {
     let file: URL
     let onClose: () -> Void

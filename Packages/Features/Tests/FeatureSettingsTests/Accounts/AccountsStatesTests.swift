@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The table of states of "Con qué pagas" in `docs/product/accounts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct AccountsStatesTests {
     private let fixture: AccountsFixture
@@ -109,7 +108,6 @@ struct AccountsStatesTests {
         #expect(model.readAttempt == attempt)
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater(_ accounts: InMemoryAccountRepository) async -> AccountsModel {
         let model = AccountsModel(accounts: accounts)
         let reading = Task { await model.observe() }

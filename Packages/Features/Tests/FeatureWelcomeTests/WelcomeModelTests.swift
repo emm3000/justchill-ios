@@ -5,8 +5,6 @@ import Testing
 
 @testable import FeatureWelcome
 
-/// `docs/product/first-open.md`, "The rules" and its worked examples. A new model with the same store is the app opened
-/// again.
 @Suite(.timeLimit(.minutes(1)))
 struct WelcomeModelTests {
     private let store: WelcomeStore
@@ -167,7 +165,6 @@ struct WelcomeModelTests {
         return model
     }
 
-    /// The seed, with this many Spends.
     private func ledger(movements: Int) throws -> Ledger {
         let noon = try OccurredAt(year: 2026, month: 12, day: 14, hour: 12, minute: 0, second: 0)
         return Ledger(

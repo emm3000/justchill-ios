@@ -4,8 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The page of a new Category opened from the pad or from the page of a Movement. `docs/product/categories.md`,
-/// "A new Category".
 @Suite(.timeLimit(.minutes(1)))
 struct CategoryFromSearchTests {
     private let fixture = CategoriesFixture()

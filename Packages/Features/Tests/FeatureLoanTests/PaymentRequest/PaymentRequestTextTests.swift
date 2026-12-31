@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The message of "Pedirle la plata". `docs/product/debts.md`, "The message".
 struct PaymentRequestTextTests {
     private let today: Day
 
@@ -135,7 +134,6 @@ struct PaymentRequestTextTests {
         return try #require(PaymentRequest(for: lent)).text(today: today).withPlainSpaces
     }
 
-    /// The part between the question and the thanks.
     private func origin(_ loans: [LoanWithPayments]) throws -> String {
         let text = try text(loans)
         let start = try #require(text.range(of: "cuando tengas? ")).upperBound

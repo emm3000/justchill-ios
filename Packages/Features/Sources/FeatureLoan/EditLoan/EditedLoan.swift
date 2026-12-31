@@ -1,10 +1,8 @@
 import CoreDomain
 import Foundation
 
-/// A stored debt with what the person changed over it: what its page shows.
 struct EditedLoan: Equatable {
     let stored: LoanWithPayments
-    /// Only what differs from `stored`.
     let changes: LoanChanges
 
     var direction: LoanDirection {
@@ -39,7 +37,6 @@ struct EditedLoan: Equatable {
         !changes.isEmpty
     }
 
-    /// Saving it would be refused, because more was already paid.
     var isBelowPaid: Bool {
         hasChanges && stored.isBelowPaid(applying: changes)
     }

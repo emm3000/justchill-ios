@@ -2,18 +2,12 @@ import CoreDomain
 import Foundation
 import Observation
 
-/// Reads what the rows of Ajustes say under their names. `docs/product/settings.md`.
 @Observable
 public final class SettingsModel {
-    /// The one of the current Month, if it has one.
     private(set) var limit = RowReading<Amount?>.waiting
-    /// In the order they were created.
     private(set) var accounts = RowReading<[Account]>.waiting
-    /// How many there are, of both types.
     private(set) var categories = RowReading<Int>.waiting
-    /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
-    /// Of any row. Only another try takes it away: a row that is read well says nothing of the others.
     private(set) var hasFailedRead = false
 
     private var month: Month
@@ -39,7 +33,6 @@ public final class SettingsModel {
         month = Day(clock.now, in: timeZone).month
     }
 
-    /// Reads, and follows every change, until the screen leaves.
     func observe() async {
         async let accountsEnd: Void = followAccounts()
         async let categoriesEnd: Void = followCategories()
@@ -47,7 +40,6 @@ public final class SettingsModel {
         _ = await (accountsEnd, categoriesEnd, limitEnd)
     }
 
-    /// The day can change while nobody looks, and whatever failed gets another try.
     func comeBack() {
         dayChanged()
         guard hasFailedRead else { return }
@@ -55,7 +47,6 @@ public final class SettingsModel {
         readAttempt += 1
     }
 
-    /// A new Month has its own limit. The one of the old Month never stays in the row.
     func dayChanged() {
         let current = Day(clock.now, in: timeZone).month
         guard current != month else { return }
@@ -91,7 +82,6 @@ public final class SettingsModel {
         } catch {
             guard !Task.isCancelled, monthAtStart == month else { return }
             hasFailedRead = true
-            // What was read before stays, and nothing is said.
             if self[keyPath: row] == .waiting { self[keyPath: row] = .failed }
         }
     }

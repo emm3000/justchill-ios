@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// The worked examples of Resumen in `docs/product/report.md` that are a text.
 struct MonthReportTextTests {
     private let fixture: ReportFixture
 

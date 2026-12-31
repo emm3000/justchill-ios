@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The totals and the rows of Deudas, with the worked examples in `docs/product/debts.md`.
 struct DebtsTextTests {
     private let today: Day
 

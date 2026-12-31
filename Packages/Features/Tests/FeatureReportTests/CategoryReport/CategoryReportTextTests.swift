@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureReport
 
-/// The worked examples of the page of a Category in `docs/product/report.md`.
 struct CategoryReportTextTests {
     private let fixture: ReportFixture
 

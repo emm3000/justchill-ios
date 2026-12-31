@@ -20,10 +20,9 @@ extension NewLoanModel.Prompt {
         }
     }
 
-    /// An answer to a tap is read aloud, and a question is not. The one of the pad that "Deshacer" brought back is
-    /// read once, when it opens.
     var isAnswer: Bool {
         switch self {
+        // `askPersonAgain` is read once, when the pad opens.
         case .askAmount, .askPerson, .askPersonAgain: false
         case .missingAmount, .saveFailed: true
         }

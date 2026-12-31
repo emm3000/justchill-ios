@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// Whose debt it is, on its page. `docs/product/debts.md`, "The pages that edit" and "Names".
 @Suite(.timeLimit(.minutes(1)))
 struct EditLoanPersonTests {
     private let fixture: LoanFixture

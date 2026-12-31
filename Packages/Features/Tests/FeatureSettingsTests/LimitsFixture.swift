@@ -5,8 +5,9 @@ import Foundation
 @testable import FeatureSettings
 
 struct LimitsFixture {
+    static let lastMinuteOfDecemberInLima = "2027-01-01T04:59:00Z"
+
     let lima: TimeZone
-    /// 27 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
 
     init() throws {
@@ -32,7 +33,6 @@ struct LimitsFixture {
             changes: changes, clock: decemberNoon, timeZone: lima, readFailure: readFailure)
     }
 
-    /// With no `cents` it was removed.
     func makeChange(cents: Int64?, year: Int = 2026, month: Int) throws -> MonthlyLimitChange {
         MonthlyLimitChange(
             month: try Month(year: year, month: month), amount: try cents.map { try Amount(cents: $0) })

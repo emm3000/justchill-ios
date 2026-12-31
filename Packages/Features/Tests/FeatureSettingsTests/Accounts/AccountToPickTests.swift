@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// The page opened to pick an Account. `docs/product/accounts.md`, "From the pad and from the page of a Movement".
 @Suite(.timeLimit(.minutes(1)))
 struct AccountToPickTests {
     private let fixture: AccountsFixture
@@ -95,7 +94,6 @@ struct AccountToPickTests {
         #expect(model.accountToPick == nil)
     }
 
-    /// Plin and BBVA are tapped at once, and Plin ends first. Answers also with what there was to pick between the two.
     private func addTwoAtOnce(
         firstFailure: DomainError?, secondFailure: DomainError?
     ) async -> (AccountsModel, Account?) {
@@ -120,7 +118,6 @@ struct AccountToPickTests {
         return (model, afterFirst)
     }
 
-    /// The caller cancels the reading.
     private func openPage(_ accounts: any AccountRepository) async -> (AccountsModel, Task<Void, Never>) {
         let model = AccountsModel(accounts: accounts)
         let reading = Task { await model.observe() }

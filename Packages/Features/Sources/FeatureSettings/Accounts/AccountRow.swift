@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// One Account of the list, and how many Movements it has. A tap opens its form.
 struct AccountRow: View {
     let counted: CountedAccount
     let onOpen: () -> Void

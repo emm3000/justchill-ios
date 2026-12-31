@@ -3,7 +3,6 @@ import Observation
 @testable import FeatureSettings
 
 extension AccountsModel {
-    /// What is on screen, or nil while there is nothing.
     var contents: AccountsContents? {
         if case .loaded(let contents, _) = phase { contents } else { nil }
     }

@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Privacidad: what the app does with the data. Nothing here is read, so nothing can fail.
-/// If a note stops being true, `docs/product/settings.md` says what changes with it.
 public struct PrivacyScreen: View {
     private struct Note {
         let title: String

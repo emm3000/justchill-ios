@@ -4,7 +4,6 @@ import CoreTesting
 @testable import FeatureSettings
 
 extension AccountsFixture {
-    /// The form over the page, which has already read the Accounts.
     func openForm(for account: Account?, in repository: InMemoryAccountRepository) -> AccountFormModel {
         AccountFormModel(
             account: account,

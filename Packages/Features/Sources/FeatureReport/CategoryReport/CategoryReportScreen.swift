@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The page of a Category: its Spends in one Month, which cannot be changed here.
 public struct CategoryReportScreen: View {
     @State private var model: CategoryReportModel
     @Environment(\.scenePhase) private var scenePhase
@@ -45,7 +44,6 @@ public struct CategoryReportScreen: View {
                 model.dayChanged()
             }
         }
-        // Coming back from the page of a Movement or from another tab.
         .onAppear(perform: model.comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
@@ -79,7 +77,6 @@ public struct CategoryReportScreen: View {
         }
     }
 
-    /// Its words are in `ListedMovement+DayText.swift`.
     private func row(of listed: ListedMovement) -> some View {
         Button {
             onOpenMovement(listed.movement.id)
@@ -111,9 +108,7 @@ import CoreTesting
 private struct CategoryReportPreview: View {
     var reports = PreviewReport.repository(PreviewReport.food + PreviewReport.monthsBefore)
     var category: CoreDomain.Category? = ReportExample.food
-    /// December, once January started.
     var showsClosedMonth = false
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     var body: some View {
@@ -123,7 +118,8 @@ private struct CategoryReportPreview: View {
                     category: category,
                     month: PreviewReport.today.month,
                     reports: reports,
-                    clock: FixedClock(now: showsClosedMonth ? PreviewReport.noonOfNextMonth : PreviewReport.noon),
+                    clock: FixedClock(
+                        now: showsClosedMonth ? PreviewReport.noonOfNextMonth : PreviewReport.noonOfDecember27),
                     timeZone: .gmt
                 ),
                 onOpenMovement: { _ in }

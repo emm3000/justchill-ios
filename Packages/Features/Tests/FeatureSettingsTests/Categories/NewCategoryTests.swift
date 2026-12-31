@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/categories.md`, "A new Category", from Categorías.
 @Suite(.timeLimit(.minutes(1)))
 struct NewCategoryTests {
     private let fixture = CategoriesFixture()

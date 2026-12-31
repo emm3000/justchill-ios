@@ -2,9 +2,7 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The page of a Payment: seen whole, corrected or deleted.
 public struct EditPaymentScreen: View {
-    /// What can be open over the page. One at a time.
     private enum Sheet: Identifiable {
         case amount, method, day, note
 
@@ -21,7 +19,6 @@ public struct EditPaymentScreen: View {
     private let onSaved: () -> Void
     private let onDeleted: (DeletedPayment, DeletedLoanText) -> Void
 
-    /// Each closure has to close the page.
     public init(
         model: EditPaymentModel,
         onSaved: @escaping () -> Void,
@@ -168,7 +165,6 @@ import CoreTesting
 private struct EditPaymentPreview: View {
     var payment = PreviewLoans.ana.first?.payments.first
     var loans = PreviewLoans.repository(PreviewLoans.ana)
-    /// What the person does once the page is read.
     var act: (EditPaymentModel) async -> Void = { _ in }
 
     @State private var model: EditPaymentModel?

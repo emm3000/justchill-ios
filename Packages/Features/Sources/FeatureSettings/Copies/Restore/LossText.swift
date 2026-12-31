@@ -1,15 +1,11 @@
 import CoreDomain
 import CoreUI
 
-/// What the question says is only on this phone. `docs/product/copies.md`, "What is only on this phone".
 struct LossText: Equatable {
     let sentence: String
-    /// "También solo está aquí:", when something was counted before the lines.
     let linesTitle: String?
-    /// The limit, the Accounts and the Categories.
     let lines: [String]
 
-    /// `isPhoneSaved` when all of it is in a file that was just saved.
     init(_ onlyOnPhone: OnlyOnPhone, isPhoneSaved: Bool) {
         let counted = Self.counted(onlyOnPhone)
         lines = Self.lines(onlyOnPhone)
@@ -23,7 +19,6 @@ struct LossText: Equatable {
         sentence = "\(start) \(Self.ending(isPlural: total > 1, isPhoneSaved: isPhoneSaved))"
     }
 
-    /// "2 movimientos, 1 deuda y 1 pago de otra deuda". Nil with nothing to count.
     private static func counted(_ onlyOnPhone: OnlyOnPhone) -> String? {
         let payments =
             onlyOnPhone.loans > 0

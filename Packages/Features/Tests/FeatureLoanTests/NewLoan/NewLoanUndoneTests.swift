@@ -5,11 +5,9 @@ import Testing
 @testable import CoreUI
 @testable import FeatureLoan
 
-/// "Deshacer" after a debt was saved, and the pad that it brings back. `docs/product/debts.md`, "Deshacer".
 @Suite(.timeLimit(.minutes(1)))
 struct NewLoanUndoneTests {
     private let fixture: LoanFixture
-    /// 28 Dec 2026, 13:45 in Lima.
     private let clock: MovableClock
     private let loans: InMemoryLoanRepository
     private let undoing: UndoingFixture
@@ -104,7 +102,6 @@ struct NewLoanUndoneTests {
         #expect(model.prompt == .askPersonAgain)
     }
 
-    /// S/ 50.00 that Ana lent on 27 December, noted at 13:45.
     private func saveBorrowed() async throws -> Loan {
         let model = fixture.makeNewLoanModel(loans: loans, clock: clock)
         model.change(to: .borrowed)
@@ -115,7 +112,6 @@ struct NewLoanUndoneTests {
         return try #require(await model.save(with: fixture.ana))
     }
 
-    /// What the pad that comes back is given. Nil when it was refused.
     private func undo(_ saved: Loan) async -> Loan? {
         await undoing.undo(saved, saying: SavedLoanText(saved).text) { [loans] () async throws(DomainError) in
             try await loans.undoAdding(saved)

@@ -2,16 +2,13 @@ import Charts
 import CoreDomain
 import SwiftUI
 
-/// The last Months side by side: a standing bar, and under it the short name and the whole soles.
 struct MonthColumns: View {
     private static let chartHeight: CGFloat = 140
-    /// How much of its place a bar takes to each side of the middle.
     private static let halfBar = 0.3
-    /// Half of the thickness of a limit line, so that the highest one is not cut.
+    // Half of the thickness of a limit line, so that the highest one is not cut.
     private static let roomAbove: CGFloat = 1
 
     let months: [PastMonth]
-    /// The colour of the last one, which is the Month shown.
     let shownColor: Color
 
     var body: some View {

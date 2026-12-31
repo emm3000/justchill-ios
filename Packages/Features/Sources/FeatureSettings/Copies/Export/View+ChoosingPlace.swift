@@ -3,8 +3,6 @@ import CoreTransferable
 import SwiftUI
 
 extension View {
-    /// Opens the system's dialog that asks where a full copy goes, once the one that `page` asked for is made. Of the
-    /// page and its sheet only the one in front has it: the system opens nothing from under a sheet.
     func choosingPlace(for exports: ExportModel, on page: CopiesPage, isInFront: Bool) -> some View {
         modifier(PlaceDialog(exports: exports, page: page, isInFront: isInFront))
     }
@@ -36,11 +34,12 @@ private struct PlaceDialog: ViewModifier {
     }
 
     private var shouldOpen: Bool {
+        // The system opens nothing from under a sheet, so of the page and its sheet only the one in front asks.
         isInFront && exports.asksForPlace(on: page)
     }
 }
 
-/// The system can ask for the bytes away from the main actor.
+// The system can ask for the bytes away from the main actor.
 private nonisolated struct CopyToPlace: Transferable {
     let file: ExportedFile
 

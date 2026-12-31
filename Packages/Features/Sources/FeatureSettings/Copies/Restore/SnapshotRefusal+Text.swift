@@ -13,7 +13,6 @@ extension SnapshotRefusal {
         }
     }
 
-    /// What to do, and that nothing was lost.
     var text: String {
         "\(advice) Lo que tienes en este teléfono no cambió."
     }

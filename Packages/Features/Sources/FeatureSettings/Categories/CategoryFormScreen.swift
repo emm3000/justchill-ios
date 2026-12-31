@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The page of a Category, new or not: its name, its colour, its icon, and deleting it.
 public struct CategoryFormScreen: View {
     @State private var model: CategoryFormModel
     @State private var isAskingToDelete = false
@@ -13,8 +12,6 @@ public struct CategoryFormScreen: View {
     private let onSaved: () -> Void
     private let onDeleted: (CoreDomain.Category) -> Void
 
-    /// Each closure has to close the page. `onDeleted` gets the Category as it was stored. A new one only needs
-    /// `onCreated`.
     public init(
         model: CategoryFormModel,
         onCreated: @escaping (CoreDomain.Category) -> Void,
@@ -189,13 +186,11 @@ public struct CategoryFormScreen: View {
 import CoreTesting
 
 private struct CategoryFormPreview: View {
-    /// Nil for a new one.
     var category: CoreDomain.Category?
     var type = CategoryType.spend
     var name: String?
     var amount: Amount?
     var categories = PreviewCategories.repository()
-    /// What the person does once the page is open.
     var act: (CategoryFormModel) async -> Void = { _ in }
 
     var body: some View {

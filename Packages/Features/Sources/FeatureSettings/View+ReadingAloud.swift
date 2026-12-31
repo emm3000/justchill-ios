@@ -1,8 +1,6 @@
 import SwiftUI
 
 extension View {
-    /// VoiceOver reads `text` when it appears, and again each time that `count` goes up: the same answer can come twice.
-    /// Under another page it waits until this one is back.
     func readingAloud(_ text: String?, count: Int) -> some View {
         modifier(ReadingAloud(text: text, count: count))
     }
@@ -11,12 +9,14 @@ extension View {
 private struct ReadingAloud: ViewModifier {
     private struct Answer: Equatable {
         let text: String?
+        // It goes up with each answer, because the same one can come twice.
         let count: Int
     }
 
     let text: String?
     let count: Int
 
+    // What is answered under another page is read when this one is back.
     @State private var isOnScreen = false
 
     func body(content: Content) -> some View {

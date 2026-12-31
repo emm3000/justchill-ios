@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Why a file was refused, and the way to choose another one.
 struct RefusalSheet: View {
     let refusal: SnapshotRefusal
     let onChooseAnother: () -> Void

@@ -8,3 +8,5 @@
 - A later read that fails keeps what is on screen, unless nothing was ever noted: then it is the same as a first read that failed.
 - `LastMonths/` is the section both pages show. The columns turn into rows when the names under the bars do not fit.
 - The bars and the limits are drawn with Swift Charts. The names under the bars are our own text: the labels of an axis are cut or left out when they do not fit, and nothing says that it happened.
+- A screen starts `observe()` again each time `readAttempt`, or `readRequest` in Resumen, changes.
+- No Category, nil, stands for the Spends of "Sin categoría", in `CategoryReportModel` and in `onOpenCategory`.

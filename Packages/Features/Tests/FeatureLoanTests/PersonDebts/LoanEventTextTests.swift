@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// The rows of "Lo que pasó" in `docs/product/debts.md`.
 struct LoanEventTextTests {
     private let today: Day
 

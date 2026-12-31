@@ -1,9 +1,7 @@
 import CoreUI
 import SwiftUI
 
-/// Under a form: its main action, and over it why the last try wrote nothing.
 struct SaveBar: View {
-    /// Nil when there is nothing to say here.
     let answer: String?
     let title: String
     let canSave: Bool

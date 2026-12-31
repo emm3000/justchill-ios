@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The ledger of the worked examples in `docs/product/accounts.md`.
 struct AccountsFixture {
     let cash = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     let yape = Account(id: AccountID("yape"), name: "Yape", type: .wallet)

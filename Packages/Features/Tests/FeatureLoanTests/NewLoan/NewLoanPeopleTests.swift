@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// Who the pad of a new debt offers, and its table of states, in `docs/product/debts.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct NewLoanPeopleTests {
     private let fixture: LoanFixture

@@ -17,3 +17,6 @@
 - `RestoreModel` lives as long as the app too, so that a second file waits when the page is opened again. It only writes with the ledger that the question shows, `RestoreQuestion.phone`. When the phone holds another one, the database refuses and the question opens again with it. Never try again alone.
 - The system opens no dialog from under a sheet, nor while one closes. That is what `isSheetGone` waits for.
 - The feature sees no file: `SnapshotFiles` makes and reads them, and `CoreSnapshot` has the real one.
+- A screen starts `observe()` again each time `readAttempt` changes. `answersGiven` goes up with each answer, so that one equal to the last is read aloud too.
+- No form or page closes itself after it wrote: whoever gives it `onAdded`, `onCreated`, `onSaved`, `onDeleted`, `onFinished` or `onRestored` closes it there. `onRestored` has to leave every page, because the whole ledger is another one. `onCopySaved` comes when a copy was saved after its question was closed, and only has to say it.
+- If a note of `PrivacyScreen` stops being true, `docs/product/settings.md` says what changes with it.

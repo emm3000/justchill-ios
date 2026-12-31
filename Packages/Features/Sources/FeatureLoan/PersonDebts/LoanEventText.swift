@@ -1,18 +1,14 @@
 import CoreDomain
 import CoreUI
 
-/// The words of a row of "Lo que pasó".
 struct LoanEventText: Equatable {
     let title: String
     let secondLine: String
     let money: MoneyText
     let isMoneyIn: Bool
-    /// What VoiceOver says. The words tell a debt from a Payment, so the Amount needs no sign.
     let spokenText: String
-    /// What a tap does, as VoiceOver says it.
     let hint: String
 
-    /// `loans` are the ones told with it: with more than one, a Payment names its Loan.
     init(_ event: LoanEvent, among loans: PersonLoans, today: Day) {
         switch event {
         case .loan(let loan): self.init(loan, today: today)

@@ -4,8 +4,6 @@ import Testing
 
 @testable import FeatureLoan
 
-/// A Payment that changes, or cannot be read, while its page is open.
-/// `docs/product/debts.md`, "The pages that edit".
 @Suite(.timeLimit(.minutes(1)))
 struct EditPaymentElsewhereTests {
     private let fixture: LoanFixture
@@ -52,7 +50,7 @@ struct EditPaymentElsewhereTests {
     @Test("a change that the page was not told of writes nothing, and it shows the new value with what was typed")
     func refusesChangedPayment() async throws {
         let model = fixture.makeEditPaymentModel(loans: loans)
-        await model.openOnce()
+        await model.openAndStopReading()
         model.changeNote(to: "Yape")
         try await loans.edit(payment, with: PaymentChanges(method: .transfer))
         let changed = loans.stored
@@ -72,7 +70,7 @@ struct EditPaymentElsewhereTests {
     @Test("an Amount that no longer fits writes nothing, and what its debt can take goes before \"Algo cambió\"")
     func refusesWhatNoLongerFits() async throws {
         let model = fixture.makeEditPaymentModel(loans: loans)
-        await model.openOnce()
+        await model.openAndStopReading()
         model.changeAmount(to: try Amount(cents: 18_000))
         try await loans.edit(concert.loan, with: LoanChanges(principal: try Amount(cents: 17_000)))
         let changed = loans.stored
@@ -120,7 +118,7 @@ struct EditPaymentElsewhereTests {
     @Test("a save or a delete of a Payment that is no longer there says that it is gone", arguments: [true, false])
     func saysGoneAfterTry(saves: Bool) async throws {
         let model = fixture.makeEditPaymentModel(loans: loans)
-        await model.openOnce()
+        await model.openAndStopReading()
         model.pick(.transfer)
         _ = try await loans.delete(payment.id)
 

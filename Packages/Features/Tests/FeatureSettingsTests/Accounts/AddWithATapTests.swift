@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureSettings
 
-/// `docs/product/accounts.md`, "Adding one" and "The list and adding".
 @Suite(.timeLimit(.minutes(1)))
 struct AddWithATapTests {
     private let fixture: AccountsFixture
@@ -179,7 +178,6 @@ struct AddWithATapTests {
         #expect(model.hasAddFailed)
     }
 
-    /// Plin and BBVA are tapped at once. Plin ends first, and fails.
     private func addTwoAtOnce(secondFailure: DomainError?) async -> (Bool, Bool, AccountsModel) {
         let (firstGate, firstEnd) = AsyncStream<Void>.makeStream()
         let (secondGate, secondEnd) = AsyncStream<Void>.makeStream()
@@ -200,7 +198,6 @@ struct AddWithATapTests {
         return (firstFailed, await second.value, model)
     }
 
-    /// The caller cancels the reading.
     private func openPage(_ accounts: any AccountRepository) async -> (AccountsModel, Task<Void, Never>) {
         let model = AccountsModel(accounts: accounts)
         let reading = Task { await model.observe() }

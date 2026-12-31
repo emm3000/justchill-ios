@@ -1,6 +1,5 @@
 import CoreUI
 
-/// A number and its word: "1 deuda", "0 deudas" or "1,399 movimientos".
 struct CountText: Equatable {
     let number: String
     let word: String

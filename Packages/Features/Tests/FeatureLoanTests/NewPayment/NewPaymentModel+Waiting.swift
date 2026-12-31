@@ -4,7 +4,6 @@ import Observation
 @testable import FeatureLoan
 
 extension NewPaymentModel {
-    /// Reads until what is left is on the pad. The caller cancels what it returns.
     func open() async -> Task<Void, Never> {
         let observing = Task { await observe() }
         await wait { $0.phase != .reading }
@@ -17,7 +16,6 @@ extension NewPaymentModel {
         }
     }
 
-    /// Presses the keys of `amount`: "125.01".
     func type(_ amount: String) {
         for character in amount {
             guard let digit = character.wholeNumberValue.flatMap(Digit.init) else {

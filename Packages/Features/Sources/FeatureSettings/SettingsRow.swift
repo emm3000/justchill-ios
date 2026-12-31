@@ -1,11 +1,9 @@
 import CoreUI
 import SwiftUI
 
-/// One row of Ajustes or of the pages behind it: its name, a second line, and a tap that opens something.
 struct SettingsRow: View {
     let title: String
     let secondLine: String?
-    /// What VoiceOver says that a tap does.
     let hint: String
     let onOpen: () -> Void
 
