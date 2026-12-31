@@ -44,6 +44,17 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         }
     }
 
+    public func listedMovements() async throws(DomainError) -> [ListedMovement] {
+        let ledger = try await ledger()
+        return try ledger.movements.map { movement throws(DomainError) in
+            guard let account = ledger.accounts.first(where: { $0.id == movement.accountID }) else {
+                throw DomainError.storageFailure
+            }
+            let category = ledger.categories.first { $0.id == movement.categoryID }
+            return ListedMovement(movement: movement, category: category.map(Category.init), account: account)
+        }
+    }
+
     public func restore(_ ledger: Ledger, replacing shown: Ledger) async throws(DomainError) -> LedgerCounts {
         guard !Task.isCancelled else { throw DomainError.storageFailure }
         await Task.yield()
@@ -53,5 +64,14 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
             state.ledger = ledger
             return ledger.counts
         }
+    }
+}
+
+extension CoreDomain.Category {
+    /// A ledger does not say when a Category was created.
+    fileprivate init(_ category: LedgerCategory) {
+        self.init(
+            id: category.id, name: category.name, iconID: category.iconID, colorID: category.colorID,
+            type: category.type, createdAt: .distantPast)
     }
 }
