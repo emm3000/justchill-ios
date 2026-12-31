@@ -31,6 +31,13 @@ struct AmountTests {
         #expect((lunch + taxi).cents == 2_149)
     }
 
+    @Test("a sum that does not fit in 64 bits stops at the largest Amount and does not stop the app")
+    func stopsAtTheLargestAmount() throws {
+        let largest = try Amount(cents: .max)
+
+        #expect(largest + largest == largest)
+    }
+
     @Test("orders by quantity")
     func ordersByQuantity() throws {
         let small = try Amount(cents: 100)

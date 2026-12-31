@@ -12,8 +12,10 @@ public struct Amount: Hashable, Comparable, Sendable {
         cents = validCents
     }
 
+    /// A sum that does not fit in 64 bits stays at the largest Amount. Only a damaged ledger gets there.
     public static func + (lhs: Amount, rhs: Amount) -> Amount {
-        Amount(validCents: lhs.cents + rhs.cents)
+        let (sum, overflows) = lhs.cents.addingReportingOverflow(rhs.cents)
+        return Amount(validCents: overflows ? .max : sum)
     }
 
     public static func < (lhs: Amount, rhs: Amount) -> Bool {
