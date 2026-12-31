@@ -65,17 +65,19 @@ public final class AmountPadModel {
         orderedAt = clock.now
     }
 
+    /// Every Category of the type, in the pad's order: what "Más" lists.
+    var allCategories: [CoreDomain.Category] {
+        // Past Movements only help to order. Without them the pad opens all the same.
+        (categories.value ?? [])
+            .inPadOrder(of: CategoryType(for: type), uses: categoryUses.value ?? [], now: orderedAt, in: zone)
+    }
+
     var phase: Phase {
         if accounts.hasFailed || categories.hasFailed { return .failed }
-        guard accounts.value != nil, let categories = categories.value,
+        guard accounts.value != nil, categories.value != nil,
             !categoryUses.isWaiting, !lastUsedAccountID.isWaiting
         else { return .reading }
-        // Past Movements only help to order. Without them the pad opens all the same.
-        let uses = categoryUses.value ?? []
-        return .ready(
-            categories
-                .inPadOrder(of: CategoryType(for: type), uses: uses, now: orderedAt, in: zone)
-                .inPadPlaces(room: Self.roomForCategories, uses: uses))
+        return .ready(allCategories.inPadPlaces(room: Self.roomForCategories, uses: categoryUses.value ?? []))
     }
 
     var prompt: Prompt {
@@ -126,8 +128,8 @@ public final class AmountPadModel {
         edit { $0.clear() }
     }
 
-    /// The Movement this tap saved, or nil when it saved nothing.
-    func save(in categoryID: CategoryID) async -> Movement? {
+    /// The Movement this tap saved, or nil when it saved nothing. A nil Category is "sin categoría".
+    func save(in categoryID: CategoryID?) async -> Movement? {
         guard acceptsTaps, let account else { return nil }
         guard typedAmount.amount > .zero else {
             lastTap = .withoutAmount

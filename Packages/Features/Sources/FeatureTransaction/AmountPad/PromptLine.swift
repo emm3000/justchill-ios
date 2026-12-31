@@ -22,11 +22,10 @@ struct PromptLine: View {
     }
 
     var text: String {
-        switch (prompt, type) {
-        case (.askAmount, _), (.missingAmount, _): "¿Cuánto fue?"
-        case (.askCategory, .spend): "¿En qué? Toca y queda guardado"
-        case (.askCategory, .income): "¿De dónde vino? Toca y queda guardado"
-        case (.saveFailed, _): "No se guardó. Toca la categoría otra vez"
+        switch prompt {
+        case .askAmount, .missingAmount: "¿Cuánto fue?"
+        case .askCategory: "\(type.categoryQuestion) Toca y queda guardado"
+        case .saveFailed: "No se guardó. Toca la categoría otra vez"
         }
     }
 
