@@ -99,7 +99,7 @@ struct AmountPadSaveTests {
     @Test("of two quick taps, Transporte then Comida, only the first saves")
     func savesFirstOfTwoTaps() async {
         let (gate, opening) = AsyncStream.makeStream(of: Void.self)
-        let movements = InMemoryMovementRepository(addGate: gate)
+        let movements = InMemoryMovementRepository(writeGate: gate)
         let model = fixture.makeModel(movements: movements)
         let observing = await model.open()
         defer { observing.cancel() }
@@ -118,7 +118,7 @@ struct AmountPadSaveTests {
     @Test("while a save runs, keys and type change nothing")
     func ignoresKeysWhileSaving() async {
         let (gate, opening) = AsyncStream.makeStream(of: Void.self)
-        let model = fixture.makeModel(movements: InMemoryMovementRepository(addGate: gate))
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(writeGate: gate))
         let observing = await model.open()
         defer { observing.cancel() }
         model.type(.five)
@@ -157,7 +157,7 @@ struct AmountPadSaveTests {
 
     @Test("a failed save keeps the type and the Amount, and the pad takes taps again")
     func keepsWhatWasTyped() async {
-        let movements = InMemoryMovementRepository(addFailure: .storageFailure)
+        let movements = InMemoryMovementRepository(writeFailure: .storageFailure)
         let model = fixture.makeModel(movements: movements)
         let observing = await model.open()
         defer { observing.cancel() }
@@ -174,7 +174,7 @@ struct AmountPadSaveTests {
 
     @Test("after a failed save, a tap on any Category tries again")
     func triesAgain() async {
-        let movements = InMemoryMovementRepository(addFailure: .storageFailure)
+        let movements = InMemoryMovementRepository(writeFailure: .storageFailure)
         let model = fixture.makeModel(movements: movements)
         let observing = await model.open()
         defer { observing.cancel() }
@@ -189,7 +189,7 @@ struct AmountPadSaveTests {
 
     @Test("a save cancelled half way is no failure, and the pad takes taps again")
     func forgetsCancelledSave() async {
-        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(writeFailure: .storageFailure))
         let observing = await model.open()
         defer { observing.cancel() }
         model.type(.five)

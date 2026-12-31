@@ -54,7 +54,7 @@ struct AmountPadPromptTests {
 
     @Test("a save that failed says so until the next tap on a Category")
     func saysSaveFailed() async {
-        let movements = InMemoryMovementRepository(addFailure: .storageFailure)
+        let movements = InMemoryMovementRepository(writeFailure: .storageFailure)
         let model = fixture.makeModel(movements: movements)
         let observing = await model.open()
         defer { observing.cancel() }
@@ -72,7 +72,7 @@ struct AmountPadPromptTests {
 
     @Test("after a failed save, deleting the Amount shows the quiet question")
     func quietAfterFailureWithNoAmount() async {
-        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(writeFailure: .storageFailure))
         let observing = await model.open()
         defer { observing.cancel() }
         model.type(.five)

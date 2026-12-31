@@ -115,7 +115,7 @@ struct AmountPadReturnTests {
 
     @Test("after a failed save the pad still comes back")
     func keepsAfterFailedSave() async {
-        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(writeFailure: .storageFailure))
         let observing = await model.open()
         defer { observing.cancel() }
         model.type(.one, .eight)

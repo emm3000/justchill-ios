@@ -20,6 +20,7 @@ struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
     static let categoryID = Column(CodingKeys.categoryID)
     static let createdAt = Column(CodingKeys.createdAt)
     static let updatedAt = Column(CodingKeys.updatedAt)
+    static let deletedAt = Column("deletedAt")
 
     let movementID: String
     let type: String
@@ -39,7 +40,7 @@ extension MovementRecord {
         return live().filter(occurredAt >= start && occurredAt < end)
     }
 
-    init(_ movement: Movement, writtenAt epochMilliseconds: Int64) {
+    init(_ movement: Movement, createdAt: Int64, updatedAt: Int64) {
         movementID = movement.id.rawValue
         type = movement.type.rawValue
         amount = movement.amount.cents
@@ -47,8 +48,8 @@ extension MovementRecord {
         occurredAt = movement.occurredAt.databaseText
         categoryID = movement.categoryID?.rawValue
         accountID = movement.accountID.rawValue
-        createdAt = epochMilliseconds
-        updatedAt = epochMilliseconds
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
     }
 }
 

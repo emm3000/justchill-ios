@@ -11,6 +11,18 @@ public struct FailingMovementRepository: MovementRepository {
         throw failure
     }
 
+    public func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError) {
+        throw failure
+    }
+
+    public func delete(_ movementID: MovementID) async throws(DomainError) {
+        throw failure
+    }
+
+    public func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError> {
+        FailingSequence<Movement?>(failure: failure)
+    }
+
     public func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError> {
         FailingSequence<MonthLedger>(failure: failure)
     }

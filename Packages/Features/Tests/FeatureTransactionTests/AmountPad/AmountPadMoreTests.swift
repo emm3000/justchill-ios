@@ -50,7 +50,7 @@ struct AmountPadMoreTests {
 
     @Test("a failed save with no Category keeps what was typed")
     func keepsWhatWasTyped() async {
-        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(writeFailure: .storageFailure))
         let observing = await model.open()
         defer { observing.cancel() }
         model.change(to: .income)
@@ -64,7 +64,7 @@ struct AmountPadMoreTests {
 
     @Test("a failed save with no Category says so on the pad")
     func saysSaveFailed() async {
-        let model = fixture.makeModel(movements: InMemoryMovementRepository(addFailure: .storageFailure))
+        let model = fixture.makeModel(movements: InMemoryMovementRepository(writeFailure: .storageFailure))
         let observing = await model.open()
         defer { observing.cancel() }
         model.type(.five)

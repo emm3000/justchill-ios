@@ -7,6 +7,7 @@ extension DomainError {
         case .zeroAmount: "Escribe un monto mayor que cero."
         case .occurredAfterToday: "La fecha no puede ser posterior a hoy."
         case .alreadyNoted: "Ya lo habías anotado."
+        case .movementNotFound: "Este movimiento ya no está."
         case .impossibleOccurredAt: "Esa fecha no existe."
         case .impossibleMonth: "Ese mes no existe."
         case .blankPersonName: "Escribe un nombre."

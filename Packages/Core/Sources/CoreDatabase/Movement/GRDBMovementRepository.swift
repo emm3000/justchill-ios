@@ -11,7 +11,8 @@ public final class GRDBMovementRepository: MovementRepository {
     }
 
     public func add(_ movement: Movement) async throws(DomainError) {
-        let record = MovementRecord(movement, writtenAt: clock.now.epochMilliseconds)
+        let writtenAt = clock.now.epochMilliseconds
+        let record = MovementRecord(movement, createdAt: writtenAt, updatedAt: writtenAt)
         do {
             try await database.writer.write { db in
                 guard try record.exists(db) else { return try record.insert(db) }
@@ -24,6 +25,50 @@ public final class GRDBMovementRepository: MovementRepository {
         } catch {
             throw DomainError(translating: error)
         }
+    }
+
+    public func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError) {
+        let writtenAt = clock.now.epochMilliseconds
+        do {
+            try await database.writer.write { db in
+                let request = MovementRecord.live().filter(key: movementID.rawValue)
+                guard let record = try request.fetchOne(db) else { throw DomainError.movementNotFound }
+                let stored = try Movement(record)
+                let change = change.differing(from: stored)
+                guard !change.isEmpty else { return }
+                let changed = try Movement(saving: change, over: stored, today: today)
+                try MovementRecord(changed, createdAt: record.createdAt, updatedAt: writtenAt).update(db)
+            }
+        } catch {
+            throw DomainError(translating: error)
+        }
+    }
+
+    public func delete(_ movementID: MovementID) async throws(DomainError) {
+        let writtenAt = clock.now.epochMilliseconds
+        do {
+            try await database.writer.write { db in
+                let deletedCount = try MovementRecord.live()
+                    .filter(key: movementID.rawValue)
+                    .updateAll(
+                        db,
+                        MovementRecord.deletedAt.set(to: writtenAt),
+                        MovementRecord.updatedAt.set(to: writtenAt))
+                guard deletedCount > 0 else { throw DomainError.movementNotFound }
+            }
+        } catch {
+            throw DomainError(translating: error)
+        }
+    }
+
+    public func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError> {
+        let observation = ValueObservation.tracking { db in
+            try MovementRecord.live()
+                .filter(key: movementID.rawValue)
+                .fetchOne(db)
+                .map { try Movement($0) }
+        }
+        return DomainFailingSequence(observation.values(in: database.writer))
     }
 
     public func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError> {
