@@ -13,10 +13,6 @@ JustChill for iOS: write down income and spending in soles by hand, in under fif
 
 It is **local-first**: the database on the phone is the only source of truth, and there is no server, no account and no network. The ledger is real money data. A screen is cheap to redo; a migration that loses rows is not. The `iPhone 17` simulator is the owner's: agents use `justchill-agent`.
 
-## Today's code is not the target yet
-
-**The Swift code on `trunk` predates these rules.** The packages and the names are already the new ones; `UseCase` types, `Content` views, a black keypad home and types written everywhere are not. Step 1 of ADR 021 rebuilds them. Until then: do not copy that code as an example and do not adapt it. After step 1, delete this section.
-
 ## Where things live
 
 ```
@@ -79,4 +75,4 @@ Stack: Xcode 27, Swift 6.4, iOS 27.0, SwiftUI, Observation, GRDB, Swift Testing,
 - `/wave <issues>` opens one session per ticket, three at most. Read `docs/agents/multi-session.md` first. A session that got its ticket that way reads `docs/agents/peer.md` instead.
 - `docs/release.md` before a release or a privacy change.
 
-If a doc and the code disagree on what exists, the code is right and the doc gets fixed. The section above on today's code is the one exception.
+If a doc and the code disagree on what exists, the code is right and the doc gets fixed.
