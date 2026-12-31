@@ -1,5 +1,6 @@
 import CoreDatabase
 import CoreDomain
+import CoreSnapshot
 import CoreUI
 import FeatureLoan
 import FeatureReport
@@ -10,6 +11,8 @@ import Foundation
 final class AppContainer {
     private static let databaseFileName = "justchill.sqlite"
     private static let unsavedMovementFileName = "unsaved-movement.json"
+    private static let lastExportFileName = "last-export.json"
+    private static let sharedTableDirectoryName = "shared-table"
 
     private let clock = SystemClock()
     private let timeZone = TimeZone.current
@@ -20,7 +23,11 @@ final class AppContainer {
     let movements: any MovementRepository
     private let ledgerVersions: any LedgerVersionRepository
     private let reports: any MonthReportRepository
+    private let snapshots: any SnapshotRepository
+    private let snapshotFiles: any SnapshotFiles
     let unsavedStore: UnsavedMovementStore
+    /// The only one: a copy goes on being made when the page that asked for it is left.
+    let exports: ExportModel
     /// As the App Store shows it.
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
@@ -35,6 +42,17 @@ final class AppContainer {
         ledgerVersions = GRDBLedgerVersionRepository(database: database)
         reports = GRDBMonthReportRepository(database: database)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
+        snapshots = GRDBSnapshotRepository(database: database, clock: clock)
+        snapshotFiles = DiskSnapshotFiles(
+            tableDirectory: URL.temporaryDirectory.appending(path: Self.sharedTableDirectoryName))
+        exports = ExportModel(
+            snapshots: snapshots,
+            files: snapshotFiles,
+            store: LastExportStore(file: directory.appending(path: Self.lastExportFileName)),
+            appVersion: version ?? "",
+            clock: clock,
+            timeZone: timeZone
+        )
     }
 
     func makeAccountsModel() -> AccountsModel {
@@ -114,6 +132,10 @@ final class AppContainer {
 
     func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {
         PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: timeZone)
+    }
+
+    func makeRestoreModel() -> RestoreModel {
+        RestoreModel(exports: exports, snapshots: snapshots, files: snapshotFiles, clock: clock, timeZone: timeZone)
     }
 
     func makeSearchModel() -> SearchModel {

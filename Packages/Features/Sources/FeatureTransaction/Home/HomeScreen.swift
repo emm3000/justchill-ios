@@ -18,6 +18,7 @@ public struct HomeScreen: View {
     private let onOpenMovement: (MovementID) -> Void
     private let onOpenSearch: () -> Void
     private let onOpenSettings: () -> Void
+    private let onOpenRestore: () -> Void
 
     /// `isCovered` is true while something is open over Inicio, such as the pad or a page.
     /// After each save, `lastSaved` takes Inicio to the Month of that Movement, at the top.
@@ -28,7 +29,8 @@ public struct HomeScreen: View {
         onOpenLimit: @escaping () -> Void,
         onOpenMovement: @escaping (MovementID) -> Void,
         onOpenSearch: @escaping () -> Void,
-        onOpenSettings: @escaping () -> Void
+        onOpenSettings: @escaping () -> Void,
+        onOpenRestore: @escaping () -> Void
     ) {
         _model = State(initialValue: model)
         self.isCovered = isCovered
@@ -37,6 +39,7 @@ public struct HomeScreen: View {
         self.onOpenMovement = onOpenMovement
         self.onOpenSearch = onOpenSearch
         self.onOpenSettings = onOpenSettings
+        self.onOpenRestore = onOpenRestore
     }
 
     public var body: some View {
@@ -139,12 +142,18 @@ public struct HomeScreen: View {
     }
 
     private var nothingNotedEver: some View {
-        ContentUnavailableView(
-            "Todavía no anotas nada",
-            systemImage: "square.and.pencil",
-            description: Text(
-                verbatim: "Empieza con lo último que gastaste. Aquí verás cuánto llevas en el mes y en qué se va.")
-        )
+        ContentUnavailableView {
+            Label("Todavía no anotas nada", systemImage: "square.and.pencil")
+        } description: {
+            Text(verbatim: "Empieza con lo último que gastaste. Aquí verás cuánto llevas en el mes y en qué se va.")
+        } actions: {
+            Button("Traer una copia", action: onOpenRestore)
+                .buttonStyle(.bordered)
+                // The regular size is less than the 44 points a tap needs.
+                .controlSize(.large)
+                .neutralTint()
+                .accessibilityHint(Text(verbatim: "Buscar una copia en un archivo"))
+        }
         .fittingItsRow()
     }
 
@@ -181,7 +190,8 @@ private struct HomePreview: View {
                 onOpenLimit: {},
                 onOpenMovement: { _ in },
                 onOpenSearch: {},
-                onOpenSettings: {}
+                onOpenSettings: {},
+                onOpenRestore: {}
             )
         }
         .task { savedAfterOpening = lastSaved }

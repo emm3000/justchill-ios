@@ -12,6 +12,7 @@ enum Route: Hashable {
     case newCategory(CategoryType)
     case person(Person, LoanDirection)
     case privacy
+    case restore
     case search
     case settings
 
@@ -19,7 +20,7 @@ enum Route: Hashable {
     var isEditing: Bool {
         switch self {
         case .editCategory, .limit, .movement, .newCategory: true
-        case .accounts, .categories, .category, .person, .privacy, .search, .settings: false
+        case .accounts, .categories, .category, .person, .privacy, .restore, .search, .settings: false
         }
     }
 }

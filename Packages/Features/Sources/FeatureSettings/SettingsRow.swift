@@ -1,7 +1,7 @@
 import CoreUI
 import SwiftUI
 
-/// One row of Ajustes: its name, what there is behind it, and a tap that opens it.
+/// One row of Ajustes or of the pages behind it: its name, a second line, and a tap that opens something.
 struct SettingsRow: View {
     let title: String
     let secondLine: String?

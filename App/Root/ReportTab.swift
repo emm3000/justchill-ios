@@ -1,17 +1,20 @@
 import CoreUI
 import FeatureReport
+import FeatureSettings
 import SwiftUI
 
 /// Resumen.
 struct ReportTab: View {
     let container: AppContainer
     let messages: MessageModel
+    @Binding var place: TabPlace
     let onOpenPad: (Pad) -> Void
-
-    @State private var place = TabPlace()
+    let onRestored: (RestoredCopy) -> Void
 
     var body: some View {
-        TabStack(container: container, messages: messages, onOpenPad: onOpenPad, place: $place) {
+        TabStack(
+            container: container, messages: messages, onOpenPad: onOpenPad, place: $place, onRestored: onRestored
+        ) {
             MonthReportScreen(
                 model: container.makeMonthReportModel(),
                 onOpenCategory: { place.open(.category($0, $1)) }
