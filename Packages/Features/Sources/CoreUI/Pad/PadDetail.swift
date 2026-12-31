@@ -2,7 +2,7 @@ import SwiftUI
 
 public struct PadDetail: Identifiable {
     public let text: String
-    let symbolName: String
+    public let symbolName: String
     public let spokenText: String
     public let hint: String
     let isLong: Bool

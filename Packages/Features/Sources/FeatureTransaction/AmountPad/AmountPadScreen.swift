@@ -113,7 +113,7 @@ public struct AmountPadScreen<NewCategoryPage: View, NewAccountForm: View>: View
 
     private var details: some View {
         PadDetails(
-            accountName: model.account?.name,
+            account: model.account,
             dayText: ShortDayText(model.day, today: model.today).text,
             note: model.noteText,
             onAccount: { openSheet = .account },

@@ -1,8 +1,9 @@
+import CoreDomain
 import CoreUI
 import SwiftUI
 
 struct PadDetails: View {
-    let accountName: String?
+    let account: Account?
     let dayText: String
     let note: String
     let onAccount: () -> Void
@@ -10,11 +11,11 @@ struct PadDetails: View {
     let onNote: () -> Void
 
     var body: some View {
-        PadDetailsRow(details: [account, day, noteDetail])
+        PadDetailsRow(details: [accountDetail, day, noteDetail])
     }
 
     var spokenAccount: String {
-        account.spokenText
+        accountDetail.spokenText
     }
 
     var spokenDay: String {
@@ -25,12 +26,12 @@ struct PadDetails: View {
         noteDetail.spokenText
     }
 
-    private var account: PadDetail {
+    var accountDetail: PadDetail {
         PadDetail(
-            text: accountName ?? "Crear cuenta",
-            symbolName: "creditcard",
-            spokenText: accountName.map { "Con qué: \($0)" } ?? "Crear cuenta",
-            hint: accountName == nil ? "" : "Cambiar con qué",
+            text: account?.name ?? "Crear cuenta",
+            symbolName: account.map { AccountLook.symbolName(of: $0.type) } ?? "creditcard",
+            spokenText: account.map { "Con qué: \($0.name)" } ?? "Crear cuenta",
+            hint: account == nil ? "" : "Cambiar con qué",
             onTap: onAccount
         )
     }
@@ -45,19 +46,22 @@ struct PadDetails: View {
 }
 
 #if DEBUG
+private let previewCash = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
+private let previewBank = Account(id: AccountID("bank"), name: "BCP", type: .bank)
+
 #Preview("Untouched") {
-    PadDetails(accountName: "Efectivo", dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
+    PadDetails(account: previewCash, dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
         .padding()
 }
 
 #Preview("No Account") {
-    PadDetails(accountName: nil, dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
+    PadDetails(account: nil, dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
         .padding()
 }
 
 #Preview("Changed, largest text") {
     PadDetails(
-        accountName: "BCP", dayText: "25 dic", note: "Menú con Ana", onAccount: {}, onDay: {}, onNote: {}
+        account: previewBank, dayText: "25 dic", note: "Menú con Ana", onAccount: {}, onDay: {}, onNote: {}
     )
     .padding()
     .dynamicTypeSize(.accessibility5)

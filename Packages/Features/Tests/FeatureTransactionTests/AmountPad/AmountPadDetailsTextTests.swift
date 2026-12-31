@@ -26,7 +26,15 @@ struct AmountPadDetailsTextTests {
         #expect(details(note: "Menú con Ana").spokenNote == "Nota: Menú con Ana")
     }
 
-    private func details(note: String) -> PadDetails {
-        PadDetails(accountName: "Yape", dayText: "Ayer", note: note, onAccount: {}, onDay: {}, onNote: {})
+    @Test(
+        "the Account has the symbol of its type",
+        arguments: [(AccountType.cash, "banknote.fill"), (.bank, "building.columns.fill"), (.wallet, "smartphone")])
+    func showsAccountType(type: AccountType, expected: String) {
+        #expect(details(accountType: type, note: "").accountDetail.symbolName == expected)
+    }
+
+    private func details(accountType: AccountType = .wallet, note: String) -> PadDetails {
+        let account = Account(id: AccountID("account"), name: "Yape", type: accountType)
+        return PadDetails(account: account, dayText: "Ayer", note: note, onAccount: {}, onDay: {}, onNote: {})
     }
 }
