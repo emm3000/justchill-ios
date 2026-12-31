@@ -16,6 +16,7 @@ public final class InMemoryMovementRepository: MovementRepository {
     private struct State {
         var movements: [Movement]
         var addFailure: DomainError?
+        var ledgerFailure: DomainError?
         var monthSubscribers: [UUID: MonthSubscriber] = [:]
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
     }
@@ -30,6 +31,7 @@ public final class InMemoryMovementRepository: MovementRepository {
     /// A Movement carries no save time, so what is read about past ones is given here and `add` leaves it alone.
     /// A ledger read needs the Account of each Movement among `accounts`, deleted ones too, and only the live
     /// `categories`.
+    /// With a `ledgerFailure`, each ledger read fails until `stopFailing()`.
     /// With an `addGate`, `add` waits until that stream is finished.
     public init(
         movements: [Movement] = [],
@@ -38,9 +40,10 @@ public final class InMemoryMovementRepository: MovementRepository {
         categoryUses: [CategoryUse] = [],
         lastUsedAccountID: AccountID? = nil,
         addFailure: DomainError? = nil,
+        ledgerFailure: DomainError? = nil,
         addGate: AsyncStream<Void>? = nil
     ) {
-        state = Mutex(State(movements: movements, addFailure: addFailure))
+        state = Mutex(State(movements: movements, addFailure: addFailure, ledgerFailure: ledgerFailure))
         uses = categoryUses
         lastUsed = lastUsedAccountID
         self.addGate = addGate
@@ -65,7 +68,10 @@ public final class InMemoryMovementRepository: MovementRepository {
     }
 
     public func stopFailing() {
-        state.withLock { $0.addFailure = nil }
+        state.withLock {
+            $0.addFailure = nil
+            $0.ledgerFailure = nil
+        }
     }
 
     public func add(_ movement: Movement) async throws(DomainError) {
@@ -88,6 +94,10 @@ public final class InMemoryMovementRepository: MovementRepository {
         let (stream, continuation) = AsyncStream.makeStream(of: Result<MonthLedger, DomainError>.self)
         let subscriberID = UUID()
         state.withLock { (state: inout State) in
+            if let ledgerFailure = state.ledgerFailure {
+                continuation.yield(.failure(ledgerFailure))
+                return
+            }
             state.ledgerSubscribers[subscriberID] = LedgerSubscriber(month: month, continuation: continuation)
             continuation.yield(.success(ledger(for: month, of: state.movements)))
         }

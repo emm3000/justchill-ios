@@ -18,4 +18,10 @@ public struct MonthLedger: Equatable, Sendable {
     public var comparedMovements: [Movement] {
         listed.map(\.movement) + monthBefore
     }
+
+    /// Nil when nothing is noted: there is nothing to answer about.
+    public func answer(on today: Day) -> MonthAnswer? {
+        guard let span else { return nil }
+        return MonthAnswer(of: month, movements: comparedMovements, ledger: span, today: today)
+    }
 }

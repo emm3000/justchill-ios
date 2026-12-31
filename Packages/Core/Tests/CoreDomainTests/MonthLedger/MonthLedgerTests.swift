@@ -6,19 +6,44 @@ struct MonthLedgerTests {
     func comparesBothMonths() throws {
         let december = try spend(1_800, on: try day(2026, 12, 27))
         let november = try spend(900, on: try day(2026, 11, 27))
-        let ledger = MonthLedger(
-            month: try Month(year: 2026, month: 12),
-            listed: [
-                ListedMovement(
-                    movement: december,
-                    category: nil,
-                    account: Account(id: december.accountID, name: "Efectivo", type: .cash)
-                )
-            ],
-            monthBefore: [november],
-            span: LedgerSpan(first: try day(2026, 11, 27), last: try day(2026, 12, 27))
-        )
+
+        let ledger = try makeLedger(listed: [december], monthBefore: [november])
 
         #expect(ledger.comparedMovements == [december, november])
+    }
+
+    @Test("a ledger answers with its own Month against the Month before")
+    func answersAboutItsMonth() throws {
+        let ledger = try makeLedger(
+            listed: [spend(1_800, on: day(2026, 12, 27))],
+            monthBefore: [spend(900, on: day(2026, 11, 27))]
+        )
+
+        let answer = try #require(ledger.answer(on: try day(2026, 12, 27)))
+
+        #expect(answer.spend == (try Amount(cents: 1_800)))
+        #expect(answer.sentence == .compared(.more(try Amount(cents: 900))))
+    }
+
+    @Test("a ledger with nothing noted ever has no answer")
+    func hasNoAnswerWithNothingNoted() throws {
+        let ledger = MonthLedger(month: try Month(year: 2026, month: 12), listed: [], monthBefore: [], span: nil)
+
+        #expect(ledger.answer(on: try day(2026, 12, 27)) == nil)
+    }
+
+    private func makeLedger(listed: [Movement], monthBefore: [Movement]) throws -> MonthLedger {
+        MonthLedger(
+            month: try Month(year: 2026, month: 12),
+            listed: listed.map {
+                ListedMovement(
+                    movement: $0,
+                    category: nil,
+                    account: Account(id: $0.accountID, name: "Efectivo", type: .cash)
+                )
+            },
+            monthBefore: monthBefore,
+            span: LedgerSpan(first: try day(2026, 11, 27), last: try day(2026, 12, 27))
+        )
     }
 }
