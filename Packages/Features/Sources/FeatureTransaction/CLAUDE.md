@@ -12,5 +12,6 @@
 - To hold a save half way, a test gives `InMemoryMovementRepository` a `writeGate` and finishes it.
 - A save cancelled half way arrives as `DomainError.storageFailure`. The pad drops it when its task is cancelled, and keeps the Amount.
 - What the pad holds is one value, `UnsavedMovement`. Each change writes it to a file and saving or closing deletes it, so a new field of the pad goes there and in `StoredMovement`.
+- The pad that "Deshacer" brings back is an `UnsavedMovement` too: `UnsavedMovementStore.bringBack(_:)` leaves it in the file, and the next pad to open starts with it.
 - The rows of a Month come from the database in no order. `[ListedMovement].days` in `CoreDomain` sorts them.
 - SwiftUI builds no accessibility tree for a unit test: a hold and a VoiceOver action are checked on the simulator.

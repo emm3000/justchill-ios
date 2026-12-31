@@ -15,10 +15,24 @@ struct UnsavedMovement: Equatable {
     var noteText = ""
     /// The person was told "Ya lo habías anotado", which stands until the Amount changes.
     private(set) var isAlreadyNoted: Bool
+    /// When the Movement that "Deshacer" took back had occurred: this pad keeps its hour. Nil on any other pad.
+    let undoneOccurredAt: OccurredAt?
 
-    init(movementID: MovementID = .new, isAlreadyNoted: Bool = false) {
+    init(movementID: MovementID = .new, isAlreadyNoted: Bool = false, undoneOccurredAt: OccurredAt? = nil) {
         self.movementID = movementID
         self.isAlreadyNoted = isAlreadyNoted
+        self.undoneOccurredAt = undoneOccurredAt
+    }
+
+    /// What the pad opens with after "Deshacer" took back `movement`: all of it but the Category, which is the
+    /// question. Its id is new, because the deleted row keeps the old one. `docs/product/undo.md`.
+    init(undone movement: Movement) {
+        self.init(undoneOccurredAt: movement.occurredAt)
+        type = movement.type
+        typedAmount = TypedAmount(movement.amount)
+        pickedAccountID = movement.accountID
+        pickedDay = Day(movement.occurredAt)
+        noteText = movement.description
     }
 
     mutating func markAlreadyNoted() {

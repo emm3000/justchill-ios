@@ -16,6 +16,8 @@ public final class AmountPadModel: NoteEditing {
         case askAmount
         case missingAmount
         case askCategory
+        /// On the pad that "Deshacer" brought back.
+        case askCategoryAgain
         case saveFailed
         case alreadyNoted
     }
@@ -136,7 +138,8 @@ public final class AmountPadModel: NoteEditing {
             return lastTap == .withoutAmount ? .missingAmount : .askAmount
         }
         if unsaved.isAlreadyNoted { return .alreadyNoted }
-        return lastTap == .failed ? .saveFailed : .askCategory
+        if lastTap == .failed { return .saveFailed }
+        return unsaved.undoneOccurredAt == nil ? .askCategory : .askCategoryAgain
     }
 
     /// One save per pad: false while it runs, and after it until the pad is gone.
@@ -163,6 +166,8 @@ public final class AmountPadModel: NoteEditing {
 
     func close() {
         isClosed = true
+        // A pad that saved has forgotten already, and by now "Deshacer" may have left there the one that comes back.
+        guard lastTap != .saved else { return }
         unsavedStore.forget()
     }
 
@@ -231,7 +236,8 @@ public final class AmountPadModel: NoteEditing {
             accountID: account.id,
             categoryID: categoryID,
             note: note,
-            day: unsaved.pickedDay
+            day: unsaved.pickedDay,
+            undoneOccurredAt: unsaved.undoneOccurredAt
         )
         do {
             let movement = try Movement(recording: draft, now: clock.now, in: timeZone)

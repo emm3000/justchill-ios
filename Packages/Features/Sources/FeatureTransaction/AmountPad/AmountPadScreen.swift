@@ -76,6 +76,7 @@ public struct AmountPadScreen: View {
                 // With large text they would push the Categories, which save, out of sight.
                 if !dynamicTypeSize.isAccessibilitySize { details }
                 PromptLine(prompt: model.prompt, type: model.type)
+                    .onAppear(perform: readWhatWasUndone)
                 CategoryGrid(
                     categories: categories,
                     amount: model.typedAmount.amount,
@@ -165,10 +166,18 @@ public struct AmountPadScreen: View {
 
     private func readAnswer() {
         let line = PromptLine(prompt: model.prompt, type: model.type)
-        guard line.isAnswer else { return }
+        guard line.isReadAloud else { return }
         // At the largest text sizes the line may be scrolled away.
         scrollPosition.scrollTo(edge: .top)
         announce(line.text)
+    }
+
+    private func readWhatWasUndone() {
+        guard model.prompt == .askCategoryAgain else { return }
+        var text = AttributedString(PromptLine(prompt: model.prompt, type: model.type).text)
+        // Or what VoiceOver says of the pad that opens would cut it off.
+        text.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(text).post()
     }
 
     private func announce(_ text: String) {
@@ -182,6 +191,7 @@ import CoreTesting
 private struct AmountPadPreview: View {
     var type = MovementType.spend
     var digits: [Digit] = []
+    var undone: Movement?
     var accounts: any AccountRepository = InMemoryAccountRepository(accounts: [
         Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     ])
@@ -191,6 +201,8 @@ private struct AmountPadPreview: View {
     }
 
     private func makeModel() -> AmountPadModel {
+        let store = UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString))
+        if let undone { store.bringBack(undone) }
         let model = AmountPadModel(
             accounts: accounts,
             categories: InMemoryCategoryRepository(
@@ -204,11 +216,11 @@ private struct AmountPadPreview: View {
                     makeCategory("Ventas", .income, iconID: "shopping", colorID: "blue"),
                 ], clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400))),
             movements: InMemoryMovementRepository(),
-            unsavedStore: UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString)),
+            unsavedStore: store,
             clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400)),
             timeZone: .gmt
         )
-        model.change(to: type)
+        if undone == nil { model.change(to: type) }
         digits.forEach(model.enter)
         return model
     }
@@ -236,6 +248,10 @@ private struct AmountPadPreview: View {
 
 #Preview("Could not be read") {
     AmountPadPreview(digits: [.one, .eight], accounts: FailingAccountRepository(failure: .storageFailure))
+}
+
+#Preview("Brought back by \"Deshacer\"") {
+    AmountPadPreview(undone: PreviewLedger.onlyMonthBefore.first)
 }
 
 #Preview("Largest text") {
