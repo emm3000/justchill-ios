@@ -14,4 +14,12 @@ public struct FailingMovementRepository: MovementRepository {
     public func movements(in month: Month) -> any AsyncSequence<[Movement], DomainError> {
         FailingSequence<[Movement]>(failure: failure)
     }
+
+    public var categoryUses: any AsyncSequence<[CategoryUse], DomainError> {
+        FailingSequence<[CategoryUse]>(failure: failure)
+    }
+
+    public var lastUsedAccountID: any AsyncSequence<AccountID?, DomainError> {
+        FailingSequence<AccountID?>(failure: failure)
+    }
 }

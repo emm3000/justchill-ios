@@ -12,6 +12,7 @@ public final class GRDBCategoryRepository: CategoryRepository {
         let observation: ValueObservation<ValueReducers.Fetch<[Category]>> = ValueObservation.tracking {
             (db: Database) throws -> [Category] in
             try CategoryRecord.live()
+                .order(CategoryRecord.createdAt)
                 .fetchAll(db)
                 .map { (record: CategoryRecord) throws(DomainError) -> Category in try Category(record) }
         }

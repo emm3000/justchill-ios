@@ -15,10 +15,32 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     private let state: Mutex<State>
     private let addFailure: DomainError?
+    private let uses: [CategoryUse]
+    private let lastUsed: AccountID?
 
-    public init(movements: [Movement] = [], addFailure: DomainError? = nil) {
+    /// A Movement carries no save time, so what is read about past ones is given here and `add` leaves it alone.
+    public init(
+        movements: [Movement] = [],
+        categoryUses: [CategoryUse] = [],
+        lastUsedAccountID: AccountID? = nil,
+        addFailure: DomainError? = nil
+    ) {
         state = Mutex(State(movements: movements))
+        uses = categoryUses
+        lastUsed = lastUsedAccountID
         self.addFailure = addFailure
+    }
+
+    public var categoryUses: any AsyncSequence<[CategoryUse], DomainError> {
+        let (stream, continuation) = AsyncStream.makeStream(of: [CategoryUse].self)
+        continuation.yield(uses)
+        return NeverFailingSequence(stream)
+    }
+
+    public var lastUsedAccountID: any AsyncSequence<AccountID?, DomainError> {
+        let (stream, continuation) = AsyncStream.makeStream(of: AccountID?.self)
+        continuation.yield(lastUsed)
+        return NeverFailingSequence(stream)
     }
 
     public var stored: [Movement] {

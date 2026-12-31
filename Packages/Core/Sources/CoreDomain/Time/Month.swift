@@ -18,6 +18,13 @@ public struct Month: Hashable, Sendable {
         OccurredAt(month: self, day: 1, hour: 0, minute: 0, second: 0)
     }
 
+    public var previous: Month {
+        guard number > Month.numbersInYear.lowerBound else {
+            return Month(validYear: year - 1, validNumber: Month.numbersInYear.upperBound)
+        }
+        return Month(validYear: year, validNumber: number - 1)
+    }
+
     public var next: Month {
         guard number < Month.numbersInYear.upperBound else {
             return Month(validYear: year + 1, validNumber: Month.numbersInYear.lowerBound)
