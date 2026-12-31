@@ -31,12 +31,9 @@ struct PromptLine: View {
         }
     }
 
-    /// An answer to a tap, and what "Deshacer" did, are read aloud. A question is not.
-    var isReadAloud: Bool {
-        isAnswer || prompt == .askCategoryAgain
-    }
-
-    private var isAnswer: Bool {
+    /// An answer to a tap is read aloud. A question is not, but for the one of the pad that "Deshacer" brought back,
+    /// which the pad reads once when it opens.
+    var isAnswer: Bool {
         switch prompt {
         case .askAmount, .askCategory, .askCategoryAgain: false
         case .missingAmount, .saveFailed, .alreadyNoted: true

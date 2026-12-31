@@ -54,9 +54,10 @@ private struct OfferLine: View {
         Button(action: onUndo) {
             Text(verbatim: "Deshacer")
                 .fontWeight(.semibold)
-                .frame(minHeight: 28)
         }
         .buttonStyle(.bordered)
+        // The regular size is less than the 44 points a tap needs.
+        .controlSize(.large)
         .neutralTint()
     }
 }
@@ -88,7 +89,7 @@ private let savedOffer = MessageModel.Offer(id: 1, text: "Guardaste S/\u{00A0}18
 }
 
 #Preview("Failed, to try again") {
-    MessageLinesPreview(offer: MessageModel.Offer(id: 1, text: "", phase: .failed))
+    MessageLinesPreview(offer: MessageModel.Offer(id: 1, text: "", hasFailed: true))
 }
 
 #Preview("No button") {

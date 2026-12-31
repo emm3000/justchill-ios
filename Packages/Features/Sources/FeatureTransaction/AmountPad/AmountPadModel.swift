@@ -58,8 +58,10 @@ public final class AmountPadModel: NoteEditing {
     private let clock: any WallClock
     let timeZone: TimeZone
 
-    /// Starts with what the store holds. It writes nothing there: SwiftUI also builds models that no screen uses.
+    /// Starts with `undone`, the Movement that "Deshacer" took back, or else with what the store holds.
+    /// It writes nothing there: SwiftUI also builds models that no screen uses.
     public init(
+        undone: Movement? = nil,
         accounts: any AccountRepository,
         categories: any CategoryRepository,
         movements: any MovementRepository,
@@ -71,7 +73,7 @@ public final class AmountPadModel: NoteEditing {
         categoryRepository = categories
         movementRepository = movements
         self.unsavedStore = unsavedStore
-        unsaved = unsavedStore.load() ?? UnsavedMovement()
+        unsaved = undone.map { UnsavedMovement(undone: $0) } ?? unsavedStore.load() ?? UnsavedMovement()
         self.clock = clock
         self.timeZone = timeZone
         dayStartedAt = clock.now
@@ -166,7 +168,7 @@ public final class AmountPadModel: NoteEditing {
 
     func close() {
         isClosed = true
-        // A pad that saved has forgotten already, and by now "Deshacer" may have left there the one that comes back.
+        // A pad that saved has forgotten already, and by now the one that "Deshacer" brought back may be kept there.
         guard lastTap != .saved else { return }
         unsavedStore.forget()
     }

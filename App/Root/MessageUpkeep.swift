@@ -10,10 +10,7 @@ struct MessageUpkeep: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: isVoiceOverOn, initial: true) { messages.voiceOverChanged(isOn: isVoiceOverOn) }
-            .onChange(of: messages.offer) { before, offer in
-                if offer?.id != before?.id || offer?.shownText != before?.shownText { announce(offer?.shownText) }
-            }
-            .onChange(of: messages.notice) { announce(messages.notice?.text) }
+            .onChange(of: messages.announcement) { announce(messages.announcement) }
             .task(id: messages.offer?.id) { await messages.followLedger() }
             .task(id: messages.nextEnd) { await endOnTime() }
     }
@@ -26,11 +23,11 @@ struct MessageUpkeep: ViewModifier {
         messages.endWhatIsOver()
     }
 
-    private func announce(_ text: String?) {
-        guard let text else { return }
-        var announcement = AttributedString(text)
+    private func announce(_ announcement: MessageModel.Announcement?) {
+        guard let announcement else { return }
+        var text = AttributedString(announcement.text)
         // Or what VoiceOver says of the page or the pad that closes would cut it off.
-        announcement.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(announcement).post()
+        text.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(text).post()
     }
 }

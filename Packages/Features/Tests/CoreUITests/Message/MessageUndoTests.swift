@@ -27,11 +27,11 @@ struct MessageUndoTests {
         let (gate, continuation) = AsyncStream.makeStream(of: Void.self)
         fixture.save(gate: gate)
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
 
         await model.undo()
         model.dismissOffer()
-        #expect(model.offer?.phase == .undoing)
+        #expect(model.offer?.isUndoing == true)
         continuation.finish()
         await undoing.value
 
@@ -46,7 +46,7 @@ struct MessageUndoTests {
         defer { following.cancel() }
         fixture.pass(.seconds(9))
         await model.undo()
-        #expect(model.offer?.phase == .failed)
+        #expect(model.offer?.hasFailed == true)
         #expect(model.notice == nil)
 
         fixture.failure = nil
@@ -64,7 +64,7 @@ struct MessageUndoTests {
         let following = await fixture.follow()
         defer { following.cancel() }
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
 
         fixture.ledger.write()
         fixture.failure = .changedSinceShown
@@ -81,7 +81,7 @@ struct MessageUndoTests {
         let (gate, continuation) = AsyncStream.makeStream(of: Void.self)
         fixture.save(gate: gate)
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
 
         model.editingChanged(isEditing: true)
         continuation.finish()
@@ -97,7 +97,7 @@ struct MessageUndoTests {
         fixture.failure = .storageFailure
         fixture.save(gate: gate)
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
         model.editingChanged(isEditing: true)
         continuation.finish()
         await undoing.value
@@ -113,14 +113,14 @@ struct MessageUndoTests {
         let (gate, continuation) = AsyncStream.makeStream(of: Void.self)
         fixture.save("Guardaste S/ 18.00 en Comida", gate: gate)
         let undoing = Task { await model.undo() }
-        await model.wait { $0.offer?.phase == .undoing }
+        await model.wait { $0.offer?.isUndoing == true }
 
         fixture.save("Borraste Cena, S/ 20.00")
         continuation.finish()
         await undoing.value
 
         #expect(model.offer?.text == "Borraste Cena, S/ 20.00")
-        #expect(model.offer?.phase == .offered)
+        #expect(model.offer?.isUndoing == false)
         #expect(fixture.padsBrought == 0)
     }
 }

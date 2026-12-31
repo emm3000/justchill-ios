@@ -16,6 +16,8 @@ final class MessageFixture {
     private(set) var undoneCount = 0
     private(set) var padsBrought = 0
     var failure: DomainError?
+    /// Each undo waits until this stream is finished.
+    var gate: AsyncStream<Void>?
     private let time: Time
 
     init() {
@@ -34,15 +36,15 @@ final class MessageFixture {
         time.now = time.now.advanced(by: duration)
     }
 
-    /// With a `gate`, the undo waits until that stream is finished.
     func save(_ text: String = "Guardaste S/ 18.00 en Comida", gate: AsyncStream<Void>? = nil) {
+        self.gate = gate
         model.offerUndo(of: text) { [unowned self] () async throws(DomainError) in
-            if let gate { for await _ in gate {} }
+            if let gate = self.gate { for await _ in gate {} }
             if let failure { throw failure }
             undoneCount += 1
             ledger.write()
-            // Gives whoever follows the ledger the time to be told of this write before the undo ends.
-            for _ in 0..<100 { await Task.yield() }
+            // Whoever follows the ledger is told of this write before the undo ends.
+            await ledger.waitUntilFollowed()
         } onUndone: { [unowned self] in
             padsBrought += 1
         }

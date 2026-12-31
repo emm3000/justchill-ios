@@ -1,14 +1,11 @@
 extension MessageModel.Offer {
-    public var shownText: String {
-        switch phase {
-        case .offered, .undoing: text
-        case .failed: "No se pudo deshacer. Prueba otra vez"
-        }
+    var shownText: String {
+        hasFailed ? "No se pudo deshacer. Prueba otra vez" : text
     }
 }
 
 extension MessageModel.Notice {
-    public var text: String {
+    var text: String {
         switch self {
         case .done(let text): text
         case .undoFailed: "No se pudo deshacer"

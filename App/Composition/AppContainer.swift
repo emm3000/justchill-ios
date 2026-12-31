@@ -29,8 +29,9 @@ final class AppContainer {
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
     }
 
-    func makeAmountPadModel() -> AmountPadModel {
+    func makeAmountPadModel(undone: Movement?) -> AmountPadModel {
         AmountPadModel(
+            undone: undone,
             accounts: accounts,
             categories: categories,
             movements: movements,

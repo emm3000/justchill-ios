@@ -166,7 +166,7 @@ public struct AmountPadScreen: View {
 
     private func readAnswer() {
         let line = PromptLine(prompt: model.prompt, type: model.type)
-        guard line.isReadAloud else { return }
+        guard line.isAnswer else { return }
         // At the largest text sizes the line may be scrolled away.
         scrollPosition.scrollTo(edge: .top)
         announce(line.text)
@@ -202,8 +202,8 @@ private struct AmountPadPreview: View {
 
     private func makeModel() -> AmountPadModel {
         let store = UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString))
-        if let undone { store.bringBack(undone) }
         let model = AmountPadModel(
+            undone: undone,
             accounts: accounts,
             categories: InMemoryCategoryRepository(
                 categories: [

@@ -19,9 +19,9 @@ struct AmountPadUndoneTests {
 
     @Test("it opens with the type, Amount, Account, day and note that were saved, and asks for the Category")
     func opensWithWhatWasSaved() async throws {
-        fixture.unsavedStore.bringBack(try makeLunch())
+        let undone = try makeLunch()
 
-        let model = fixture.makeModel(clock: clock)
+        let model = fixture.makeModel(undone: undone, clock: clock)
         let observing = await model.open()
         defer { observing.cancel() }
 
@@ -35,9 +35,9 @@ struct AmountPadUndoneTests {
 
     @Test("the Amount is as it would be typed", arguments: [(1_800, "18"), (320_050, "3,200.50")])
     func showsAmountAsTyped(cents: Int64, shown: String) throws {
-        fixture.unsavedStore.bringBack(try makeLunch(cents: cents))
+        let undone = try makeLunch(cents: cents)
 
-        #expect(fixture.makeModel().typedAmount.shown == shown)
+        #expect(fixture.makeModel(undone: undone).typedAmount.shown == shown)
     }
 
     @Test("it saves another Movement, with a new id and the hour of the first, and two taps make one")
@@ -46,8 +46,7 @@ struct AmountPadUndoneTests {
         let lunch = try makeLunch()
         try await movements.add(lunch)
         try await movements.undoAdding(lunch)
-        fixture.unsavedStore.bringBack(lunch)
-        let model = fixture.makeModel(movements: movements, clock: clock)
+        let model = fixture.makeModel(undone: lunch, movements: movements, clock: clock)
         let observing = await model.open()
         defer { observing.cancel() }
 
@@ -64,8 +63,8 @@ struct AmountPadUndoneTests {
 
     @Test("with another day picked it keeps the hour")
     func keepsHourOnAnotherDay() async throws {
-        fixture.unsavedStore.bringBack(try makeLunch())
-        let model = fixture.makeModel(clock: clock)
+        let undone = try makeLunch()
+        let model = fixture.makeModel(undone: undone, clock: clock)
         let observing = await model.open()
         defer { observing.cancel() }
         model.pickDay(try Day(year: 2026, month: 12, day: 27))
@@ -79,9 +78,9 @@ struct AmountPadUndoneTests {
     @Test("saved again after midnight, it stays on its day")
     func staysOnItsDay() async throws {
         let lateNight = try OccurredAt(year: 2026, month: 12, day: 28, hour: 23, minute: 59, second: 58)
-        fixture.unsavedStore.bringBack(try makeLunch(at: lateNight))
+        let undone = try makeLunch(at: lateNight)
         try clock.move(to: "2026-12-29T05:00:30Z")
-        let model = fixture.makeModel(clock: clock)
+        let model = fixture.makeModel(undone: undone, clock: clock)
         let observing = await model.open()
         defer { observing.cancel() }
 
@@ -92,8 +91,8 @@ struct AmountPadUndoneTests {
 
     @Test("without its Amount it asks for one, and with another it says again that nothing is saved")
     func asksAgainAfterAnotherAmount() throws {
-        fixture.unsavedStore.bringBack(try makeLunch())
-        let model = fixture.makeModel(clock: clock)
+        let undone = try makeLunch()
+        let model = fixture.makeModel(undone: undone, clock: clock)
 
         model.clear()
         #expect(model.prompt == .askAmount)
@@ -104,9 +103,9 @@ struct AmountPadUndoneTests {
 
     @Test("a save that failed says so in place of its question")
     func saysSaveFailed() async throws {
-        fixture.unsavedStore.bringBack(try makeLunch())
+        let undone = try makeLunch()
         let model = fixture.makeModel(
-            movements: InMemoryMovementRepository(writeFailure: .storageFailure), clock: clock)
+            undone: undone, movements: InMemoryMovementRepository(writeFailure: .storageFailure), clock: clock)
         let observing = await model.open()
         defer { observing.cancel() }
 
@@ -118,9 +117,10 @@ struct AmountPadUndoneTests {
     @Test("closed by the system, it comes back with its id, its hour and its question")
     func comesBackAgain() async throws {
         let lunch = try makeLunch()
-        fixture.unsavedStore.bringBack(lunch)
+        let closedByTheSystem = fixture.makeModel(undone: lunch, clock: clock)
+        closedByTheSystem.keep()
         let idBefore = try #require(fixture.unsavedStore.load()).movementID
-        fixture.makeModel(clock: clock).type(.five)
+        closedByTheSystem.type(.five)
 
         let model = fixture.makeModel(clock: clock)
         let observing = await model.open()
@@ -135,9 +135,12 @@ struct AmountPadUndoneTests {
     @Test("closed by the person, it saves nothing and is forgotten")
     func savesNothingOnClose() throws {
         let movements = InMemoryMovementRepository()
-        fixture.unsavedStore.bringBack(try makeLunch())
+        let undone = try makeLunch()
 
-        fixture.makeModel(movements: movements, clock: clock).close()
+        let model = fixture.makeModel(undone: undone, movements: movements, clock: clock)
+        model.keep()
+
+        model.close()
 
         #expect(movements.stored.isEmpty)
         #expect(fixture.unsavedStore.isEmpty)
@@ -150,11 +153,50 @@ struct AmountPadUndoneTests {
         defer { observing.cancel() }
         closing.type(.one, .eight)
         let saved = try #require(await closing.save(in: fixture.transport.id))
-        fixture.unsavedStore.bringBack(saved)
+        fixture.makeModel(undone: saved, clock: clock).keep()
 
         closing.close()
 
         #expect(!fixture.unsavedStore.isEmpty)
+    }
+
+    @Test("it opens with what was saved also when its file cannot be written")
+    func opensWithoutItsFile() throws {
+        let missingFolder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let unwritableStore = UnsavedMovementStore(file: missingFolder.appending(path: "pad.json"))
+        let undone = try makeLunch()
+
+        let model = fixture.makeModel(undone: undone, unsavedStore: unwritableStore, clock: clock)
+        model.keep()
+
+        #expect(unwritableStore.isEmpty)
+        #expect(model.typedAmount.shown == "18")
+        #expect(model.prompt == .askCategoryAgain)
+    }
+
+    @Test("after \"Ya lo habías anotado\", another Amount is another Movement, with the hour of its tap")
+    func forgetsTheHourOfAnotherMovement() async throws {
+        let movements = InMemoryMovementRepository()
+        let undone = try makeLunch()
+        let model = fixture.makeModel(undone: undone, movements: movements, clock: clock)
+        model.keep()
+        let kept = try #require(fixture.unsavedStore.load())
+        // Saved before the system closed the app, and changed since.
+        movements.changeElsewhere(
+            Movement(
+                id: kept.movementID, type: .spend, amount: undone.amount, description: "Cena",
+                occurredAt: undone.occurredAt, accountID: undone.accountID, categoryID: nil))
+        let observing = await model.open()
+        defer { observing.cancel() }
+        _ = await model.save(in: fixture.food.id)
+        try #require(model.prompt == .alreadyNoted)
+
+        model.type(.zero)
+        #expect(model.prompt == .askCategory)
+        let saved = try #require(await model.save(in: fixture.food.id))
+
+        #expect(
+            try saved.occurredAt == OccurredAt(year: 2026, month: 12, day: 28, hour: 13, minute: 47, second: 0))
     }
 
     /// S/ 18.00, "Almuerzo", on 28 December 2026 at 13:45:10 unless another is given.

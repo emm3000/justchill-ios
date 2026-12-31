@@ -10,18 +10,36 @@ struct RootView: View {
         case home, debts
     }
 
+    private enum Pad: Identifiable {
+        /// Empty, or as it was when the system closed the app.
+        case usual
+        /// The one that "Deshacer" brings back, with what had been saved.
+        case undone(Movement)
+
+        var id: MovementID? {
+            undoneMovement?.id
+        }
+
+        var undoneMovement: Movement? {
+            switch self {
+            case .usual: nil
+            case .undone(let movement): movement
+            }
+        }
+    }
+
     let container: AppContainer
 
     @State private var place = Place.home
     @State private var messages: MessageModel
-    @State private var isPadOpen: Bool
+    @State private var openPad: Pad?
     @State private var lastSaved: Movement?
 
     /// The pad opens by itself when the app closed with it open.
     init(container: AppContainer) {
         self.container = container
         _messages = State(initialValue: container.makeMessageModel())
-        _isPadOpen = State(initialValue: !container.unsavedStore.isEmpty)
+        _openPad = State(initialValue: container.unsavedStore.isEmpty ? nil : .usual)
     }
 
     var body: some View {
@@ -32,15 +50,15 @@ struct RootView: View {
                     messages: messages,
                     isCovered: isPadOpen || place != .home,
                     lastSaved: lastSaved,
-                    onOpenPad: { isPadOpen = true }
+                    onOpenPad: { openPad = .usual }
                 )
             }
             Tab("Deudas", systemImage: "person.2", value: Place.debts) {
                 DebtsTab(container: container, messages: messages)
             }
         }
-        .sheet(isPresented: $isPadOpen) {
-            AmountPadScreen(model: container.makeAmountPadModel(), onSaved: finishPad)
+        .sheet(item: $openPad) { pad in
+            AmountPadScreen(model: container.makeAmountPadModel(undone: pad.undoneMovement), onSaved: finishPad)
         }
         .onChange(of: isPadOpen, initial: true) { messages.editingChanged(isEditing: isPadOpen) }
         .modifier(MessageUpkeep(messages: messages))
@@ -51,9 +69,12 @@ struct RootView: View {
         messages.offerUndo(of: SavedText(movement, in: category).text) { () async throws(DomainError) in
             try await container.movements.undoAdding(movement)
         } onUndone: {
-            container.unsavedStore.bringBack(movement)
-            isPadOpen = true
+            openPad = .undone(movement)
         }
-        isPadOpen = false
+        openPad = nil
+    }
+
+    private var isPadOpen: Bool {
+        openPad != nil
     }
 }

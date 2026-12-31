@@ -21,16 +21,16 @@ struct PromptLineTests {
     }
 
     @Test(
-        "the answers to a tap and what was undone are read aloud, the questions are not",
+        "the answers to a tap are read aloud, the questions are not",
         arguments: [
             (AmountPadModel.Prompt.askAmount, false),
             (.missingAmount, true),
             (.askCategory, false),
-            (.askCategoryAgain, true),
+            (.askCategoryAgain, false),
             (.saveFailed, true),
             (.alreadyNoted, true),
         ])
     func readsAnswersAloud(prompt: AmountPadModel.Prompt, isReadAloud: Bool) {
-        #expect(PromptLine(prompt: prompt, type: .spend).isReadAloud == isReadAloud)
+        #expect(PromptLine(prompt: prompt, type: .spend).isAnswer == isReadAloud)
     }
 }
