@@ -40,7 +40,6 @@ public final class AmountPadModel: NoteEditing {
             if unsaved != oldValue { keep() }
         }
     }
-    public private(set) var isNoteRefused = false
 
     private var accounts = Reading<[Account]>.waiting
     private var categories = Reading<[CoreDomain.Category]>.waiting
@@ -89,7 +88,11 @@ public final class AmountPadModel: NoteEditing {
     }
 
     public var noteText: String {
-        unsaved.noteText
+        unsaved.typedNote.text
+    }
+
+    public var isNoteRefused: Bool {
+        unsaved.typedNote.isRefused
     }
 
     /// Every Category of the type, in the pad's order: what "Más" lists.
@@ -193,18 +196,13 @@ public final class AmountPadModel: NoteEditing {
         unsaved.pickedDay = day
     }
 
-    /// Text that does not fit is refused whole.
     public func changeNote(to text: String) {
-        // A refused field is put back to the old text, and the refusal has to outlive that.
-        guard acceptsTaps, text != noteText else { return }
-        isNoteRefused = Note(text) == nil
-        guard !isNoteRefused else { return }
-        unsaved.noteText = text
+        guard acceptsTaps else { return }
+        unsaved.typedNote.change(to: text)
     }
 
     public func closeNote() {
-        unsaved.noteText = note.text
-        isNoteRefused = false
+        unsaved.typedNote.close()
     }
 
     func enter(_ digit: Digit) {
@@ -238,7 +236,7 @@ public final class AmountPadModel: NoteEditing {
             amount: typedAmount.amount,
             accountID: account.id,
             categoryID: categoryID,
-            note: note,
+            note: unsaved.typedNote.note,
             day: unsaved.pickedDay,
             undoneOccurredAt: unsaved.undoneOccurredAt
         )
@@ -256,10 +254,6 @@ public final class AmountPadModel: NoteEditing {
             lastTap = Task.isCancelled ? .none : .failed
             return nil
         }
-    }
-
-    private var note: Note {
-        Note(noteText) ?? .none
     }
 
     private func edit(_ change: (inout TypedAmount) -> Void) {

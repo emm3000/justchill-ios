@@ -53,20 +53,7 @@ public struct DaySheet: View {
     }
 
     private func row(_ name: String, _ day: Day) -> some View {
-        Button {
-            pick(day)
-        } label: {
-            HStack {
-                Text(verbatim: name)
-                    .foregroundStyle(.primary)
-                Spacer()
-                if day == pickedDay {
-                    Image(systemName: "checkmark")
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .accessibilityAddTraits(day == pickedDay ? .isSelected : [])
+        ChoiceRow(name, isPicked: day == pickedDay) { pick(day) }
     }
 
     private func pick(_ day: Day) {

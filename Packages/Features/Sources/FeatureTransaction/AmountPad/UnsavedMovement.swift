@@ -11,8 +11,7 @@ struct UnsavedMovement: Equatable {
     var pickedAccountID: AccountID?
     /// Nil until a day is picked, so an untouched one is the day of the tap that saves.
     var pickedDay: Day?
-    /// As typed: the spaces at its ends stay until the note is closed.
-    var noteText = ""
+    var typedNote = TypedNote()
     /// The person was told "Ya lo habías anotado", which stands until the Amount changes.
     private(set) var isAlreadyNoted: Bool
     /// When the Movement that "Deshacer" took back had occurred: this pad keeps its hour. Nil on any other pad.
@@ -32,7 +31,7 @@ struct UnsavedMovement: Equatable {
         typedAmount = TypedAmount(movement.amount)
         pickedAccountID = movement.accountID
         pickedDay = Day(movement.occurredAt)
-        noteText = movement.description
+        typedNote = TypedNote(movement.description)
     }
 
     mutating func markAlreadyNoted() {

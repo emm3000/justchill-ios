@@ -27,21 +27,10 @@ struct AccountSheet: View {
     }
 
     private func row(_ account: Account) -> some View {
-        Button {
+        ChoiceRow(account.name, isPicked: account.id == pickedID) {
             onPick(account.id)
             dismiss()
-        } label: {
-            HStack {
-                Text(verbatim: account.name)
-                    .foregroundStyle(.primary)
-                Spacer()
-                if account.id == pickedID {
-                    Image(systemName: "checkmark")
-                        .accessibilityHidden(true)
-                }
-            }
         }
-        .accessibilityAddTraits(account.id == pickedID ? .isSelected : [])
     }
 }
 
