@@ -104,10 +104,15 @@ struct AmountPadMoreTests {
         #expect(sheet.title == expected)
     }
 
-    @Test("once there is an Amount the title of Más says a tap saves")
-    func saysTapSaves() throws {
-        let sheet = MoreCategoriesSheet(type: .spend, amount: try Amount(cents: 1_800), categories: [], onTap: { _ in })
+    @Test(
+        "once there is an Amount the title of Más says a tap saves",
+        arguments: [
+            (MovementType.spend, "¿En qué? Toca y queda guardado"),
+            (.income, "¿De dónde vino? Toca y queda guardado"),
+        ])
+    func saysTapSaves(type: MovementType, expected: String) throws {
+        let sheet = MoreCategoriesSheet(type: type, amount: try Amount(cents: 1_800), categories: [], onTap: { _ in })
 
-        #expect(sheet.title == "¿En qué? Toca y queda guardado")
+        #expect(sheet.title == expected)
     }
 }

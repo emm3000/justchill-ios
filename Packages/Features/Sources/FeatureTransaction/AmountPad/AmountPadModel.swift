@@ -33,14 +33,20 @@ public final class AmountPadModel {
 
     private(set) var type = MovementType.spend
     private(set) var typedAmount = TypedAmount()
+    /// As typed: the spaces at its ends stay until the note is closed.
+    private(set) var noteText = ""
+    private(set) var isNoteRefused = false
+    private var pickedAccountID: AccountID?
+    /// Nil until a day is picked, so an untouched one is the day of the tap that saves.
+    private var pickedDay: Day?
 
     private var accounts = Reading<[Account]>.waiting
     private var categories = Reading<[CoreDomain.Category]>.waiting
     private var categoryUses = Reading<[CategoryUse]>.waiting
     private var lastUsedAccountID = Reading<AccountID?>.waiting
     private var lastTap = LastTap.none
-    /// The Month of this moment decides which uses count for the order.
-    private var orderedAt: Date
+    /// When the pad opened or the day last changed: what "today" and the order are read from.
+    private var dayStartedAt: Date
 
     /// One for the whole pad, so that a save tried again never writes a second Movement.
     private let movementID = MovementID(UUID().uuidString)
@@ -48,7 +54,7 @@ public final class AmountPadModel {
     private let categoryRepository: any CategoryRepository
     private let movementRepository: any MovementRepository
     private let clock: any WallClock
-    private let zone: TimeZone
+    let zone: TimeZone
 
     public init(
         accounts: any AccountRepository,
@@ -62,14 +68,14 @@ public final class AmountPadModel {
         movementRepository = movements
         self.clock = clock
         self.zone = zone
-        orderedAt = clock.now
+        dayStartedAt = clock.now
     }
 
     /// Every Category of the type, in the pad's order: what "Más" lists.
     var allCategories: [CoreDomain.Category] {
         // Past Movements only help to order. Without them the pad opens all the same.
         (categories.value ?? [])
-            .inPadOrder(of: CategoryType(for: type), uses: categoryUses.value ?? [], now: orderedAt, in: zone)
+            .inPadOrder(of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: zone)
     }
 
     var phase: Phase {
@@ -78,6 +84,40 @@ public final class AmountPadModel {
             !categoryUses.isWaiting, !lastUsedAccountID.isWaiting
         else { return .reading }
         return .ready(allCategories.inPadPlaces(room: Self.roomForCategories, uses: categoryUses.value ?? []))
+    }
+
+    /// In the order they were created.
+    var allAccounts: [Account] {
+        accounts.value ?? []
+    }
+
+    /// The Account a tap would save to.
+    var account: Account? {
+        allAccounts.startingAccount(picked: pickedAccountID, lastUsed: lastUsedAccountID.value.flatMap { $0 })
+    }
+
+    var today: Day {
+        Day(dayStartedAt, in: zone)
+    }
+
+    var yesterday: Day {
+        Day(calendar.date(byAdding: .day, value: -1, to: dayStartedAt) ?? dayStartedAt, in: zone)
+    }
+
+    /// The day a tap would save on.
+    var day: Day {
+        pickedDay ?? today
+    }
+
+    /// Where the date picker opens.
+    var dayAsDate: Date {
+        let components = DateComponents(year: day.month.year, month: day.month.number, day: day.number, hour: 12)
+        return calendar.date(from: components) ?? dayStartedAt
+    }
+
+    /// The date picker offers nothing after it.
+    var latestDate: Date {
+        clock.now
     }
 
     var prompt: Prompt {
@@ -104,12 +144,36 @@ public final class AmountPadModel {
     }
 
     func dayChanged() {
-        orderedAt = clock.now
+        dayStartedAt = clock.now
     }
 
     func change(to type: MovementType) {
         guard acceptsTaps else { return }
         self.type = type
+    }
+
+    func pick(_ accountID: AccountID) {
+        guard acceptsTaps else { return }
+        pickedAccountID = accountID
+    }
+
+    func pickDay(_ day: Day) {
+        guard acceptsTaps else { return }
+        pickedDay = day
+    }
+
+    /// Text that does not fit is refused whole.
+    func changeNote(to text: String) {
+        // A refused field is put back to the old text, and the refusal has to outlive that.
+        guard acceptsTaps, text != noteText else { return }
+        isNoteRefused = Note(text) == nil
+        guard !isNoteRefused else { return }
+        noteText = text
+    }
+
+    func closeNote() {
+        noteText = note.text
+        isNoteRefused = false
     }
 
     func enter(_ digit: Digit) {
@@ -142,8 +206,8 @@ public final class AmountPadModel {
             amount: typedAmount.amount,
             accountID: account.id,
             categoryID: categoryID,
-            note: .none,
-            day: nil
+            note: note,
+            day: pickedDay
         )
         do {
             let movement = try Movement(recording: draft, now: clock.now, in: zone)
@@ -156,8 +220,14 @@ public final class AmountPadModel {
         }
     }
 
-    private var account: Account? {
-        accounts.value?.startingAccount(picked: nil, lastUsed: lastUsedAccountID.value.flatMap { $0 })
+    private var note: Note {
+        Note(noteText) ?? .none
+    }
+
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar
     }
 
     private func edit(_ change: (inout TypedAmount) -> Void) {

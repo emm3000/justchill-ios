@@ -4,10 +4,19 @@ import SwiftUI
 
 /// Anotar: an Amount, then a tap on its Category, which saves.
 public struct AmountPadScreen: View {
+    /// What can be open over the pad. One at a time.
+    private enum Sheet: Identifiable {
+        case more, account, day, note
+
+        var id: Self { self }
+    }
+
+    private static let promptID = "prompt"
+
     @State private var model: AmountPadModel
     @State private var readAttempt = 0
     @State private var scrollPosition = ScrollPosition(edge: .top)
-    @State private var isMoreOpen = false
+    @State private var openSheet: Sheet?
     /// A tap in "Más" saved nothing, and the pad still has to say why.
     @State private var isAnswerUnread = false
     @Environment(\.dismiss) private var dismiss
@@ -38,7 +47,7 @@ public struct AmountPadScreen: View {
                 ToolbarItem(placement: .principal) { typePicker }
             }
         }
-        .sheet(isPresented: $isMoreOpen, onDismiss: readUnreadAnswer) { moreCategories }
+        .sheet(item: $openSheet, onDismiss: readUnreadAnswer, content: sheet)
         .task(id: readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -64,14 +73,17 @@ public struct AmountPadScreen: View {
             EmptyView()
         case .ready(let categories):
             VStack(spacing: 16) {
+                details
                 PromptLine(prompt: model.prompt, type: model.type)
+                    .id(Self.promptID)
                 CategoryGrid(
                     categories: categories,
                     amount: model.typedAmount.amount,
                     onTap: save,
-                    onMore: { isMoreOpen = true }
+                    onMore: { openSheet = .more }
                 )
             }
+            .scrollTargetLayout()
         case .failed:
             ContentUnavailableView {
                 Label("No pudimos leer tus cuentas y categorías", systemImage: "exclamationmark.triangle")
@@ -83,6 +95,37 @@ public struct AmountPadScreen: View {
                     .controlSize(.large)
                     .tint(.primary)
             }
+        }
+    }
+
+    private var details: some View {
+        PadDetails(
+            accountName: model.account?.name,
+            dayText: ShortDayText(model.day, today: model.today).text,
+            note: model.noteText,
+            onAccount: { openSheet = .account },
+            onDay: { openSheet = .day },
+            onNote: { openSheet = .note }
+        )
+    }
+
+    @ViewBuilder
+    private func sheet(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .more: moreCategories
+        case .account:
+            AccountSheet(type: model.type, accounts: model.allAccounts, pickedID: model.account?.id, onPick: model.pick)
+        case .day:
+            DaySheet(
+                today: model.today,
+                yesterday: model.yesterday,
+                pickedDay: model.day,
+                pickedDate: model.dayAsDate,
+                latestDate: model.latestDate,
+                zone: model.zone,
+                onPick: model.pickDay
+            )
+        case .note: NoteSheet(model: model)
         }
     }
 
@@ -114,10 +157,10 @@ public struct AmountPadScreen: View {
         Task {
             if let movement = await model.save(in: category?.id) {
                 onSaved(movement, category)
-            } else if isMoreOpen {
+            } else if openSheet == .more {
                 // Said once "Más" is gone, because closing it cuts off what VoiceOver is saying.
                 isAnswerUnread = true
-                isMoreOpen = false
+                openSheet = nil
             } else {
                 readAnswer()
             }
@@ -134,7 +177,7 @@ public struct AmountPadScreen: View {
         let line = PromptLine(prompt: model.prompt, type: model.type)
         guard line.isAnswer else { return }
         // At the largest text sizes the line may be scrolled away.
-        scrollPosition.scrollTo(edge: .top)
+        scrollPosition.scrollTo(id: Self.promptID, anchor: .top)
         announce(line.text)
     }
 
