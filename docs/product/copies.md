@@ -42,9 +42,11 @@ Any file can be chosen, whatever its name or type: what it is comes from its con
 | The person closed the dialog | Nothing is said |
 | It could not be saved | "No pudimos guardar tu copia. Prueba otra vez." |
 | The ledger could not be read | "No pudimos leer tu data" |
-| A tap that opens something while a file is being made | "Espera a que termine la operación en curso." |
+| A tap that opens something while a file is being made, inside the sheet and on "Desde un archivo" too | "Espera a que termine la operación en curso." |
 
 If the person left Ajustes before the file was made, the dialog does not open, and "No pudimos guardar tu copia. Prueba otra vez." waits for them there. Android also has a text for a file that was cut half way; the system's dialog on iOS only answers saved, cancelled or failed, so iOS does not use it.
+
+That text waits in Ajustes whatever failed, the reading of the ledger too, and also when the copy was asked for in the question and "Traer una copia" was left. A failure is a line under the rows of the page that asked for the file, and goes away with the next tap or when the page is left. A saved copy is a message of the app.
 
 ## The table for a spreadsheet
 
@@ -65,16 +67,16 @@ The name is `justchill-movimientos-2026-12-15.csv`, with today's date on the pho
 
 A field with a comma, a quote, a CR or an LF goes between quotes, with each quote inside doubled. The other fields never have quotes.
 
-If the table cannot be made, the sheet stays open and says under its rows "No pudimos armar la tabla. Prueba otra vez." If the sheet is no longer open, Ajustes says it. If the person left Ajustes, the share sheet does not open, and the same text waits for them there.
+If the table cannot be made, the sheet stays open and says under its rows "No pudimos armar la tabla. Prueba otra vez." If the sheet is no longer open, Ajustes says it. If the person left Ajustes, the share sheet does not open, and the same text waits for them there. The file stays in the temporary folder until another table is made or the system empties it.
 
 ## Bringing a copy
 
 1. The file is read and checked in memory. If it is refused, a sheet says why.
 2. The ledger of the phone is read and compared with what will land from the file.
 3. **If the phone holds an Untouched ledger and no row of the file was left out, the Restore runs without asking.** Otherwise the question opens.
-4. After the Restore, the app closes every other page, shows Inicio, and says what came back. Inicio keeps the Month it was showing, as after any other change (`home.md`).
+4. After the Restore, the app closes every other page, an open pad included, and forgets what was typed there. It shows Inicio, and says what came back. Inicio keeps the Month it was showing, as after any other change (`home.md`).
 
-Closing the dialog without choosing says nothing. A second file waits until the first one is finished with. Leaving the page while a file is being read writes nothing. If the phone's ledger cannot be read in step 2, or an unasked Restore fails: "No pudimos traer la copia. Lo de este teléfono no cambió."
+Closing the dialog without choosing says nothing. A second file waits until the first one is finished with. Leaving the page while a file is being read writes nothing. If the page is left once an unasked Restore has begun and it does not land, nothing is said, unless the page is open again by then. If the phone's ledger cannot be read in step 2, or an unasked Restore fails: "No pudimos traer la copia. Lo de este teléfono no cambió."
 
 **What came back.** "Volvió tu copia del 15 de diciembre, con 5 movimientos y 2 deudas". The day is the one of `exportedAt`, in the phone's time zone; with another year than today's, "del 15 de diciembre de 2025". A figure that is zero is not named, and with both at zero the text ends after the day: "Volvió tu copia del 15 de diciembre". One is "1 movimiento", "1 deuda". Thousands have a comma: "1,399 movimientos". The figures are what landed, not what the file held.
 
@@ -84,7 +86,7 @@ Every text ends with "Lo que tienes en este teléfono no cambió." When each one
 
 | Refusal | Title | Text before that ending | Button |
 |---|---|---|---|
-| Cannot be opened | "No pudimos leer ese archivo" | "Si está en la nube, revisa tu internet y vuelve a elegirlo." | "Elegir otro archivo" |
+| Cannot be opened, or the dialog gives no file | "No pudimos leer ese archivo" | "Si está en la nube, revisa tu internet y vuelve a elegirlo." | "Elegir otro archivo" |
 | Too large | "Ese archivo es demasiado grande" | "Este teléfono no puede abrirlo." | "Elegir otro archivo" |
 | Empty | "Ese archivo está vacío" | "Busca uno que empiece con «justchill-backup»." | "Elegir otro archivo" |
 | Not a copy | "Ese archivo no es una copia de JustChill" | "Busca uno que empiece con «justchill-backup»." | "Elegir otro archivo" |
@@ -169,9 +171,10 @@ The sheet stays open, with one of these over its buttons, and the person can try
 | The ledger is no longer the one shown | "Algo cambió en este teléfono mientras tanto. Mira otra vez antes de reemplazar." |
 | The file could not be saved | "No pudimos guardar el archivo. Lo de este teléfono no cambió." |
 | The file was saved or cancelled, but the phone could not be compared again | "No pudimos volver a revisar este teléfono. No cambió nada." |
+| "Reemplazar todo" finds another ledger, and the phone cannot be read again | "No se pudo reemplazar. Lo de este teléfono no cambió." |
 | The Restore failed | "No se pudo reemplazar. Lo de este teléfono no cambió." |
 
-The text goes away with the next tap on "Reemplazar todo" or "Guardar antes en un archivo". After the last three, unless the phone was compared again, the row goes back to "Así puedes volver a como está ahora".
+The text goes away with the next tap on "Reemplazar todo" or "Guardar antes en un archivo". After the last four, unless the phone was compared again, the row goes back to "Así puedes volver a como está ahora".
 
 While the Restore runs, nothing in the sheet can be tapped and it cannot be closed. A second tap on "Reemplazar todo" does nothing.
 

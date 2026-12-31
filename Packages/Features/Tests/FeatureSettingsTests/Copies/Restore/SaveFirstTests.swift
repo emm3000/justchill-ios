@@ -192,6 +192,64 @@ struct SaveFirstTests {
         #expect(model.answer?.text == "No pudimos guardar tu copia. Prueba otra vez.")
     }
 
+    @Test("the dialog of the question opens on its page and not on Ajustes, which stays under it")
+    func asksForPlaceOnItsPage() async {
+        let model = await fixture.ask()
+        let saving = Task { await model.saveFirst() }
+        await model.exports.wait { $0.fileToPlace != nil }
+
+        #expect(model.exports.asksForPlace(on: .restore))
+        #expect(!model.exports.asksForPlace(on: .settings))
+
+        model.exports.placed(.saved)
+        _ = await saving.value
+        #expect(model.question?.isPhoneSaved == true)
+    }
+
+    @Test("Ajustes going away under the question does not give up its copy")
+    func keepsCopyWhenSettingsLeaves() async {
+        let model = await fixture.ask()
+        let saving = Task { await model.saveFirst() }
+        await model.exports.wait { $0.fileToPlace != nil }
+
+        model.exports.pageLeft(.settings)
+
+        #expect(model.exports.asksForPlace(on: .restore))
+        model.exports.placed(.saved)
+        _ = await saving.value
+        #expect(model.question?.isPhoneSaved == true)
+    }
+
+    @Test("a failure said on the page is not said on Ajustes, which stays under it")
+    func saysFailureOnItsPageOnly() async {
+        let model = await fixture.ask()
+        let saving = Task { await model.saveFirst() }
+        await model.exports.wait { $0.fileToPlace != nil }
+        model.close()
+        model.exports.placed(.failed)
+        _ = await saving.value
+
+        #expect(model.answer == .export(.copyNotSaved))
+        #expect(model.exports.answer(on: .settings) == nil)
+    }
+
+    @Test("when the page was left while the copy was made, its failure waits in Ajustes")
+    func leavesFailureInSettings() async {
+        let (gate, opening) = AsyncStream.makeStream(of: Void.self)
+        let model = await fixture.ask()
+        fixture.files.holdMaking(until: gate)
+        let saving = Task { await model.saveFirst() }
+        await model.exports.wait { $0.isMaking }
+        model.close()
+
+        model.pageLeft()
+        opening.finish()
+
+        #expect(await !saving.value)
+        #expect(model.exports.answer(on: .settings) == .copyNotSaved)
+        #expect(model.answer == nil)
+    }
+
     /// `meanwhile` runs with the dialog open.
     private func saveFirst(
         _ model: RestoreModel, _ placement: ExportModel.Placement, meanwhile: () -> Void = {}

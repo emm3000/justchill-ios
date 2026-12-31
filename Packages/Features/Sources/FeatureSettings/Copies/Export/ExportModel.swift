@@ -46,6 +46,9 @@ public final class ExportModel {
     private(set) var lastSavedAt: Date?
     private(set) var today: Day
 
+    /// The page that asked for the file being made or placed.
+    private var asker = CopiesPage.settings
+    private var answerPage = CopiesPage.settings
     private var placement: CheckedContinuation<Placement, Never>?
     private let snapshots: any SnapshotRepository
     private let files: any SnapshotFiles
@@ -85,6 +88,16 @@ public final class ExportModel {
         if case .placing(let file) = phase { file } else { nil }
     }
 
+    /// Only one page opens the system's dialog: a second one would answer for a file that is not its own.
+    func asksForPlace(on page: CopiesPage) -> Bool {
+        page == asker && fileToPlace != nil
+    }
+
+    func answer(on page: CopiesPage) -> Answer? {
+        page == answerPage ? answer : nil
+    }
+
+    /// Only Ajustes shares it.
     var tableToShare: URL? {
         if case .sharing(let table) = phase { table } else { nil }
     }
@@ -94,15 +107,15 @@ public final class ExportModel {
         lastSavedAt.map { today.daysSince(Day($0, in: timeZone)) }
     }
 
-    /// "Copia completa". True when it was saved, which has to be said.
+    /// "Copia completa", in Ajustes. True when it was saved, which has to be said.
     func saveCopy() async -> Bool {
-        report(await makeCopy())
+        report(await makeCopy(for: .settings))
     }
 
     /// Makes the copy and waits for its place. It says nothing by itself: the question has its own words.
-    func makeCopy() async -> CopyEnd {
+    func makeCopy(for page: CopiesPage) async -> CopyEnd {
         guard acceptsTaps else { return .failed(.busy) }
-        startMaking()
+        startMaking(for: page)
         let ledger: Ledger
         let now = clock.now
         do {
@@ -122,14 +135,14 @@ public final class ExportModel {
         }
     }
 
-    /// Says on the page how a copy ended. True when it was saved.
+    /// Says on the page that asked for it how a copy ended. True when it was saved.
     @discardableResult
     func report(_ end: CopyEnd) -> Bool {
         switch end {
         case .saved: return true
         case .cancelled: return false
         case .failed(let answer):
-            say(answer)
+            say(answer, on: asker)
             return false
         }
     }
@@ -144,18 +157,18 @@ public final class ExportModel {
 
     /// "Tabla para Excel".
     func shareTable() async {
-        guard allowOpening() else { return }
-        startMaking()
+        guard allowOpening(on: .settings) else { return }
+        startMaking(for: .settings)
         do {
             let table = try await files.table(of: snapshots.listedMovements(), on: Day(clock.now, in: timeZone))
             guard finishMaking() else {
-                say(.tableNotMade)
+                say(.tableNotMade, on: .settings)
                 return
             }
             phase = .sharing(table)
         } catch {
             finishMaking()
-            say(.tableNotMade)
+            say(.tableNotMade, on: .settings)
         }
     }
 
@@ -165,9 +178,9 @@ public final class ExportModel {
     }
 
     /// True when something can open. While a file is being made or placed it says why not.
-    func allowOpening() -> Bool {
+    func allowOpening(on page: CopiesPage) -> Bool {
         guard acceptsTaps else {
-            say(.busy)
+            say(.busy, on: page)
             return false
         }
         answer = nil
@@ -178,9 +191,12 @@ public final class ExportModel {
         answer = nil
     }
 
-    /// The page that offers the copies went away: what it said goes with it, and nothing opens over another page.
-    func pageLeft() {
-        answer = nil
+    /// What the page said goes with it, and nothing that it asked for opens over another one. Its failure waits in
+    /// Ajustes, also when "Traer una copia" had asked.
+    func pageLeft(_ page: CopiesPage) {
+        if page == answerPage { answer = nil }
+        guard page == asker else { return }
+        asker = .settings
         switch phase {
         case .idle: break
         case .making: phase = .making(isAbandoned: true)
@@ -194,7 +210,8 @@ public final class ExportModel {
         today = Day(clock.now, in: timeZone)
     }
 
-    private func startMaking() {
+    private func startMaking(for page: CopiesPage) {
+        asker = page
         answer = nil
         phase = .making(isAbandoned: false)
     }
@@ -223,7 +240,8 @@ public final class ExportModel {
         refreshDay()
     }
 
-    private func say(_ answer: Answer) {
+    private func say(_ answer: Answer, on page: CopiesPage) {
+        answerPage = page
         self.answer = answer
         answersGiven += 1
     }

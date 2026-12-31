@@ -94,7 +94,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         case .privacy:
             PrivacyScreen()
         case .restore:
-            RestoreScreen(model: container.makeRestoreModel(), onRestored: onRestored, onCopySaved: sayCopySaved)
+            RestoreScreen(model: container.restore, onRestored: onRestored, onCopySaved: sayCopySaved)
         case .search:
             SearchScreen(model: container.makeSearchModel(), onOpenMovement: { place.open(.movement($0)) })
         case .settings:

@@ -3,6 +3,7 @@ import Foundation
 import Observation
 
 /// Reads the file the person picked and replaces the whole ledger with it, asking first when something can be lost.
+/// One lives as long as the app: a Restore that has begun goes on when the page is left, and another file waits for it.
 /// `docs/product/copies.md`, "Bringing a copy" and "The question".
 @Observable
 public final class RestoreModel {
@@ -27,6 +28,7 @@ public final class RestoreModel {
     let exports: ExportModel
     private(set) var phase = Phase.idle
 
+    private var isPageLeft = false
     private var hasFailed = false
     private var failures = 0
     /// It changes when a file is picked, refused or given up, so that a late answer finds that it is not awaited.
@@ -59,7 +61,7 @@ public final class RestoreModel {
     }
 
     var answer: Answer? {
-        hasFailed ? .notBrought : exports.answer.map(Answer.export)
+        hasFailed ? .notBrought : exports.answer(on: .restore).map(Answer.export)
     }
 
     /// It tells an answer from an equal one before it.
@@ -74,11 +76,16 @@ public final class RestoreModel {
         return QuestionSide.both(of: question, madeAt: MomentText(madeAt, today: Day(clock.now, in: timeZone)).text)
     }
 
+    func pageOpened() {
+        isPageLeft = false
+        if phase == .restored { phase = .idle }
+    }
+
     /// "Desde un archivo". True when the system's dialog can open.
     func chooseFile() -> Bool {
         guard phase == .idle else { return false }
         hasFailed = false
-        return exports.allowOpening()
+        return exports.allowOpening(on: .restore)
     }
 
     /// A file was picked. What landed, when it did without asking.
@@ -134,7 +141,7 @@ public final class RestoreModel {
         question.start(.savingFirst)
         phase = .asking(question)
         let ownAttempt = attempt
-        let end = await exports.makeCopy()
+        let end = await exports.makeCopy(for: .restore)
         guard attempt == ownAttempt else { return exports.report(end) }
         let current = try? await snapshots.ledger()
         guard attempt == ownAttempt else { return exports.report(end) }
@@ -156,8 +163,9 @@ public final class RestoreModel {
 
     /// A file that was still being read is given up, and what the page said goes with it.
     func pageLeft() {
+        isPageLeft = true
         hasFailed = false
-        exports.pageLeft()
+        exports.pageLeft(.restore)
         guard phase == .reading else { return }
         attempt += 1
         phase = .idle
@@ -172,7 +180,8 @@ public final class RestoreModel {
                 fail()
                 return nil
             }
-            phase = .asking(RestoreQuestion(bringing: copy, over: current))
+            // Nobody is there to answer it, and nothing was written.
+            phase = isPageLeft ? .idle : .asking(RestoreQuestion(bringing: copy, over: current))
         } catch {
             fail()
         }
@@ -195,6 +204,7 @@ public final class RestoreModel {
 
     private func fail() {
         phase = .idle
+        guard !isPageLeft else { return }
         hasFailed = true
         failures += 1
     }

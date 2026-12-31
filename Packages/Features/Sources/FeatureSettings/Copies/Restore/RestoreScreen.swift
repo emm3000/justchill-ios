@@ -72,8 +72,9 @@ public struct RestoreScreen: View {
         .onChange(of: openSheet.wrappedValue == nil) { _, isClosed in
             if !isClosed { isSheetGone = false }
         }
-        .choosingPlace(for: model.exports, isInFront: isSheetGone)
+        .choosingPlace(for: model.exports, on: .restore, isInFront: isSheetGone)
         .readingAloud(model.answer?.text, count: model.answersGiven)
+        .onAppear(perform: model.pageOpened)
         .onDisappear(perform: model.pageLeft)
     }
 
@@ -96,7 +97,8 @@ public struct RestoreScreen: View {
                 question: question, sides: model.sides, onReplace: replace, onSaveFirst: saveFirst,
                 onCancel: model.close
             )
-            .choosingPlace(for: model.exports)
+            // Closed while the copy is made, it still shows for a moment.
+            .choosingPlace(for: model.exports, on: .restore, isInFront: model.question != nil)
         }
     }
 

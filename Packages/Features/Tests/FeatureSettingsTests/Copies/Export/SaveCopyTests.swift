@@ -28,7 +28,7 @@ struct SaveCopyTests {
         let isSaved = await saveCopy(.saved)
 
         #expect(isSaved)
-        #expect(model.answer == nil)
+        #expect(model.answer(on: .settings) == nil)
         #expect(model.secondLine == "La última vez, hoy")
     }
 
@@ -76,7 +76,7 @@ struct SaveCopyTests {
         let isSaved = await saveCopy(.cancelled)
 
         #expect(!isSaved)
-        #expect(model.answer == nil)
+        #expect(model.answer(on: .settings) == nil)
         #expect(model.secondLine == "No tenemos registro de uno")
     }
 
@@ -85,7 +85,7 @@ struct SaveCopyTests {
         let isSaved = await saveCopy(.failed)
 
         #expect(!isSaved)
-        #expect(model.answer?.text == "No pudimos guardar tu copia. Prueba otra vez.")
+        #expect(model.answer(on: .settings)?.text == "No pudimos guardar tu copia. Prueba otra vez.")
         #expect(model.secondLine == "No tenemos registro de uno")
     }
 
@@ -96,7 +96,7 @@ struct SaveCopyTests {
 
         _ = await saveCopy(.failed)
 
-        #expect(model.answer == .copyNotSaved)
+        #expect(model.answer(on: .settings) == .copyNotSaved)
         #expect(model.answersGiven == first + 1)
     }
 
@@ -106,7 +106,7 @@ struct SaveCopyTests {
 
         #expect(await !model.saveCopy())
 
-        #expect(model.answer?.text == "No pudimos leer tu data")
+        #expect(model.answer(on: .settings)?.text == "No pudimos leer tu data")
         #expect(model.phase == .idle)
         #expect(fixture.files.copied.isEmpty)
     }
@@ -119,18 +119,18 @@ struct SaveCopyTests {
         await model.wait { $0.isMaking }
 
         #expect(model.secondLine == "Preparando…")
-        #expect(!model.allowOpening())
-        #expect(model.answer?.text == "Espera a que termine la operación en curso.")
+        #expect(!model.allowOpening(on: .settings))
+        #expect(model.answer(on: .settings)?.text == "Espera a que termine la operación en curso.")
         #expect(await !model.saveCopy())
         #expect(model.isMaking)
 
         opening.finish()
         await model.wait { $0.fileToPlace != nil }
-        #expect(model.answer == nil)
+        #expect(model.answer(on: .settings) == nil)
         model.placed(.cancelled)
         _ = await saving.value
         #expect(fixture.files.copied.count == 1)
-        #expect(model.allowOpening())
+        #expect(model.allowOpening(on: .settings))
     }
 
     @Test("while its place is being chosen no other file can start")
@@ -141,7 +141,7 @@ struct SaveCopyTests {
         #expect(!model.acceptsTaps)
         #expect(model.secondLine == "No tenemos registro de uno")
         await model.shareTable()
-        #expect(model.answer == .busy)
+        #expect(model.answer(on: .settings) == .busy)
         #expect(model.fileToPlace != nil)
 
         model.placed(.saved)
@@ -155,13 +155,13 @@ struct SaveCopyTests {
         let saving = Task { await model.saveCopy() }
         await model.wait { $0.isMaking }
 
-        model.pageLeft()
+        model.pageLeft(.settings)
         #expect(model.secondLine == "Preparando…")
         opening.finish()
 
         #expect(await !saving.value)
         #expect(model.phase == .idle)
-        #expect(model.answer?.text == "No pudimos guardar tu copia. Prueba otra vez.")
+        #expect(model.answer(on: .settings)?.text == "No pudimos guardar tu copia. Prueba otra vez.")
     }
 
     @Test("a dialog that never opened because the page left does not block the next copy")
@@ -169,20 +169,35 @@ struct SaveCopyTests {
         let saving = Task { await model.saveCopy() }
         await model.wait { $0.fileToPlace != nil }
 
-        model.pageLeft()
+        model.pageLeft(.settings)
 
         #expect(await !saving.value)
-        #expect(model.answer == .copyNotSaved)
+        #expect(model.answer(on: .settings) == .copyNotSaved)
         #expect(model.acceptsTaps)
+    }
+
+    @Test("leaving Traer una copia gives up nothing that Ajustes asked for, nor what it said")
+    func keepsWhatOthersLeave() async {
+        let saving = Task { await model.saveCopy() }
+        await model.wait { $0.fileToPlace != nil }
+
+        model.pageLeft(.restore)
+        #expect(model.asksForPlace(on: .settings))
+        #expect(!model.asksForPlace(on: .restore))
+        model.placed(.failed)
+        _ = await saving.value
+        model.pageLeft(.restore)
+
+        #expect(model.answer(on: .settings) == .copyNotSaved)
     }
 
     @Test("what the page said goes away when the page is left")
     func forgetsOnLeaving() async {
         _ = await saveCopy(.failed)
 
-        model.pageLeft()
+        model.pageLeft(.settings)
 
-        #expect(model.answer == nil)
+        #expect(model.answer(on: .settings) == nil)
     }
 
     private func saveCopy(_ placement: ExportModel.Placement) async -> Bool {

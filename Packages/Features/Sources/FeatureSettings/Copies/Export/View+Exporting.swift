@@ -29,7 +29,7 @@ private struct ExportDialogs: ViewModifier {
             .onChange(of: isSheetOpen) {
                 if isSheetOpen { isSheetGone = false }
             }
-            .choosingPlace(for: exports, isInFront: isSheetGone)
+            .choosingPlace(for: exports, on: .settings, isInFront: isSheetGone)
             .onChange(of: exports.tableToShare) {
                 if exports.tableToShare != nil { isSheetOpen = false }
             }
@@ -40,7 +40,7 @@ private struct ExportDialogs: ViewModifier {
                         .presentationDetents([.medium, .large])
                 }
             }
-            .onDisappear(perform: exports.pageLeft)
+            .onDisappear { exports.pageLeft(.settings) }
     }
 
     private var shouldShare: Bool {
@@ -54,7 +54,7 @@ private struct ExportDialogs: ViewModifier {
     }
 
     private func saveCopy() {
-        guard exports.allowOpening() else { return }
+        guard exports.allowOpening(on: .settings) else { return }
         isSheetOpen = false
         Task {
             if await exports.saveCopy() { onSaved() }

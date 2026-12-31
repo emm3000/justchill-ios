@@ -23,11 +23,10 @@ final class AppContainer {
     let movements: any MovementRepository
     private let ledgerVersions: any LedgerVersionRepository
     private let reports: any MonthReportRepository
-    private let snapshots: any SnapshotRepository
-    private let snapshotFiles: any SnapshotFiles
     let unsavedStore: UnsavedMovementStore
-    /// The only one: a copy goes on being made when the page that asked for it is left.
+    /// The only ones: a copy goes on being made, and a Restore that has begun goes on, when the page is left.
     let exports: ExportModel
+    let restore: RestoreModel
     /// As the App Store shows it.
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
@@ -42,8 +41,8 @@ final class AppContainer {
         ledgerVersions = GRDBLedgerVersionRepository(database: database)
         reports = GRDBMonthReportRepository(database: database)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
-        snapshots = GRDBSnapshotRepository(database: database, clock: clock)
-        snapshotFiles = DiskSnapshotFiles(
+        let snapshots = GRDBSnapshotRepository(database: database, clock: clock)
+        let snapshotFiles = DiskSnapshotFiles(
             tableDirectory: URL.temporaryDirectory.appending(path: Self.sharedTableDirectoryName))
         exports = ExportModel(
             snapshots: snapshots,
@@ -53,6 +52,8 @@ final class AppContainer {
             clock: clock,
             timeZone: timeZone
         )
+        restore = RestoreModel(
+            exports: exports, snapshots: snapshots, files: snapshotFiles, clock: clock, timeZone: timeZone)
     }
 
     func makeAccountsModel() -> AccountsModel {
@@ -132,10 +133,6 @@ final class AppContainer {
 
     func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {
         PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: timeZone)
-    }
-
-    func makeRestoreModel() -> RestoreModel {
-        RestoreModel(exports: exports, snapshots: snapshots, files: snapshotFiles, clock: clock, timeZone: timeZone)
     }
 
     func makeSearchModel() -> SearchModel {

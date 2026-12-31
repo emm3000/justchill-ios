@@ -228,6 +228,79 @@ struct BringCopyTests {
         #expect(fixture.snapshots.stored == fixture.copy.snapshot.ledger)
     }
 
+    @Test("the page opened again while a Restore goes on takes no second file")
+    func waitsForTheFirstFile() async throws {
+        let fixture = try CopiesFixture()
+        let (gate, opening) = AsyncStream.makeStream(of: Void.self)
+        fixture.snapshots.holdWrites(until: gate)
+        let model = fixture.makeModel()
+        let bringing = Task { await model.bring(from: picked) }
+        await model.wait { $0.phase == .landing }
+        model.pageLeft()
+
+        model.pageOpened()
+
+        #expect(model.secondLine == "Trayendo tu copia…")
+        #expect(!model.chooseFile())
+        #expect(await model.bring(from: picked) == nil)
+        opening.finish()
+        #expect(await bringing.value != nil)
+    }
+
+    @Test("after a Restore the page takes another file the next time it opens")
+    func opensAgainAfterRestore() async throws {
+        let fixture = try CopiesFixture()
+        let model = fixture.makeModel()
+        _ = await model.bring(from: picked)
+        #expect(!model.chooseFile())
+        model.pageLeft()
+
+        model.pageOpened()
+
+        #expect(model.chooseFile())
+    }
+
+    @Test("a Restore that does not land once the page was left says nothing", arguments: [true, false])
+    func saysNothingWhenLeft(hasChanged: Bool) async throws {
+        let fixture = try CopiesFixture()
+        let (gate, opening) = AsyncStream.makeStream(of: Void.self)
+        fixture.snapshots.holdWrites(until: gate)
+        let model = fixture.makeModel()
+        let bringing = Task { await model.bring(from: picked) }
+        await model.wait { $0.phase == .landing }
+        model.pageLeft()
+        if hasChanged {
+            var changed = EditableLedger(.seeded)
+            changed.movements = [try CopiesFixture.movement("lunch")]
+            fixture.snapshots.changeElsewhere(changed.ledger)
+        } else {
+            fixture.snapshots.failWrites(with: .storageFailure)
+        }
+        opening.finish()
+
+        #expect(await bringing.value == nil)
+        model.pageOpened()
+        #expect(model.phase == .idle)
+        #expect(model.answer == nil)
+    }
+
+    @Test("a Restore that fails with the page open again says so")
+    func saysFailureWhenBack() async throws {
+        let fixture = try CopiesFixture()
+        let (gate, opening) = AsyncStream.makeStream(of: Void.self)
+        fixture.snapshots.holdWrites(until: gate)
+        let model = fixture.makeModel()
+        let bringing = Task { await model.bring(from: picked) }
+        await model.wait { $0.phase == .landing }
+        model.pageLeft()
+        model.pageOpened()
+        fixture.snapshots.failWrites(with: .storageFailure)
+        opening.finish()
+
+        #expect(await bringing.value == nil)
+        #expect(model.answer == .notBrought)
+    }
+
     @Test("while a copy is being saved no file can be chosen")
     func waitsForACopy() async throws {
         let fixture = try CopiesFixture()
