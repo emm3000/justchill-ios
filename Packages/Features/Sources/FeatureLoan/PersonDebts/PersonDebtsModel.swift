@@ -41,6 +41,12 @@ public final class PersonDebtsModel {
         today = Day(clock.now, in: timeZone)
     }
 
+    /// What "Pedirle la plata" sends. Nil with nothing to ask for, and when the debts read may be old.
+    var paymentRequest: PaymentRequest? {
+        guard case .loaded(let loansByDirection, isOutdated: false) = phase else { return nil }
+        return loansByDirection[direction].flatMap { PaymentRequest(for: $0) }
+    }
+
     /// Reads the debts, and every change in them, until the screen leaves.
     func observe() async {
         do {

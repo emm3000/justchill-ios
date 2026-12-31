@@ -8,13 +8,26 @@ public struct PersonDebtsScreen: View {
     private static let couldNotReadAgain = "No pudimos volver a leer estas deudas."
 
     @State private var model: PersonDebtsModel
+    @State private var isAskingForMoney = false
     @Environment(\.scenePhase) private var scenePhase
 
     private let onAddPayment: (Person, LoanDirection) -> Void
+    private let onOpenLoan: (LoanID) -> Void
+    private let onOpenPayment: (PaymentID) -> Void
+    private let onRequestCopied: () -> Void
 
-    public init(model: PersonDebtsModel, onAddPayment: @escaping (Person, LoanDirection) -> Void) {
+    public init(
+        model: PersonDebtsModel,
+        onAddPayment: @escaping (Person, LoanDirection) -> Void,
+        onOpenLoan: @escaping (LoanID) -> Void,
+        onOpenPayment: @escaping (PaymentID) -> Void,
+        onRequestCopied: @escaping () -> Void
+    ) {
         _model = State(initialValue: model)
         self.onAddPayment = onAddPayment
+        self.onOpenLoan = onOpenLoan
+        self.onOpenPayment = onOpenPayment
+        self.onRequestCopied = onRequestCopied
     }
 
     public var body: some View {
@@ -38,6 +51,10 @@ public struct PersonDebtsScreen: View {
             if model.phase == .loading { WaitIndicator() }
         }
         .navigationTitle(Text(verbatim: model.person.name))
+        .sheet(isPresented: $isAskingForMoney, content: requestSheet)
+        .onChange(of: model.paymentRequest == nil) { _, hasNothingToAsk in
+            if hasNothingToAsk { isAskingForMoney = false }
+        }
         .onChange(of: model.failedReads, readFailureAloud)
         .task(id: model.readAttempt) { await model.observe() }
         .task {
@@ -66,7 +83,7 @@ public struct PersonDebtsScreen: View {
             FigureView(figure: FigureText(of: shown, in: model.direction, today: model.today))
                 .listRowBackground(Color.clear)
             if shown?.balance.open != nil {
-                AccentButton(model.direction.addPayment) { onAddPayment(model.person, model.direction) }
+                actions
                     .listRowBackground(Color.clear)
             }
         }
@@ -81,11 +98,43 @@ public struct PersonDebtsScreen: View {
         if let shown {
             Section {
                 ForEach(shown.events, id: \.self) { event in
-                    LoanEventRow(event: LoanEventText(event, among: shown, today: model.today))
+                    LoanEventRow(event: LoanEventText(event, among: shown, today: model.today)) { open(event) }
                 }
             } header: {
                 Text(verbatim: "Lo que pasó")
             }
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 12) {
+            if model.direction == .lent {
+                Button {
+                    isAskingForMoney = true
+                } label: {
+                    Text(verbatim: "Pedirle la plata")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .neutralTint()
+                .disabled(model.paymentRequest == nil)
+            }
+            AccentButton(model.direction.addPayment) { onAddPayment(model.person, model.direction) }
+        }
+    }
+
+    @ViewBuilder
+    private func requestSheet() -> some View {
+        if let request = model.paymentRequest {
+            PaymentRequestSheet(request: request, today: model.today, onCopied: onRequestCopied)
+        }
+    }
+
+    private func open(_ event: LoanEvent) {
+        switch event {
+        case .loan(let loan): onOpenLoan(loan.id)
+        case .payment(let payment, _): onOpenPayment(payment.id)
         }
     }
 }
@@ -110,7 +159,10 @@ private struct PersonDebtsPreview: View {
                     clock: PreviewLoans.clock,
                     timeZone: .gmt
                 ),
-                onAddPayment: { _, _ in }
+                onAddPayment: { _, _ in },
+                onOpenLoan: { _ in },
+                onOpenPayment: { _ in },
+                onRequestCopied: {}
             )
         }
         .task {

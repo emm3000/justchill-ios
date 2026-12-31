@@ -102,6 +102,11 @@ struct LoanEventTextTests {
             try rows(AnaLoans.both()).first?.spokenText == "Te pagó, Entradas al concierto, 20 dic, S/\u{00A0}55.00")
     }
 
+    @Test("a tap says which page it opens")
+    func hintsPage() throws {
+        #expect(try rows([AnaLoans.concert()]).map(\.hint) == ["Ver el pago", "Ver la deuda"])
+    }
+
     private func rows(
         _ stored: [LoanWithPayments], _ direction: LoanDirection = .lent
     ) throws -> [LoanEventText] {

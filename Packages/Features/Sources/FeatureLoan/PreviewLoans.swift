@@ -30,6 +30,14 @@ enum PreviewLoans {
                 on: "2025-12-31")
         ]
     }
+    static let longNamePaid = loans {
+        [
+            try .fixture(
+                "long-paid", person: veryLongName, cents: 999_999_999,
+                note: "La mitad del alquiler del departamento de la playa", on: "2025-12-31",
+                paid: [(123_456_789, "2025-12-31")])
+        ]
+    }
     static let everybody =
         ana + rosa + juan
         + loans {

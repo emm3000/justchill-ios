@@ -66,6 +66,18 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         case .limit:
             LimitPadScreen(model: container.makeLimitPadModel(), onLeave: { place.leave(.limit) })
                 .toolbarVisibility(.hidden, for: .tabBar)
+        case .loan(let loanID):
+            EditLoanScreen(
+                model: container.makeEditLoanModel(for: loanID),
+                onSaved: finishChanges,
+                onDeleted: { deleted, text in
+                    messages.offerUndo(of: text.text) { () async throws(DomainError) in
+                        try await container.loans.undoDeleting(deleted)
+                    }
+                    place.leave()
+                }
+            )
+            .toolbarVisibility(.hidden, for: .tabBar)
         case .movement(let movementID):
             EditMovementScreen(
                 model: container.makeEditMovementModel(for: movementID),
@@ -78,10 +90,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
                     AccountsScreen(model: container.makeAccountsModel(), onAdded: onAdded)
                         .toolbarVisibility(.hidden, for: .tabBar)
                 },
-                onSaved: {
-                    messages.say("Cambios guardados")
-                    place.leave()
-                },
+                onSaved: finishChanges,
                 onDeleted: { deleted, category in
                     messages.offerUndo(of: DeletedText(deleted.movement, in: category).text) {
                         () async throws(DomainError) in
@@ -95,10 +104,25 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             .toolbarVisibility(.hidden, for: .tabBar)
         case .newCategory(let type):
             categoryForm(container.makeCategoryFormModel(newOf: type))
+        case .payment(let paymentID):
+            EditPaymentScreen(
+                model: container.makeEditPaymentModel(for: paymentID),
+                onSaved: finishChanges,
+                onDeleted: { deleted, text in
+                    messages.offerUndo(of: text.text) { () async throws(DomainError) in
+                        try await container.loans.undoDeleting(deleted)
+                    }
+                    place.leave()
+                }
+            )
+            .toolbarVisibility(.hidden, for: .tabBar)
         case .person(let person, let direction):
             PersonDebtsScreen(
                 model: container.makePersonDebtsModel(for: person, direction),
-                onAddPayment: { onOpenPad(.newPayment($0, $1, undone: [])) }
+                onAddPayment: { onOpenPad(.newPayment($0, $1, undone: [])) },
+                onOpenLoan: { place.open(.loan($0)) },
+                onOpenPayment: { place.open(.payment($0)) },
+                onRequestCopied: { messages.say("Mensaje copiado") }
             )
         case .privacy:
             PrivacyScreen()
@@ -121,6 +145,11 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         }
     }
 
+    private func finishChanges() {
+        messages.say("Cambios guardados")
+        place.leave()
+    }
+
     private func sayCopySaved() {
         messages.say("Listo, tu copia quedó guardada.")
     }
@@ -132,10 +161,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
                 messages.say("Categoría «\(created.name)» creada")
                 place.leave()
             },
-            onSaved: {
-                messages.say("Cambios guardados")
-                place.leave()
-            },
+            onSaved: finishChanges,
             onDeleted: { deleted in
                 messages.say("Categoría «\(deleted.name)» borrada")
                 place.leave()

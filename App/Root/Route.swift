@@ -8,8 +8,10 @@ enum Route: Hashable {
     case category(CoreDomain.Category?, Month)
     case editCategory(CategoryID)
     case limit
+    case loan(LoanID)
     case movement(MovementID)
     case newCategory(CategoryType)
+    case payment(PaymentID)
     case person(Person, LoanDirection)
     case privacy
     case restore
@@ -19,7 +21,7 @@ enum Route: Hashable {
     /// Opening a page that edits ends "Deshacer". `docs/product/undo.md`, "What ends it".
     var isEditing: Bool {
         switch self {
-        case .editCategory, .limit, .movement, .newCategory: true
+        case .editCategory, .limit, .loan, .movement, .newCategory, .payment: true
         case .accounts, .categories, .category, .person, .privacy, .restore, .search, .settings: false
         }
     }

@@ -103,6 +103,10 @@ final class AppContainer {
         DebtsModel(loans: loans, clock: clock, timeZone: timeZone)
     }
 
+    func makeEditLoanModel(for loanID: LoanID) -> EditLoanModel {
+        EditLoanModel(loanID: loanID, loans: loans, clock: clock, timeZone: timeZone)
+    }
+
     func makeEditMovementModel(for movementID: MovementID) -> EditMovementModel {
         EditMovementModel(
             movementID: movementID,
@@ -112,6 +116,10 @@ final class AppContainer {
             clock: clock,
             timeZone: timeZone
         )
+    }
+
+    func makeEditPaymentModel(for paymentID: PaymentID) -> EditPaymentModel {
+        EditPaymentModel(paymentID: paymentID, loans: loans, clock: clock, timeZone: timeZone)
     }
 
     func makeHomeModel() -> HomeModel {

@@ -53,6 +53,15 @@ struct PaymentEditingTests {
         #expect(same.differing(from: payment).isEmpty)
     }
 
+    @Test("the spaces that a copy left at the ends of a note are no change")
+    func ignoresStoredSpaces() throws {
+        let stored = Payment(
+            id: payment.id, loanID: payment.loanID, amount: payment.amount, method: payment.method,
+            paidAt: payment.paidAt, note: "Yape ")
+
+        #expect(PaymentChanges(note: Note("Yape")).differing(from: stored).isEmpty)
+    }
+
     @Test("a value that differs from the stored one is a change")
     func keepsDifferentValues() throws {
         let changes = try PaymentChanges(
