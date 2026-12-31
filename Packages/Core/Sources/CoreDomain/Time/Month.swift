@@ -33,6 +33,19 @@ public struct Month: Hashable, Comparable, Sendable {
         return Month(validYear: year, validNumber: number + 1)
     }
 
+    /// How many days it has.
+    var length: Int {
+        switch number {
+        case 2: isInLeapYear ? 29 : 28
+        case 4, 6, 9, 11: 30
+        default: Month.longestLength
+        }
+    }
+
+    private var isInLeapYear: Bool {
+        year.isMultiple(of: 4) && !year.isMultiple(of: 100) || year.isMultiple(of: 400)
+    }
+
     public static func < (lhs: Month, rhs: Month) -> Bool {
         (lhs.year, lhs.number) < (rhs.year, rhs.number)
     }

@@ -18,6 +18,16 @@ public struct Day: Hashable, Comparable, Sendable {
         number = occurredAt.day
     }
 
+    public var previous: Day {
+        guard number > 1 else { return Day(month: month.previous, number: month.previous.length) }
+        return Day(month: month, number: number - 1)
+    }
+
+    private init(month: Month, number: Int) {
+        self.month = month
+        self.number = number
+    }
+
     public static func < (lhs: Day, rhs: Day) -> Bool {
         (lhs.month.year, lhs.month.number, lhs.number) < (rhs.month.year, rhs.month.number, rhs.number)
     }

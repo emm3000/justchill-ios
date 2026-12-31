@@ -114,7 +114,7 @@ public final class AmountPadModel {
     }
 
     var yesterday: Day {
-        Day(calendar.date(byAdding: .day, value: -1, to: dayStartedAt) ?? dayStartedAt, in: zone)
+        today.previous
     }
 
     /// The day a tap would save on.
