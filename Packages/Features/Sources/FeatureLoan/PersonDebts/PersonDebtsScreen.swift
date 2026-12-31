@@ -31,6 +31,13 @@ public struct PersonDebtsScreen: View {
 
     public var body: some View {
         List {
+            // The title of the system has one line and would cut a long name short.
+            Text(verbatim: model.person.name)
+                .font(.largeTitle.bold())
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             switch model.phase {
             case .loading:
                 EmptyView()
@@ -50,6 +57,8 @@ public struct PersonDebtsScreen: View {
             if model.phase == .loading { WaitIndicator() }
         }
         .navigationTitle(Text(verbatim: model.person.name))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(removing: .title)
         .sheet(isPresented: $isAskingForMoney, content: requestSheet)
         .onChange(of: model.paymentRequest == nil) { _, hasNothingToAsk in
             if hasNothingToAsk { isAskingForMoney = false }
