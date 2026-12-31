@@ -10,7 +10,7 @@ One file that holds the whole ledger, so it can leave the phone and come back. A
 - Written with line breaks and indentation, so a person can read it. Spaces, line breaks and the order of the names inside an object mean nothing when reading.
 - A name the reader does not know is ignored, at any level.
 - **Every name in the tables below is always written, also when its value is `null` or `[]`.** Android refuses the whole file if one is missing.
-- Only live rows travel. `createdAt`, `updatedAt` and `deletedAt` never do.
+- Only live rows travel, with one exception in "What iOS writes". `createdAt`, `updatedAt` and `deletedAt` never do.
 - Amounts are whole numbers of cents: S/ 18.50 is `1850`. Never a decimal point, never quotes.
 - Ids are text and are copied letter by letter. Many are not UUIDs, the seeded Servicios and Sueldo among them, so nothing checks their shape.
 - Names, notes, icons and colours are kept as they are: not trimmed, not shortened, not checked. A note over 120 characters lands whole.
