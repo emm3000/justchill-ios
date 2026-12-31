@@ -7,7 +7,7 @@ import SwiftUI
 /// Every tab keeps where it was while another is on screen.
 struct RootView: View {
     private enum Place {
-        case home, debts
+        case home, report, debts
     }
 
     private enum Pad: Identifiable {
@@ -52,6 +52,9 @@ struct RootView: View {
                     lastSaved: lastSaved,
                     onOpenPad: { openPad = .usual }
                 )
+            }
+            Tab("Resumen", systemImage: "chart.bar", value: Place.report) {
+                ReportTab(container: container, messages: messages)
             }
             Tab("Deudas", systemImage: "person.2", value: Place.debts) {
                 DebtsTab(container: container, messages: messages)

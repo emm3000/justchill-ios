@@ -1,6 +1,7 @@
 import CoreDomain
 import CoreUI
 import FeatureLoan
+import FeatureReport
 import FeatureTransaction
 import SwiftUI
 
@@ -42,6 +43,11 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
     @ViewBuilder
     private func screen(for route: Route) -> some View {
         switch route {
+        case .category(let category, let month):
+            CategoryReportScreen(
+                model: container.makeCategoryReportModel(of: category, in: month),
+                onOpenMovement: { place.open(.movement($0)) }
+            )
         case .movement(let movementID):
             EditMovementScreen(
                 model: container.makeEditMovementModel(for: movementID),
