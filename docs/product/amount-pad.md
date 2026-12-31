@@ -28,9 +28,10 @@ The prompt. With no Amount, the first two rows win over all others:
 |---|---|---|
 | No Amount | "¿Cuánto fue?" | Quiet |
 | No Amount, after a tap that tried to save | "¿Cuánto fue?" | Attention, read aloud |
-| Amount typed | Spend: "¿En qué? Toca y queda guardado". Income: "¿De dónde vino? Toca y queda guardado" | Normal |
+| Amount typed | Spend: "¿En qué? Toca y queda guardado". Income: "¿De dónde vino? Toca y queda guardado". Both except on the pad that "Deshacer" brought back: `undo.md` | Normal |
 | The save failed | "No se guardó. Toca la categoría otra vez" | Failure, read aloud |
 | There is no Account, after a tap that tried to save | "Crea una cuenta primero" | Attention, read aloud. The Account detail reads "Crear cuenta" |
+| The Movement of this pad was already saved, and it was changed or deleted since. Below, "A repeated save" | "Ya lo habías anotado" | Attention, read aloud |
 
 ## What each action does
 
@@ -53,9 +54,20 @@ The prompt. With no Amount, the first two rows win over all others:
 
 **One save per pad.** The first tap wins. Later taps do nothing while it runs, and after it succeeds until the pad is gone. **If the save fails**, everything typed stays: type, Amount, Account, day and note. Tapping any Category tries again. The failure text stays until that tap; if the Amount is deleted, the quiet question shows instead.
 
-**Day and time.** An untouched day is the day of the tap that saves, not the day the pad was opened. A picked day stays picked over midnight. The time is always the time of that tap, to the second, also for a past day. A day after today is refused, as a failed save. Labels: "Hoy", "Ayer", else day and short month (`ene feb mar abr may jun jul ago sept oct nov dic`), with no year.
+**Day and time.** An untouched day is the day of the tap that saves, not the day the pad was opened. A picked day stays picked over midnight. The time is always the time of that tap, to the second, also for a past day, except on the pad that "Deshacer" brought back: `undo.md`. A day after today is refused, as a failed save. Labels: "Hoy", "Ayer", else day and short month (`ene feb mar abr may jun jul ago sept oct nov dic`), with no year.
 
-**If the system closes the app** with the pad open, the pad comes back as it was: type, Amount, Account, day and note. Saving or closing the pad forgets them. They are never part of the ledger or of a copy. A save repeated after coming back never writes a second Movement.
+**If the system closes the app** with the pad open, the pad comes back as it was: type, Amount, Account, day and note. Saving or closing the pad forgets them. They are never part of the ledger or of a copy. The pad that "Deshacer" brought back keeps more than that: `undo.md`.
+
+**A repeated save.** The app can close after a save was written and before its pad was forgotten. The pad then comes back, and the person taps a Category again. It is the same Movement, with the same id, and never makes a second one:
+
+| The Movement already stored | The second tap |
+|---|---|
+| Nobody has touched it since the first save | Replaces it whole, with the values of this tap and its hour, and with a new `createdAt` and `updatedAt`. It says "Guardaste …" as any save, and can be undone |
+| It was changed or deleted since | Writes nothing, closes "Más" and says "Ya lo habías anotado". The app never says "Guardaste" |
+
+Nobody has touched it while it is live and its `updatedAt` is equal to its `createdAt`. The check and the write are one database transaction. "Ya lo habías anotado" stays, also if the system closes the app again, and each new tap says it again and writes nothing. It ends when the pad is closed or the Amount changes.
+
+**Another Amount is another Movement.** When the Amount changes, the pad takes a new id, so the next tap adds a Movement and leaves alone the one that was stored. A key that leaves the Amount the same, such as the point after `18`, does not count.
 
 **Note.** Up to 120 characters. Text that would pass it is refused: "Caben 120 caracteres. Lo último no entró." Spaces at the ends are removed on closing, and only spaces is no note.
 
@@ -98,6 +110,7 @@ So a Movement saved this Month never moves a Category. The order is worked out a
   Refused keys: `0` after `0`; `.` after `18.5`; `9` after `18.50`; `8` after `1234567`; delete with nothing typed.
 - Nothing typed, `0`, `0.` or `0.00`, then Comida → nothing saved. Then `0` → still attention. Then `5` → normal. Then delete → quiet.
 - Two quick taps, Transporte then Comida → one Movement, in Transporte.
+- S/ 18.00 saved in Comida at 13:45:10, and the app closes before the pad is forgotten. The pad comes back, and Transporte is tapped at 13:50:00 → one Movement, in Transporte, at 13:50:00, and "Guardaste S/ 18.00 en Transporte". If its note had been changed in between → it stays in Comida as it was, and "Ya lo habías anotado". Then `5` → `185`, the usual question, and a tap adds a second Movement of S/ 185.00.
 - Opened 31 Aug, day untouched, saved 1 Sep 00:05 → 1 Sep 00:05. With 31 Aug picked → 31 Aug 00:05, and the day reads "Ayer".
 - In December the Months counted are September, October and November; in February 2027, November to January. 2026-08-31 23:59:59 is out, 2026-09-01 00:00:00 is in.
 - A Movement dated 30 Nov counts in December if it was saved on 30 Nov, and does not if it was saved on 2 Dec.
@@ -118,5 +131,5 @@ The Android product requirements commit to all of capture. Its ADR 028 spells ou
 
 ## Later
 
-- Step 3: "Deshacer" on the message after a save, which brings the pad back as it was: `undo.md`. From then on that message lasts 10 seconds, not four.
+- Step 3: "Deshacer" on the message after a save, which brings the pad back with everything but the Category, and with rules of its own for the hour, the id and the prompt: `undo.md`. From then on that message lasts 10 seconds, not four.
 - Step 7: creating a Category or an Account from the pad, and the pages that manage them. Until then the seed is what there is, and the parts marked "step 7" are not shown.

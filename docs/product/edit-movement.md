@@ -2,7 +2,7 @@
 
 ## What it is for
 
-Seeing one saved Movement whole, correcting it, or deleting it. It opens with a tap on its row, in Inicio or in Buscar (`search.md`).
+Seeing one saved Movement whole, correcting it, or deleting it. It opens with a tap on its row, in Inicio or in Buscar (`search.md`), and later in Resumen.
 
 The Amount, the keypad, the note, the choice of a day and the order of the Categories are those of `amount-pad.md`. In every example today is Monday 28 December 2026, and the Movement is a Spend of S/ 18.00, "Almuerzo", in Comida, paid with Yape on 27 December at 13:45:10.
 
@@ -59,6 +59,8 @@ One line above the buttons answers the last try. It is in the failure tone, read
 
 After a failure everything changed on the page stays.
 
+With changes and no Account, and no failure to say, the same place says "Elige una cuenta primero", or "Crea una cuenta primero" when there is no live Account to pick. Its tone is attention, and it is read aloud. It leaves when an Account is picked or nothing is left to save.
+
 ## The rules
 
 **What can be changed**: the Amount, the Category, the Account, the day and the note. The hour stays, to the second, also when the day changes.
@@ -71,9 +73,9 @@ After a failure everything changed on the page stays.
 
 **A Movement dated after today**, which only a clock that was moved back can leave, opens and can be deleted. No change to it can be saved until its day is today or before.
 
-**A deleted Category.** The page reads "Sin categoría". That is not a change, and "Dejar sin categoría" is not offered. Saving another change keeps the old link in the row, which nobody sees.
+**A deleted Category.** The page reads "Sin categoría". That is not a change, and "Dejar sin categoría" is not offered. Saving another change keeps the old link in the row, which nobody sees. Picking a live Category and then "Dejar sin categoría" is a change, and saving it clears that link.
 
-**A deleted Account.** An Account with live Movements cannot be deleted, so only a copy can bring this. The row reads "Sin cuenta", and "Guardar cambios" stays disabled until another is picked. (Inicio still shows the name of that Account.)
+**A deleted Account.** An Account with live Movements cannot be deleted, so only a copy can bring this. The row reads "Sin cuenta", and "Guardar cambios" stays disabled until another is picked, with the line above that says so. (Android disables it and says nothing. Inicio still shows the name of that Account.)
 
 **It changed elsewhere while the page is open.** The values not touched take the new ones, and the touched ones stay. If the Category or the Account just picked was deleted meanwhile, that pick is dropped and the stored one shows again. If the Movement was deleted, the page says it is no longer there; if it comes back, the page shows it as it is stored.
 
@@ -117,6 +119,8 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 **What is no longer as it was**
 
 - Comida was deleted → "Sin categoría", and no buttons. Amount to S/ 20.00, saved → S/ 20.00, still "Sin categoría".
+- Comida was deleted, Transporte is picked, and then "Dejar sin categoría" → "Sin categoría" again, but now it is a change. Saved → the old link is cleared.
+- Its Account was deleted, from a copy → "Sin cuenta". Amount to S/ 20.00 → "Guardar cambios" disabled and "Elige una cuenta primero". Efectivo is picked → the line leaves, and it can be saved.
 - Amount changed to S/ 25.00 on the page, and the note changed to "Cena" elsewhere → the page shows S/ 25.00 and "Cena". Saved → both.
 - Transporte is picked and deleted elsewhere → the page shows Comida again, and that change is gone.
 - The clock was moved back and the Movement is dated 29 December. Note to "Cena", saved → nothing is written, "Ese día aún no llega. Elige otro". Day to "Hoy", saved → written with both changes.
@@ -133,9 +137,11 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 - Each row reads its label and its value, with the action "Cambiar". The Amount: "Cambiar el monto".
 - "Borrar" says "Borrar gasto" or "Borrar ingreso".
 - A Category and an Account say whether they are the chosen one.
+- The line with "Elige una cuenta primero" is read when it appears.
 - The failures are read aloud, and the same one is read again after each new try.
 
 ## Later
 
 - Step 5: "Repartir" (`split.md`). Until then the offer is not shown.
+- Step 6: the page also opens from the page of a Category in Resumen.
 - Step 7: "Nueva" in the choice of the Category, or "Crear «Mascotas»" with a new name typed. It goes in the group of the type on the page, which then always shows. It creates it in the type on the page, with the button "Crear «Mascotas»", and comes back with it picked and not saved. In the choice of the Account, "Agregar otra cuenta", which does the same. What was created stays, also when the change is not saved.
