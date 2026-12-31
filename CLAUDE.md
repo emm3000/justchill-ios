@@ -52,7 +52,8 @@ Packages/Features/   Everything with a screen
 | `architecture.md` | Which module, when a model, where a rule goes, navigation, errors |
 | `swift.md` | Names, types, comments, concurrency |
 | `ui.md` | Controls, colours, text, accessibility |
-| `testing.md` | What to test and what counts as proof |
+| `testing.md` | What to test and how |
+| `verification.md` | What proof each change owes, and how to report it |
 | `grdb.md` | How to change the database |
 | `github-workflows.md` | CI and releases |
 

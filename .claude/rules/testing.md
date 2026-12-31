@@ -5,7 +5,7 @@ paths:
   - "project.yml"
 ---
 
-# Tests and proof
+# Tests
 
 Swift Testing, with `@Test("a sentence that names the rule")`, `#expect` and `#require`. One UI test at most, later: open the app and record a movement.
 
@@ -20,23 +20,3 @@ Swift Testing, with `@Test("a sentence that names the rule")`, `#expect` and `#r
 - Names in a fixture say the role: `cashAccount`, not `account1`.
 
 Not worth a test: what the compiler already enforces, a stored property, a state nobody can reach. Removing a test is said in the pull request, with the reason.
-
-## What each change owes
-
-| Changed | Proof |
-|---|---|
-| A rule in `CoreDomain` | A test, seen red. `swift test`, on the Mac |
-| A repository | A test on a real temporary database. `swift test`, on the Mac |
-| A migration, Restore or Export | All of `grdb.md`, in the same ticket |
-| A model | A test with fakes |
-| A screen | Its previews, and a screenshot of each changed state |
-| A module, `project.yml` | The checks in `architecture.md`, and the new tests seen running |
-| A script or a workflow | `zsh -n`, or `actionlint` |
-| A doc | Its facts, paths and commands checked against the repo |
-
-## Saying it
-
-- Report the command and the line that decides it, from a run made after the last edit.
-- What did not run is **not run**, with the reason. Never "should pass".
-- "It works", "it was reviewed" and "it can be merged" are three facts. State each one.
-- A failure that was there before is reported, never fixed in silence.
