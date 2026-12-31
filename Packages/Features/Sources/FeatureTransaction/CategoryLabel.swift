@@ -11,10 +11,9 @@ struct CategoryLabel: View {
             Text(verbatim: category.name)
                 .foregroundStyle(.primary)
         } icon: {
-            if let look = CategoryLook(iconID: category.iconID, colorID: category.colorID) {
-                Image(systemName: look.symbolName)
-                    .foregroundStyle(look.color)
-            }
+            let look = CategoryLook(of: category)
+            Image(systemName: look.symbolName)
+                .foregroundStyle(look.color)
         }
     }
 }

@@ -15,11 +15,11 @@ struct CategoryGrid: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: smallestWidth), spacing: 8)], spacing: 8) {
             ForEach(categories, id: \.id) { category in
-                let look = CategoryLook(iconID: category.iconID, colorID: category.colorID)
+                let look = CategoryLook(of: category)
                 Button {
                     onTap(category)
                 } label: {
-                    GridFace(name: category.name, symbolName: look?.symbolName, symbolColor: look?.color)
+                    GridFace(name: category.name, symbolName: look.symbolName, symbolColor: look.color)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: category.spokenName(saving: amount)))
@@ -35,8 +35,8 @@ struct CategoryGrid: View {
 
 private struct GridFace: View {
     let name: String
-    let symbolName: String?
-    let symbolColor: Color?
+    let symbolName: String
+    let symbolColor: Color
 
     /// The symbols differ in height. One height for all keeps the names of a row level.
     @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 28
@@ -49,12 +49,10 @@ private struct GridFace: View {
 
     var body: some View {
         layout {
-            if let symbolName, let symbolColor {
-                Image(systemName: symbolName)
-                    .font(.title3)
-                    .foregroundStyle(symbolColor)
-                    .frame(height: iconHeight)
-            }
+            Image(systemName: symbolName)
+                .font(.title3)
+                .foregroundStyle(symbolColor)
+                .frame(height: iconHeight)
             Text(verbatim: name)
                 .font(.footnote)
                 .multilineTextAlignment(.center)
