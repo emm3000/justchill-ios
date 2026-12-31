@@ -5,7 +5,7 @@ import Observation
 
 /// Types one debt, and saves it with a tap on a Person. `docs/product/debts.md`, "The pad of a new debt".
 @Observable
-public final class NewLoanModel: NoteEditing {
+public final class NewLoanModel: NoteEditing, InterestEditing {
     enum Phase: Equatable {
         case reading
         /// Everybody a tap can save with, in order.
