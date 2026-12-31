@@ -1,14 +1,17 @@
 import CoreDomain
-import CoreUI
 import SwiftUI
 
 /// The Amount as it is being typed, or a quiet zero.
-struct TypedAmountLine: View {
-    let typedAmount: TypedAmount
+public struct TypedAmountLine: View {
+    private let typedAmount: TypedAmount
 
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    public init(typedAmount: TypedAmount) {
+        self.typedAmount = typedAmount
+    }
+
+    public var body: some View {
         Text("\(Text(verbatim: "S/\u{00A0}").foregroundStyle(.secondary))\(digits)")
             .font(.largeTitle.bold())
             .monospacedDigit()

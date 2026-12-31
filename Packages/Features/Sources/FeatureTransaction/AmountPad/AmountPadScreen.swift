@@ -174,10 +174,7 @@ public struct AmountPadScreen: View {
 
     private func readWhatWasUndone() {
         guard model.prompt == .askCategoryAgain else { return }
-        var text = AttributedString(PromptLine(prompt: model.prompt, type: model.type).text)
-        // Or what VoiceOver says of the pad that opens would cut it off.
-        text.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(text).post()
+        AccessibilityNotification.Announcement.postAsPadOpens(PromptLine(prompt: model.prompt, type: model.type).text)
     }
 
     private func announce(_ text: String) {

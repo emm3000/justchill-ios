@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 import Foundation
 import Observation
 
@@ -41,7 +42,7 @@ public final class EditMovementModel: NoteEditing {
 
     /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
-    private(set) var isNoteRefused = false
+    public private(set) var isNoteRefused = false
 
     private(set) var storedMovement = Reading<Movement?>.waiting
     private var accounts = Reading<[Account]>.waiting
@@ -124,7 +125,7 @@ public final class EditMovementModel: NoteEditing {
         return allAccounts.isEmpty ? .noAccounts : .missingAccount
     }
 
-    var noteText: String {
+    public var noteText: String {
         typedNote ?? edited?.movement.description.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
@@ -206,7 +207,7 @@ public final class EditMovementModel: NoteEditing {
     }
 
     /// Text that does not fit is refused whole.
-    func changeNote(to text: String) {
+    public func changeNote(to text: String) {
         // A refused field is put back to the old text, and the refusal has to outlive that.
         guard acceptsTaps, text != noteText else { return }
         let note = Note(text, replacing: noteText)
@@ -216,7 +217,7 @@ public final class EditMovementModel: NoteEditing {
         edit { $0.note = note }
     }
 
-    func closeNote() {
+    public func closeNote() {
         typedNote = nil
         isNoteRefused = false
     }

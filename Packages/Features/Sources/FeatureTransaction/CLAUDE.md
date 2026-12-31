@@ -2,7 +2,7 @@
 
 `Home/` is Inicio, from `docs/product/home.md`. `AmountPad/` is Anotar, from `docs/product/amount-pad.md`. `EditMovement/` is the page of a Movement, from `docs/product/edit-movement.md`. `Search/` is Buscar, from `docs/product/search.md`. They are examples for the next screens.
 
-- What two of them share is at the root: the choices of Account, day and note, and `QuestionHeader`.
+- What two of them share is at the root, such as the choice of an Account. What the pads of a debt also need is in `CoreUI/Pad/`: the Amount as it is typed, the details, the line that asks, and the choices of a day and a note.
 - `EditMovementModel` keeps only what differs from the stored Movement, in a `MovementChange`, and compares again with each read. So a change made elsewhere is never lost, and there is nothing to reset.
 - The page hides the system's back button while there is something to ask, because SwiftUI has no way to stop a pop. Its swipe goes with it, so the page has its own.
 - Inicio follows the current Month until another is chosen. `HomeModel.show(_:)` changes it, and choosing the current one follows it again.
