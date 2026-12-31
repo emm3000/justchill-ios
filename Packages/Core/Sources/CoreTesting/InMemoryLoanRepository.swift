@@ -5,6 +5,7 @@ import Synchronization
 public final class InMemoryLoanRepository: LoanRepository {
     private struct State {
         var loans: [LoanWithPayments]
+        var deletedIDs: Set<LoanID> = []
         var writes: Int64 = 0
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
@@ -12,6 +13,11 @@ public final class InMemoryLoanRepository: LoanRepository {
 
         var ledger: LoanLedger { LoanLedger(loans) }
         var version: LedgerVersion { LedgerVersion(writes) }
+
+        mutating func deleteLoan(_ id: LoanID) {
+            loans.removeAll { $0.loan.id == id }
+            deletedIDs.insert(id)
+        }
 
         mutating func replaceLoan(_ id: LoanID, with change: (LoanWithPayments) -> LoanWithPayments) {
             loans = loans.map { $0.loan.id == id ? change($0) : $0 }
@@ -89,6 +95,7 @@ public final class InMemoryLoanRepository: LoanRepository {
         let now = clock.now
         return try await write { [timeZone] state throws(DomainError) in
             if let stored = state.ledger.loan(draft.id) { return stored.loan }
+            guard !state.deletedIDs.contains(draft.id) else { throw DomainError.changedSinceShown }
             let loan = try state.ledger.loan(recording: draft, now: now, in: timeZone)
             state.loans.append(LoanWithPayments(loan: loan, savedAt: now, payments: []))
             return loan
@@ -106,7 +113,7 @@ public final class InMemoryLoanRepository: LoanRepository {
     public func delete(_ id: LoanID) async throws(DomainError) -> DeletedLoan {
         try await write { state throws(DomainError) in
             guard let stored = state.ledger.loan(id) else { throw DomainError.changedSinceShown }
-            state.loans.removeAll { $0.loan.id == id }
+            state.deleteLoan(id)
             return DeletedLoan(loan: stored, version: state.version)
         }
     }
@@ -144,7 +151,7 @@ public final class InMemoryLoanRepository: LoanRepository {
     public func undoAdding(_ loan: Loan) async throws(DomainError) {
         try await write { state throws(DomainError) in
             try state.ledger.checkCanUndoAdding(loan)
-            state.loans.removeAll { $0.loan.id == loan.id }
+            state.deleteLoan(loan.id)
         }
     }
 
@@ -160,6 +167,7 @@ public final class InMemoryLoanRepository: LoanRepository {
     public func undoDeleting(_ deleted: DeletedLoan) async throws(DomainError) {
         try await write(undoing: deleted.version) { state in
             state.loans.append(deleted.loan)
+            state.deletedIDs.remove(deleted.loan.loan.id)
         }
     }
 

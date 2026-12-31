@@ -36,6 +36,16 @@ struct GRDBLoanUndoTests {
         #expect(second.lentAt == (try .fixture("2026-12-28 13:45:00")))
     }
 
+    @Test("the id of a deleted debt cannot be saved again")
+    func refusesADeletedID() async throws {
+        let first = try draft("first", person: "Ana Torres")
+        try await repository.undoAdding(repository.add(first))
+        let before = try await tables.everything()
+
+        await #expect(throws: DomainError.changedSinceShown) { try await repository.add(first) }
+        #expect(try await tables.everything() == before)
+    }
+
     @Test("a debt saved and since edited is not undone")
     func keepsAnEditedLoan() async throws {
         let saved = try await repository.add(draft("first", person: "Ana Torres"))

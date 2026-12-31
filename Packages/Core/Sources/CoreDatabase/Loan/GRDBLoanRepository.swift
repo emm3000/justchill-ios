@@ -22,8 +22,9 @@ public final class GRDBLoanRepository: LoanRepository {
 
     public func add(_ draft: LoanDraft) async throws(DomainError) -> Loan {
         try await write { [timeZone] db, now in
-            // Not `live()`: a deleted row keeps its id.
-            if let stored = try LoanRecord.fetchOne(db, key: draft.id.rawValue) { return try Loan(stored) }
+            if let stored = try LoanRecord.live(draft.id).fetchOne(db) { return try Loan(stored) }
+            // Not `live()`: a deleted row keeps its id, and nothing would be saved under it.
+            guard try !LoanRecord.exists(db, key: draft.id.rawValue) else { throw DomainError.changedSinceShown }
             let ledger = try LoanLedger(reading: LoanRecord.live(with: [draft.person.key]), from: db)
             let loan = try ledger.loan(recording: draft, now: now, in: timeZone)
             try LoanRecord(loan, writtenAt: now.epochMilliseconds).insert(db)

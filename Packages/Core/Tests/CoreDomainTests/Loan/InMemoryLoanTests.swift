@@ -46,6 +46,17 @@ struct InMemoryLoanTests {
         #expect(repository.stored == before)
     }
 
+    @Test("the fake refuses the id of a deleted Loan")
+    func refusesADeletedID() async throws {
+        let draft = LoanDraft(
+            id: LoanID("concert"), direction: .lent, person: try Person(typed: "Ana Torres"),
+            principal: try Amount(cents: 100), interest: .none, note: .none, moment: LoanMoment())
+        _ = try await repository.delete(LoanID("concert"))
+
+        await #expect(throws: DomainError.changedSinceShown) { try await repository.add(draft) }
+        #expect(repository.stored.loans.map(\.loan.id) == [LoanID("lunch")])
+    }
+
     @Test("a write after a delete ends its undo in the fake")
     func refusesALateUndo() async throws {
         let deleted = try await repository.delete(PaymentID("concert-paid-1"))
