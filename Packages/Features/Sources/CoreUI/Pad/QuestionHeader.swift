@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// What a sheet asks, over its first section. The navigation bar would cut it short.
-struct QuestionHeader: View {
-    let question: String
+public struct QuestionHeader: View {
+    private let question: String
 
-    var body: some View {
+    public init(question: String) {
+        self.question = question
+    }
+
+    public var body: some View {
         Text(verbatim: question)
             .font(.headline)
             .foregroundStyle(Color.primary)

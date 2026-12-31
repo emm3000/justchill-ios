@@ -1,7 +1,7 @@
 import CoreDomain
 import Testing
 
-@testable import FeatureTransaction
+@testable import CoreUI
 
 struct SpokenAmountTests {
     @Test("nothing typed is read as no Amount")

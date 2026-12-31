@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 import Foundation
 import Observation
 
@@ -39,7 +40,7 @@ public final class AmountPadModel: NoteEditing {
             if unsaved != oldValue { keep() }
         }
     }
-    private(set) var isNoteRefused = false
+    public private(set) var isNoteRefused = false
 
     private var accounts = Reading<[Account]>.waiting
     private var categories = Reading<[CoreDomain.Category]>.waiting
@@ -87,7 +88,7 @@ public final class AmountPadModel: NoteEditing {
         unsaved.typedAmount
     }
 
-    var noteText: String {
+    public var noteText: String {
         unsaved.noteText
     }
 
@@ -193,7 +194,7 @@ public final class AmountPadModel: NoteEditing {
     }
 
     /// Text that does not fit is refused whole.
-    func changeNote(to text: String) {
+    public func changeNote(to text: String) {
         // A refused field is put back to the old text, and the refusal has to outlive that.
         guard acceptsTaps, text != noteText else { return }
         isNoteRefused = Note(text) == nil
@@ -201,7 +202,7 @@ public final class AmountPadModel: NoteEditing {
         unsaved.noteText = text
     }
 
-    func closeNote() {
+    public func closeNote() {
         unsaved.noteText = note.text
         isNoteRefused = false
     }

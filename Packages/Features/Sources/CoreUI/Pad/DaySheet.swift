@@ -1,20 +1,35 @@
 import CoreDomain
-import CoreUI
 import SwiftUI
 
 /// "¿Cuándo fue?": today, yesterday or an earlier day. Picking one closes it.
-struct DaySheet: View {
-    let today: Day
-    let pickedDay: Day
-    /// Where the date picker opens, and the last date it offers.
-    let pickedDate: Date
-    let latestDate: Date
-    let timeZone: TimeZone
-    let onPick: (Day) -> Void
+public struct DaySheet: View {
+    private let today: Day
+    private let pickedDay: Day
+    private let pickedDate: Date
+    private let latestDate: Date
+    private let timeZone: TimeZone
+    private let onPick: (Day) -> Void
 
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
+    /// The date picker opens at `pickedDate` and offers nothing after `latestDate`.
+    public init(
+        today: Day,
+        pickedDay: Day,
+        pickedDate: Date,
+        latestDate: Date,
+        timeZone: TimeZone,
+        onPick: @escaping (Day) -> Void
+    ) {
+        self.today = today
+        self.pickedDay = pickedDay
+        self.pickedDate = pickedDate
+        self.latestDate = latestDate
+        self.timeZone = timeZone
+        self.onPick = onPick
+    }
+
+    public var body: some View {
         NavigationStack {
             List {
                 Section {

@@ -8,17 +8,7 @@ struct PromptLine: View {
     let type: MovementType
 
     var body: some View {
-        HStack(spacing: 8) {
-            // Without it only the colour would tell the answer from the question.
-            if isAnswer {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .accessibilityHidden(true)
-            }
-            Text(verbatim: text)
-        }
-        .font(.headline)
-        .foregroundStyle(color)
-        .multilineTextAlignment(.center)
+        PadLine(text, tone: tone)
     }
 
     var text: String {
@@ -40,12 +30,12 @@ struct PromptLine: View {
         }
     }
 
-    private var color: Color {
+    private var tone: PadLine.Tone {
         switch prompt {
-        case .askAmount: .secondary
-        case .missingAmount, .alreadyNoted: AppColor.attention
-        case .askCategory, .askCategoryAgain: .primary
-        case .saveFailed: .red
+        case .askAmount: .quiet
+        case .missingAmount, .alreadyNoted: .attention
+        case .askCategory, .askCategoryAgain: .normal
+        case .saveFailed: .failure
         }
     }
 }
