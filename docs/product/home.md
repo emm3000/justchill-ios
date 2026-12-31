@@ -33,7 +33,7 @@ The month line is there whenever the figure is. The limit is read together with 
 - **Title**: opens the choice of Month, headed with month and year ("Diciembre 2026"). It offers the Months from the first Movement to the current one, and a calendar of the Month shown with what was spent under each day.
 - **A Month**: Inicio shows it, and the choice stays open. The current Month is always among the options, and it is the way back from a closed one.
 - **A row**: opens the page of that Movement (`edit-movement.md`).
-- **A day**: closes the choice and takes the list to that day. Only days with a Movement can be tapped, also when it is only an Income or is dated after today.
+- **A day**: closes the choice and takes the list to that day: its heading lands at the top, right under the bar, or as high as the end of the list allows, and is always in sight. Only days with a Movement can be tapped, also when it is only an Income or is dated after today.
 - **"Reintentar"**: reads again. With nothing on screen it goes back to loading; with a Month on screen, that Month and its notice stay until the answer comes. Coming back to Inicio after a failure also reads again.
 - **After a save on the pad**: Inicio shows the Month of that Movement, closed or current, at the top. The message is in `amount-pad.md`.
 
