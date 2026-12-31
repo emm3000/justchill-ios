@@ -10,28 +10,32 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
 
     private struct State {
         var movements: [Movement]
+        var categories: [CoreDomain.Category]
+        var withholdsReads: Bool
         var readFailure: DomainError?
         var subscribers: [UUID: Subscriber] = [:]
     }
 
     private let state: Mutex<State>
-    private let categories: [CoreDomain.Category]
     private let accounts: [Account]
     private let deletedAccountIDs: Set<AccountID>
     private let limitChanges: [MonthlyLimitChange]
 
     /// `accounts` holds the one of each Movement, deleted ones too, and `categories` only the live ones.
     /// With a `readFailure`, each read fails until `stopFailing()`.
+    /// With `withholdsReads`, nothing arrives until `answerReads()`.
     public init(
         movements: [Movement] = [],
         categories: [CoreDomain.Category] = [],
         accounts: [Account] = [],
         deletedAccountIDs: Set<AccountID> = [],
         limitChanges: [MonthlyLimitChange] = [],
-        readFailure: DomainError? = nil
+        readFailure: DomainError? = nil,
+        withholdsReads: Bool = false
     ) {
-        state = Mutex(State(movements: movements, readFailure: readFailure))
-        self.categories = categories
+        state = Mutex(
+            State(
+                movements: movements, categories: categories, withholdsReads: withholdsReads, readFailure: readFailure))
         self.accounts = accounts
         self.deletedAccountIDs = deletedAccountIDs
         self.limitChanges = limitChanges
@@ -46,7 +50,9 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
                 return
             }
             state.subscribers[subscriberID] = Subscriber(month: month, continuation: continuation)
-            continuation.yield(.success(ledger(for: month, of: state.movements)))
+            if !state.withholdsReads {
+                continuation.yield(.success(ledger(for: month, in: state)))
+            }
         }
         continuation.onTermination = { [weak self] _ in
             self?.state.withLock { $0.subscribers[subscriberID] = nil }
@@ -58,9 +64,23 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
     public func store(_ movements: [Movement]) {
         state.withLock { state in
             state.movements = movements
-            for subscriber in state.subscribers.values {
-                subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: movements)))
-            }
+            answerReads(of: state)
+        }
+    }
+
+    /// The live Categories from now on, which the reads already running get.
+    public func store(categories: [CoreDomain.Category]) {
+        state.withLock { state in
+            state.categories = categories
+            answerReads(of: state)
+        }
+    }
+
+    /// Ends `withholdsReads`: the reads already running get their ledger.
+    public func answerReads() {
+        state.withLock { state in
+            state.withholdsReads = false
+            answerReads(of: state)
         }
     }
 
@@ -76,15 +96,26 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         }
     }
 
+    /// Each read asked for until `stopFailing()` fails. The ones already running go on.
+    public func failNextReads(with failure: DomainError) {
+        state.withLock { $0.readFailure = failure }
+    }
+
     public func stopFailing() {
         state.withLock { $0.readFailure = nil }
     }
 
-    private func ledger(for month: Month, of movements: [Movement]) -> MonthReportLedger {
+    private func answerReads(of state: State) {
+        for subscriber in state.subscribers.values {
+            subscriber.continuation.yield(.success(ledger(for: subscriber.month, in: state)))
+        }
+    }
+
+    private func ledger(for month: Month, in state: State) -> MonthReportLedger {
         MonthReportLedger(
             month: month,
-            movements: movements,
-            categories: categories,
+            movements: state.movements,
+            categories: state.categories,
             accounts: accounts,
             deletedAccountIDs: deletedAccountIDs,
             limitChanges: limitChanges

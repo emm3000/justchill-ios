@@ -2,6 +2,7 @@ import CoreDatabase
 import CoreDomain
 import CoreUI
 import FeatureLoan
+import FeatureReport
 import FeatureTransaction
 import Foundation
 
@@ -16,6 +17,7 @@ final class AppContainer {
     private let loans: any LoanRepository
     let movements: any MovementRepository
     private let ledgerVersions: any LedgerVersionRepository
+    private let reports: any MonthReportRepository
     let unsavedStore: UnsavedMovementStore
 
     init() throws(DomainError) {
@@ -26,6 +28,7 @@ final class AppContainer {
         loans = GRDBLoanRepository(database: database, clock: clock, timeZone: timeZone)
         movements = GRDBMovementRepository(database: database, clock: clock)
         ledgerVersions = GRDBLedgerVersionRepository(database: database)
+        reports = GRDBMonthReportRepository(database: database)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
     }
 
@@ -39,6 +42,10 @@ final class AppContainer {
             clock: clock,
             timeZone: timeZone
         )
+    }
+
+    func makeCategoryReportModel(of category: CoreDomain.Category?, in month: Month) -> CategoryReportModel {
+        CategoryReportModel(category: category, month: month, reports: reports, clock: clock, timeZone: timeZone)
     }
 
     func makeDebtsModel() -> DebtsModel {
@@ -62,6 +69,10 @@ final class AppContainer {
 
     func makeMessageModel() -> MessageModel {
         MessageModel(ledger: ledgerVersions, now: { ContinuousClock.now })
+    }
+
+    func makeMonthReportModel() -> MonthReportModel {
+        MonthReportModel(reports: reports, clock: clock, timeZone: timeZone)
     }
 
     func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {

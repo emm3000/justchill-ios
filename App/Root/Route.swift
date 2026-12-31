@@ -2,6 +2,8 @@ import CoreDomain
 
 /// A screen that is pushed over a tab.
 enum Route: Hashable {
+    /// Its Spends in that Month. With no Category, the Uncategorized ones.
+    case category(CoreDomain.Category?, Month)
     case movement(MovementID)
     case person(Person, LoanDirection)
 
@@ -9,7 +11,7 @@ enum Route: Hashable {
     var isEditing: Bool {
         switch self {
         case .movement: true
-        case .person: false
+        case .category, .person: false
         }
     }
 }
