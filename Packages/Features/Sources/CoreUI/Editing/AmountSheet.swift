@@ -1,23 +1,22 @@
 import CoreDomain
-import CoreUI
 import SwiftUI
 
-/// "¿Cuánto fue?": the Amount of a stored Movement, typed again. However it is closed, what was typed stays.
-struct AmountSheet: View {
-    let onChange: (Amount) -> Void
+/// "¿Cuánto fue?": an Amount already stored, typed again. However it is closed, what was typed stays.
+public struct AmountSheet: View {
+    private let onChange: (Amount) -> Void
 
     /// The page can get another Amount from elsewhere while this is open.
     @State private var openedAmount: Amount
     @State private var typedAmount: TypedAmount
     @Environment(\.dismiss) private var dismiss
 
-    init(amount: Amount, onChange: @escaping (Amount) -> Void) {
+    public init(amount: Amount, onChange: @escaping (Amount) -> Void) {
         self.onChange = onChange
         _openedAmount = State(initialValue: amount)
         _typedAmount = State(initialValue: TypedAmount(amount))
     }
 
-    var body: some View {
+    public var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
                 Text(verbatim: "¿Cuánto fue?")
@@ -56,7 +55,7 @@ struct AmountSheet: View {
 }
 
 #if DEBUG
-#Preview("Spend") {
+#Preview("Usual text") {
     AmountSheet(amount: (try? Amount(cents: 1_850)) ?? .zero, onChange: { _ in })
 }
 

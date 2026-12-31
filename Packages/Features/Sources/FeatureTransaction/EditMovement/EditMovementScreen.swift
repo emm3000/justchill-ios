@@ -94,16 +94,9 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             details(of: edited)
                 .disabled(!model.acceptsTaps)
         case .gone:
-            ContentUnavailableView {
-                Label("Este movimiento ya no está", systemImage: "trash")
-            } description: {
-                Text(verbatim: "Lo borraste, o trajiste una copia que no lo tenía.")
-            } actions: {
-                Button("Volver") { dismiss() }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .neutralTint()
-            }
+            GoneView(
+                "Este movimiento ya no está", description: "Lo borraste, o trajiste una copia que no lo tenía.",
+                onLeave: { dismiss() })
         case .failed:
             CouldNotReadView("No pudimos leer este movimiento", onRetry: model.readAgain)
         }
@@ -112,7 +105,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     private func details(of edited: EditedMovement) -> some View {
         List {
             Section {
-                amountButton(edited.movement.money)
+                AmountButton(money: edited.movement.money) { open(.amount) }
                     .listRowBackground(Color.clear)
             }
             Section {
@@ -139,7 +132,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         .safeAreaInset(edge: .bottom) {
             if model.hasChanges || model.answer != nil {
                 SaveChangesBar(
-                    answer: model.answer,
+                    answer: model.answer.map { PadLine($0.text, tone: $0.tone) },
                     hasChanges: model.hasChanges,
                     canSave: model.canSave,
                     onSave: save,
@@ -147,22 +140,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
                 )
             }
         }
-    }
-
-    private func amountButton(_ money: MoneyText) -> some View {
-        Button {
-            open(.amount)
-        } label: {
-            Text(verbatim: money.text)
-                .font(.largeTitle.bold())
-                .monospacedDigit()
-                .foregroundStyle(money.sign.tint)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity)
-        }
-        .accessibilityLabel(Text(verbatim: money.spokenText))
-        .accessibilityHint(Text(verbatim: "Cambiar el monto"))
     }
 
     @ToolbarContentBuilder
@@ -291,7 +268,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
 
     private func readAnswer() {
         guard let answer = model.answer else { return }
-        AccessibilityNotification.Announcement(AnswerLine(answer: answer).text).post()
+        AccessibilityNotification.Announcement(answer.text).post()
     }
 }
 
