@@ -4,9 +4,10 @@ import FeatureLoan
 import FeatureTransaction
 import SwiftUI
 
-/// One tab: its first screen, the pages pushed over it, and the message of what was done in it.
+/// One tab: its first screen and the pages pushed over it, all of them with the messages of the app.
 struct TabStack<FirstScreen: View, BottomButton: View>: View {
     let container: AppContainer
+    let messages: MessageModel
     @Binding var place: TabPlace
     @ViewBuilder let firstScreen: FirstScreen
     /// Under the message, always at hand.
@@ -17,13 +18,25 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             firstScreen
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
-                        MessageLine(message: $place.message)
+                        messageLines
                         bottomButton
                     }
-                    .animation(.default, value: place.message)
                 }
-                .navigationDestination(for: Route.self, destination: screen)
+                .navigationDestination(for: Route.self) { route in
+                    screen(for: route)
+                        .safeAreaInset(edge: .bottom) { messageLines }
+                }
         }
+        .onChange(of: place.isEditing) { messages.editingChanged(isEditing: place.isEditing) }
+    }
+
+    private var messageLines: some View {
+        MessageLines(
+            offer: messages.offer,
+            notice: messages.notice,
+            onUndo: { Task { await messages.undo() } },
+            onDismiss: messages.dismissOffer
+        )
     }
 
     @ViewBuilder
@@ -32,13 +45,21 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         case .movement(let movementID):
             EditMovementScreen(
                 model: container.makeEditMovementModel(for: movementID),
-                onSaved: { place.leave(saying: "Cambios guardados") },
-                onDeleted: { place.leave(saying: DeletedText($0, in: $1).text) }
+                onSaved: {
+                    messages.say("Cambios guardados")
+                    place.leave()
+                },
+                onDeleted: { deleted, category in
+                    messages.offerUndo(of: DeletedText(deleted.movement, in: category).text) {
+                        () async throws(DomainError) in
+                        try await container.movements.undoDeleting(deleted)
+                    }
+                    place.leave()
+                }
             )
             // A tap on the tab that is already open empties its path, and typed changes would go without asking.
             // Every page that edits hides the tabs for this reason.
             .toolbarVisibility(.hidden, for: .tabBar)
-            .onDisappear { MessageLine.announce(place.message) }
         case .person(let person, let direction):
             PersonDebtsScreen(model: container.makePersonDebtsModel(for: person, direction))
         }

@@ -25,7 +25,7 @@ struct EditMovementDeleteTests {
         let deleted = try #require(await model.delete())
 
         #expect(movements.stored.isEmpty)
-        #expect(deleted.movement == lunch)
+        #expect(deleted.movement.movement == lunch)
         #expect(deleted.category == fixture.food)
     }
 

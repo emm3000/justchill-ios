@@ -1,16 +1,16 @@
-/// Where one tab is: what is pushed over its first screen, and what the last save or delete made in it says.
+/// Where one tab is: what is pushed over its first screen.
 struct TabPlace {
     var path: [Route] = []
-    /// While it is on screen.
-    var message: String?
+
+    var isEditing: Bool {
+        path.contains(where: \.isEditing)
+    }
 
     mutating func open(_ route: Route) {
-        message = nil
         path.append(route)
     }
 
-    mutating func leave(saying text: String) {
-        message = text
+    mutating func leave() {
         _ = path.popLast()
     }
 }

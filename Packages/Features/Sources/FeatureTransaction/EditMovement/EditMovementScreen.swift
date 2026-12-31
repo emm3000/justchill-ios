@@ -21,13 +21,13 @@ public struct EditMovementScreen: View {
     @Environment(\.dismiss) private var dismiss
 
     private let onSaved: () -> Void
-    private let onDeleted: (Movement, CoreDomain.Category?) -> Void
+    private let onDeleted: (DeletedMovement, CoreDomain.Category?) -> Void
 
     /// `onDeleted` gets the Movement as it was stored, and its Category if it is a live one.
     public init(
         model: EditMovementModel,
         onSaved: @escaping () -> Void,
-        onDeleted: @escaping (Movement, CoreDomain.Category?) -> Void
+        onDeleted: @escaping (DeletedMovement, CoreDomain.Category?) -> Void
     ) {
         _model = State(initialValue: model)
         self.onSaved = onSaved

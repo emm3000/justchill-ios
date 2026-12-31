@@ -6,25 +6,32 @@ import Observation
 
 /// A message, and what a test moves by hand: the time, the ledger, and whether the undo works.
 final class MessageFixture {
+    /// A clock that only a test moves.
+    private final class Time {
+        var now = ContinuousClock.now
+    }
+
     let ledger = InMemoryLedgerVersionRepository()
-    private(set) var model: MessageModel!
+    let model: MessageModel
     private(set) var undoneCount = 0
     private(set) var padsBrought = 0
     var failure: DomainError?
-    private var now = ContinuousClock.now
+    private let time: Time
 
     init() {
-        model = MessageModel(ledger: ledger, now: { [unowned self] in now })
+        let time = Time()
+        self.time = time
+        model = MessageModel(ledger: ledger, now: { time.now })
     }
 
-    func pass(_ time: Duration) {
-        now = now.advanced(by: time)
+    func pass(_ duration: Duration) {
+        time.now = time.now.advanced(by: duration)
         model.endWhatIsOver()
     }
 
     /// Time goes by with nobody to notice, as when the system stops the app in the background.
-    func passUnnoticed(_ time: Duration) {
-        now = now.advanced(by: time)
+    func passUnnoticed(_ duration: Duration) {
+        time.now = time.now.advanced(by: duration)
     }
 
     /// With a `gate`, the undo waits until that stream is finished.
@@ -34,6 +41,8 @@ final class MessageFixture {
             if let failure { throw failure }
             undoneCount += 1
             ledger.write()
+            // Gives whoever follows the ledger the time to be told of this write before the undo ends.
+            for _ in 0..<100 { await Task.yield() }
         } onUndone: { [unowned self] in
             padsBrought += 1
         }
