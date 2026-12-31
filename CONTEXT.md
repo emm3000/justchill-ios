@@ -129,7 +129,8 @@ user changes it, by editing the Loan.
 _Avoid_: rate, APR, yield
 
 **Total due**:
-Principal plus Interest, stored. It is computed again only when the user edits one of the two.
+Principal plus Interest, stored. It is computed again only when the user edits one of the two (on
+purpose: Android does it on every edit).
 _Avoid_: total, balance, amount owed
 
 **Payment**:
