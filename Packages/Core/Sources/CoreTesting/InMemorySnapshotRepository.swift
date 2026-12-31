@@ -25,6 +25,7 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         state.withLock { $0.ledger }
     }
 
+    // Unlike in most fakes, the reads asked for later fail too, until `stopFailing()`.
     public func failReads(with failure: DomainError) {
         state.withLock { $0.readFailure = failure }
     }

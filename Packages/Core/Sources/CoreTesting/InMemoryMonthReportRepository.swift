@@ -11,6 +11,7 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
     private struct State {
         var movements: [Movement]
         var categories: [CoreDomain.Category]
+        // Until `answerReads()`. A `store` answers the reads already running too.
         var withholdsReads: Bool
         var readFailure: DomainError?
         var subscribers: [UUID: Subscriber] = [:]
@@ -78,6 +79,7 @@ public final class InMemoryMonthReportRepository: MonthReportRepository {
         }
     }
 
+    // Unlike in most fakes, the reads asked for later fail too, until `stopFailing()`.
     public func failReads(with failure: DomainError) {
         let running = state.withLock { state in
             state.readFailure = failure

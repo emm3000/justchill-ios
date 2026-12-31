@@ -16,6 +16,7 @@ public enum SearchExample {
     public static let bank = Account(id: AccountID("bank"), name: "BCP", type: .bank)
     public static let accounts = [cash, yape, bank]
 
+    // Each id is the number of its row in `docs/product/search.md`.
     public static func movements() throws -> [Movement] {
         [
             try movement("1", cents: 1_250, "Taxi al centro", in: transport.id, from: cash, on: "2026-12-27"),

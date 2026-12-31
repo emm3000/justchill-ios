@@ -32,6 +32,7 @@ public final class InMemoryCategoryRepository: CategoryRepository {
     private let state: Mutex<State>
     private let clock: any WallClock
     private let writeGate: AsyncStream<Void>?
+    // For good: not even a later write answers.
     private let withholdsReads: Bool
 
     public init(

@@ -82,6 +82,31 @@ struct PadOrderTests {
         #expect(ordered.map(\.name) == ["Ropa", "Comida"])
     }
 
+    @Test("a Restore is known by an Income that it wrote with a single Spend")
+    func knowsARestoreByAnIncome() throws {
+        let uses = [
+            try use("Ropa", at: "2026-11-03T12:00:00", savedAt: "2026-12-10T12:00:00"),
+            try use("Sueldo", at: "2026-11-01T12:00:00", savedAt: "2026-12-10T12:00:00"),
+        ]
+        let categories = [
+            category("Comida", createdAt: 1), category("Ropa", createdAt: 2), category("Sueldo", .income, createdAt: 3),
+        ]
+
+        let ordered = categories.inPadOrder(of: .spend, uses: uses, now: december, in: .gmt)
+
+        #expect(ordered.map(\.name) == ["Ropa", "Comida"])
+    }
+
+    @Test("a Restore is known by a Movement older than the three Months before")
+    func knowsARestoreByAnOldMovement() throws {
+        let uses = [
+            try use("Ropa", at: "2026-11-03T12:00:00", savedAt: "2026-12-10T12:00:00"),
+            try use("Comida", at: "2025-01-03T12:00:00", savedAt: "2026-12-10T12:00:00"),
+        ]
+
+        #expect(try isCounted(uses, now: december))
+    }
+
     @Test("of what a Restore wrote, only the three Months before count")
     func countsOnlyThreeMonthsOfARestore() throws {
         let uses = [

@@ -30,6 +30,7 @@ public final class InMemoryLoanRepository: LoanRepository {
 
     private let state: Mutex<State>
     private let writeGate: AsyncStream<Void>?
+    // For good: not even a later write answers.
     private let withholdsLedger: Bool
     private let clock: any WallClock
     private let timeZone: TimeZone

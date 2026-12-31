@@ -24,10 +24,12 @@ public final class InMemoryMovementRepository: MovementRepository {
         var deletedAccountIDs: Set<AccountID> = []
         var deletedCategoryIDs: Set<CategoryID> = []
         var limitChanges: [MonthlyLimitChange]
+        // Only the first answer to `ledger(for:)`: what a later write sends arrives, and `found(by:)` answers.
         let withholdsLedgerReads: Bool
         var splitLoans: [Loan] = []
         var writes: Int64 = 0
         var writeFailure: DomainError?
+        // Only for the reads of a Month and of a Filter.
         var ledgerFailure: DomainError?
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
         var askedFilters: [MovementFilter] = []
@@ -59,6 +61,7 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     private let state: Mutex<State>
     private let writeGate: AsyncStream<Void>?
+    // Given and never worked out, because a Movement does not say when it was saved.
     private let uses: [CategoryUse]
     private let lastUsed: AccountID?
     private let categories: [CoreDomain.Category]

@@ -39,6 +39,23 @@ struct GRDBPadReadsTests {
             ])
     }
 
+    @Test("the uses are of both types")
+    func readsUsesOfBothTypes() async throws {
+        let salary = CategoryID("e2f3a4b5-6c7d-4f8a-d9e1-f2a3b4c501")
+        try await store("lunch")
+        try await store("pay", type: "Income", categoryID: salary)
+
+        #expect(Set(try await categoryUses().map(\.categoryID)) == [.seededGroceries, salary])
+    }
+
+    @Test("the uses are of any date")
+    func readsUsesOfAnyDate() async throws {
+        try await store("old", occurredAt: "2015-01-02T09:00:00")
+        try await store("late", occurredAt: "2035-01-02T09:00:00")
+
+        #expect(Set(try await categoryUses().map(\.occurredAt.month.year)) == [2015, 2035])
+    }
+
     @Test("an Uncategorized Movement is no use of a Category")
     func leavesUncategorizedOut() async throws {
         try await store("cash", categoryID: nil)
@@ -104,6 +121,7 @@ struct GRDBPadReadsTests {
 
     private func store(
         _ id: String,
+        type: String = "Spend",
         account: String = "bank",
         categoryID: CategoryID? = .seededGroceries,
         occurredAt: String = "2026-08-12T09:00:00",
@@ -114,9 +132,9 @@ struct GRDBPadReadsTests {
                 sql: """
                     INSERT INTO transactions
                     (transactionId, type, amount, occurredAt, categoryId, accountId, createdAt, updatedAt)
-                    VALUES (?, 'Spend', 100, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, 100, ?, ?, ?, ?, ?)
                     """,
-                arguments: [id, occurredAt, categoryID?.rawValue, account, savedAt, savedAt])
+                arguments: [id, type, occurredAt, categoryID?.rawValue, account, savedAt, savedAt])
         }
     }
 

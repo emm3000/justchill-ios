@@ -13,6 +13,7 @@ public final class InMemoryMonthlyLimitRepository: MonthlyLimitRepository {
         var writes: [MonthlyLimitChange] = []
         var readFailure: DomainError?
         var writeFailure: DomainError?
+        // Only the first answer: what a later write sends arrives.
         let withholdsReads: Bool
         var subscribers: [UUID: Subscriber] = [:]
     }
