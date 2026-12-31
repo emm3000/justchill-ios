@@ -12,16 +12,12 @@ public enum SnapshotFile {
         "justchill-backup-\(day.fileText).json"
     }
 
-    /// Whoever calls it already has the system's permission to read a file the person picked.
+    /// Reads a file the person picked, and holds the system's permission for it meanwhile.
     @concurrent public static func read(from url: URL) async throws(DomainError) -> SnapshotReading {
-        let handle: FileHandle
-        do {
-            handle = try FileHandle(forReadingFrom: url)
-        } catch {
-            throw DomainError.snapshotRefused(.cannotBeOpened)
-        }
-        defer { try? handle.close() }
-        return try read(bytes(of: handle))
+        // False for a file of the app itself, which needs no permission.
+        let hasPermission = url.startAccessingSecurityScopedResource()
+        defer { if hasPermission { url.stopAccessingSecurityScopedResource() } }
+        return try read(try await coordinatedBytes(at: url))
     }
 
     @concurrent public static func bytes(of snapshot: Snapshot) async -> Data {
