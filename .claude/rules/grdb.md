@@ -22,7 +22,7 @@ A migration is a named step that takes the database from one version to the next
 
 `accounts`, `categories`, `transactions`, `loans`, `loan_payments`, `monthly_limits`. The code says `Movement`; its table stays `transactions`, as in Android and in the file.
 
-- A delete marks `deletedAt`, and every read leaves those rows out. That is why undo can bring a row back. A foreign key only reacts to a real `DELETE`, so the repository checks what depends on a row.
+- A delete marks `deletedAt`, and every read leaves those rows out, except the Account a Movement names, which is read even when deleted (`home.md`, Deleted). That is why undo can bring a row back. A foreign key only reacts to a real `DELETE`, so the repository checks what depends on a row.
 - `occurredAt` is local time as text, with no zone. `createdAt`, `updatedAt` and `deletedAt` are milliseconds since 1970.
 - The words in `type` (`Spend`, `Income`) and in `direction` (`Lent`, `Borrowed`) are stored letter by letter. Renaming one is a schema change.
 

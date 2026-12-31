@@ -4,7 +4,7 @@ GRDB over the ledger's tables: migrations, records and repositories. `.claude/ru
 
 - `swift test --package-path Packages/Core` runs the tests on the Mac, in seconds. It writes a `Package.resolved`; do not commit it. The GRDB version is written once, `exact:`, in `Packages/Core/Package.swift`.
 - `AppDatabase.open(at:)` is the only public way in: it opens the file and migrates it. Tests use it too, so they run with the app's settings.
-- `Migrations/` holds one file set per version. Reads go through `TableRecord.live()`, the one place that leaves deleted rows out.
+- `Migrations/` holds one file set per version. Reads go through `TableRecord.live()`, the one place that leaves deleted rows out. The one exception is the Account of a listed Movement (`MonthLedger+Reading.swift`).
 
 ## Traps
 
