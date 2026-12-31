@@ -1,5 +1,5 @@
 extension Account {
-    private static let longestTypedName = 30
+    public static let longestTypedName = 30
 
     /// Whether the field takes `typed`. A longer name, which only a copy brings, can shrink and not grow.
     public static func nameFits(_ typed: String, replacing current: String) -> Bool {

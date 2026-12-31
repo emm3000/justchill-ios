@@ -2,6 +2,7 @@ import CoreDomain
 import CoreUI
 import FeatureLoan
 import FeatureReport
+import FeatureSettings
 import FeatureTransaction
 import SwiftUI
 
@@ -43,6 +44,9 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
     @ViewBuilder
     private func screen(for route: Route) -> some View {
         switch route {
+        case .accounts:
+            AccountsScreen(model: container.makeAccountsModel())
+                .toolbarVisibility(.hidden, for: .tabBar)
         case .category(let category, let month):
             CategoryReportScreen(
                 model: container.makeCategoryReportModel(of: category, in: month),
@@ -68,6 +72,15 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             .toolbarVisibility(.hidden, for: .tabBar)
         case .person(let person, let direction):
             PersonDebtsScreen(model: container.makePersonDebtsModel(for: person, direction))
+        case .privacy:
+            PrivacyScreen()
+        case .settings:
+            SettingsScreen(
+                model: container.makeSettingsModel(),
+                version: container.version,
+                onOpenAccounts: { place.open(.accounts) },
+                onOpenPrivacy: { place.open(.privacy) }
+            )
         }
     }
 }

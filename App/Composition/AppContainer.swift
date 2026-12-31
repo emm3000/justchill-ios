@@ -3,6 +3,7 @@ import CoreDomain
 import CoreUI
 import FeatureLoan
 import FeatureReport
+import FeatureSettings
 import FeatureTransaction
 import Foundation
 
@@ -19,6 +20,8 @@ final class AppContainer {
     private let ledgerVersions: any LedgerVersionRepository
     private let reports: any MonthReportRepository
     let unsavedStore: UnsavedMovementStore
+    /// As the App Store shows it.
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
     init() throws(DomainError) {
         let directory = try Self.makeDataDirectory()
@@ -30,6 +33,10 @@ final class AppContainer {
         ledgerVersions = GRDBLedgerVersionRepository(database: database)
         reports = GRDBMonthReportRepository(database: database)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
+    }
+
+    func makeAccountsModel() -> AccountsModel {
+        AccountsModel(accounts: accounts)
     }
 
     func makeAmountPadModel(undone: Movement?) -> AmountPadModel {
@@ -77,6 +84,10 @@ final class AppContainer {
 
     func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {
         PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: timeZone)
+    }
+
+    func makeSettingsModel() -> SettingsModel {
+        SettingsModel(accounts: accounts)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {

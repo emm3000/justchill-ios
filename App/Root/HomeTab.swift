@@ -23,7 +23,8 @@ struct HomeTab: View {
                 model: container.makeHomeModel(),
                 isCovered: isCovered || !place.path.isEmpty,
                 lastSaved: lastSaved,
-                onOpenMovement: { place.open(.movement($0)) }
+                onOpenMovement: { place.open(.movement($0)) },
+                onOpenSettings: { place.open(.settings) }
             )
         } bottomButton: {
             AccentButton("Anotar", action: onOpenPad)

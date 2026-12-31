@@ -1,0 +1,171 @@
+import CoreDomain
+import CoreTesting
+import Testing
+
+@testable import FeatureSettings
+
+/// `docs/product/accounts.md`, "Adding one" and "The list and adding".
+@Suite(.timeLimit(.minutes(1)))
+struct AddWithATapTests {
+    private let fixture: AccountsFixture
+
+    init() throws {
+        fixture = try AccountsFixture()
+    }
+
+    @Test("a tap creates the Account with the name and the type of the suggestion")
+    func createsAccount() async throws {
+        let accounts = fixture.makeRepository()
+        let (model, reading) = await openPage(accounts)
+        defer { reading.cancel() }
+
+        await model.add(fixture.plin)
+
+        let added = try #require(accounts.stored.last)
+        #expect(added.name == "Plin")
+        #expect(added.type == .wallet)
+    }
+
+    @Test("the one that was tapped stays in its place, marked, and its Account goes apart")
+    func movesNoSuggestion() async {
+        let (model, reading) = await openPage(fixture.makeRepository())
+        defer { reading.cancel() }
+
+        await model.add(fixture.plin)
+        await model.wait { $0.page?.justAdded.isEmpty == false }
+
+        #expect(model.page?.suggestedNames == ["Plin", "Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+        #expect(model.page?.tappedNames == ["Plin"])
+        #expect(model.page?.justAddedNames == ["Plin"])
+        #expect(model.page?.listedNames == ["Efectivo", "Yape", "BCP"])
+    }
+
+    @Test("the next time the page opens it is in the list, and is not suggested")
+    func joinsListOnNextOpening() async {
+        let accounts = fixture.makeRepository()
+        let (model, reading) = await openPage(accounts)
+        await model.add(fixture.plin)
+        reading.cancel()
+
+        let (nextModel, nextReading) = await openPage(accounts)
+        defer { nextReading.cancel() }
+
+        #expect(nextModel.page?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
+        #expect(nextModel.page?.suggestedNames == ["Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+    }
+
+    @Test("once the form changed something, it joins the list and leaves the suggestions")
+    func joinsListAfterForm() async {
+        let (model, reading) = await openPage(fixture.makeRepository())
+        defer { reading.cancel() }
+        await model.add(fixture.plin)
+        await model.wait { $0.page?.justAdded.isEmpty == false }
+
+        model.formFinished()
+
+        #expect(model.page?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
+        #expect(model.page?.justAddedNames == [])
+        #expect(model.page?.suggestedNames == ["Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+    }
+
+    @Test("two different ones tapped at once are both added")
+    func addsTwo() async {
+        let (gate, opening) = AsyncStream<Void>.makeStream()
+        let accounts = fixture.makeRepository(writeGate: gate)
+        let (model, reading) = await openPage(accounts)
+        defer { reading.cancel() }
+
+        let first = Task { await model.add(fixture.plin) }
+        let second = Task { await model.add(fixture.bbva) }
+        await model.wait { $0.page?.tappedNames == ["Plin", "BBVA"] }
+        opening.finish()
+        await first.value
+        await second.value
+
+        #expect(Set(accounts.stored.map(\.name)) == ["Efectivo", "Yape", "BCP", "Plin", "BBVA"])
+    }
+
+    @Test("a second tap on the same one while it is being added writes once")
+    func addsOnce() async {
+        let (gate, opening) = AsyncStream<Void>.makeStream()
+        let accounts = fixture.makeRepository(writeGate: gate)
+        let (model, reading) = await openPage(accounts)
+        defer { reading.cancel() }
+
+        let first = Task { await model.add(fixture.plin) }
+        await model.wait { $0.page?.tappedNames == ["Plin"] }
+        // It returns at once: were it to write, it would wait here for ever.
+        await model.add(fixture.plin)
+        opening.finish()
+        await first.value
+
+        #expect(accounts.stored.map(\.name) == ["Efectivo", "Yape", "BCP", "Plin"])
+    }
+
+    @Test("one that could not be added is said, and can be tapped again")
+    func saysFailure() async {
+        let (model, reading) = await openPage(fixture.makeRepository(writeFailure: .storageFailure))
+        defer { reading.cancel() }
+
+        await model.add(fixture.plin)
+
+        #expect(model.hasAddFailed)
+        #expect(model.page?.tappedNames == [])
+    }
+
+    @Test("the failure leaves with the next tap")
+    func forgetsFailureOnTap() async {
+        let accounts = fixture.makeRepository(writeFailure: .storageFailure)
+        let (model, reading) = await openPage(accounts)
+        defer { reading.cancel() }
+        await model.add(fixture.plin)
+        accounts.stopFailing()
+
+        await model.add(fixture.plin)
+
+        #expect(!model.hasAddFailed)
+        #expect(accounts.stored.map(\.name) == ["Efectivo", "Yape", "BCP", "Plin"])
+    }
+
+    @Test("the failure leaves when the form opens")
+    func forgetsFailureOnForm() async {
+        let (model, reading) = await openPage(fixture.makeRepository(writeFailure: .storageFailure))
+        defer { reading.cancel() }
+        await model.add(fixture.plin)
+
+        model.formOpened()
+
+        #expect(!model.hasAddFailed)
+    }
+
+    @Test("a name that was taken meanwhile adds nothing, and nothing is said")
+    func ignoresTakenName() async {
+        let (model, reading) = await openPage(fixture.makeRepository(writeFailure: .accountNameTaken))
+        defer { reading.cancel() }
+
+        await model.add(fixture.plin)
+
+        #expect(!model.hasAddFailed)
+        #expect(model.page?.tappedNames == [])
+    }
+
+    @Test("with no Account before, one added with a tap does not join the list")
+    func keepsEmptyPage() async {
+        let (model, reading) = await openPage(InMemoryAccountRepository(accounts: []))
+        defer { reading.cancel() }
+
+        await model.add(fixture.plin)
+        await model.wait { $0.page?.justAdded.isEmpty == false }
+
+        #expect(model.page?.listed == [])
+        #expect(model.page?.suggestions.count == 8)
+    }
+
+    /// The caller cancels the reading.
+    private func openPage(_ accounts: InMemoryAccountRepository) async -> (AccountsModel, Task<Void, Never>) {
+        let model = AccountsModel(accounts: accounts)
+        let reading = Task { await model.observe() }
+        await model.wait { $0.page != nil }
+        return (model, reading)
+    }
+}
