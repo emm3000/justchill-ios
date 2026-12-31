@@ -4,8 +4,7 @@ import CoreDomain
 public struct ShortAmountText: Equatable, Sendable {
     private static let centsPerThousand: Int64 = 100_000
     private static let centsPerMillion: Int64 = 100_000_000
-    /// The first number that is written in the next unit.
-    private static let nextUnit: Int64 = 1_000
+    private static let firstNumberOfNextUnit: Int64 = 1_000
 
     public let text: String
 
@@ -14,9 +13,9 @@ public struct ShortAmountText: Equatable, Sendable {
         let thousands = Self.rounded(amount, to: Self.centsPerThousand)
         if amount.cents < Amount.centsPerSol {
             text = "<1"
-        } else if soles < Self.nextUnit {
+        } else if soles < Self.firstNumberOfNextUnit {
             text = "\(soles)"
-        } else if thousands < Self.nextUnit {
+        } else if thousands < Self.firstNumberOfNextUnit {
             text = "\(Self.shortNumber(amount, in: Self.centsPerThousand))k"
         } else {
             text = "\(Self.shortNumber(amount, in: Self.centsPerMillion))M"

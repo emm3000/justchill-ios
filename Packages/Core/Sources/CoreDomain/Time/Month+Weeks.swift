@@ -2,6 +2,8 @@ import Foundation
 
 extension Month {
     private static let daysInWeek = 7
+    /// The system counts weekdays from Sunday, which is 1.
+    private static let systemMonday = 2
 
     /// The rows of its calendar, from Monday to Sunday. A place with no day of this Month is nil.
     public var weeks: [[Day?]] {
@@ -19,7 +21,6 @@ extension Month {
     private var daysBeforeFirst: Int {
         let calendar = Calendar.wallClock(in: .gmt)
         let first = Day(OccurredAt(month: self, day: 1, hour: 0, minute: 0, second: 0)).noon(in: .gmt)
-        // The system counts from Sunday, which is 1.
-        return (calendar.component(.weekday, from: first) + 5) % Self.daysInWeek
+        return (calendar.component(.weekday, from: first) - Self.systemMonday + Self.daysInWeek) % Self.daysInWeek
     }
 }

@@ -60,6 +60,7 @@ public final class InMemoryMonthlyLimitRepository: MonthlyLimitRepository {
     }
 
     private func writeCurrentMonth(_ amount: Amount?) async throws(DomainError) {
+        // A write of the database suspends its caller, so a test sees what happens meanwhile here too.
         await Task.yield()
         if let failure = state.withLock({ $0.writeFailure }) { throw failure }
         let month = Day(clock.now, in: timeZone).month
