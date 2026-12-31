@@ -30,7 +30,7 @@ final class AppContainer {
             movements: movements,
             unsavedStore: unsavedStore,
             clock: clock,
-            zone: zone
+            timeZone: zone
         )
     }
 
@@ -41,12 +41,12 @@ final class AppContainer {
             accounts: accounts,
             categories: categories,
             clock: clock,
-            zone: zone
+            timeZone: zone
         )
     }
 
     func makeHomeModel() -> HomeModel {
-        HomeModel(movements: movements, clock: clock, zone: zone)
+        HomeModel(movements: movements, clock: clock, timeZone: zone)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {

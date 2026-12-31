@@ -194,7 +194,7 @@ private struct HomePreview: View {
     var body: some View {
         NavigationStack {
             HomeScreen(
-                model: HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), zone: .gmt),
+                model: HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), timeZone: .gmt),
                 isCovered: false,
                 lastSaved: savedAfterOpening,
                 onOpenMovement: { _ in }

@@ -10,7 +10,7 @@ struct DaySheet: View {
     /// Where the date picker opens, and the last date it offers.
     let pickedDate: Date
     let latestDate: Date
-    let zone: TimeZone
+    let timeZone: TimeZone
     let onPick: (Day) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -22,8 +22,8 @@ struct DaySheet: View {
                     row("Hoy", today)
                     row("Ayer", yesterday)
                     NavigationLink {
-                        OtherDayPage(date: pickedDate, latestDate: latestDate, zone: zone) { date in
-                            pick(Day(date, in: zone))
+                        OtherDayPage(date: pickedDate, latestDate: latestDate, timeZone: timeZone) { date in
+                            pick(Day(date, in: timeZone))
                         }
                     } label: {
                         Text(verbatim: "Elegir otro día")
@@ -65,7 +65,7 @@ struct DaySheet: View {
 private struct OtherDayPage: View {
     @State var date: Date
     let latestDate: Date
-    let zone: TimeZone
+    let timeZone: TimeZone
     let onDone: (Date) -> Void
 
     var body: some View {
@@ -77,7 +77,7 @@ private struct OtherDayPage: View {
             // The app is in Spanish whatever the phone is, and its days are those of its zone.
             .environment(\.locale, Locale(identifier: "es_PE"))
             .environment(\.calendar, Calendar(identifier: .gregorian))
-            .environment(\.timeZone, zone)
+            .environment(\.timeZone, timeZone)
             .padding(.horizontal)
         }
         .toolbar {
@@ -97,7 +97,7 @@ private struct OtherDayPage: View {
         pickedDay: today,
         pickedDate: Date(timeIntervalSince1970: 1_797_350_400),
         latestDate: Date(timeIntervalSince1970: 1_797_350_400),
-        zone: .gmt,
+        timeZone: .gmt,
         onPick: { _ in }
     )
 }

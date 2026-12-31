@@ -23,7 +23,7 @@ public enum FixtureError: Error {
 
 extension TimeZone {
     public static func fixture(_ identifier: String) throws -> TimeZone {
-        guard let zone = TimeZone(identifier: identifier) else { throw FixtureError.unknownZone(identifier) }
-        return zone
+        guard let timeZone = TimeZone(identifier: identifier) else { throw FixtureError.unknownZone(identifier) }
+        return timeZone
     }
 }

@@ -119,7 +119,7 @@ public struct AmountPadScreen: View {
                 pickedDay: model.day,
                 pickedDate: model.dayAsDate,
                 latestDate: model.latestDate,
-                zone: model.zone,
+                timeZone: model.timeZone,
                 onPick: model.pickDay
             )
         case .note: NoteSheet(model: model)
@@ -213,7 +213,7 @@ private struct AmountPadPreview: View {
             movements: InMemoryMovementRepository(),
             unsavedStore: UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString)),
             clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400)),
-            zone: .gmt
+            timeZone: .gmt
         )
         model.change(to: type)
         digits.forEach(model.enter)

@@ -48,11 +48,11 @@ extension PersonLoans {
     }
 
     /// One Payment for each Loan it reaches, all with the same method, date and note.
-    func payments(recording draft: PaymentDraft, now: Date, in zone: TimeZone) throws(DomainError) -> [Payment] {
+    func payments(recording draft: PaymentDraft, now: Date, in timeZone: TimeZone) throws(DomainError) -> [Payment] {
         guard draft.amount != .zero else { throw DomainError.zeroAmount }
         let parts = parts(of: draft.amount)
         guard !parts.isEmpty else { throw DomainError.paymentAboveRemaining }
-        let paidAt = try draft.moment.occurredAt(now: now, in: zone)
+        let paidAt = try draft.moment.occurredAt(now: now, in: timeZone)
         return parts.map { part in
             Payment(
                 id: .unique(),

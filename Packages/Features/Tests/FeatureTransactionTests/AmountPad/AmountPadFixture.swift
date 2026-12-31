@@ -34,7 +34,7 @@ struct AmountPadFixture {
             movements: movements,
             unsavedStore: unsavedStore,
             clock: clock ?? decemberNoon,
-            zone: lima
+            timeZone: lima
         )
     }
 }

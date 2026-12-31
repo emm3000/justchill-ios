@@ -200,7 +200,7 @@ public struct EditMovementScreen: View {
                     pickedDay: Day(edited.movement.occurredAt),
                     pickedDate: model.pickedDate,
                     latestDate: model.latestDate,
-                    zone: model.zone,
+                    timeZone: model.timeZone,
                     onPick: model.pickDay
                 )
             case .note: NoteSheet(model: model)
@@ -310,7 +310,7 @@ private struct EditMovementPreview: View {
             categories: InMemoryCategoryRepository(
                 categories: [PreviewLedger.food, PreviewLedger.salary], clock: FixedClock(now: PreviewLedger.noon)),
             clock: FixedClock(now: PreviewLedger.noon),
-            zone: .gmt
+            timeZone: .gmt
         )
     }
 }

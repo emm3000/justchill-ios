@@ -62,7 +62,7 @@ public final class EditMovementModel: NoteEditing {
     private let accountRepository: any AccountRepository
     private let categoryRepository: any CategoryRepository
     private let clock: any WallClock
-    let zone: TimeZone
+    let timeZone: TimeZone
 
     public init(
         movementID: MovementID,
@@ -70,14 +70,14 @@ public final class EditMovementModel: NoteEditing {
         accounts: any AccountRepository,
         categories: any CategoryRepository,
         clock: any WallClock,
-        zone: TimeZone
+        timeZone: TimeZone
     ) {
         self.movementID = movementID
         movementRepository = movements
         accountRepository = accounts
         categoryRepository = categories
         self.clock = clock
-        self.zone = zone
+        self.timeZone = timeZone
         dayStartedAt = clock.now
     }
 
@@ -129,7 +129,7 @@ public final class EditMovementModel: NoteEditing {
     }
 
     var today: Day {
-        Day(dayStartedAt, in: zone)
+        Day(dayStartedAt, in: timeZone)
     }
 
     /// The date picker offers nothing after it.
@@ -139,7 +139,7 @@ public final class EditMovementModel: NoteEditing {
 
     /// Where the date picker opens. A Movement dated after today opens it on today.
     var pickedDate: Date {
-        guard let edited, let noon = Day(edited.movement.occurredAt).noon(in: zone) else { return latestDate }
+        guard let edited, let noon = Day(edited.movement.occurredAt).noon(in: timeZone) else { return latestDate }
         return min(noon, latestDate)
     }
 
@@ -149,7 +149,7 @@ public final class EditMovementModel: NoteEditing {
         return types.compactMap { type in
             let found = (categories.value ?? [])
                 .inPadOrder(
-                    of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: zone
+                    of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: timeZone
                 )
                 .matching(word)
             return found.isEmpty ? nil : CategoryGroup(type: type, categories: found)
@@ -232,7 +232,7 @@ public final class EditMovementModel: NoteEditing {
         readAgainIfOutdated()
         lastTry = .saving
         do {
-            try await movementRepository.save(change, to: movementID, today: Day(clock.now, in: zone))
+            try await movementRepository.save(change, to: movementID, today: Day(clock.now, in: timeZone))
             lastTry = .done
             return true
         } catch {

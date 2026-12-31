@@ -35,7 +35,7 @@ public struct Loan: Hashable, Sendable {
 }
 
 extension Loan {
-    public init(recording draft: LoanDraft, now: Date, in zone: TimeZone) throws(DomainError) {
+    public init(recording draft: LoanDraft, now: Date, in timeZone: TimeZone) throws(DomainError) {
         guard draft.principal != .zero else { throw DomainError.zeroAmount }
         guard !draft.person.isUser else { throw DomainError.personIsUser }
         self.init(
@@ -46,7 +46,7 @@ extension Loan {
             interest: draft.interest,
             totalDue: try draft.interest.totalDue(on: draft.principal),
             note: draft.note.text,
-            lentAt: try draft.moment.occurredAt(now: now, in: zone)
+            lentAt: try draft.moment.occurredAt(now: now, in: timeZone)
         )
     }
 }

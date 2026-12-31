@@ -23,8 +23,8 @@ public struct OccurredAt: Hashable, Sendable {
             month: Month(validYear: year, validNumber: month), day: day, hour: hour, minute: minute, second: second)
     }
 
-    public init(_ instant: Date, in zone: TimeZone) {
-        let calendar = Calendar.wallClock(in: zone)
+    public init(_ instant: Date, in timeZone: TimeZone) {
+        let calendar = Calendar.wallClock(in: timeZone)
         self.init(
             month: Month(
                 validYear: calendar.component(.year, from: instant),
@@ -54,9 +54,9 @@ extension OccurredAt: Comparable {
 }
 
 extension Calendar {
-    static func wallClock(in zone: TimeZone) -> Calendar {
+    static func wallClock(in timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = zone
+        calendar.timeZone = timeZone
         return calendar
     }
 }
