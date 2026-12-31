@@ -15,6 +15,8 @@ public protocol MovementRepository: Sendable {
     /// Nil while it is not stored or is deleted. Its Account and its Category can be deleted ones.
     func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError>
     func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError>
+    /// What `filter` finds in every Month. Follows every write by itself, the Categories' and the Accounts' too.
+    func found(by filter: MovementFilter) -> any AsyncSequence<FoundMovements, DomainError>
     /// One for each stored Movement that has a Category, in no order.
     var categoryUses: any AsyncSequence<[CategoryUse], DomainError> { get }
     /// The Account of the Movement that occurred latest, on a tie the one saved last.

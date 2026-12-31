@@ -8,6 +8,11 @@ public final class InMemoryMovementRepository: MovementRepository {
         let continuation: AsyncStream<Result<MonthLedger, DomainError>>.Continuation
     }
 
+    private struct FoundSubscriber {
+        let filter: MovementFilter
+        let continuation: AsyncStream<Result<FoundMovements, DomainError>>.Continuation
+    }
+
     private struct MovementSubscriber {
         let movementID: MovementID
         let continuation: AsyncStream<Movement?>.Continuation
@@ -23,6 +28,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
+        var foundSubscribers: [UUID: FoundSubscriber] = [:]
         var movementSubscribers: [UUID: MovementSubscriber] = [:]
 
         var version: LedgerVersion { LedgerVersion(writes) }
@@ -58,7 +64,7 @@ public final class InMemoryMovementRepository: MovementRepository {
     /// A Movement carries no save time, so what is read about past ones is given here and `add` leaves it alone.
     /// A ledger read needs the Account of each Movement among `accounts`, deleted ones too, and only the live
     /// `categories`.
-    /// With a `ledgerFailure`, each ledger read fails until `stopFailing()`.
+    /// With a `ledgerFailure`, each read of a Month or of what a Filter finds fails until `stopFailing()`.
     /// With a `writeFailure`, each write fails until `stopFailing()`.
     /// With a `writeGate`, each write waits until that stream is finished.
     public init(
@@ -147,6 +153,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         state.withLock { state in
             state.deletedCategoryIDs.insert(categoryID)
             state.writes += 1
+            send(state)
         }
     }
 
@@ -215,7 +222,7 @@ public final class InMemoryMovementRepository: MovementRepository {
                 return
             }
             state.ledgerSubscribers[subscriberID] = LedgerSubscriber(month: month, continuation: continuation)
-            continuation.yield(.success(ledger(for: month, of: state.movements)))
+            continuation.yield(.success(ledger(for: month, of: state)))
         }
         continuation.onTermination = { [weak self] _ in
             self?.state.withLock { $0.ledgerSubscribers[subscriberID] = nil }
@@ -223,16 +230,40 @@ public final class InMemoryMovementRepository: MovementRepository {
         return ResultSequence(stream)
     }
 
-    /// Every ledger read already running fails with `failure`. One asked for later works again.
+    public func found(by filter: MovementFilter) -> any AsyncSequence<FoundMovements, DomainError> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Result<FoundMovements, DomainError>.self)
+        let subscriberID = UUID()
+        state.withLock { state in
+            if let ledgerFailure = state.ledgerFailure {
+                continuation.yield(.failure(ledgerFailure))
+                return
+            }
+            state.foundSubscribers[subscriberID] = FoundSubscriber(filter: filter, continuation: continuation)
+            continuation.yield(.success(found(by: filter, of: state)))
+        }
+        continuation.onTermination = { [weak self] _ in
+            self?.state.withLock { $0.foundSubscribers[subscriberID] = nil }
+        }
+        return ResultSequence(stream)
+    }
+
+    /// Every read already running, of a Month or of what a Filter finds, fails with `failure`. One asked for later
+    /// works again.
     public func failLedgerReads(with failure: DomainError) {
-        let running = state.withLock { Array($0.ledgerSubscribers.values) }
-        for subscriber in running {
+        let (ledgers, founds) = state.withLock {
+            (Array($0.ledgerSubscribers.values), Array($0.foundSubscribers.values))
+        }
+        for subscriber in ledgers {
+            subscriber.continuation.yield(.failure(failure))
+            subscriber.continuation.finish()
+        }
+        for subscriber in founds {
             subscriber.continuation.yield(.failure(failure))
             subscriber.continuation.finish()
         }
     }
 
-    /// Each ledger read asked for from now on fails, until `stopFailing()`.
+    /// Each read of a Month or of what a Filter finds, asked for from now on, fails, until `stopFailing()`.
     public func failNextLedgerReads(with failure: DomainError) {
         state.withLock { $0.ledgerFailure = failure }
     }
@@ -248,11 +279,24 @@ public final class InMemoryMovementRepository: MovementRepository {
             subscriber.continuation.yield(state.movement(subscriber.movementID))
         }
         for subscriber in state.ledgerSubscribers.values {
-            subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: state.movements)))
+            subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: state)))
+        }
+        for subscriber in state.foundSubscribers.values {
+            subscriber.continuation.yield(.success(found(by: subscriber.filter, of: state)))
         }
     }
 
-    private func ledger(for month: Month, of movements: [Movement]) -> MonthLedger {
+    private func liveCategories(of state: State) -> [CoreDomain.Category] {
+        categories.filter { !state.deletedCategoryIDs.contains($0.id) }
+    }
+
+    private func found(by filter: MovementFilter, of state: State) -> FoundMovements {
+        FoundMovements(
+            by: filter, in: state.movements.map { listed($0, of: state) }, liveCategories: liveCategories(of: state))
+    }
+
+    private func ledger(for month: Month, of state: State) -> MonthLedger {
+        let movements = state.movements
         let days = movements.map { Day($0.occurredAt) }
         var span: LedgerSpan?
         if let first = days.min(), let last = days.max() {
@@ -260,17 +304,17 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
         return MonthLedger(
             month: month,
-            listed: movements.inMonth(month).map { listed($0) },
+            listed: movements.inMonth(month).map { listed($0, of: state) },
             movementsOfMonthBefore: movements.inMonth(month.previous),
             span: span
         )
     }
 
-    private func listed(_ movement: Movement) -> ListedMovement {
+    private func listed(_ movement: Movement, of state: State) -> ListedMovement {
         guard let account = accounts.first(where: { $0.id == movement.accountID }) else {
             preconditionFailure("A ledger read needs the Account of each Movement in `accounts`")
         }
-        let category = categories.first { $0.id == movement.categoryID }
+        let category = liveCategories(of: state).first { $0.id == movement.categoryID }
         return ListedMovement(movement: movement, category: category, account: account)
     }
 }

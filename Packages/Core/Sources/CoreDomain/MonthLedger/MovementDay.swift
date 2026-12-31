@@ -25,10 +25,3 @@ extension MovementDay {
         )
     }
 }
-
-extension Movement {
-    fileprivate func isShownBefore(_ other: Movement) -> Bool {
-        guard occurredAt == other.occurredAt else { return occurredAt > other.occurredAt }
-        return id.rawValue < other.id.rawValue
-    }
-}
