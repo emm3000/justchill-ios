@@ -181,7 +181,7 @@ Both work the same way. Each value is a row that opens its own choice. Nothing i
 | "Cómo" | "Efectivo" or "Transferencia" | "¿Cómo se pagó?" |
 | "Cuándo", "Nota" | As in a debt | The same |
 
-One line above the button. The two about a value disable it and show while the value is there, only if something on the page was changed; the others show after a try and leave with the next change. With the largest text sizes it goes first on the page instead, where it scrolls. The first row that applies:
+One line above the button. The two about a value disable it and show while the value is there, only if something on the page was changed and not right after a failed delete; the others show after a try and leave with the next change. With the largest text sizes it goes first on the page instead, where it scrolls. The first row that applies:
 
 | When | Text |
 |---|---|

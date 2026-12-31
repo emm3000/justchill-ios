@@ -79,18 +79,44 @@ struct PaymentRequestSheet: View {
 }
 
 #if DEBUG
+extension PaymentRequestSheet {
+    /// With its field open and that text in it.
+    fileprivate init(request: PaymentRequest, today: Day, typed: String) {
+        self.init(request: request, today: today, onCopied: {})
+        var changed = RequestMessage()
+        changed.change(to: typed, from: request.text(today: today))
+        _message = State(initialValue: changed)
+        _isChanging = State(initialValue: true)
+    }
+}
+
 private struct PaymentRequestSample: View {
     var loans = PreviewLoans.ana
+    /// Nil with the field closed.
+    var typed: String?
 
     var body: some View {
         if let lent = LoanLedger(loans).people(owing: .lent).first, let request = PaymentRequest(for: lent) {
-            PaymentRequestSheet(request: request, today: Day(PreviewLoans.clock.now, in: .gmt), onCopied: {})
+            let today = Day(PreviewLoans.clock.now, in: .gmt)
+            if let typed {
+                PaymentRequestSheet(request: request, today: today, typed: typed)
+            } else {
+                PaymentRequestSheet(request: request, today: today, onCopied: {})
+            }
         }
     }
 }
 
 #Preview("Usual text") {
     PaymentRequestSample()
+}
+
+#Preview("Changing the text") {
+    PaymentRequestSample(typed: "Hola, Ana. ¿Me pagas lo del concierto?")
+}
+
+#Preview("With no text") {
+    PaymentRequestSample(typed: "")
 }
 
 #Preview("Very long name") {
