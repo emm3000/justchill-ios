@@ -34,8 +34,8 @@ final class AppContainer {
         )
     }
 
-    func makeMonthModel() -> MonthModel {
-        MonthModel(movements: movements, clock: clock, zone: zone)
+    func makeHomeModel() -> HomeModel {
+        HomeModel(movements: movements, clock: clock, zone: zone)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {

@@ -19,7 +19,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack {
-            MonthScreen(model: container.makeMonthModel())
+            HomeScreen(model: container.makeHomeModel(), isCovered: isPadOpen)
                 .safeAreaInset(edge: .bottom) { messageAndButton }
         }
         .sheet(isPresented: $isPadOpen, onDismiss: announceSave) {
@@ -48,6 +48,7 @@ struct RootView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .tint(AppColor.accent)
+            .accessibilityLabel(Text(verbatim: "Anotar movimiento"))
         }
         .padding()
         .animation(.default, value: savedText)

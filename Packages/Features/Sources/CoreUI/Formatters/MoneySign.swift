@@ -5,25 +5,10 @@ public enum MoneySign: Sendable {
     case positive
     case negative
 
-    init(net: Int64) {
-        switch net {
-        case 1...: self = .positive
-        case 0: self = .unsigned
-        default: self = .negative
-        }
-    }
-
     public var tint: Color {
         switch self {
-        case .positive: Palette.success
-        case .unsigned, .negative: Palette.textPrimary
-        }
-    }
-
-    public var minorTint: Color {
-        switch self {
-        case .positive: Palette.success
-        case .unsigned, .negative: Palette.textSecondary
+        case .positive: AppColor.income
+        case .unsigned, .negative: .primary
         }
     }
 

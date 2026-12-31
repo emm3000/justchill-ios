@@ -36,6 +36,14 @@ struct CategoryLookTests {
         #expect(UIImage(systemName: look.symbolName) != nil, "no system symbol is called \(look.symbolName)")
     }
 
+    @Test("no Category looks like the wallet icon, with no colour of its own")
+    func looksLikeWalletWithoutCategory() throws {
+        let wallet = try #require(CategoryLook(iconID: "wallet", colorID: "gray"))
+
+        #expect(CategoryLook.noCategory.symbolName == wallet.symbolName)
+        #expect(CategoryLook.noCategory.color == .secondary)
+    }
+
     @Test(
         "an unknown name gives no look",
         arguments: [

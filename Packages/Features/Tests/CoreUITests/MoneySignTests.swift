@@ -1,19 +1,12 @@
+import CoreUI
+import SwiftUI
 import Testing
 
-@testable import CoreUI
-
 struct MoneySignTests {
-    @Test("income wears success, and only income")
+    @Test("only money that came in wears the income colour")
     func tintsOnlyPositive() {
-        #expect(MoneySign.positive.tint == Palette.success)
-        #expect(MoneySign.unsigned.tint == Palette.textPrimary)
-        #expect(MoneySign.negative.tint == Palette.textPrimary)
-    }
-
-    @Test("a monochrome amount steps its prefix and decimals down the text ladder")
-    func deemphasisesMonochromeMinorParts() {
-        #expect(MoneySign.unsigned.minorTint == Palette.textSecondary)
-        #expect(MoneySign.negative.minorTint == Palette.textSecondary)
-        #expect(MoneySign.positive.minorTint == Palette.success)
+        #expect(MoneySign.positive.tint == AppColor.income)
+        #expect(MoneySign.unsigned.tint == .primary)
+        #expect(MoneySign.negative.tint == .primary)
     }
 }

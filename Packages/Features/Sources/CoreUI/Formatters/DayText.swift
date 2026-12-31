@@ -1,35 +1,28 @@
 import CoreDomain
 import Foundation
 
+/// The name of a day in a Month's list: "Hoy", "Ayer, sábado 26" or "Viernes 25".
 public struct DayText: Equatable, Sendable {
-    private static let weekdays: [String] = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+    private static let weekdays = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
 
     public let text: String
 
-    public init(_ day: Int, of month: Month, today: OccurredAt) {
-        let calendar: Calendar = Self.wallClock
-        let date: Date? = calendar.date(from: DateComponents(year: month.year, month: month.number, day: day))
-        let todayDate: Date? = calendar.date(
-            from: DateComponents(year: today.month.year, month: today.month.number, day: today.day))
-        guard let date: Date = date, let todayDate: Date = todayDate else {
-            text = String(day)
-            return
+    public init(_ day: Day, today: Day) {
+        let name = Self.weekdayAndNumber(of: day)
+        if day == today {
+            text = "Hoy"
+        } else if day == today.previous {
+            text = "Ayer, \(name)"
+        } else {
+            text = name.capitalized
         }
-        text = Self.title(
-            of: date, daysBefore: calendar.dateComponents([.day], from: date, to: todayDate).day, in: calendar)
     }
 
-    private static var wallClock: Calendar {
-        var calendar: Calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone.gmt
-        return calendar
-    }
-
-    private static func title(of date: Date, daysBefore: Int?, in calendar: Calendar) -> String {
-        switch daysBefore {
-        case 0: "Hoy"
-        case 1: "Ayer"
-        default: "\(weekdays[calendar.component(.weekday, from: date) - 1]) \(calendar.component(.day, from: date))"
-        }
+    private static func weekdayAndNumber(of day: Day) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let components = DateComponents(year: day.month.year, month: day.month.number, day: day.number)
+        guard let date = calendar.date(from: components) else { return "\(day.number)" }
+        return "\(weekdays[calendar.component(.weekday, from: date) - 1]) \(day.number)"
     }
 }

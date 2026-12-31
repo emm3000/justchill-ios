@@ -1,14 +1,22 @@
 import CoreDomain
+import Foundation
 
+/// The name of a Month, with no year.
 public struct MonthText: Equatable, Sendable {
-    private static let names: [String] = [
-        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+    private static let names = [
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
     ]
 
-    public let text: String
+    /// "diciembre"
+    public let inSentence: String
 
     public init(_ month: Month) {
-        text = "\(Self.names[month.number - 1]) \(month.year)"
+        inSentence = Self.names[month.number - 1]
+    }
+
+    /// "Diciembre"
+    public var title: String {
+        inSentence.capitalized
     }
 }

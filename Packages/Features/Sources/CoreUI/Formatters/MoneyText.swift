@@ -1,52 +1,40 @@
 import CoreDomain
 
+/// An Amount as it is written, "S/ 1,234.56", and as VoiceOver says it.
 public struct MoneyText: Equatable, Sendable {
-    private static let symbol: String = "S/\u{00A0}"
-    private static let groupSeparator: String = ","
-    private static let decimalSeparator: String = "."
-    private static let groupSize: Int = 3
+    // The space does not break, so an Amount never wraps after its symbol.
+    private static let symbol = "S/\u{00A0}"
+    private static let digitsInGroup = 3
     private static let centsPerSol: Int64 = 100
 
     public let sign: MoneySign
-    public let prefix: String
-    public let integer: String
-    public let fraction: String
+    private let number: String
 
     public init(_ amount: Amount, sign: MoneySign = .unsigned) {
-        self.init(magnitude: amount.cents, sign: sign)
-    }
-
-    public init(netOf income: Amount, minus spend: Amount) {
-        let net: Int64 = income.cents - spend.cents
-        self.init(magnitude: abs(net), sign: MoneySign(net: net))
-    }
-
-    private init(magnitude: Int64, sign: MoneySign) {
-        let soles: Int64 = magnitude / Self.centsPerSol
-        let cents: Int64 = magnitude % Self.centsPerSol
+        let (soles, cents) = amount.cents.quotientAndRemainder(dividingBy: Self.centsPerSol)
         self.sign = sign
-        prefix = sign.symbol + Self.symbol
-        integer = Self.grouped(String(soles))
-        fraction = Self.decimalSeparator + (cents < 10 ? "0" : "") + String(cents)
+        number = "\(Self.grouped(String(soles))).\(cents < 10 ? "0" : "")\(cents)"
+    }
+
+    public init(_ net: Net) {
+        switch net {
+        case .positive(let amount): self.init(amount, sign: .positive)
+        case .zero: self.init(Amount.zero)
+        case .negative(let amount): self.init(amount, sign: .negative)
+        }
     }
 
     public var text: String {
-        prefix + integer + fraction
+        sign.symbol + Self.symbol + number
     }
 
     public var spokenText: String {
-        let number: String = "\(integer)\(fraction) soles"
-        guard let word: String = sign.spokenWord else { return number }
-        return "\(word) \(number)"
+        guard let word = sign.spokenWord else { return "\(number) soles" }
+        return "\(word) \(number) soles"
     }
 
     private static func grouped(_ digits: String) -> String {
-        let characters: [Character] = Array(digits)
-        let leadingCount: Int = characters.count % groupSize
-        let groups: [String] = stride(from: leadingCount, to: characters.count, by: groupSize).map { start in
-            String(characters[start..<(start + groupSize)])
-        }
-        let leading: [String] = leadingCount > 0 ? [String(characters[..<leadingCount])] : []
-        return (leading + groups).joined(separator: groupSeparator)
+        guard digits.count > digitsInGroup else { return digits }
+        return "\(grouped(String(digits.dropLast(digitsInGroup)))),\(digits.suffix(digitsInGroup))"
     }
 }

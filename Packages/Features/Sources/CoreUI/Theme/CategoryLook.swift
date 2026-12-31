@@ -2,14 +2,21 @@ import SwiftUI
 
 /// How a Category looks: the system colour and the system symbol behind the two names it stores.
 public struct CategoryLook: Equatable, Sendable {
+    /// A Movement with no Category: an icon, and no colour of its own.
+    public static let noCategory = CategoryLook(color: .secondary, symbolName: "wallet.bifold.fill")
+
     public let color: Color
     public let symbolName: String
+
+    private init(color: Color, symbolName: String) {
+        self.color = color
+        self.symbolName = symbolName
+    }
 
     /// Nothing when either name is unknown.
     public init?(iconID: String, colorID: String) {
         guard let symbolName = Self.symbolNames[iconID], let color = Self.colors[colorID] else { return nil }
-        self.color = color
-        self.symbolName = symbolName
+        self.init(color: color, symbolName: symbolName)
     }
 
     private static let colors: [String: Color] = [

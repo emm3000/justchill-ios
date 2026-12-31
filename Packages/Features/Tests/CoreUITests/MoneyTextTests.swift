@@ -1,7 +1,6 @@
 import CoreDomain
+import CoreUI
 import Testing
-
-@testable import CoreUI
 
 struct MoneyTextTests {
     @Test("writes soles with comma thousands, dot decimals and a space that does not break after S/")
@@ -55,16 +54,6 @@ struct MoneyTextTests {
         #expect(MoneyText(amount).text == expected)
     }
 
-    @Test("splits the prefix and the decimals from the integer so a hero can deemphasise them")
-    func splitsParts() throws {
-        let salary: Amount = try Amount(cents: 123_456)
-        let money: MoneyText = MoneyText(salary, sign: .positive)
-
-        #expect(money.prefix == "+S/\u{00A0}")
-        #expect(money.integer == "1,234")
-        #expect(money.fraction == ".56")
-    }
-
     @Test(
         "pairs the sign with a word VoiceOver reads",
         arguments: [
@@ -78,19 +67,18 @@ struct MoneyTextTests {
         #expect(MoneyText(amount, sign: sign).spokenText == expected)
     }
 
-    @Test(
-        "signs a net: plus and success above zero, the minus and monochrome below, unsigned at zero",
-        arguments: [
-            (Int64(350_000), Int64(184_250), "+S/\u{00A0}1,657.50", MoneySign.positive),
-            (Int64(184_250), Int64(184_250), "S/\u{00A0}0.00", MoneySign.unsigned),
-            (Int64(100_000), Int64(184_250), "\u{2212}S/\u{00A0}842.50", MoneySign.negative),
-        ])
-    func signsNet(incomeCents: Int64, spendCents: Int64, expected: String, sign: MoneySign) throws {
-        let income: Amount = try Amount(cents: incomeCents)
-        let spend: Amount = try Amount(cents: spendCents)
-        let net: MoneyText = MoneyText(netOf: income, minus: spend)
+    @Test("a Net above zero has a plus")
+    func signsPositiveNet() throws {
+        #expect(MoneyText(.positive(try Amount(cents: 204_250))).text == "+S/\u{00A0}2,042.50")
+    }
 
-        #expect(net.text == expected)
-        #expect(net.sign == sign)
+    @Test("a Net of zero has no sign")
+    func leavesZeroNetUnsigned() {
+        #expect(MoneyText(Net.zero).text == "S/\u{00A0}0.00")
+    }
+
+    @Test("a Net below zero has a minus")
+    func signsNegativeNet() throws {
+        #expect(MoneyText(.negative(try Amount(cents: 95_000))).text == "\u{2212}S/\u{00A0}950.00")
     }
 }
