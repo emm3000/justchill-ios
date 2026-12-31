@@ -10,6 +10,8 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     private struct State {
         var movements: [Movement]
+        /// Those changed or deleted after they were saved.
+        var touchedIDs: Set<MovementID> = []
         var addFailure: DomainError?
         var ledgerFailure: DomainError?
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
@@ -72,12 +74,35 @@ public final class InMemoryMovementRepository: MovementRepository {
         await Task.yield()
         if let addGate { for await _ in addGate {} }
         if let addFailure = state.withLock({ $0.addFailure }) { throw addFailure }
-        state.withLock { state in
-            guard !state.movements.contains(where: { $0.id == movement.id }) else { return }
-            state.movements.append(movement)
-            for subscriber in state.ledgerSubscribers.values {
-                subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: state.movements)))
+        let isTouched = state.withLock { state in
+            guard !state.touchedIDs.contains(movement.id) else { return true }
+            if let index = state.movements.firstIndex(where: { $0.id == movement.id }) {
+                state.movements[index] = movement
+            } else {
+                state.movements.append(movement)
             }
+            sendLedgers(of: state)
+            return false
+        }
+        if isTouched { throw DomainError.alreadyNoted }
+    }
+
+    /// As another screen would. Its save counts as touched from then on.
+    public func changeElsewhere(_ movement: Movement) {
+        state.withLock { state in
+            guard let index = state.movements.firstIndex(where: { $0.id == movement.id }) else { return }
+            state.movements[index] = movement
+            state.touchedIDs.insert(movement.id)
+            sendLedgers(of: state)
+        }
+    }
+
+    /// As another screen would. Its save counts as touched from then on.
+    public func deleteElsewhere(_ movementID: MovementID) {
+        state.withLock { state in
+            state.movements.removeAll { $0.id == movementID }
+            state.touchedIDs.insert(movementID)
+            sendLedgers(of: state)
         }
     }
 
@@ -110,6 +135,12 @@ public final class InMemoryMovementRepository: MovementRepository {
     /// Each ledger read asked for from now on fails, until `stopFailing()`.
     public func failNextLedgerReads(with failure: DomainError) {
         state.withLock { $0.ledgerFailure = failure }
+    }
+
+    private func sendLedgers(of state: State) {
+        for subscriber in state.ledgerSubscribers.values {
+            subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: state.movements)))
+        }
     }
 
     private func ledger(for month: Month, of movements: [Movement]) -> MonthLedger {

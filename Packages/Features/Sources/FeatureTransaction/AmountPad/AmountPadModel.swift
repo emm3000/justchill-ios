@@ -17,6 +17,7 @@ public final class AmountPadModel {
         case missingAmount
         case askCategory
         case saveFailed
+        case alreadyNoted
     }
 
     /// What came of the last tap that tried to save.
@@ -137,6 +138,7 @@ public final class AmountPadModel {
         guard typedAmount.amount > .zero else {
             return lastTap == .withoutAmount ? .missingAmount : .askAmount
         }
+        if unsaved.isAlreadyNoted { return .alreadyNoted }
         return lastTap == .failed ? .saveFailed : .askCategory
     }
 
@@ -221,6 +223,7 @@ public final class AmountPadModel {
             lastTap = .withoutAmount
             return nil
         }
+        guard !unsaved.isAlreadyNoted else { return nil }
         lastTap = .saving
         let draft = MovementDraft(
             id: unsaved.movementID,
@@ -237,6 +240,10 @@ public final class AmountPadModel {
             lastTap = .saved
             unsavedStore.forget()
             return movement
+        } catch .alreadyNoted {
+            lastTap = .none
+            unsaved.markAlreadyNoted()
+            return nil
         } catch {
             lastTap = Task.isCancelled ? .none : .failed
             return nil
@@ -255,7 +262,7 @@ public final class AmountPadModel {
 
     private func edit(_ change: (inout TypedAmount) -> Void) {
         guard acceptsTaps else { return }
-        change(&unsaved.typedAmount)
+        unsaved.edit(change)
         if lastTap == .withoutAmount, typedAmount.amount > .zero {
             lastTap = .none
         }

@@ -47,6 +47,7 @@ private struct StoredMovement: Codable {
     let pickedAccountID: String?
     let pickedDay: PickedDay?
     let note: String
+    let isAlreadyNoted: Bool
 
     init(_ unsaved: UnsavedMovement) {
         movementID = unsaved.movementID.rawValue
@@ -57,13 +58,14 @@ private struct StoredMovement: Codable {
             PickedDay(year: $0.month.year, month: $0.month.number, day: $0.number)
         }
         note = unsaved.noteText
+        isAlreadyNoted = unsaved.isAlreadyNoted
     }
 }
 
 extension UnsavedMovement {
     fileprivate init?(_ stored: StoredMovement) {
         guard let type = MovementType(rawValue: stored.type), let note = Note(stored.note) else { return nil }
-        self.init(movementID: MovementID(stored.movementID))
+        self.init(movementID: MovementID(stored.movementID), isAlreadyNoted: stored.isAlreadyNoted)
         self.type = type
         typedAmount = TypedAmount(typing: stored.typedAmount)
         pickedAccountID = stored.pickedAccountID.map { AccountID($0) }
