@@ -2,8 +2,9 @@ Ported from the Android repo on 2026-09-22; the decision stands for iOS.
 
 # ADR 014 — The Claude workflow follows the Gema playbook
 
-- **Status**: Accepted, trimmed on 2026-12-30: there is no dispatch log any more, and agents share
-  one simulator that is kept, instead of one per peer (`docs/agents/multi-session.md`)
+- **Status**: Accepted, trimmed on 2026-12-30: the dispatch log is one short table with no totals
+  (`docs/agents/dispatch-log.md`), and agents share one simulator that is kept, instead of one per
+  peer (`docs/agents/multi-session.md`)
 - **Date**: 2026-09-17
 - **Supersedes**: ADR 007 (entirely), ADR 013 point 3
 

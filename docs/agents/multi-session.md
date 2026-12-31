@@ -12,7 +12,7 @@ How the owner runs more than one Claude Code session on this repo. The session t
 4. A `pr-reviewer` answers MERGE or FIX FIRST. The peer fixes what it finds.
 5. After a MERGE, the orchestrator runs the gate on that commit, merges it and closes the peer.
 
-The next wave starts when every pull request of this one is merged.
+When every pull request of this one is merged, the orchestrator starts the next wave by itself. Merging a clean pull request is normal practice, not a question. Tell the owner one or two lines, and ask only what is theirs to decide.
 
 ## What can run together
 
@@ -25,6 +25,7 @@ The next wave starts when every pull request of this one is merged.
 - `scripts/justchill-wave` runs from a session inside herdr and opens the peers there, in a tab of the same workspace, without taking the focus. Outside herdr it refuses.
 - A peer works in its own copy of the repo, a git worktree in `../justchill-<name>`, and never in the owner's folder. The script makes it from `origin/trunk`.
 - Before writing to a peer that went quiet, look at it: `herdr agent get <name>` and `herdr agent read <name>`. `blocked` means that it is asking something: show it to the owner, never answer for them.
+- A peer that goes idle with no pull request and no named blocker gets one message with the conditions still open. After three, tell the owner.
 - Nobody changes the state of a folder that another session uses. An unexpected branch may be somebody's work.
 
 ## Simulators
@@ -51,6 +52,7 @@ The next wave starts when every pull request of this one is merged.
 ## Review
 
 - A new `pr-reviewer` for each pull request, told the number, the issue and the peer's folder. Never what the peer or the orchestrator thinks of it: a reviewer who knows what to expect finds it.
+- Every Agent call passes `model` and `effort` from the table in `/wave`: without them the reviewer runs at its own opus:high.
 - It reads; it does not build. It answers with the full SHA it read, and only that commit can be merged.
 - FIX FIRST: send the peer the blocking items as they are, and nothing else.
 
@@ -71,8 +73,9 @@ scripts/justchill-merge <pull request> <full SHA the reviewer read>
 
 ## Closing a ticket
 
-1. `scripts/justchill-wave-close <peer>` ends the session, closes its pane, and removes its folder and its branch, here and on GitHub. It refuses, and removes nothing, when there is uncommitted work or a commit no merged pull request carries. Never do it by hand to get past a refusal: settle what it names and run it again.
+1. `scripts/justchill-wave-close <peer>` ends the session, closes its pane, and removes its folder, its Xcode build and its branch, here and on GitHub. It refuses, and removes nothing, when there is uncommitted work or a commit no merged pull request carries. Never do it by hand to get past a refusal: settle what it names and run it again.
 2. `scripts/justchill-orphans` reports what is left: folders with no session, branches gone on GitHub, processes in folders that are gone, and `justchill-agent` still on. It removes nothing. Before ending or removing what it names, find out whose it is: a subagent works in a folder without a session there.
 3. A decision on the domain or the architecture gets its ADR or its line in `CONTEXT.md`.
+4. Each merged pull request gets its row in `dispatch-log.md`. One pull request of documents per wave carries them, and it needs no `pr-reviewer`. Before the next wave, apply the log's rule.
 
 The wave is closed when it says `orphans: none`.

@@ -24,7 +24,7 @@ A ticket that matches several rows takes the last one. Say the choice to the own
 | 3 | Code on the trap list, where nothing catches the error: a `Route` case and its door, an `AppContainer` factory, a `CoreUI` change that reaches many screens, `project.yml`, a `Package.swift`, `.github/` | opus:medium | pictures of every affected screen |
 | 4 | What can lose the owner's data or shape every later screen: a migration, Export and Restore, a write to loans, the reference screens of ADR 021 | opus:high | the restore drill in `.claude/rules/grdb.md` when the schema moves |
 
-Reviews: opus:high for row 4, sonnet:medium for docs and renames, opus:medium for the rest. Fixes after a review: sonnet:low. Raise a row one step when two of its tickets come back FIX FIRST for a wrong decision, and write why here.
+Reviews: opus:high for row 4, sonnet:medium for docs and renames, opus:medium for the rest. Fixes after a review: sonnet:low. Raise a row one step when two of its tickets come back FIX FIRST for a wrong decision: `docs/agents/dispatch-log.md` keeps the count, and why a row moved.
 
 Until step 1 of ADR 021 is merged, no file in this repo is an example to copy.
 

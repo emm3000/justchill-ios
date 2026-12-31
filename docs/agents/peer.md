@@ -16,6 +16,10 @@ What every peer reads: the session that does one ticket, from its dispatch to it
 - A command that can loop or grow runs as `/usr/bin/timeout -k 1 <seconds> <command>`.
 - End only what you started, by its PID. `pkill` and `killall` are denied because they match by name and reach other sessions.
 
+## Carry on
+
+Nobody is watching while you work. What the issue covers and can be undone, do without asking. Do not end a turn with a plan, a question or an offer: do that work now. Stop only for a blocker that you can name, before a destructive action, or when the ticket has to grow.
+
 ## A refused command
 
 `permissions.deny` in `.claude/settings.json` holds in every mode. It denies what a command does, not how it is written: do not look for another spelling, and do not hide it in a script. Reach the goal another way, or leave the step out and say so in the pull request.
