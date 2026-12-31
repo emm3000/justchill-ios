@@ -20,7 +20,7 @@ struct MonthCalendar: View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(spacing: 0) {
                 ForEach(month.weeks.joined().compactMap { $0 }, id: \.self) { day in
-                    button(for: day) { CalendarRowFace(day: $0) }
+                    button(for: day) { CalendarRowFace(summary: $0) }
                 }
             }
         } else {
@@ -30,7 +30,7 @@ struct MonthCalendar: View {
                     GridRow {
                         ForEach(week.indices, id: \.self) { place in
                             if let day = week[place] {
-                                button(for: day) { CalendarCellFace(day: $0) }
+                                button(for: day) { CalendarCellFace(summary: $0) }
                             } else {
                                 Color.clear
                                     .gridCellUnsizedAxes(.vertical)
@@ -55,36 +55,36 @@ struct MonthCalendar: View {
         .accessibilityHidden(true)
     }
 
-    private func button(for day: Day, @ViewBuilder face: (CalendarDay) -> some View) -> some View {
-        let calendarDay = CalendarDay(day: day, noted: notedDays.first { $0.day == day }, today: today)
+    private func button(for day: Day, @ViewBuilder face: (CalendarDaySummary) -> some View) -> some View {
+        let summary = CalendarDaySummary(day: day, noted: notedDays.first { $0.day == day }, today: today)
         return Button {
             onPick(day)
         } label: {
-            face(calendarDay)
+            face(summary)
         }
         .buttonStyle(.plain)
-        .disabled(!calendarDay.canBeOpened)
-        .accessibilityLabel(Text(verbatim: calendarDay.spokenText))
-        .accessibilityHint(Text(verbatim: calendarDay.canBeOpened ? "Ir a este día" : ""))
+        .disabled(!summary.canBeOpened)
+        .accessibilityLabel(Text(verbatim: summary.spokenText))
+        .accessibilityHint(Text(verbatim: summary.canBeOpened ? "Ir a este día" : ""))
     }
 }
 
 /// A day in one of the seven columns: its number, over what was spent.
 private struct CalendarCellFace: View {
-    let day: CalendarDay
+    let summary: CalendarDaySummary
 
     @ScaledMetric private var ringSize: CGFloat = 32
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(verbatim: "\(day.day.number)")
-                .fontWeight(day.day == day.today ? .bold : .regular)
+            Text(verbatim: "\(summary.day.number)")
+                .fontWeight(summary.day == summary.today ? .bold : .regular)
                 .frame(width: ringSize, height: ringSize)
                 .overlay {
-                    if day.day == day.today { Circle().strokeBorder(.primary) }
+                    if summary.day == summary.today { Circle().strokeBorder(.primary) }
                 }
             // A space keeps the number of a day with no Amount in line with the others.
-            Text(verbatim: day.shortSpend ?? " ")
+            Text(verbatim: summary.shortSpend ?? " ")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -98,12 +98,12 @@ private struct CalendarCellFace: View {
 
 /// A day with large text: its name, over what was spent.
 private struct CalendarRowFace: View {
-    let day: CalendarDay
+    let summary: CalendarDaySummary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: DayText(day.day, today: day.today).text)
-            if let shortSpend = day.shortSpend {
+            Text(verbatim: DayText(summary.day, today: summary.today).text)
+            if let shortSpend = summary.shortSpend {
                 Text(verbatim: shortSpend)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)

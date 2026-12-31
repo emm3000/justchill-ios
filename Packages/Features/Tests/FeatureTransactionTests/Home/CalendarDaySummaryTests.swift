@@ -4,7 +4,7 @@ import Testing
 @testable import FeatureTransaction
 
 /// What a day of the calendar says, in `docs/product/home.md`. Today is Sunday 27 December 2026.
-struct CalendarDayTests {
+struct CalendarDaySummaryTests {
     private let fixture: HomeFixture
     private let today: Day
 
@@ -73,9 +73,9 @@ struct CalendarDayTests {
         #expect(try !makeDay(24).canBeOpened)
     }
 
-    private func makeDay(_ number: Int, _ movement: Movement? = nil) throws -> CalendarDay {
+    private func makeDay(_ number: Int, _ movement: Movement? = nil) throws -> CalendarDaySummary {
         let listed = movement.map { ListedMovement(movement: $0, category: nil, account: fixture.cashAccount) }
-        return CalendarDay(
+        return CalendarDaySummary(
             day: try Day(year: 2026, month: 12, day: number),
             noted: [listed].compactMap { $0 }.days.first,
             today: today

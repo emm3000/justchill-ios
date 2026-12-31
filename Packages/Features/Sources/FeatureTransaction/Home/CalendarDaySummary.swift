@@ -2,7 +2,7 @@ import CoreDomain
 import CoreUI
 
 /// What one day of the calendar shows, says and allows.
-struct CalendarDay {
+struct CalendarDaySummary {
     let day: Day
     /// Nil when nothing is noted on that day.
     let noted: MovementDay?
