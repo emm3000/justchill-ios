@@ -60,8 +60,8 @@ struct MonthColumns: View {
 
     private func name(of past: PastMonth) -> some View {
         ZStack(alignment: .top) {
-            // Every column asks for the width of the widest, so they are equal and none is cut.
-            ForEach(months, id: \.month) { text(of: $0).hidden() }
+            // Every column asks for the width of the widest in bold, as the Month shown is, so that none is cut.
+            ForEach(months, id: \.month) { text(of: $0).fontWeight(.bold).hidden() }
             text(of: past)
                 .fontWeight(past.month == months.last?.month ? .bold : .regular)
         }

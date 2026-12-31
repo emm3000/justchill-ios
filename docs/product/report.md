@@ -30,7 +30,7 @@ A section with nothing in it is not shown, title included.
 | Could not be read | "No pudimos leer este mes", "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla." and "Reintentar". No figure, nothing to share |
 | Read before, and now it fails | What was on screen stays, and can be shared. Above it: "Puede que falte lo último", "No pudimos volver a leer este mes." and "Reintentar" |
 
-"Nothing noted ever" means no live Movement in the whole ledger. The limits and the Accounts are read with the Movements: if any of them fails, the Month could not be read.
+"Nothing noted ever" means no live Movement in the whole ledger. If that is what was read before and now it fails, it is "Could not be read", as in `debts.md`. The limits and the Accounts are read with the Movements: if any of them fails, the Month could not be read.
 
 ## What each action does
 
@@ -45,7 +45,7 @@ A section with nothing in it is not shown, title included.
 
 **While another Month is read**, the one on screen stays, with its own title, and the title and the figures change together. If the new one cannot be read, its title comes with "No pudimos leer este mes". From loading or from a failure, the title changes at once and the page is loading. If two Months are chosen quickly, the last one wins.
 
-**The choice of Month when things fail.** If the first Movement cannot be read, it offers from the Month on screen to the current one. With nothing noted ever, it offers only the current Month.
+**The choice of Month when things fail.** If the first Movement cannot be read, it offers from the one that was read before; if none was, from the Month on screen to the current one. With nothing noted ever, it offers only the current Month.
 
 ## The rules
 
@@ -91,7 +91,7 @@ They are written "65 %". A Category left with 0 says "< 1 %", never "0 %", so wh
 - The section shows only with two Months or more and something spent in at least one of them.
 - **Title**: "Tus últimos seis meses" in the current Month, "Los seis meses hasta noviembre" in any other. The number in words: dos, tres, cuatro, cinco, seis.
 - **Under each bar**: the short name, "Dic" or "Sep", never with the year, and the Amount in whole soles, "1,158", rounded to the nearest and with halves up, as in the calendar of Inicio. (Different from Android on purpose: there an exact half goes to the even sol.)
-- **When those do not fit** side by side, as with a large text size, each Month is a row with its full name and its exact Amount: "Diciembre", "S/ 1,157.50".
+- **When those do not fit** side by side, as with a large text size, each Month is a row with its full name and its exact Amount: "Diciembre", "S/ 1,157.50". Under them it keeps its bar, which lies, and the dotted mark of its limit.
 - The Month shown stands out from the others. It is in `accent` only when it is the current one.
 
 **The limit in the last Months.** A dotted line crosses the bar of each Month at the limit that Month had. Neighbouring Months with the same limit share one line; a Month with none has none. Beside the title, about the Months on screen:
