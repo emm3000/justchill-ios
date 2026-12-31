@@ -65,18 +65,24 @@ public final class AccountsModel {
         }
     }
 
-    func add(_ suggestion: SuggestedAccount) async {
+    /// True when it could not be added, which has to be said.
+    @discardableResult
+    func add(_ suggestion: SuggestedAccount) async -> Bool {
         guard case .loaded(let page, _) = phase,
             page.suggestions.contains(AccountsPage.Suggestion(account: suggestion, isTapped: false))
-        else { return }
+        else { return false }
         hasAddFailed = false
         tapped.insert(suggestion)
         do {
             _ = try await repository.add(name: suggestion.name, type: suggestion.type)
+            return false
         } catch {
             tapped.remove(suggestion)
             // With the name taken meanwhile it is already there, and there is nothing to say.
-            hasAddFailed = error != .accountNameTaken && !Task.isCancelled
+            guard error != .accountNameTaken, !Task.isCancelled else { return false }
+            // Only a new tap takes it away: another add can end after this one.
+            hasAddFailed = true
+            return true
         }
     }
 
