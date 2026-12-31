@@ -8,6 +8,7 @@ public struct SettingsScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private let version: String?
+    private let onOpenCategories: () -> Void
     private let onOpenAccounts: () -> Void
     private let onOpenPrivacy: () -> Void
 
@@ -15,11 +16,13 @@ public struct SettingsScreen: View {
     public init(
         model: SettingsModel,
         version: String?,
+        onOpenCategories: @escaping () -> Void,
         onOpenAccounts: @escaping () -> Void,
         onOpenPrivacy: @escaping () -> Void
     ) {
         _model = State(initialValue: model)
         self.version = version
+        self.onOpenCategories = onOpenCategories
         self.onOpenAccounts = onOpenAccounts
         self.onOpenPrivacy = onOpenPrivacy
     }
@@ -27,6 +30,9 @@ public struct SettingsScreen: View {
     public var body: some View {
         List {
             Section {
+                SettingsRow(
+                    title: "Categorías", secondLine: model.categories.secondLine, hint: "Ver tus categorías",
+                    onOpen: onOpenCategories)
                 SettingsRow(
                     title: "Con qué pagas", secondLine: model.accounts.secondLine, hint: "Ver con qué pagas",
                     onOpen: onOpenAccounts)
@@ -60,29 +66,42 @@ import CoreTesting
 
 private struct SettingsPreview: View {
     var accounts = PreviewAccounts.repository()
+    var categories = PreviewCategories.repository()
 
     var body: some View {
         NavigationStack {
             SettingsScreen(
-                model: SettingsModel(accounts: accounts), version: "1.0.0", onOpenAccounts: {}, onOpenPrivacy: {})
+                model: SettingsModel(accounts: accounts, categories: categories),
+                version: "1.0.0",
+                onOpenCategories: {},
+                onOpenAccounts: {},
+                onOpenPrivacy: {}
+            )
         }
     }
 }
 
-#Preview("With Accounts") {
+#Preview("Read") {
     SettingsPreview()
 }
 
-#Preview("No Accounts") {
-    SettingsPreview(accounts: InMemoryAccountRepository(accounts: []))
+#Preview("No Accounts, no Categories") {
+    SettingsPreview(
+        accounts: InMemoryAccountRepository(accounts: []), categories: PreviewCategories.repository([]))
 }
 
 #Preview("Loading") {
-    SettingsPreview(accounts: InMemoryAccountRepository(accounts: [], withholdsReads: true))
+    SettingsPreview(
+        accounts: InMemoryAccountRepository(accounts: [], withholdsReads: true),
+        categories: PreviewCategories.repository(withholdsReads: true))
 }
 
-#Preview("Could not be read") {
+#Preview("Accounts could not be read") {
     SettingsPreview(accounts: InMemoryAccountRepository(accounts: [], readFailure: .storageFailure))
+}
+
+#Preview("Categories could not be read") {
+    SettingsPreview(categories: PreviewCategories.repository(readFailure: .storageFailure))
 }
 
 #Preview("Very long name") {
