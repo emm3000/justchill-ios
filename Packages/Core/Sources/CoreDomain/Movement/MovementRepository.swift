@@ -12,6 +12,10 @@ public protocol MovementRepository: Sendable {
     func undoAdding(_ movement: Movement) async throws(DomainError)
     /// Refuses with `changedSinceShown` after any other write to the ledger.
     func undoDeleting(_ deleted: DeletedMovement) async throws(DomainError)
+    /// Writes the user's Share in the Spend and one Loan for each of `people`, all of it or nothing.
+    /// Throws `movementNotFound` when the Spend was deleted, and `changedSinceShown` when the stored one is not
+    /// `shown`, so the same Split sent twice is written once.
+    func split(_ shown: Movement, into people: [SplitPerson], today: Day) async throws(DomainError) -> Split
     /// Nil while it is not stored or is deleted. Its Account and its Category can be deleted ones.
     func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError>
     func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError>

@@ -26,6 +26,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         var deletedCategoryIDs: Set<CategoryID> = []
         var limitChanges: [MonthlyLimitChange]
         let withholdsLedgerReads: Bool
+        var splitLoans: [Loan] = []
         var writes: Int64 = 0
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
@@ -109,6 +110,11 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     public var stored: [Movement] {
         state.withLock { $0.movements }
+    }
+
+    /// The Loans that each Split wrote, in order. No Person is known here, so each keeps the name given.
+    public var splitLoans: [Loan] {
+        state.withLock { $0.splitLoans }
     }
 
     /// Every Filter that was read, in order, those that failed too.
@@ -220,6 +226,22 @@ public final class InMemoryMovementRepository: MovementRepository {
             guard deleted.version == state.version else { throw DomainError.changedSinceShown }
             state.replace(deleted.movement)
             send(state)
+        }
+    }
+
+    public func split(
+        _ shown: Movement, into people: [SplitPerson], today: Day
+    ) async throws(DomainError) -> Split {
+        try await waitToWrite()
+        return try state.withLock { state throws(DomainError) in
+            guard let stored = state.movement(shown.id) else { throw DomainError.movementNotFound }
+            let split = try Split(
+                saving: people, of: shown, over: stored, knownIn: LoanLedger([]), today: today)
+            let category = liveCategories(of: state).first { $0.id == stored.categoryID }
+            state.replace(split.spend)
+            state.splitLoans += split.loans(categoryName: category?.name)
+            send(state)
+            return split
         }
     }
 
