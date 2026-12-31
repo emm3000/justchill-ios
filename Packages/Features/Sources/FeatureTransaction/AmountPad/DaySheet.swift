@@ -18,7 +18,6 @@ struct DaySheet: View {
     var body: some View {
         NavigationStack {
             List {
-                // The navigation bar would cut the question short at large text.
                 Section {
                     row("Hoy", today)
                     row("Ayer", yesterday)
@@ -30,19 +29,12 @@ struct DaySheet: View {
                         Text(verbatim: "Elegir otro día")
                     }
                 } header: {
-                    Text(verbatim: "¿Cuándo fue?")
-                        .font(.headline)
-                        .foregroundStyle(Color.primary)
-                        .textCase(nil)
+                    QuestionHeader(question: "¿Cuándo fue?")
                 }
             }
-            .tint(.primary)
+            .neutralTint()
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cerrar", systemImage: "xmark", role: .close) { dismiss() }
-                }
-            }
+            .toolbar { CloseButton { dismiss() } }
         }
     }
 

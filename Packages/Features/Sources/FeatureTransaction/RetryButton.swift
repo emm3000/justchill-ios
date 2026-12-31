@@ -9,7 +9,6 @@ struct RetryButton: View {
             .buttonStyle(.bordered)
             // The regular size is less than the 44 points a tap needs.
             .controlSize(.large)
-            // The system's blue is not one of the app's colours.
-            .tint(.primary)
+            .neutralTint()
     }
 }

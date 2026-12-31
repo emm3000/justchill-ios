@@ -40,9 +40,7 @@ public struct AmountPadScreen: View {
             .padding([.horizontal, .bottom])
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cerrar", systemImage: "xmark", role: .close) { dismiss() }
-                }
+                CloseButton { dismiss() }
                 ToolbarItem(placement: .principal) { typePicker }
             }
         }
