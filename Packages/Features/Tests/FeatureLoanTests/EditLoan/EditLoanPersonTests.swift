@@ -19,6 +19,13 @@ struct EditLoanPersonTests {
             ])
     }
 
+    @Test(
+        "the label of the Person is the one of the direction",
+        arguments: [(LoanDirection.lent, "A quién"), (.borrowed, "Quién te prestó")])
+    func labels(direction: LoanDirection, expected: String) {
+        #expect(direction.whoLabel == expected)
+    }
+
     @Test("the Person on the page goes first, then the rest as the pad offers them")
     func offersPeople() async {
         let (model, observing) = await openModel()
