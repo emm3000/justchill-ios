@@ -67,6 +67,7 @@ schemes:
       targets:
         - package: Core/CoreDomainTests
         - package: Core/CoreDatabaseTests
+        - package: Core/CoreSnapshotTests
         - package: Features/CoreUITests
         - package: Features/FeatureTransactionTests
     archive:

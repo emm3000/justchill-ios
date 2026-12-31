@@ -10,6 +10,7 @@ One file that holds the whole ledger, so it can leave the phone and come back. A
 - A byte order mark at the start of a file is ignored when reading: some editors add one when they save, and the rest of the file is sound. Android refuses that file as damaged.
 - Written with line breaks and indentation, so a person can read it. Spaces, line breaks and the order of the names inside an object mean nothing when reading.
 - A name the reader does not know is ignored, at any level.
+- iOS reads with the system's JSON reader, which is looser than this page in three things: `1850.0` and `1e3` are whole numbers, a comma before a closing bracket is allowed, and of two equal names in one object the first one counts. No app writes any of them, so this is not a fault to fix.
 - **Every name in the tables below is always written, also when its value is `null` or `[]`.** Android refuses the whole file if one is missing, except `currency`.
 - Only live rows travel, with one exception in "What iOS writes". `createdAt`, `updatedAt` and `deletedAt` never do.
 - Amounts are whole numbers of cents: S/ 18.50 is `1850`. Never a decimal point, never quotes.

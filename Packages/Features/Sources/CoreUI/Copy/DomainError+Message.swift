@@ -17,6 +17,7 @@ extension DomainError {
         case .paymentAboveRemaining: "El pago no puede ser mayor que lo que falta."
         case .changedSinceShown: "Algo cambió mientras tanto y no se guardó. Revisa y prueba otra vez."
         case .storageFailure: "No se pudo leer ni guardar en este iPhone. Inténtalo de nuevo."
+        case .snapshotRefused: "No pudimos traer la copia. Lo de este teléfono no cambió."
         }
     }
 }
