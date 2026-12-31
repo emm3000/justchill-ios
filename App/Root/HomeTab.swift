@@ -24,6 +24,7 @@ struct HomeTab: View {
                 isCovered: isCovered || !place.path.isEmpty,
                 lastSaved: lastSaved,
                 onOpenMovement: { place.open(.movement($0)) },
+                onOpenSearch: { place.open(.search) },
                 onOpenSettings: { place.open(.settings) }
             )
         } bottomButton: {
