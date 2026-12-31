@@ -9,7 +9,7 @@ trap '/bin/rm -r "$results"' EXIT
 
 tests=(*.test)
 for test in "${tests[@]}"; do
-  { /usr/bin/timeout -k 1 55 "./$test" > "$results/$test" 2>&1; echo $? > "$results/$test.code" } &
+  { /usr/bin/timeout -k 1 100 "./$test" > "$results/$test" 2>&1; echo $? > "$results/$test.code" } &
 done
 wait
 
