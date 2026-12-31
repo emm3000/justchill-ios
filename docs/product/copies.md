@@ -123,7 +123,7 @@ The counts, in this order, leaving out the zeros:
 
 - **Movements** whose id will not land.
 - **Loans** whose id will not land.
-- **Payments** whose id will not land, only those of a Loan that will land. The Payments of a lost Loan are part of it and are not told apart. The word is "abono" or "abonos"; when Loans are lost too, "abono de otra deuda" or "abonos de otras deudas".
+- **Payments** whose id will not land, only those of a Loan that will land. The Payments of a lost Loan are part of it and are not told apart. The word is "pago" or "pagos"; when Loans are lost too, "pago de otra deuda" or "pagos de otras deudas". (Android's question still says "abono".)
 
 They are joined with commas and a last "y", and make one sentence:
 
@@ -195,7 +195,7 @@ One database transaction. If anything fails, or the app is closed half way, the 
 
 **A row whose id is already stored**, live or deleted, is reused: every field of the file replaces the one it had, `updatedAt` is *now*, `deletedAt` is emptied, and `createdAt` stays. **A row that was not** is added with *now* in both.
 
-- Accounts and Categories that were not stored take *now* plus one millisecond for each one before them in the file. Both are listed by when they were created, so the new ones keep among themselves the order they had on the other phone. Those already stored keep their place. Android gives them all the same instant.
+- Accounts and Categories that were not stored take *now* plus one millisecond for each one before them in the file. Both are listed by when they were created, so the new ones keep the order of the file among themselves. Those already stored keep their place. Android gives them all the same instant.
 - Movements that were not stored all share *now* exactly. That is how the amount pad knows that a Restore wrote them (`amount-pad.md`, "Order of Categories").
 - `isDefault` of a Category becomes `0`. The file does not carry it and no rule reads it.
 - An empty list empties its table. A file with no Accounts leaves the ledger with none, and the pad says "Crea una cuenta primero".
@@ -236,7 +236,7 @@ The question reads:
 
 > La copia, 15 dic, 21:40: 5 movimientos, 2 deudas. Este teléfono, Ahora: 6 movimientos, 2 deudas.
 >
-> 2 movimientos, 1 deuda y 1 abono de otra deuda solo están aquí. Se borran y no se pueden recuperar.
+> 2 movimientos, 1 deuda y 1 pago de otra deuda solo están aquí. Se borran y no se pueden recuperar.
 >
 > También solo está aquí:
 > Límite del mes: S/ 1,800
@@ -252,8 +252,8 @@ The changed Amount of `mov-3` is not told apart, and Carla's Payment goes with h
 | 1 Movement | "1 movimiento solo está aquí. Se borra y no se puede recuperar." |
 | 1,300 Movements and 1 Loan | "1,300 movimientos y 1 deuda solo están aquí. Se borran y no se pueden recuperar." |
 | 1 Loan with 3 Payments | "1 deuda solo está aquí. Se borra y no se puede recuperar." |
-| 1 Payment of a Loan that lands | "1 abono solo está aquí. Se borra y no se puede recuperar." |
-| 1 Loan, and 2 Payments of Loans that land | "1 deuda y 2 abonos de otras deudas solo están aquí. Se borran y no se pueden recuperar." |
+| 1 Payment of a Loan that lands | "1 pago solo está aquí. Se borra y no se puede recuperar." |
+| 1 Loan, and 2 Payments of Loans that land | "1 deuda y 2 pagos de otras deudas solo están aquí. Se borran y no se pueden recuperar." |
 | A limit of S/ 1,500 | "Esto solo está aquí. Se borra y no se puede recuperar.", "Límite del mes: S/ 1,500" |
 | Limits set in September and November, removed in December, and the copy has none | "Esto solo está aquí. Se borra y no se puede recuperar.", "Límite del mes: el que pusiste antes" |
 | 2 Movements, already saved in a file | "2 movimientos solo están aquí. Se borran de este teléfono y quedan en el archivo que guardaste." |
