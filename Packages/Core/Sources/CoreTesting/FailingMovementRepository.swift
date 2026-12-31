@@ -35,6 +35,10 @@ public struct FailingMovementRepository: MovementRepository {
         FailingSequence<MonthLedger>(failure: failure)
     }
 
+    public func found(by filter: MovementFilter) -> any AsyncSequence<FoundMovements, DomainError> {
+        FailingSequence<FoundMovements>(failure: failure)
+    }
+
     public var categoryUses: any AsyncSequence<[CategoryUse], DomainError> {
         FailingSequence<[CategoryUse]>(failure: failure)
     }

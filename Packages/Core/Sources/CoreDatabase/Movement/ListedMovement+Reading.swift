@@ -2,8 +2,8 @@ import CoreDomain
 import GRDB
 
 extension [ListedMovement] {
-    /// The Movements of the table for a spreadsheet. Every part is read through the same `db`, so all of them are
-    /// from the same moment.
+    /// The whole ledger of Movements, for Buscar and for the table of a spreadsheet. Every part is read through the
+    /// same `db`, so all of them are from the same moment.
     init(readingEveryMonth db: Database) throws {
         let categories = try CategoryRecord.live().fetchAll(db).map { try Category($0) }
         // Not `live()`: a Movement keeps the name of a deleted Account.

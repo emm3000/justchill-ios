@@ -79,6 +79,17 @@ public final class GRDBMovementRepository: MovementRepository {
         return DomainFailingSequence(observation.values(in: database.writer))
     }
 
+    public func found(by filter: MovementFilter) -> any AsyncSequence<FoundMovements, DomainError> {
+        // The whole block runs away from the main actor, so a long ledger does not hold the screen.
+        let observation = ValueObservation.tracking { db in
+            FoundMovements(
+                by: filter,
+                in: try [ListedMovement](readingEveryMonth: db),
+                liveCategories: try CategoryRecord.live().fetchAll(db).map { try Category($0) })
+        }
+        return DomainFailingSequence(observation.values(in: database.writer))
+    }
+
     public var categoryUses: any AsyncSequence<[CategoryUse], DomainError> {
         let observation = ValueObservation.tracking { db in
             let liveCategoryIDs = CategoryRecord.live().select(CategoryRecord.categoryID)
