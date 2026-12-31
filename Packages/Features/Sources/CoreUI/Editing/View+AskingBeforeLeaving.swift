@@ -32,7 +32,8 @@ private struct AskingBeforeLeaving: ViewModifier {
             // Hiding the system's back button takes its swipe away too, and a swipe also has to ask.
             .simultaneousGesture(DragGesture().onEnded(leaveOnSwipe), isEnabled: holdsBack)
             .accessibilityAction(.escape, leave)
-            .confirmationDialog("¿Salir sin guardar?", isPresented: $isAsking, titleVisibility: .visible) {
+            // A `confirmationDialog` shows here as a popover, which leaves the cancel button out.
+            .alert("¿Salir sin guardar?", isPresented: $isAsking) {
                 Button("Salir sin guardar", role: .destructive) { dismiss() }
                 Button("Seguir editando", role: .cancel) {}
             } message: {

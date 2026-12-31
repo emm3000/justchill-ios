@@ -17,7 +17,7 @@ An iPhone app first, with JustChill's colours (ADR 022). What each screen says a
 | Typing or choosing | `Form`, `TextField`, `Picker`, `Toggle`, `DatePicker` |
 | Going deeper | `NavigationStack` and its own back button |
 | A short task | `.sheet` |
-| Confirming a loss | `.confirmationDialog`, saying what will be lost |
+| Confirming a loss | `.alert`, saying what will be lost. A `.confirmationDialog` shows as a popover here, and leaves the cancel button out |
 | Nothing to show, or data that could not be read | `ContentUnavailableView` |
 | A save that failed | A line beside the action, or `.alert`. What was typed stays |
 | Main action | `Button` with a system prominent style, tinted with `accent` |
