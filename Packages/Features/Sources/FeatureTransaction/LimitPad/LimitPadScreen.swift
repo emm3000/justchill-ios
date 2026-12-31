@@ -68,6 +68,8 @@ public struct LimitPadScreen: View {
                     .controlSize(.large)
                     .neutralTint()
             }
+            // The keypad leaves no height for a second line of the largest text.
+            .minimumScaleFactor(0.5)
         }
         .padding([.horizontal, .bottom])
     }
