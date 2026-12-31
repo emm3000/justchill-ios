@@ -34,6 +34,17 @@ final class AppContainer {
         )
     }
 
+    func makeEditMovementModel(for movementID: MovementID) -> EditMovementModel {
+        EditMovementModel(
+            movementID: movementID,
+            movements: movements,
+            accounts: accounts,
+            categories: categories,
+            clock: clock,
+            zone: zone
+        )
+    }
+
     func makeHomeModel() -> HomeModel {
         HomeModel(movements: movements, clock: clock, zone: zone)
     }

@@ -30,6 +30,16 @@ struct DayTextTests {
         #expect(try DayText(Day(year: 2026, month: 12, day: number), today: today).text == expected)
     }
 
+    @Test(
+        "writes a day alone in full, with its year when it is not this one",
+        arguments: [
+            (2026, 12, 27, "Hoy"), (2026, 12, 26, "Ayer"), (2026, 11, 22, "Domingo 22 de noviembre"),
+            (2025, 12, 31, "Miércoles 31 de diciembre de 2025"),
+        ])
+    func writesInFull(year: Int, month: Int, number: Int, expected: String) throws {
+        #expect(try DayText(Day(year: year, month: month, day: number), today: today).textInFull == expected)
+    }
+
     @Test("says a day in full, with its Month")
     func speaksDay() throws {
         #expect(try DayText(Day(year: 2026, month: 12, day: 24), today: today).spokenText == "jueves 24 de diciembre")

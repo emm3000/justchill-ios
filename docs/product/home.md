@@ -32,6 +32,7 @@ The month line is there whenever the figure is. The limit is read together with 
 
 - **Title**: opens the choice of Month, headed with month and year ("Diciembre 2026"). It offers the Months from the first Movement to the current one, and a calendar of the Month shown with what was spent under each day.
 - **A Month**: Inicio shows it, and the choice stays open. The current Month is always among the options, and it is the way back from a closed one.
+- **A row**: opens the page of that Movement (`edit-movement.md`).
 - **A day**: closes the choice and takes the list to that day. Only days with a Movement can be tapped, also when it is only an Income or is dated after today.
 - **"Reintentar"**: reads again. With nothing on screen it goes back to loading; with a Month on screen, that Month and its notice stay until the answer comes. Coming back to Inicio after a failure also reads again.
 - **After a save on the pad**: Inicio shows the Month of that Movement, closed or current, at the top. The message is in `amount-pad.md`.
@@ -188,14 +189,14 @@ The Android product requirements commit to the Month's summary; the rest is what
 | Closed, with a limit | Always | "Gastaste S/ 1,590.00 en noviembre, S/ 210.00 menos que tu límite de S/ 1,800", "…, S/ 90.00 más que tu límite de S/ 1,500" or "…, lo mismo que tu límite de S/ 1,590" |
 
 With "al 27 de diciembre" the Amount is what the line draws, up to today. With "en diciembre" it is the whole Month, with Movements dated after today.
-- A day is a heading with its total. A row is one stop with its title, second line, type and Amount: "Gasto S/ 18.00", "Ingreso S/ 3,200.00".
+- A day is a heading with its total. A row is one stop with its title, second line, type and Amount: "Gasto S/ 18.00", "Ingreso S/ 3,200.00". Its action is "Ver el movimiento".
 - Calendar days: "jueves 24 de diciembre, gastaste S/ 1,234.56"; "Hoy, domingo 27 de diciembre, …"; "…, no gastaste nada" (only Incomes); "…, nada anotado"; and only the name for a day still to come. The action is "Ir a este día".
 - The title's action is "Cambiar de mes". A Month is read in full, "Noviembre 2026". Anotar says "Anotar movimiento", and loading says "Cargando".
 
 ## Later
 
 - Step 2: "Traer una copia" when nothing was ever noted.
-- Step 3: a tap on a row opens the Movement (`edit-movement.md`); "Buscar", beside the title (`search.md`).
+- Step 3: "Buscar", beside the title (`search.md`).
 - Step 4: all that this document says of the limit and of the month line, and the card in `monthly-limit.md`. Until then Inicio shows the states with no limit, without the line.
 - Steps 5, 6 and 7: Deudas, Resumen, "Ajustes" (`settings.md`).
 - Step 8: the welcome before the first Movement (`first-open.md`).
