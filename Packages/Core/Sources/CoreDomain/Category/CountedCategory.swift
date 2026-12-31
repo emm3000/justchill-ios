@@ -1,5 +1,3 @@
-import Foundation
-
 /// A row of Categorías: a Category and how many live Movements it has, of every Month.
 public struct CountedCategory: Hashable, Sendable {
     public let category: Category
@@ -18,12 +16,9 @@ extension [CountedCategory] {
             if first.movements != second.movements {
                 return first.movements > second.movements
             }
-            let names = first.category.name.compare(
-                second.category.name, options: [.caseInsensitive, .diacriticInsensitive])
-            if names != .orderedSame {
-                return names == .orderedAscending
-            }
-            return first.category.id.rawValue < second.category.id.rawValue
+            return String.isListedBefore(
+                (first.category.name, first.category.id.rawValue),
+                (second.category.name, second.category.id.rawValue))
         }
     }
 }
