@@ -23,8 +23,8 @@ extension LimitPadPage {
                 : "No bloquea nada ni te manda avisos."
         case .missingAmount:
             hasLimit
-                ? "El límite empieza en S/ 1. Si ya no quieres uno, quítalo."
-                : "El límite empieza en S/ 1. Si no quieres uno, sigue sin límite."
+                ? "El límite empieza en \(SolesText(1).text). Si ya no quieres uno, quítalo."
+                : "El límite empieza en \(SolesText(1).text). Si no quieres uno, sigue sin límite."
         case .notSaved: "No se guardó. Prueba otra vez."
         case .notRemoved: "No se quitó. Prueba otra vez."
         }
