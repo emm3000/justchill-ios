@@ -23,6 +23,16 @@ struct TypedAmountTests {
         #expect(try typedAmount(typing.keys).shown == typing.shown)
     }
 
+    @Test(
+        "a stored Amount opens as it would be typed",
+        arguments: [
+            (1_800, "18"), (1_850, "18.50"), (1_805, "18.05"), (50, "0.50"), (320_050, "3,200.50"),
+            (999_999_999, "9,999,999.99"),
+        ])
+    func opensStored(cents: Int64, shown: String) throws {
+        #expect(TypedAmount(try Amount(cents: cents)).shown == shown)
+    }
+
     @Test("typed keys count as cents", arguments: typings)
     func counts(typing: Typing) throws {
         #expect(try typedAmount(typing.keys).amount.cents == typing.cents)

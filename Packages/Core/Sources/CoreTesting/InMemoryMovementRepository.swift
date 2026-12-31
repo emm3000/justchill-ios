@@ -8,17 +8,37 @@ public final class InMemoryMovementRepository: MovementRepository {
         let continuation: AsyncStream<Result<MonthLedger, DomainError>>.Continuation
     }
 
+    private struct MovementSubscriber {
+        let movementID: MovementID
+        let continuation: AsyncStream<Movement?>.Continuation
+    }
+
     private struct State {
         var movements: [Movement]
         /// Those changed or deleted after they were saved.
         var touchedIDs: Set<MovementID> = []
-        var addFailure: DomainError?
+        var writeFailure: DomainError?
         var ledgerFailure: DomainError?
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
+        var movementSubscribers: [UUID: MovementSubscriber] = [:]
+
+        func movement(_ movementID: MovementID) -> Movement? {
+            movements.first { $0.id == movementID }
+        }
+
+        mutating func replace(_ movement: Movement) {
+            movements = movements.map { $0.id == movement.id ? movement : $0 }
+            touchedIDs.insert(movement.id)
+        }
+
+        mutating func remove(_ movementID: MovementID) {
+            movements.removeAll { $0.id == movementID }
+            touchedIDs.insert(movementID)
+        }
     }
 
     private let state: Mutex<State>
-    private let addGate: AsyncStream<Void>?
+    private let writeGate: AsyncStream<Void>?
     private let uses: [CategoryUse]
     private let lastUsed: AccountID?
     private let categories: [CoreDomain.Category]
@@ -28,21 +48,22 @@ public final class InMemoryMovementRepository: MovementRepository {
     /// A ledger read needs the Account of each Movement among `accounts`, deleted ones too, and only the live
     /// `categories`.
     /// With a `ledgerFailure`, each ledger read fails until `stopFailing()`.
-    /// With an `addGate`, `add` waits until that stream is finished.
+    /// With a `writeFailure`, each write fails until `stopFailing()`.
+    /// With a `writeGate`, each write waits until that stream is finished.
     public init(
         movements: [Movement] = [],
         categories: [CoreDomain.Category] = [],
         accounts: [Account] = [],
         categoryUses: [CategoryUse] = [],
         lastUsedAccountID: AccountID? = nil,
-        addFailure: DomainError? = nil,
+        writeFailure: DomainError? = nil,
         ledgerFailure: DomainError? = nil,
-        addGate: AsyncStream<Void>? = nil
+        writeGate: AsyncStream<Void>? = nil
     ) {
-        state = Mutex(State(movements: movements, addFailure: addFailure, ledgerFailure: ledgerFailure))
+        state = Mutex(State(movements: movements, writeFailure: writeFailure, ledgerFailure: ledgerFailure))
         uses = categoryUses
         lastUsed = lastUsedAccountID
-        self.addGate = addGate
+        self.writeGate = writeGate
         self.categories = categories
         self.accounts = accounts
     }
@@ -65,15 +86,13 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     public func stopFailing() {
         state.withLock {
-            $0.addFailure = nil
+            $0.writeFailure = nil
             $0.ledgerFailure = nil
         }
     }
 
     public func add(_ movement: Movement) async throws(DomainError) {
-        await Task.yield()
-        if let addGate { for await _ in addGate {} }
-        if let addFailure = state.withLock({ $0.addFailure }) { throw addFailure }
+        try await waitToWrite()
         let isTouched = state.withLock { state in
             guard !state.touchedIDs.contains(movement.id) else { return true }
             if let index = state.movements.firstIndex(where: { $0.id == movement.id }) {
@@ -81,7 +100,7 @@ public final class InMemoryMovementRepository: MovementRepository {
             } else {
                 state.movements.append(movement)
             }
-            sendLedgers(of: state)
+            send(state)
             return false
         }
         if isTouched { throw DomainError.alreadyNoted }
@@ -90,20 +109,51 @@ public final class InMemoryMovementRepository: MovementRepository {
     /// As another screen would. Its save counts as touched from then on.
     public func changeElsewhere(_ movement: Movement) {
         state.withLock { state in
-            guard let index = state.movements.firstIndex(where: { $0.id == movement.id }) else { return }
-            state.movements[index] = movement
-            state.touchedIDs.insert(movement.id)
-            sendLedgers(of: state)
+            state.replace(movement)
+            send(state)
         }
     }
 
     /// As another screen would. Its save counts as touched from then on.
     public func deleteElsewhere(_ movementID: MovementID) {
         state.withLock { state in
-            state.movements.removeAll { $0.id == movementID }
-            state.touchedIDs.insert(movementID)
-            sendLedgers(of: state)
+            state.remove(movementID)
+            send(state)
         }
+    }
+
+    public func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError) {
+        try await waitToWrite()
+        try state.withLock { state throws(DomainError) in
+            guard let stored = state.movement(movementID) else { throw DomainError.movementNotFound }
+            let change = change.differing(from: stored)
+            guard !change.isEmpty else { return }
+            state.replace(try Movement(saving: change, over: stored, today: today))
+            send(state)
+        }
+    }
+
+    public func delete(_ movementID: MovementID) async throws(DomainError) {
+        try await waitToWrite()
+        try state.withLock { state throws(DomainError) in
+            guard state.movement(movementID) != nil else { throw DomainError.movementNotFound }
+            state.remove(movementID)
+            send(state)
+        }
+    }
+
+    public func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Movement?.self)
+        let subscriberID = UUID()
+        state.withLock { state in
+            state.movementSubscribers[subscriberID] = MovementSubscriber(
+                movementID: movementID, continuation: continuation)
+            continuation.yield(state.movement(movementID))
+        }
+        continuation.onTermination = { [weak self] _ in
+            self?.state.withLock { $0.movementSubscribers[subscriberID] = nil }
+        }
+        return NeverFailingSequence(stream)
     }
 
     public func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError> {
@@ -137,7 +187,16 @@ public final class InMemoryMovementRepository: MovementRepository {
         state.withLock { $0.ledgerFailure = failure }
     }
 
-    private func sendLedgers(of state: State) {
+    private func waitToWrite() async throws(DomainError) {
+        await Task.yield()
+        if let writeGate { for await _ in writeGate {} }
+        if let writeFailure = state.withLock({ $0.writeFailure }) { throw writeFailure }
+    }
+
+    private func send(_ state: State) {
+        for subscriber in state.movementSubscribers.values {
+            subscriber.continuation.yield(state.movement(subscriber.movementID))
+        }
         for subscriber in state.ledgerSubscribers.values {
             subscriber.continuation.yield(.success(ledger(for: subscriber.month, of: state.movements)))
         }
