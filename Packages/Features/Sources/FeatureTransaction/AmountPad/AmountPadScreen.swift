@@ -11,14 +11,13 @@ public struct AmountPadScreen: View {
         var id: Self { self }
     }
 
-    private static let promptID = "prompt"
-
     @State private var model: AmountPadModel
     @State private var readAttempt = 0
     @State private var scrollPosition = ScrollPosition(edge: .top)
     @State private var openSheet: Sheet?
     /// A tap in "Más" saved nothing, and the pad still has to say why.
     @State private var isAnswerUnread = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
     private let onSaved: (Movement, CoreDomain.Category?) -> Void
@@ -73,17 +72,17 @@ public struct AmountPadScreen: View {
             EmptyView()
         case .ready(let categories):
             VStack(spacing: 16) {
-                details
+                // With large text they would push the Categories, which save, out of sight.
+                if !dynamicTypeSize.isAccessibilitySize { details }
                 PromptLine(prompt: model.prompt, type: model.type)
-                    .id(Self.promptID)
                 CategoryGrid(
                     categories: categories,
                     amount: model.typedAmount.amount,
                     onTap: save,
                     onMore: { openSheet = .more }
                 )
+                if dynamicTypeSize.isAccessibilitySize { details }
             }
-            .scrollTargetLayout()
         case .failed:
             ContentUnavailableView {
                 Label("No pudimos leer tus cuentas y categorías", systemImage: "exclamationmark.triangle")
@@ -177,7 +176,7 @@ public struct AmountPadScreen: View {
         let line = PromptLine(prompt: model.prompt, type: model.type)
         guard line.isAnswer else { return }
         // At the largest text sizes the line may be scrolled away.
-        scrollPosition.scrollTo(id: Self.promptID, anchor: .top)
+        scrollPosition.scrollTo(edge: .top)
         announce(line.text)
     }
 

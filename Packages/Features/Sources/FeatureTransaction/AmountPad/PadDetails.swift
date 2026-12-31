@@ -13,28 +13,33 @@ struct PadDetails: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// With large text, three side by side would cut their words.
+    private var isStacked: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
     private var layout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        isStacked ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
     }
 
     var body: some View {
         layout {
             if let accountName {
                 Button(action: onAccount) {
-                    DetailFace(text: accountName, symbolName: "creditcard")
+                    DetailFace(text: accountName, symbolName: "creditcard", fills: isStacked)
                 }
                 .accessibilityLabel(Text(verbatim: "Con qué: \(accountName)"))
                 .accessibilityHint(Text(verbatim: "Cambiar con qué"))
             }
             Button(action: onDay) {
-                DetailFace(text: dayText, symbolName: "calendar")
+                DetailFace(text: dayText, symbolName: "calendar", fills: isStacked)
             }
             .accessibilityLabel(Text(verbatim: spokenDay))
             .accessibilityHint(Text(verbatim: "Cambiar el día"))
             Button(action: onNote) {
-                DetailFace(text: note.isEmpty ? "Nota" : note, symbolName: "note.text")
+                // The other two are short, so the note takes what they leave.
+                DetailFace(text: note.isEmpty ? "Nota" : note, symbolName: "note.text", fills: true)
                     // A note is up to 120 characters. Its sheet shows it whole.
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
             .accessibilityLabel(Text(verbatim: spokenNote))
             .accessibilityHint(Text(verbatim: note.isEmpty ? "" : "Cambiar la nota"))
@@ -54,6 +59,8 @@ struct PadDetails: View {
 private struct DetailFace: View {
     let text: String
     let symbolName: String
+    /// Takes all the width there is, not only what its words need.
+    let fills: Bool
 
     var body: some View {
         HStack(spacing: 8) {
@@ -64,7 +71,7 @@ private struct DetailFace: View {
         .font(.subheadline)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .frame(minWidth: 44, maxWidth: fills ? .infinity : nil, minHeight: 44)
         .background(.fill.tertiary, in: .rect(cornerRadius: 12))
         .contentShape(.rect)
     }
