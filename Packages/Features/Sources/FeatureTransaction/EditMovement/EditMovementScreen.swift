@@ -104,8 +104,8 @@ public struct EditMovementScreen: View {
             Section {
                 DetailRow(
                     label: edited.movement.type.categoryLabel,
-                    value: edited.category?.name ?? "Sin categoría",
-                    look: look(of: edited.category),
+                    value: edited.category.nameOrNone,
+                    look: CategoryLook(of: edited.category),
                     onTap: { open(.category) })
                 DetailRow(
                     label: edited.movement.type.accountLabel,
@@ -204,10 +204,6 @@ public struct EditMovementScreen: View {
     /// The page cannot leave at once: it has changes to ask about, or it is saving or deleting.
     private var holdsBack: Bool {
         model.hasChanges || !model.acceptsTaps
-    }
-
-    private func look(of category: CoreDomain.Category?) -> CategoryLook {
-        category.flatMap { CategoryLook(iconID: $0.iconID, colorID: $0.colorID) } ?? .noCategory
     }
 
     private func open(_ sheet: Sheet) {
