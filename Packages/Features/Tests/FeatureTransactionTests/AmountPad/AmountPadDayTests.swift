@@ -26,7 +26,7 @@ struct AmountPadDayTests {
 
     @Test("a picked day stays picked over midnight")
     func keepsPickedDay() async throws {
-        // 31 Aug, 23:59 in Lima.
+        // 31 August, 23:59 in Lima. In UTC it is already September.
         let clock = try MovableClock("2026-09-01T04:59:00Z")
         let movements = InMemoryMovementRepository()
         let model = fixture.makeModel(movements: movements, clock: clock)

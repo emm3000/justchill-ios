@@ -50,7 +50,7 @@ struct AmountPadReturnTests {
 
     @Test("an untouched day is still the day of the tap that saves")
     func keepsDayUntouched() async throws {
-        // 31 Aug, 23:59 in Lima.
+        // 31 August, 23:59 in Lima. In UTC it is already September.
         let clock = try MovableClock("2026-09-01T04:59:00Z")
         let movements = InMemoryMovementRepository()
         fixture.makeModel(clock: clock).type(.five)
