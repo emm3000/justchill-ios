@@ -1,3 +1,4 @@
+import CoreDomain
 import SwiftUI
 
 /// How a Category looks: the system colour and the system symbol behind the two names it stores.
@@ -17,6 +18,11 @@ public struct CategoryLook: Equatable, Sendable {
     public init?(iconID: String, colorID: String) {
         guard let symbolName = Self.symbolNames[iconID], let color = Self.colors[colorID] else { return nil }
         self.init(color: color, symbolName: symbolName)
+    }
+
+    /// The one of `noCategory` with no Category, and when a name is unknown.
+    public init(of category: CoreDomain.Category?) {
+        self = category.flatMap { CategoryLook(iconID: $0.iconID, colorID: $0.colorID) } ?? .noCategory
     }
 
     private static let colors: [String: Color] = [

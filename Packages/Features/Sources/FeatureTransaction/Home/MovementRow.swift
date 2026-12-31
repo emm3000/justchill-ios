@@ -15,6 +15,6 @@ struct MovementRow: View {
     }
 
     private var look: CategoryLook {
-        listed.category.flatMap { CategoryLook(iconID: $0.iconID, colorID: $0.colorID) } ?? .noCategory
+        CategoryLook(of: listed.category)
     }
 }

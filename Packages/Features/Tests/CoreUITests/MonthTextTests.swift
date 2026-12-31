@@ -44,4 +44,16 @@ struct MonthTextTests {
     func shortensMonthOfAnotherYear() throws {
         #expect(try MonthText(Month(year: 2025, month: 12)).short(today: today) == "Dic 2025")
     }
+
+    @Test("a short name can go without its year")
+    func shortensMonthWithoutYear() throws {
+        #expect(try MonthText(Month(year: 2025, month: 9)).shortName == "Sep")
+    }
+
+    @Test(
+        "a sentence can say the year when it is not this one",
+        arguments: [(2026, "diciembre"), (2025, "diciembre 2025")])
+    func namesMonthInSentenceWithYear(year: Int, expected: String) throws {
+        #expect(try MonthText(Month(year: year, month: 12)).inSentence(today: today) == expected)
+    }
 }

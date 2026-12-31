@@ -31,6 +31,13 @@ struct DayTextTests {
     }
 
     @Test(
+        "writes a day in a few characters",
+        arguments: [(28, "Lunes 28"), (27, "Hoy"), (26, "Ayer"), (25, "Viernes 25")])
+    func writesShort(number: Int, expected: String) throws {
+        #expect(try DayText(Day(year: 2026, month: 12, day: number), today: today).shortText == expected)
+    }
+
+    @Test(
         "writes a day alone in full, with its year when it is not this one",
         arguments: [
             (2026, 12, 27, "Hoy"), (2026, 12, 26, "Ayer"), (2026, 11, 22, "Domingo 22 de noviembre"),
