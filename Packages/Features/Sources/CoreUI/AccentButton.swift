@@ -16,7 +16,7 @@ public struct AccentButton: View {
             Text(verbatim: title)
                 .font(.headline)
                 // On the system's fill for a disabled button, `.secondary` is too faint and `onAccent` cannot be read.
-                .foregroundStyle(isEnabled ? AppColor.onAccent : .primary.opacity(0.6))
+                .foregroundStyle(isEnabled ? AppColor.onAccent : .primary.opacity(0.8))
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
