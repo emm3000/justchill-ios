@@ -1,11 +1,14 @@
-import CoreUI
 import SwiftUI
 
-/// The answer at the top of a page. Its words are in the two `FigureText+…` files.
-struct FigureView: View {
-    let figure: FigureText
+/// The answer at the top of a page, which VoiceOver reads in one stop.
+public struct FigureView: View {
+    private let figure: FigureText
 
-    var body: some View {
+    public init(figure: FigureText) {
+        self.figure = figure
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let money = figure.money {
                 Text(verbatim: figure.title)

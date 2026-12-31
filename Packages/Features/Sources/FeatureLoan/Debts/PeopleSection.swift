@@ -16,32 +16,8 @@ struct PeopleSection: View {
             Section {
                 ForEach(people, id: \.person.key, content: row)
             } header: {
-                header
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
+                SectionHeader(title: title, detail: count)
             }
-        }
-    }
-
-    /// With large text the count goes below.
-    private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: title)
-                Spacer()
-                countText
-            }
-            VStack(alignment: .leading) {
-                Text(verbatim: title)
-                countText
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var countText: some View {
-        if let count {
-            Text(verbatim: count)
         }
     }
 

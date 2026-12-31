@@ -7,8 +7,7 @@ struct EmptyMonthText {
     let detail: String
 
     init(_ month: Month, isClosed: Bool) {
-        let name = MonthText(month).inSentence
-        title = isClosed ? "No anotaste nada en \(name)" : "Aún no hay nada en \(name)"
+        title = MonthText(month).nothingNoted(isCurrent: !isClosed)
         detail =
             isClosed
             ? "Elige otro mes para ver tus gastos día por día."

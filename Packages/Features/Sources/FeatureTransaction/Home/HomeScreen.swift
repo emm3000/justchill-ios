@@ -72,11 +72,11 @@ public struct HomeScreen: View {
         .overlay {
             if model.phase == .loading { WaitIndicator() }
         }
-        .navigationTitle(title)
+        .navigationTitle(MonthText(model.month).title(today: model.today))
         .toolbar {
-            // The first is there until the list scrolls, and the second after.
-            ToolbarItem(placement: .largeTitle) { titleButton.font(.largeTitle.bold()) }
-            ToolbarItem(placement: .title) { titleButton.font(.headline) }
+            MonthTitle(
+                model.month, today: model.today,
+                onChoose: model.monthsOffered.isEmpty ? nil : { isChoosingMonth = true })
         }
         .task(id: model.readRequest) { await model.observe() }
         .task {
@@ -86,34 +86,6 @@ public struct HomeScreen: View {
         }
         .onChange(of: isInFront) { _, isInFront in
             if isInFront { model.comeBack() }
-        }
-    }
-
-    private var title: String {
-        MonthText(model.month).title(today: model.today)
-    }
-
-    @ViewBuilder
-    private var titleButton: some View {
-        if model.monthsOffered.isEmpty {
-            Text(verbatim: title)
-                .accessibilityLabel(Text(verbatim: MonthText(model.month).withYear))
-        } else {
-            Button {
-                isChoosingMonth = true
-            } label: {
-                HStack(spacing: 4) {
-                    Text(verbatim: title)
-                    Image(systemName: "chevron.down")
-                        .imageScale(.small)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: MonthText(model.month).withYear))
-            .accessibilityHint(Text(verbatim: "Cambiar de mes"))
         }
     }
 

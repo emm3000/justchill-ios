@@ -1,5 +1,6 @@
 import CoreDomain
 import CoreTesting
+import CoreUI
 import Testing
 
 @testable import FeatureLoan
