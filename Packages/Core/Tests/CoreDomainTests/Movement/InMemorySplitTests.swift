@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The fake answers as the database does, so the tests of the page can trust it.
 struct InMemorySplitTests {
     private let today: Day
     private let lunch: Movement
@@ -18,7 +17,7 @@ struct InMemorySplitTests {
     func splits() async throws {
         let split = try await movements.split(lunch, into: [.fixture("Ana"), .fixture("Beto")], today: today)
 
-        #expect(movements.stored == [split.spend])
+        #expect(movements.stored == [split.reducedSpend])
         #expect(movements.splitLoans.map(\.principal.cents) == [2_666, 2_666])
         #expect(movements.splitLoans.map(\.note) == ["Almuerzo", "Almuerzo"])
     }

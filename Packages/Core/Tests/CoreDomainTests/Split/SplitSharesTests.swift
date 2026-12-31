@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The table of worked examples in `docs/product/split.md`, and what holds for any Amount.
 struct SplitSharesTests {
     struct Example: Sendable {
         let cents: Int64
@@ -29,15 +28,13 @@ struct SplitSharesTests {
             Example(cents: 8_000, people: [("Ana", 7_999)], others: [7_999], own: 1),
             Example(cents: 8_000, people: [("Ana", 8_000), ("Beto", nil)], others: [8_000, 0], own: 0),
             Example(cents: 8_000, people: [("Ana", 8_001), ("Beto", nil)], others: [8_001, 0], own: 0, excess: 1),
-            // Caro taken out of the third one, and then "Partes iguales".
             Example(cents: 8_000, people: [("Ana", 1_000), ("Beto", nil)], others: [1_000, 3_500], own: 3_500),
             Example(cents: 8_000, people: [("Ana", nil), ("Beto", nil)], others: [2_666, 2_666], own: 2_668),
-            // What is left of the lunch, split again with Dana.
             Example(cents: 2_000, people: [("Dana", nil)], others: [1_000], own: 1_000),
             Example(cents: 9_000, people: [("Ana", nil)], others: [4_500], own: 4_500),
         ])
     func dividesExample(_ example: Example) throws {
-        let people = try example.people.map { try SplitPerson.fixture($0.name, cents: $0.cents) }
+        let people = try example.people.map { try SplitPerson.fixture($0.name, changedCents: $0.cents) }
 
         let shares = SplitShares(of: try Amount(cents: example.cents), among: people)
 
@@ -58,7 +55,7 @@ struct SplitSharesTests {
         [1, 2, 3, 6, 7, 12, 50])
     func addsUp(cents: Int64, count: Int) throws {
         let equal = try (1...count).map { try SplitPerson.fixture("Persona \($0)") }
-        let withOneChanged = try [SplitPerson.fixture("Ana", cents: cents / 3)] + equal
+        let withOneChanged = try [SplitPerson.fixture("Ana", changedCents: cents / 3)] + equal
 
         for people in [equal, withOneChanged] {
             let shares = SplitShares(of: try Amount(cents: cents), among: people)
@@ -69,7 +66,7 @@ struct SplitSharesTests {
 
     @Test("changed Shares too large to add up are more than the Spend, not less")
     func holdsHugeShares() throws {
-        let people = try [SplitPerson.fixture("Ana", cents: .max), .fixture("Beto", cents: .max)]
+        let people = try [SplitPerson.fixture("Ana", changedCents: .max), .fixture("Beto", changedCents: .max)]
 
         let shares = SplitShares(of: try Amount(cents: 8_000), among: people)
 

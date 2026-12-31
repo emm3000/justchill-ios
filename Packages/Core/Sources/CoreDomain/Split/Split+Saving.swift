@@ -1,7 +1,4 @@
 extension Split {
-    /// What a save writes: `people` over the Spend as it is stored at that moment.
-    /// Refuses with `changedSinceShown` when that is not `shown`, before any other refusal.
-    /// A Person already known in `ledger` keeps the name they are shown with.
     public init(
         saving people: [SplitPerson], of shown: Movement, over stored: Movement, knownIn ledger: LoanLedger,
         today: Day

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// What a save checks against the Spend and the Loans stored at that moment.
 struct SplitSavingTests {
     @Test("a Spend that changed is refused before anything else")
     func refusesChangedSpend() throws {
@@ -21,7 +20,7 @@ struct SplitSavingTests {
 
     @Test("the date after today goes after every other refusal")
     func refusesDateLast() throws {
-        let everything = try [SplitPerson.fixture("Ana", cents: 8_000)]
+        let everything = try [SplitPerson.fixture("Ana", changedCents: 8_000)]
 
         #expect(throws: DomainError.splitRefused(.zeroOwnShare)) {
             try split(among: everything, over: SplitFixture.lunch(), today: "2026-12-19")
@@ -31,7 +30,7 @@ struct SplitSavingTests {
     @Test("a Person already known keeps the name they are shown with, and their changed Share")
     func usesKnownName() throws {
         let split = try split(
-            among: [.fixture("ana torres", cents: 1_000), .fixture("luis")], over: SplitFixture.lunch())
+            among: [.fixture("ana torres", changedCents: 1_000), .fixture("luis")], over: SplitFixture.lunch())
 
         #expect(split.shares.others.map(\.person.name) == ["Ana Torres", "luis"])
         #expect(split.shares.others.map(\.amount.cents) == [1_000, 3_500])

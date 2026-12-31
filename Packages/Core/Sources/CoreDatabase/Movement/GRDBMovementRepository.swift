@@ -73,10 +73,10 @@ public final class GRDBMovementRepository: MovementRepository {
             let known = try LoanLedger(reading: LoanRecord.live(with: people.map(\.person.key)), from: db)
             let split = try Split(
                 saving: people, of: shown, over: try Movement(record), knownIn: known, today: today)
-            try MovementRecord(split.spend, createdAt: record.createdAt, updatedAt: writtenAt)
+            try MovementRecord(split.reducedSpend, createdAt: record.createdAt, updatedAt: writtenAt)
                 .update(db, columns: [MovementRecord.amount, MovementRecord.updatedAt])
-            let categoryName = try record.liveCategoryName(in: db)
-            for loan in split.loans(categoryName: categoryName) {
+            let liveCategoryName = try record.liveCategoryName(in: db)
+            for loan in split.loans(liveCategoryName: liveCategoryName) {
                 try LoanRecord(loan, writtenAt: writtenAt).insert(db)
             }
             return split

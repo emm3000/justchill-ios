@@ -112,7 +112,6 @@ public final class InMemoryMovementRepository: MovementRepository {
         state.withLock { $0.movements }
     }
 
-    /// The Loans that each Split wrote, in order. No Person is known here, so each keeps the name given.
     public var splitLoans: [Loan] {
         state.withLock { $0.splitLoans }
     }
@@ -238,8 +237,8 @@ public final class InMemoryMovementRepository: MovementRepository {
             let split = try Split(
                 saving: people, of: shown, over: stored, knownIn: LoanLedger([]), today: today)
             let category = liveCategories(of: state).first { $0.id == stored.categoryID }
-            state.replace(split.spend)
-            state.splitLoans += split.loans(categoryName: category?.name)
+            state.replace(split.reducedSpend)
+            state.splitLoans += split.loans(liveCategoryName: category?.name)
             send(state)
             return split
         }

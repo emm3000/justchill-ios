@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// A Split over a real ledger. `docs/product/split.md`, "What is stored".
 @Suite(.timeLimit(.minutes(1)))
 struct GRDBSplitTests {
     private static let savedAt: Int64 = 1_798_400_000_000
@@ -17,7 +16,6 @@ struct GRDBSplitTests {
     private let directory: TemporaryDirectory
     private let tables: LedgerTables
     private let loanTables: LoanTables
-    /// The clock of the Split, later than that of the first save.
     private let repository: GRDBMovementRepository
 
     init() async throws {
@@ -64,7 +62,7 @@ struct GRDBSplitTests {
                 "Lent|Beto|beto|2000|0|2000|Almuerzo|2026-12-20T13:45:00|\(Self.splitAt)|\(Self.splitAt)",
                 "Lent|Caro|caro|2000|0|2000|Almuerzo|2026-12-20T13:45:00|\(Self.splitAt)|\(Self.splitAt)",
             ])
-        #expect(split.whole == lunch)
+        #expect(split.originalSpend == lunch)
         #expect(split.owed.cents == 6_000)
     }
 
@@ -161,7 +159,7 @@ struct GRDBSplitTests {
     @Test("a Split that breaks a rule writes nothing")
     func refusesBrokenRule() async throws {
         try await expectNothingWritten(
-            throwing: .splitRefused(.zeroOwnShare), into: [.fixture("Ana", cents: 8_000)])
+            throwing: .splitRefused(.zeroOwnShare), into: [.fixture("Ana", changedCents: 8_000)])
         try await expectNothingWritten(throwing: .occurredAfterToday, today: .fixture("2026-12-19"))
     }
 
@@ -189,7 +187,6 @@ struct GRDBSplitTests {
             accountID: lunch.accountID, categoryID: lunch.categoryID)
     }
 
-    /// Splits `lunch` as the page showed it.
     private func expectNothingWritten(
         throwing refusal: DomainError, into people: [SplitPerson]? = nil, today: Day? = nil,
         at location: SourceLocation = #_sourceLocation
