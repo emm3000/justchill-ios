@@ -2,45 +2,38 @@ import GRDB
 
 extension Database {
     func seedV1Defaults() throws {
-        try seedV1Categories()
         try seedV1CashAccount()
-    }
-
-    private func seedV1Categories() throws {
-        try execute(
-            sql: """
-                INSERT INTO categories (categoryId, name, icon, color, categoryType, isDefault, updatedAt, createdAt) VALUES
-                ('22fc771d-702d-4aa0-8d03-558c42cf1b87', 'Supermercado', 'groceries', 'green', 'Spend', 1, 1790035200000, 1790035200000),
-                ('6e692f0e-d4ee-4e73-af87-7f5e3ad127d5', 'Restaurantes', 'food', 'orange', 'Spend', 1, 1790035200000, 1790035200000),
-                ('a4d8c0db-a271-4581-9d0e-7fbafa877f98', 'Comida rápida', 'fast_food', 'red', 'Spend', 1, 1790035200000, 1790035200000),
-                ('e74e45ac-b75d-47da-b98a-4e2c57e20eea', 'Café', 'coffee', 'brown', 'Spend', 1, 1790035200000, 1790035200000),
-                ('e2ad88c1-4e3f-429b-8981-65a613e0f8dc', 'Bar', 'bar', 'purple', 'Spend', 1, 1790035200000, 1790035200000),
-                ('f089fa4f-166d-4583-8be2-b1c28be821cf', 'Transporte', 'car', 'blue', 'Spend', 1, 1790035200000, 1790035200000),
-                ('a9f654c0-0267-4f11-a1e0-7874dc3586a7', 'Taxi', 'taxi', 'yellow', 'Spend', 1, 1790035200000, 1790035200000),
-                ('81d7e2df-9457-449e-9ce9-edf3b8056e61', 'Transporte público', 'bus', 'teal', 'Spend', 1, 1790035200000, 1790035200000),
-                ('e893f567-f2b3-477f-b878-576ef3aec90f', 'Gasolina', 'fuel', 'orange', 'Spend', 1, 1790035200000, 1790035200000),
-                ('fc644126-5b7a-46f7-9a77-10620b51aeb7', 'Estacionamiento', 'parking', 'gray', 'Spend', 1, 1790035200000, 1790035200000),
-                ('16e9595f-47b7-49a7-8402-13f895af065e', 'Alquiler', 'rent', 'purple', 'Spend', 1, 1790035200000, 1790035200000),
-                ('c11e888c-b9d0-41d9-b121-2a83cadbad9e', 'Servicios básicos', 'utilities', 'yellow', 'Spend', 1, 1790035200000, 1790035200000),
-                ('b7503b5e-003f-4cb0-8731-5047346b0f3a', 'Internet', 'internet', 'blue', 'Spend', 1, 1790035200000, 1790035200000),
-                ('0e1444ee-a425-489d-9418-69ab24bbd37f', 'Reparaciones del hogar', 'repairs', 'brown', 'Spend', 1, 1790035200000, 1790035200000),
-                ('c3f9161b-78f1-45fb-8660-94e506923045', 'Limpieza', 'cleaning', 'teal', 'Spend', 1, 1790035200000, 1790035200000),
-                ('13c83762-f5e7-4801-baf3-6cff2d967eb3', 'Sueldo', 'salary', 'green', 'Income', 1, 1790035200000, 1790035200000),
-                ('3e6df420-ba5f-4170-827c-784062e07040', 'Freelance', 'freelance', 'blue', 'Income', 1, 1790035200000, 1790035200000),
-                ('44c4ec23-ac21-4b76-b0f4-250589b11841', 'Inversiones', 'investment', 'purple', 'Income', 1, 1790035200000, 1790035200000),
-                ('830f4070-f2f8-47f8-af73-360b96d6cd3d', 'Ahorros', 'savings', 'teal', 'Income', 1, 1790035200000, 1790035200000),
-                ('149e77e6-8a36-460f-8ef6-6b4021fcd032', 'Ventas', 'shopping', 'blue', 'Income', 1, 1790035200000, 1790035200000),
-                ('3f4a84e2-cd30-4cc3-85d3-76717f7de1eb', 'Propinas', 'tips', 'yellow', 'Income', 1, 1790035200000, 1790035200000),
-                ('a89f117e-dbcc-4977-a65a-160802acd9e6', 'Otros', 'wallet', 'gray', 'Income', 1, 1790035200000, 1790035200000),
-                ('442e13d9-2b2e-4a40-b8df-3d55b89253d8', 'Tarjeta de crédito', 'credit_card', 'red', 'Spend', 1, 1790035200000, 1790035200000);
-                """)
+        try seedV1Categories()
     }
 
     private func seedV1CashAccount() throws {
         try execute(
             sql: """
-                INSERT INTO accounts (accountId, name, type, currency, updatedAt, createdAt) VALUES
-                ('756f551d-ad41-4c53-a6e8-6704a1473caa', 'Efectivo', 'Cash', 'PEN', 1790035200000, 1790035200000);
+                INSERT INTO accounts (accountId, name, type, currency, createdAt, updatedAt) VALUES
+                ('ec1cf1d3-48e3-4237-9aa0-1dd9be3e6da3', 'Efectivo', 'Cash', 'PEN', 1790035200000, 1790035200000);
+                """)
+    }
+
+    // One millisecond apart, so createdAt keeps the order of the list.
+    private func seedV1Categories() throws {
+        try execute(
+            sql: """
+                INSERT INTO categories (categoryId, name, icon, color, categoryType, isDefault, createdAt, updatedAt) VALUES
+                ('9d2a0c6e-9d3b-4a2e-9d71-1a3e8d5a6b02', 'Comida', 'food', 'orange', 'Spend', 1, 1790035200000, 1790035200000),
+                ('a1b2c3d4-5f6a-4e9a-b1c2-3d4e5f6a7b06', 'Transporte', 'car', 'blue', 'Spend', 1, 1790035200001, 1790035200001),
+                ('c3c1d0a2-8f12-4b9e-9a36-1c4d2f0b2f01', 'Mercado', 'groceries', 'green', 'Spend', 1, 1790035200002, 1790035200002),
+                ('f31e1909-e932-43a7-a2fc-e0557451aac5', 'Salidas', 'party', 'pink', 'Spend', 1, 1790035200003, 1790035200003),
+                ('09c7773a-a191-42b2-9417-a9b995ab6f3d', 'Casa', 'home', 'purple', 'Spend', 1, 1790035200004, 1790035200004),
+                ('10b3cefe-2596-4d83-b7d3-78d0a635c23a', 'Salud', 'hospital', 'red', 'Spend', 1, 1790035200005, 1790035200005),
+                ('a7b8c9d1-2e3f-4b4c-f5a6-b7c8d9e10c', 'Servicios', 'utilities', 'yellow', 'Spend', 1, 1790035200006, 1790035200006),
+                ('1ba72ee1-415e-4a08-bae4-a14a007a0da8', 'Ropa', 'clothes', 'teal', 'Spend', 1, 1790035200007, 1790035200007),
+                ('75cb7353-7497-4654-a4d0-f1aa9f6cf791', 'Estudios', 'education', 'brown', 'Spend', 1, 1790035200008, 1790035200008),
+                ('af82f121-30f3-4331-bb7f-c726f2a4af3c', 'Regalos', 'gift', 'pink', 'Spend', 1, 1790035200009, 1790035200009),
+                ('22055941-7de6-43f4-97ed-0d0bcb305b39', 'Otros', 'wallet', 'gray', 'Spend', 1, 1790035200010, 1790035200010),
+                ('e2f3a4b5-6c7d-4f8a-d9e1-f2a3b4c501', 'Sueldo', 'salary', 'green', 'Income', 1, 1790035200011, 1790035200011),
+                ('08aa808c-0165-4bdc-a15d-8b49a073dee0', 'Ventas', 'shopping', 'blue', 'Income', 1, 1790035200012, 1790035200012),
+                ('b9625963-dbb7-4c76-8393-e0bd15f12b3c', 'Propinas', 'tips', 'yellow', 'Income', 1, 1790035200013, 1790035200013),
+                ('ee8698c7-5c11-419d-a6bb-0242e931c6b0', 'Otros', 'wallet', 'gray', 'Income', 1, 1790035200014, 1790035200014);
                 """)
     }
 }

@@ -5,38 +5,7 @@ import Testing
 @testable import CoreDatabase
 
 struct SeedTests {
-    private struct SeededCategory: Hashable {
-        let name: String
-        let icon: String
-        let color: String
-        let categoryType: String
-    }
-
-    private let androidDefaults: Set<SeededCategory> = [
-        SeededCategory(name: "Supermercado", icon: "groceries", color: "green", categoryType: "Spend"),
-        SeededCategory(name: "Restaurantes", icon: "food", color: "orange", categoryType: "Spend"),
-        SeededCategory(name: "Comida rápida", icon: "fast_food", color: "red", categoryType: "Spend"),
-        SeededCategory(name: "Café", icon: "coffee", color: "brown", categoryType: "Spend"),
-        SeededCategory(name: "Bar", icon: "bar", color: "purple", categoryType: "Spend"),
-        SeededCategory(name: "Transporte", icon: "car", color: "blue", categoryType: "Spend"),
-        SeededCategory(name: "Taxi", icon: "taxi", color: "yellow", categoryType: "Spend"),
-        SeededCategory(name: "Transporte público", icon: "bus", color: "teal", categoryType: "Spend"),
-        SeededCategory(name: "Gasolina", icon: "fuel", color: "orange", categoryType: "Spend"),
-        SeededCategory(name: "Estacionamiento", icon: "parking", color: "gray", categoryType: "Spend"),
-        SeededCategory(name: "Alquiler", icon: "rent", color: "purple", categoryType: "Spend"),
-        SeededCategory(name: "Servicios básicos", icon: "utilities", color: "yellow", categoryType: "Spend"),
-        SeededCategory(name: "Internet", icon: "internet", color: "blue", categoryType: "Spend"),
-        SeededCategory(name: "Reparaciones del hogar", icon: "repairs", color: "brown", categoryType: "Spend"),
-        SeededCategory(name: "Limpieza", icon: "cleaning", color: "teal", categoryType: "Spend"),
-        SeededCategory(name: "Tarjeta de crédito", icon: "credit_card", color: "red", categoryType: "Spend"),
-        SeededCategory(name: "Sueldo", icon: "salary", color: "green", categoryType: "Income"),
-        SeededCategory(name: "Freelance", icon: "freelance", color: "blue", categoryType: "Income"),
-        SeededCategory(name: "Inversiones", icon: "investment", color: "purple", categoryType: "Income"),
-        SeededCategory(name: "Ahorros", icon: "savings", color: "teal", categoryType: "Income"),
-        SeededCategory(name: "Ventas", icon: "shopping", color: "blue", categoryType: "Income"),
-        SeededCategory(name: "Propinas", icon: "tips", color: "yellow", categoryType: "Income"),
-        SeededCategory(name: "Otros", icon: "wallet", color: "gray", categoryType: "Income"),
-    ]
+    private static let seededAt: Int64 = 1_790_035_200_000
 
     private let directory: TemporaryDirectory
     private let database: AppDatabase
@@ -46,52 +15,47 @@ struct SeedTests {
         database = try AppDatabase.open(at: directory.databaseURL)
     }
 
-    @Test("seeds the 23 Android Default categories, 16 Spend and 7 Income")
-    func seedsDefaultCategories() throws {
-        let rows: [Row] = try database.writer.read { (db: Database) throws -> [Row] in
-            try Row.fetchAll(db, sql: "SELECT name, icon, color, categoryType, isDefault FROM categories")
-        }
+    @Test("seeds the fifteen Categories of the amount pad, in its order")
+    func seedsCategories() throws {
+        let seeded = try database.writer.read { db in try SeededCategory.stored(in: db) }
 
-        let seeded: [SeededCategory] = rows.map { (row: Row) -> SeededCategory in
-            SeededCategory(name: row["name"], icon: row["icon"], color: row["color"], categoryType: row["categoryType"])
-        }
-        #expect(seeded.count == 23)
-        #expect(Set(seeded) == androidDefaults)
-        #expect(rows.allSatisfy { (row: Row) -> Bool in row["isDefault"] == 1 })
+        #expect(seeded == SeededCategory.inCreationOrder)
     }
 
-    @Test("seeds one live Cash Account named Efectivo in PEN")
+    @Test("seeds no other Category")
+    func seedsNothingElse() throws {
+        let count = try database.writer.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM categories")
+        }
+
+        #expect(count == 15)
+    }
+
+    @Test("creates the seeded Categories one millisecond apart, from the fixed time")
+    func spacesCategories() throws {
+        let stamps = try database.writer.read { db in
+            try Row.fetchAll(db, sql: "SELECT createdAt, updatedAt FROM categories ORDER BY createdAt")
+                .map { row in StatementArguments(row.databaseValues) }
+        }
+
+        #expect(stamps == (0..<15).map { [Self.seededAt + $0, Self.seededAt + $0] })
+    }
+
+    @Test("seeds one Account, Efectivo, at the fixed time")
     func seedsCashAccount() throws {
-        let rows: [Row] = try database.writer.read { (db: Database) throws -> [Row] in
-            try Row.fetchAll(db, sql: "SELECT name, type, currency, deletedAt FROM accounts")
-        }
-
-        let account: Row = try #require(rows.first)
-        #expect(rows.count == 1)
-        #expect(account["name"] == "Efectivo")
-        #expect(account["type"] == "Cash")
-        #expect(account["currency"] == "PEN")
-        #expect(account["deletedAt"] == nil as Int64?)
-    }
-
-    @Test("gives every seeded row a lowercase UUID id and one fixed epoch-ms stamp")
-    func seedsLowercaseIDs() throws {
-        let rows: [Row] = try database.writer.read { (db: Database) throws -> [Row] in
+        let accounts = try database.writer.read { db in
             try Row.fetchAll(
-                db,
-                sql: """
-                    SELECT categoryId AS id, createdAt, updatedAt, syncState FROM categories
-                    UNION ALL
-                    SELECT accountId AS id, createdAt, updatedAt, syncState FROM accounts
-                    """
+                db, sql: "SELECT accountId, name, type, currency, createdAt, updatedAt, deletedAt FROM accounts"
             )
+            .map { row in StatementArguments(row.databaseValues) }
         }
 
-        let ids: [String] = rows.map { (row: Row) -> String in row["id"] }
-        let stamps: Set<Int64> = Set(rows.flatMap { (row: Row) -> [Int64] in [row["createdAt"], row["updatedAt"]] })
-        #expect(ids.allSatisfy { (id: String) -> Bool in UUID(uuidString: id) != nil && id == id.lowercased() })
-        #expect(Set(ids).count == 24)
-        #expect(stamps.count == 1)
-        #expect(rows.allSatisfy { (row: Row) -> Bool in row["syncState"] == "Pending" })
+        #expect(
+            accounts == [
+                [
+                    "ec1cf1d3-48e3-4237-9aa0-1dd9be3e6da3", "Efectivo", "Cash", "PEN", Self.seededAt, Self.seededAt,
+                    nil,
+                ]
+            ])
     }
 }

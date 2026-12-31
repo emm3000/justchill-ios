@@ -11,7 +11,6 @@ struct GRDBMovementRepositoryTests {
         let occurredAt: String
         let createdAt: Int64
         let updatedAt: Int64
-        let syncState: String
     }
 
     private let august: Month
@@ -106,21 +105,18 @@ struct GRDBMovementRepositoryTests {
         let stored: StoredColumns? = try await database.writer.read { (db: Database) throws -> StoredColumns? in
             try Row.fetchOne(
                 db,
-                sql:
-                    "SELECT occurredAt, createdAt, updatedAt, syncState FROM transactions WHERE transactionId = 'stamped'"
+                sql: "SELECT occurredAt, createdAt, updatedAt FROM transactions WHERE transactionId = 'stamped'"
             )
             .map { (row: Row) -> StoredColumns in
                 StoredColumns(
-                    occurredAt: row["occurredAt"], createdAt: row["createdAt"], updatedAt: row["updatedAt"],
-                    syncState: row["syncState"])
+                    occurredAt: row["occurredAt"], createdAt: row["createdAt"], updatedAt: row["updatedAt"])
             }
         }
 
         #expect(
             stored
                 == StoredColumns(
-                    occurredAt: "2026-08-05T07:08:09", createdAt: 1_790_091_000_250, updatedAt: 1_790_091_000_250,
-                    syncState: "Pending"))
+                    occurredAt: "2026-08-05T07:08:09", createdAt: 1_790_091_000_250, updatedAt: 1_790_091_000_250))
     }
 
     @Test("keeps a movement on or after the window start and drops the second before it")

@@ -5,9 +5,9 @@ extension Database {
         try createV1Accounts()
         try createV1Categories()
         try createV1Transactions()
-        try createV1RecurringMovements()
         try createV1Loans()
         try createV1LoanPayments()
+        try createV1MonthlyLimits()
     }
 
     private func createV1Accounts() throws {
@@ -20,9 +20,7 @@ extension Database {
                     currency   TEXT NOT NULL DEFAULT 'PEN',
                     updatedAt  INTEGER NOT NULL,
                     createdAt  INTEGER NOT NULL,
-                    userId     TEXT,
-                    deletedAt  INTEGER,
-                    syncState  TEXT NOT NULL DEFAULT 'Pending'
+                    deletedAt  INTEGER
                 );
                 """)
     }
@@ -39,9 +37,7 @@ extension Database {
                     isDefault     INTEGER NOT NULL DEFAULT 0,
                     updatedAt     INTEGER NOT NULL,
                     createdAt     INTEGER NOT NULL,
-                    userId        TEXT,
-                    deletedAt     INTEGER,
-                    syncState     TEXT NOT NULL DEFAULT 'Pending'
+                    deletedAt     INTEGER
                 );
                 CREATE INDEX categories_type_idx ON categories(categoryType);
                 CREATE UNIQUE INDEX categories_id_type_uidx ON categories(categoryId, categoryType);
@@ -61,9 +57,7 @@ extension Database {
                     accountId      TEXT NOT NULL REFERENCES accounts(accountId) ON DELETE RESTRICT,
                     createdAt      INTEGER NOT NULL,
                     updatedAt      INTEGER NOT NULL,
-                    userId         TEXT,
                     deletedAt      INTEGER,
-                    syncState      TEXT NOT NULL DEFAULT 'Pending',
                     FOREIGN KEY (categoryId, type) REFERENCES categories(categoryId, categoryType)
                 );
                 CREATE INDEX transactions_account_idx ON transactions(accountId);
@@ -72,37 +66,12 @@ extension Database {
                 """)
     }
 
-    private func createV1RecurringMovements() throws {
-        try execute(
-            sql: """
-                CREATE TABLE recurring_movements (
-                    id                   TEXT NOT NULL PRIMARY KEY,
-                    name                 TEXT NOT NULL,
-                    type                 TEXT NOT NULL,
-                    amount               INTEGER,
-                    description          TEXT NOT NULL DEFAULT '',
-                    categoryId           TEXT,
-                    accountId            TEXT NOT NULL REFERENCES accounts(accountId) ON DELETE RESTRICT,
-                    frequency            TEXT NOT NULL DEFAULT 'Monthly',
-                    dayOfMonth           INTEGER NOT NULL,
-                    isActive             INTEGER NOT NULL DEFAULT 1,
-                    lastConfirmedPeriod  TEXT,
-                    createdAt            INTEGER NOT NULL,
-                    updatedAt            INTEGER NOT NULL,
-                    userId               TEXT,
-                    deletedAt            INTEGER,
-                    syncState            TEXT NOT NULL DEFAULT 'Pending',
-                    FOREIGN KEY (categoryId, type) REFERENCES categories(categoryId, categoryType)
-                );
-                CREATE INDEX recurring_active_idx ON recurring_movements(isActive, name);
-                """)
-    }
-
     private func createV1Loans() throws {
         try execute(
             sql: """
                 CREATE TABLE loans (
                     loanId       TEXT NOT NULL PRIMARY KEY,
+                    direction    TEXT NOT NULL,
                     personName   TEXT NOT NULL,
                     personKey    TEXT NOT NULL,
                     principal    INTEGER NOT NULL,
@@ -112,9 +81,7 @@ extension Database {
                     lentAt       TEXT NOT NULL,
                     createdAt    INTEGER NOT NULL,
                     updatedAt    INTEGER NOT NULL,
-                    userId       TEXT,
-                    deletedAt    INTEGER,
-                    syncState    TEXT NOT NULL DEFAULT 'Pending'
+                    deletedAt    INTEGER
                 );
                 CREATE INDEX loans_person_idx ON loans(personKey);
                 """)
@@ -132,11 +99,22 @@ extension Database {
                     note       TEXT NOT NULL DEFAULT '',
                     createdAt  INTEGER NOT NULL,
                     updatedAt  INTEGER NOT NULL,
-                    userId     TEXT,
-                    deletedAt  INTEGER,
-                    syncState  TEXT NOT NULL DEFAULT 'Pending'
+                    deletedAt  INTEGER
                 );
                 CREATE INDEX loan_payments_loan_idx ON loan_payments(loanId);
+                """)
+    }
+
+    private func createV1MonthlyLimits() throws {
+        try execute(
+            sql: """
+                CREATE TABLE monthly_limits (
+                    month      TEXT NOT NULL PRIMARY KEY,
+                    amount     INTEGER,
+                    createdAt  INTEGER NOT NULL,
+                    updatedAt  INTEGER NOT NULL,
+                    deletedAt  INTEGER
+                );
                 """)
     }
 }
