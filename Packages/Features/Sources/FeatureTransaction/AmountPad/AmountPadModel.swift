@@ -4,7 +4,7 @@ import Observation
 
 /// Types one Movement and saves it. `docs/product/amount-pad.md`.
 @Observable
-public final class AmountPadModel {
+public final class AmountPadModel: NoteEditor {
     enum Phase: Equatable {
         case reading
         /// The Categories that get a place, most useful first.
@@ -127,8 +127,7 @@ public final class AmountPadModel {
 
     /// Where the date picker opens.
     var dayAsDate: Date {
-        let components = DateComponents(year: day.month.year, month: day.month.number, day: day.number, hour: 12)
-        return calendar.date(from: components) ?? dayStartedAt
+        day.noon(in: zone) ?? dayStartedAt
     }
 
     /// The date picker offers nothing after it.
@@ -258,12 +257,6 @@ public final class AmountPadModel {
         Note(noteText) ?? .none
     }
 
-    private var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = zone
-        return calendar
-    }
-
     private func edit(_ change: (inout TypedAmount) -> Void) {
         guard acceptsTaps else { return }
         unsaved.edit(change)
@@ -301,24 +294,5 @@ public final class AmountPadModel {
             guard !Task.isCancelled, self[keyPath: reading].isWaiting else { return }
             self[keyPath: reading] = .failed
         }
-    }
-}
-
-/// One of the things the pad reads.
-private enum Reading<Value> {
-    case waiting
-    case read(Value)
-    case failed
-
-    var value: Value? {
-        if case .read(let value) = self { value } else { nil }
-    }
-
-    var isWaiting: Bool {
-        if case .waiting = self { true } else { false }
-    }
-
-    var hasFailed: Bool {
-        if case .failed = self { true } else { false }
     }
 }

@@ -60,15 +60,7 @@ struct MoreCategoriesSheet: View {
         Button {
             onTap(category)
         } label: {
-            Label {
-                Text(verbatim: category.name)
-                    .foregroundStyle(.primary)
-            } icon: {
-                if let look = CategoryLook(iconID: category.iconID, colorID: category.colorID) {
-                    Image(systemName: look.symbolName)
-                        .foregroundStyle(look.color)
-                }
-            }
+            CategoryLabel(category: category)
         }
         .accessibilityLabel(Text(verbatim: category.spokenName(saving: amount)))
     }
