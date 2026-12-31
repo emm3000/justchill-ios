@@ -12,9 +12,9 @@ public final class GRDBMovementRepository: MovementRepository {
 
     public func add(_ movement: Movement) async throws(DomainError) {
         let writtenAt = clock.now.epochMilliseconds
-        let record = MovementRecord(movement, createdAt: writtenAt, updatedAt: writtenAt)
         do {
             try await database.writer.write { db in
+                let record = try MovementRecord(movement, createdAt: writtenAt, updatedAt: writtenAt)
                 if try record.exists(db) {
                     try record.replaceUntouched(in: db)
                 } else {

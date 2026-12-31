@@ -39,14 +39,14 @@ struct LoanRecord: Codable, FetchableRecord, PersistableRecord {
 }
 
 extension LoanRecord {
-    init(_ loan: Loan, writtenAt epochMilliseconds: Int64) {
+    init(_ loan: Loan, writtenAt epochMilliseconds: Int64) throws(DomainError) {
         loanID = loan.id.rawValue
         direction = loan.direction.rawValue
         personName = loan.person.name
         personKey = loan.person.key.rawValue
-        principal = loan.principal.cents
+        principal = try loan.principal.storedCents()
         interestBasisPoints = loan.interest.basisPoints
-        totalDue = loan.totalDue.cents
+        totalDue = try loan.totalDue.storedCents()
         note = loan.note
         lentAt = loan.lentAt.databaseText
         createdAt = epochMilliseconds

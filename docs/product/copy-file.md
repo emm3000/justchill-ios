@@ -197,7 +197,7 @@ Only the file decides. A deleted Account, Category or Loan that is still stored 
 - The Payments of a Loan that was left out. The Loan is counted.
 - Anything in `recurringMovements`. ADR 021 accepts that loss: no screen of either app shows those rows.
 
-**Why an Amount has a top.** The app adds Amounts, and a sum that does not fit in 64 bits stays at the largest Amount: a file with two huge Amounts would leave totals that are wrong with nobody knowing. The top is a thousand times the largest Amount the pad takes, so no real one reaches it, and a file of 64 MiB full of Amounts at the top adds up to less than a tenth of what fits.
+**Why an Amount has a top.** The app adds Amounts, and a sum that does not fit in 64 bits stays at the largest Amount: a file with two huge Amounts would leave totals that are wrong with nobody knowing. The top is a thousand times the largest Amount the pad takes, so no real one reaches it, and a file of 64 MiB full of Amounts at the top adds up to less than a tenth of what fits. The database of iOS holds the same top: it neither writes nor reads an Amount above it.
 
 **Not checked.** The Restore stores as written: an `interestBps` out of range, a Total due that is not Principal plus Interest, Payments that add up to more than the Total due, a limit that is zero or not in whole soles, two Accounts or Categories with the same name.
 

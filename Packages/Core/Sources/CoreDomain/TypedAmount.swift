@@ -44,14 +44,17 @@ public struct TypedAmount: Hashable, Sendable {
     }
 
     public mutating func enter(_ digit: Digit) {
+        let before = self
         if let decimals {
             guard decimals.count < Self.mostDecimals else { return }
         } else if text == "0" {
             text = ""
-        } else if wholeDigits.count == Self.mostWholeDigits {
+        } else if wholeDigits.count >= Self.mostWholeDigits {
             return
         }
         text += String(digit.rawValue)
+        // An opened Amount can be long enough for its decimals to pass the top.
+        if amount > .largestStored { self = before }
     }
 
     public mutating func enterDecimalPoint() {

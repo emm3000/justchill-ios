@@ -59,7 +59,7 @@ extension Ledger {
         }
         for limit in monthlyLimits {
             try MonthlyLimitRecord(
-                month: limit.month.databaseText, amount: limit.amount?.cents, createdAt: writtenAt,
+                month: limit.month.databaseText, amount: try limit.amount?.storedCents(), createdAt: writtenAt,
                 updatedAt: writtenAt, deletedAt: nil
             ).land(at: writtenAt, in: db)
         }

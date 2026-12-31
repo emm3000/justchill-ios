@@ -50,7 +50,7 @@ public final class GRDBMonthlyLimitRepository: MonthlyLimitRepository {
                 let stored = try MonthlyLimitRecord.fetchOne(db, key: month)
                 try MonthlyLimitRecord(
                     month: month,
-                    amount: amount?.cents,
+                    amount: try amount?.storedCents(),
                     createdAt: stored?.createdAt ?? writtenAt,
                     updatedAt: writtenAt,
                     deletedAt: nil

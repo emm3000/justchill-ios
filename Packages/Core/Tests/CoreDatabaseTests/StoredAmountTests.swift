@@ -7,9 +7,7 @@ import Testing
 
 /// The top of a stored Amount. Only a damaged database holds one above it.
 struct StoredAmountTests {
-    private static let largestOfACopy: Int64 = 1_000_000_000_000
-    /// A Principal of a copy, edited to an Interest of 100%.
-    private static let top: Int64 = 2_000_000_000_000
+    private static let top: Int64 = 1_000_000_000_000
     private static let aboveTop = top + 1
 
     private let directory: TemporaryDirectory
@@ -72,32 +70,76 @@ struct StoredAmountTests {
         await #expect(throws: DomainError.storageFailure) { _ = try await repository.ledger() }
     }
 
-    @Test("the largest Amounts of a copy, and what an edit can make of them, are read and added up")
+    @Test("the largest Amounts of a copy are read and added up")
     func readsLargestAmounts() async throws {
-        try await storeMovement(Self.largestOfACopy)
-        try await storeLimit(Self.largestOfACopy)
-        // A copy can bring an Interest out of range. Its Total due has the top of a copy.
-        try await storeLoan(
-            "as-copied", principal: Self.largestOfACopy, interestBasisPoints: Int(Int32.max),
-            totalDue: Self.largestOfACopy)
-        try await storeLoan(
-            "edited", principal: Self.largestOfACopy, interestBasisPoints: 10_000, totalDue: Self.top)
-        try await storePayment(Self.top, of: "edited")
+        try await storeMovement(Self.top)
+        try await storeLimit(Self.top)
+        // A copy can bring an Interest out of range. Its Total due has the same top as any Amount.
+        try await storeLoan("first", principal: Self.top, interestBasisPoints: Int(Int32.max), totalDue: Self.top)
+        try await storeLoan("second", principal: Self.top, interestBasisPoints: 0, totalDue: Self.top)
+        try await storePayment(Self.top, of: "first")
         let repository = GRDBSnapshotRepository(database: database, clock: FixedClock(now: .distantPast))
 
         let ledger = try await repository.ledger()
-        let loans = try #require(try await first(loanRepository.ledger))
-        let ana = try #require(loans.loans(with: PersonKey(stored: "ana"), .lent))
+        let ana = try await loansWithAna()
 
-        let largest = try Amount(cents: Self.largestOfACopy)
+        let largest = try Amount(cents: Self.top)
         #expect(ledger.movements.map(\.amount) == [largest])
         #expect(ledger.monthlyLimits.map(\.amount) == [largest])
-        #expect(ana.totalDue == (try Amount(cents: 3_000_000_000_000)))
-        #expect(ana.balance == loans.loan(LoanID("as-copied"))?.remaining)
+        #expect(ana.totalDue == (try Amount(cents: 2 * Self.top)))
+        #expect(ana.balance.open == largest)
+    }
+
+    @Test("a Movement edited above the top is not written")
+    func refusesMovementEdit() async throws {
+        try await storeMovement(100)
+        let repository = GRDBMovementRepository(database: database, clock: FixedClock(now: .distantPast))
+        var change = MovementChange()
+        change.amount = try Amount(cents: Self.aboveTop)
+        let today = try Day(year: 2026, month: 12, day: 31)
+        let before = try await tables.everything()
+        let written = change
+
+        await #expect(throws: DomainError.storageFailure) {
+            try await repository.save(written, to: MovementID("salary"), today: today)
+        }
+
+        #expect(try await tables.everything() == before)
+    }
+
+    @Test("an Interest that takes the Total due above the top is not written")
+    func refusesInterestEdit() async throws {
+        try await storeLoan("loan", principal: Self.top, interestBasisPoints: 0, totalDue: Self.top)
+        let shown = try #require(try await loansWithAna().loans.first).loan
+        let interest = try #require(Interest(basisPoints: 1))
+        let before = try await tables.everything()
+
+        await #expect(throws: DomainError.storageFailure) {
+            try await loanRepository.edit(shown, with: LoanChanges(interest: interest))
+        }
+
+        #expect(try await tables.everything() == before)
+    }
+
+    @Test("a Loan edited to a Total due of exactly the top is read")
+    func readsEditedToTheTop() async throws {
+        try await storeLoan("loan", principal: Self.top / 2, interestBasisPoints: 0, totalDue: Self.top / 2)
+        let shown = try #require(try await loansWithAna().loans.first).loan
+        let interest = try #require(Interest(basisPoints: 10_000))
+
+        try await loanRepository.edit(shown, with: LoanChanges(interest: interest))
+
+        #expect(try await loansWithAna().totalDue == (try Amount(cents: Self.top)))
     }
 
     private var loanRepository: GRDBLoanRepository {
-        GRDBLoanRepository(database: database, clock: FixedClock(now: .distantPast), timeZone: .gmt)
+        let lastDayOf2026 = Date(timeIntervalSince1970: 1_798_700_000)
+        return GRDBLoanRepository(database: database, clock: FixedClock(now: lastDayOf2026), timeZone: .gmt)
+    }
+
+    private func loansWithAna() async throws -> PersonLoans {
+        let ledger = try #require(try await first(loanRepository.ledger))
+        return try #require(ledger.loans(with: PersonKey(stored: "ana"), .lent))
     }
 
     private func first<Values: AsyncSequence<Value, DomainError>, Value>(
