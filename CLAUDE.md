@@ -20,7 +20,7 @@ App/                 The app target: start-up, tabs, navigation, and the one pla
 Packages/Core/       Everything with no screen. Its tests run on the Mac, with no simulator
   CoreDomain         The rules: Movement, Amount, Month, Loan. Imports Foundation and nothing else
   CoreDatabase       Storage with GRDB: migrations, records, repositories
-  CoreSnapshot       The file a person saves and brings back (step 2 creates it)
+  CoreSnapshot       The file a person saves and brings back
   CoreTesting        Fakes and fixtures, for tests and previews
 Packages/Features/   Everything with a screen
   CoreUI             Colours, Spanish formats and the few controls the system does not have

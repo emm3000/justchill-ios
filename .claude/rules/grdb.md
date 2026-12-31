@@ -47,4 +47,4 @@ The file never enters git (ADR 021).
 
 ## The file
 
-It is Android's format, payload schema 6, as plain JSON. Step 2 of ADR 021 writes it down field by field in `docs/product/copy-file.md`, and that document is what the code follows. iOS refuses another version with a `DomainError`. A new version is a change in both apps, decided in an ADR.
+It is Android's format, payload schema 6, as plain JSON. `docs/product/copy-file.md` has it field by field, and that document is what the code follows. iOS refuses another version with a `DomainError`. A new version is a change in both apps, decided in an ADR.
