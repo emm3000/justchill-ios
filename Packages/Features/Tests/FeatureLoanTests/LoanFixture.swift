@@ -9,6 +9,7 @@ struct LoanFixture {
     /// Monday 28 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
     let today: Day
+    let ana = Person(name: "Ana Torres", key: PersonKey("Ana Torres"))
 
     init() throws {
         lima = try TimeZone.fixture("America/Lima")
@@ -17,9 +18,39 @@ struct LoanFixture {
     }
 
     func makeRepository(
-        _ loans: [LoanWithPayments] = [], ledgerFailure: DomainError? = nil
+        _ loans: [LoanWithPayments] = [],
+        clock: (any WallClock)? = nil,
+        writeFailure: DomainError? = nil,
+        ledgerFailure: DomainError? = nil,
+        writeGate: AsyncStream<Void>? = nil
     ) -> InMemoryLoanRepository {
-        InMemoryLoanRepository(loans: loans, clock: decemberNoon, timeZone: lima, ledgerFailure: ledgerFailure)
+        InMemoryLoanRepository(
+            loans: loans,
+            clock: clock ?? decemberNoon,
+            timeZone: lima,
+            writeFailure: writeFailure,
+            ledgerFailure: ledgerFailure,
+            writeGate: writeGate
+        )
+    }
+
+    func makeNewLoanModel(
+        undone: Loan? = nil, loans: InMemoryLoanRepository? = nil, clock: (any WallClock)? = nil
+    ) -> NewLoanModel {
+        NewLoanModel(
+            undone: undone, loans: loans ?? makeRepository(), clock: clock ?? decemberNoon, timeZone: lima)
+    }
+
+    /// The pad of a Payment with Ana Torres.
+    func makeNewPaymentModel(
+        _ direction: LoanDirection = .lent,
+        undone: [Payment] = [],
+        loans: any LoanRepository,
+        clock: (any WallClock)? = nil
+    ) -> NewPaymentModel {
+        NewPaymentModel(
+            person: ana, direction: direction, undone: undone, loans: loans, clock: clock ?? decemberNoon,
+            timeZone: lima)
     }
 
     func makeDebtsModel(loans: any LoanRepository, clock: (any WallClock)? = nil) -> DebtsModel {
@@ -31,7 +62,7 @@ struct LoanFixture {
         _ direction: LoanDirection = .lent, loans: any LoanRepository, clock: (any WallClock)? = nil
     ) -> PersonDebtsModel {
         PersonDebtsModel(
-            person: Person(name: "Ana Torres", key: PersonKey("Ana Torres")),
+            person: ana,
             direction: direction,
             loans: loans,
             clock: clock ?? decemberNoon,

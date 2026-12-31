@@ -73,4 +73,98 @@ extension LoanDirection {
         case .borrowed: "Ver tus deudas"
         }
     }
+
+    /// How the pad of a new debt calls it.
+    var padName: String {
+        switch self {
+        case .lent: "Presté"
+        case .borrowed: "Me prestaron"
+        }
+    }
+
+    /// What the pad of a new debt asks before a tap on a Person.
+    var whoQuestion: String {
+        switch self {
+        case .lent: "¿A quién?"
+        case .borrowed: "¿Quién te prestó?"
+        }
+    }
+
+    /// What it asks after "Ya no está guardado."
+    var whoQuestionAgain: String {
+        switch self {
+        case .lent: "¿A quién fue?"
+        case .borrowed: "¿Quién te prestó?"
+        }
+    }
+
+    /// The title of "Otra persona".
+    var whoQuestionInFull: String {
+        switch self {
+        case .lent: "¿A quién le prestaste?"
+        case .borrowed: "¿Quién te prestó?"
+        }
+    }
+
+    /// What follows the Amount of a debt in a sentence.
+    func loanGiven(with person: Person) -> String {
+        switch self {
+        case .lent: "que le prestaste a \(person.name)"
+        case .borrowed: "que te prestó \(person.name)"
+        }
+    }
+
+    /// What follows the Amount of a Payment in a sentence.
+    func paymentGiven(with person: Person) -> String {
+        switch self {
+        case .lent: "que te pagó \(person.name)"
+        case .borrowed: "que le pagaste a \(person.name)"
+        }
+    }
+
+    /// The title of the pad of a Payment.
+    func paymentTitle(with person: Person) -> String {
+        switch self {
+        case .lent: "\(person.name) te pagó"
+        case .borrowed: "Le pagaste a \(person.name)"
+        }
+    }
+
+    var howMuchWasPaid: String {
+        switch self {
+        case .lent: "¿Cuánto te pagó?"
+        case .borrowed: "¿Cuánto le pagaste?"
+        }
+    }
+
+    var nothingLeft: String {
+        switch self {
+        case .lent: "Ya no te debe nada"
+        case .borrowed: "Ya no le debes nada"
+        }
+    }
+
+    /// What a Payment of all that is left does.
+    var settles: String {
+        switch self {
+        case .lent: "Con esto queda al día"
+        case .borrowed: "Con esto quedas al día"
+        }
+    }
+
+    /// What goes before the Amount that a Payment would leave.
+    var wouldBeLeft: String {
+        switch self {
+        case .lent: "Le faltarían"
+        case .borrowed: "Te faltarían"
+        }
+    }
+
+    /// The action of the page of a Person that opens the pad of a Payment.
+    var addPayment: String {
+        switch self {
+        case .lent: "Me pagó"
+        case .borrowed: "Ya le pagué"
+        }
+    }
 }

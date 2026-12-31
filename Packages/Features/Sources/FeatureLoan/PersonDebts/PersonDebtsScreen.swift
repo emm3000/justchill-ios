@@ -7,8 +7,11 @@ public struct PersonDebtsScreen: View {
     @State private var model: PersonDebtsModel
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(model: PersonDebtsModel) {
+    private let onAddPayment: (Person, LoanDirection) -> Void
+
+    public init(model: PersonDebtsModel, onAddPayment: @escaping (Person, LoanDirection) -> Void) {
         _model = State(initialValue: model)
+        self.onAddPayment = onAddPayment
     }
 
     public var body: some View {
@@ -51,6 +54,10 @@ public struct PersonDebtsScreen: View {
         Section {
             FigureView(figure: FigureText(of: shown, in: model.direction, today: model.today))
                 .listRowBackground(Color.clear)
+            if shown?.balance.open != nil {
+                AccentButton(model.direction.addPayment) { onAddPayment(model.person, model.direction) }
+                    .listRowBackground(Color.clear)
+            }
         }
         if let other = loansByDirection[model.direction.opposite] {
             Section {
@@ -91,7 +98,9 @@ private struct PersonDebtsPreview: View {
                     loans: loans,
                     clock: PreviewLoans.clock,
                     timeZone: .gmt
-                ))
+                ),
+                onAddPayment: { _, _ in }
+            )
         }
         .task {
             guard failsLater else { return }

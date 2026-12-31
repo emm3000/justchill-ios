@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Something a pad saves with besides the Amount, such as its day. A tap opens its choice.
 public struct PadDetail: Identifiable {
-    let text: String
+    public let text: String
     let symbolName: String
     /// What VoiceOver says: the question and its answer, or how to add one.
     public let spokenText: String
