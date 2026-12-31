@@ -159,14 +159,12 @@ struct FixtureMigrationTests {
             august == [
                 Movement(
                     id: MovementID("f46c3ef1-e46c-479c-87a7-1562dc321ef3"),
-                    MovementInsert(
-                        type: .spend,
-                        amount: try Amount(cents: 4_590),
-                        description: "Comida del gato",
-                        occurredAt: try OccurredAt(year: 2026, month: 8, day: 14, hour: 13, minute: 5, second: 30),
-                        accountID: AccountID("e8d1035d-4dc3-453d-8eb7-6332f6feeb6b"),
-                        categoryID: CategoryID("873130be-2370-429f-b134-ca5e62d43c2c")
-                    )
+                    type: .spend,
+                    amount: try Amount(cents: 4_590),
+                    description: "Comida del gato",
+                    occurredAt: try OccurredAt(year: 2026, month: 8, day: 14, hour: 13, minute: 5, second: 30),
+                    accountID: AccountID("e8d1035d-4dc3-453d-8eb7-6332f6feeb6b"),
+                    categoryID: CategoryID("873130be-2370-429f-b134-ca5e62d43c2c")
                 )
             ])
     }

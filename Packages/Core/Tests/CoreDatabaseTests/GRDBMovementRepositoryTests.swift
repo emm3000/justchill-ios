@@ -152,14 +152,12 @@ struct GRDBMovementRepositoryTests {
     ) throws -> Movement {
         Movement(
             id: MovementID(id),
-            MovementInsert(
-                type: .spend,
-                amount: try Amount(cents: 1_250),
-                description: "Almuerzo",
-                occurredAt: occurredAt,
-                accountID: AccountID.seededCash,
-                categoryID: categoryID
-            )
+            type: .spend,
+            amount: try Amount(cents: 1_250),
+            description: "Almuerzo",
+            occurredAt: occurredAt,
+            accountID: AccountID.seededCash,
+            categoryID: categoryID
         )
     }
 

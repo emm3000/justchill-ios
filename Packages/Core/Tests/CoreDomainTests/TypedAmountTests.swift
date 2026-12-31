@@ -19,40 +19,40 @@ struct TypedAmountTests {
     ]
 
     @Test("typed keys are shown with the thousands grouped", arguments: typings)
-    func shows(typing: Typing) {
-        #expect(typedAmount(typing.keys).shown == typing.shown)
+    func shows(typing: Typing) throws {
+        #expect(try typedAmount(typing.keys).shown == typing.shown)
     }
 
     @Test("typed keys count as cents", arguments: typings)
-    func counts(typing: Typing) {
-        #expect(typedAmount(typing.keys).amount.cents == typing.cents)
+    func counts(typing: Typing) throws {
+        #expect(try typedAmount(typing.keys).amount.cents == typing.cents)
     }
 
     @Test(
         "a key that does not fit changes nothing",
         arguments: [("0", "0"), ("18.5", "."), ("18.50", "9"), ("1234567", "8"), ("", "⌫")])
-    func refusesKey(typedSoFar: String, key: String) {
-        let before = typedAmount(typedSoFar)
+    func refusesKey(typedSoFar: String, key: String) throws {
+        let before = try typedAmount(typedSoFar)
 
-        #expect(typedAmount(typedSoFar + key) == before)
+        #expect(try typedAmount(typedSoFar + key) == before)
     }
 
     @Test("holding delete clears everything")
-    func clears() {
-        var typed = typedAmount("1250.5")
+    func clears() throws {
+        var typed = try typedAmount("1250.5")
 
         typed.clear()
 
         #expect(typed == TypedAmount())
     }
 
-    private func typedAmount(_ keys: String) -> TypedAmount {
+    private func typedAmount(_ keys: String) throws -> TypedAmount {
         var typed = TypedAmount()
         for key in keys {
             switch key {
             case ".": typed.enterDecimalPoint()
             case "⌫": typed.deleteLast()
-            default: typed.enter(digit: key.wholeNumberValue ?? 0)
+            default: typed.enter(try #require(key.wholeNumberValue.flatMap(Digit.init)))
             }
         }
         return typed

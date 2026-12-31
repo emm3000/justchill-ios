@@ -26,7 +26,12 @@ let package = Package(
         ),
         .target(
             name: "FeatureTransaction",
-            dependencies: ["CoreUI", .product(name: "CoreDomain", package: "Core")],
+            dependencies: [
+                "CoreUI",
+                .product(name: "CoreDomain", package: "Core"),
+                // Only for the previews, inside `#if DEBUG`.
+                .product(name: "CoreTesting", package: "Core"),
+            ],
             exclude: ["CLAUDE.md"],
             swiftSettings: swiftSettings
         ),

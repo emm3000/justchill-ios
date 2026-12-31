@@ -27,14 +27,12 @@ struct MonthFixture {
     ) throws -> Movement {
         Movement(
             id: MovementID(id),
-            MovementInsert(
-                type: type,
-                amount: try Amount(cents: cents),
-                description: description,
-                occurredAt: try OccurredAt(year: 2026, month: 9, day: day, hour: hour, minute: 0, second: 0),
-                accountID: cashAccount,
-                categoryID: nil
-            )
+            type: type,
+            amount: try Amount(cents: cents),
+            description: description,
+            occurredAt: try OccurredAt(year: 2026, month: 9, day: day, hour: hour, minute: 0, second: 0),
+            accountID: cashAccount,
+            categoryID: nil
         )
     }
 }

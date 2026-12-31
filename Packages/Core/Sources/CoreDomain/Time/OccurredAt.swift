@@ -43,10 +43,6 @@ public struct OccurredAt: Hashable, Sendable {
         self.minute = minute
         self.second = second
     }
-
-    public func isOnLaterDay(than other: OccurredAt) -> Bool {
-        (month.year, month.number, day) > (other.month.year, other.month.number, other.day)
-    }
 }
 
 extension OccurredAt: Comparable {

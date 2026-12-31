@@ -68,7 +68,8 @@ private enum MonthPreview {
             let occurredAt: OccurredAt = try? OccurredAt(
                 year: 2026, month: 9, day: day, hour: hour, minute: 0, second: 0)
         else { return nil }
-        let insert: MovementInsert = MovementInsert(
+        return Movement(
+            id: MovementID(id),
             type: type,
             amount: amount,
             description: description,
@@ -76,7 +77,6 @@ private enum MonthPreview {
             accountID: AccountID("cash"),
             categoryID: nil
         )
-        return Movement(id: MovementID(id), insert)
     }
 
     static func content(_ movements: [Movement?], failure: DomainError? = nil) -> some View {

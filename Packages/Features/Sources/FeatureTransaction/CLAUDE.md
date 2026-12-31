@@ -1,11 +1,11 @@
 # FeatureTransaction
 
-The amount pad and the month list, as built in September for ADR 017. **Step 1 of ADR 021 replaces this module whole**; do not copy it. What follows is only what the rebuild should not learn twice.
+`AmountPad/` is Anotar, rebuilt for ADR 022 from `docs/product/amount-pad.md`: the example the next screens copy. The Month list (`Month*.swift` and `Components/`) is still the one of September. **#38 replaces it whole**; do not copy it.
 
 - The tests need a simulator: `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`.
-- They wait with `Observations` on the model, never by sampling, and a one-minute `timeLimit` turns a missed change into a failure instead of a hang. `AmountPadMonthSpendTests.monthSpendFollowsSave` is flaky on a new simulator (#21).
-- The pad works out the Month once. Left open past midnight it shows the wrong one (#10).
-- A digit that would overflow `Int64` cents, a third decimal and a second separator are ignored.
-- A second save while one runs is ignored, so a double tap records one movement.
-- A save cancelled half way arrives as `DomainError.storageFailure`. The model drops it when its task is cancelled, and keeps the Amount.
+- They wait with `Observations` on the model, never by sampling, and a one-minute `timeLimit` turns a missed change into a failure instead of a hang.
+- The Month list works out its Month once. Left open past midnight it shows the wrong one (#10).
+- To hold a save half way, a test gives `InMemoryMovementRepository` an `addGate` and finishes it.
+- A save cancelled half way arrives as `DomainError.storageFailure`. The pad drops it when its task is cancelled, and keeps the Amount.
 - The month's rows come from the database in no order. They are sorted in memory, ties by id.
+- SwiftUI builds no accessibility tree for a unit test: a hold and a VoiceOver action are checked on the simulator.

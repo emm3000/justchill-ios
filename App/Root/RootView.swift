@@ -1,31 +1,68 @@
+import CoreUI
 import FeatureTransaction
 import SwiftUI
 
 struct RootView: View {
+    private static let timeToReadMessage = Duration.seconds(4)
+
     let container: AppContainer
 
-    @State private var path: [Route] = []
+    @State private var isPadOpen = false
+    /// What the last save says, while it is on screen.
+    @State private var savedText: String?
 
     var body: some View {
-        NavigationStack(path: $path) {
-            AmountPadScreen(model: container.makeAmountPadModel(), onOpenMonth: { open(.month) })
-                .navigationDestination(for: Route.self, destination: destination)
-        }
-    }
-
-    @ViewBuilder
-    private func destination(for route: Route) -> some View {
-        switch route {
-        case .month:
+        NavigationStack {
             MonthScreen(model: container.makeMonthModel())
+                .safeAreaInset(edge: .bottom) { messageAndButton }
+        }
+        .sheet(isPresented: $isPadOpen, onDismiss: announceSave) {
+            AmountPadScreen(model: container.makeAmountPadModel()) { movement, category in
+                savedText = SavedText(movement, in: category).text
+                isPadOpen = false
+            }
         }
     }
 
-    private func open(_ route: Route) {
-        guard let index: Int = path.firstIndex(of: route) else {
-            path.append(route)
-            return
+    private var messageAndButton: some View {
+        VStack(spacing: 12) {
+            if let savedText {
+                Text(verbatim: savedText)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
+                    .transition(.opacity)
+            }
+            Button(action: openPad) {
+                Text(verbatim: "Anotar")
+                    .font(.headline)
+                    .foregroundStyle(AppColor.onAccent)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(AppColor.accent)
         }
-        path.removeLast(path.count - 1 - index)
+        .padding()
+        .animation(.default, value: savedText)
+        .task(id: savedText) { await hideMessageOnceRead() }
+    }
+
+    private func openPad() {
+        savedText = nil
+        isPadOpen = true
+    }
+
+    /// Said once the pad is gone, because closing it cuts off what VoiceOver is saying.
+    private func announceSave() {
+        guard let savedText else { return }
+        AccessibilityNotification.Announcement(savedText).post()
+    }
+
+    private func hideMessageOnceRead() async {
+        guard savedText != nil else { return }
+        try? await Task.sleep(for: Self.timeToReadMessage)
+        guard !Task.isCancelled else { return }
+        savedText = nil
     }
 }

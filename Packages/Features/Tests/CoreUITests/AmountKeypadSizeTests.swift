@@ -4,14 +4,15 @@ import Testing
 @testable import CoreUI
 
 struct AmountKeypadSizeTests {
-    @Test("squeezed to nothing, every key still measures 44 by 44 points")
+    @Test("squeezed to nothing, each key still measures 44 by 44 points")
     func smallestKeys() {
-        let host = UIHostingController(rootView: AmountKeypad(onKey: { _ in }, onClear: {}))
+        let keypad = AmountKeypad(onKey: { _ in }, onClear: {})
 
-        let smallest = host.sizeThatFits(in: .zero)
+        for key in AmountKeypadKey.rows.joined() {
+            let smallest = UIHostingController(rootView: keypad.button(for: key)).sizeThatFits(in: .zero)
 
-        // Three columns and four rows of 44, with 8 between them.
-        #expect(smallest.width >= 148)
-        #expect(smallest.height >= 200)
+            #expect(smallest.width >= 44, "\(key)")
+            #expect(smallest.height >= 44, "\(key)")
+        }
     }
 }

@@ -1,0 +1,31 @@
+import CoreDomain
+import Testing
+
+@testable import FeatureTransaction
+
+struct PromptLineTests {
+    @Test(
+        "each prompt says what the document says",
+        arguments: [
+            (AmountPadModel.Prompt.askAmount, MovementType.spend, "¿Cuánto fue?"),
+            (.missingAmount, .spend, "¿Cuánto fue?"),
+            (.askCategory, .spend, "¿En qué? Toca y queda guardado"),
+            (.askCategory, .income, "¿De dónde vino? Toca y queda guardado"),
+            (.saveFailed, .income, "No se guardó. Toca la categoría otra vez"),
+        ])
+    func says(prompt: AmountPadModel.Prompt, type: MovementType, expected: String) {
+        #expect(PromptLine(prompt: prompt, type: type).text == expected)
+    }
+
+    @Test(
+        "the missing Amount and the failed save are read aloud, the questions are not",
+        arguments: [
+            (AmountPadModel.Prompt.askAmount, false),
+            (.missingAmount, true),
+            (.askCategory, false),
+            (.saveFailed, true),
+        ])
+    func readsAnswersAloud(prompt: AmountPadModel.Prompt, isReadAloud: Bool) {
+        #expect(PromptLine(prompt: prompt, type: .spend).isAnswer == isReadAloud)
+    }
+}

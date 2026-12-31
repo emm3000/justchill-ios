@@ -44,14 +44,4 @@ struct OccurredAtTests {
 
         #expect(lateOnMonday < earlyOnTuesday)
     }
-
-    @Test("is on a later day only when its date passes the other's date")
-    func comparesDays() throws {
-        let morning: OccurredAt = try OccurredAt(year: 2026, month: 9, day: 22, hour: 8, minute: 0, second: 0)
-        let night: OccurredAt = try OccurredAt(year: 2026, month: 9, day: 22, hour: 23, minute: 0, second: 0)
-        let nextMorning: OccurredAt = try OccurredAt(year: 2026, month: 9, day: 23, hour: 0, minute: 0, second: 1)
-
-        #expect(!night.isOnLaterDay(than: morning))
-        #expect(nextMorning.isOnLaterDay(than: night))
-    }
 }
