@@ -25,17 +25,27 @@ struct MonthChoiceSheet: View {
     }
 
     private var monthPicker: some View {
-        Picker("Mes", selection: Binding(get: { model.month }, set: { model.show($0) })) {
-            ForEach(model.monthsOffered, id: \.self) { month in
-                Text(verbatim: MonthText(month).short(today: model.today))
-                    .accessibilityLabel(Text(verbatim: MonthText(month).withYear))
+        // A `Picker` with the `.menu` style stays under the 44 points a tap needs, whatever its control size.
+        Menu {
+            Picker("Mes", selection: Binding(get: { model.month }, set: { model.show($0) })) {
+                ForEach(model.monthsOffered, id: \.self) { month in
+                    Text(verbatim: MonthText(month).short(today: model.today))
+                        .accessibilityLabel(Text(verbatim: MonthText(month).withYear))
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: MonthText(model.month).short(today: model.today))
+                Image(systemName: "chevron.up.chevron.down")
+                    .imageScale(.small)
             }
         }
-        .pickerStyle(.menu)
         .buttonStyle(.bordered)
-        // The regular size is less than the 44 points a tap needs.
         .controlSize(.large)
         .neutralTint()
+        .accessibilityLabel(Text(verbatim: "Mes"))
+        .accessibilityValue(Text(verbatim: MonthText(model.month).withYear))
     }
 
     @ViewBuilder
