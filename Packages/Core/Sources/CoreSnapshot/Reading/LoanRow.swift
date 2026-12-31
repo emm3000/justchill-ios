@@ -30,6 +30,7 @@ extension LoanDirection: Decodable {}
 extension Loan {
     init?(_ row: LoanRow) {
         guard
+            !row.loanID.hasNUL,
             let principal = Amount(fileCents: row.principalCents), principal != .zero,
             let totalDue = Amount(fileCents: row.totalDueCents), totalDue != .zero,
             let lentAt = OccurredAt(fileText: row.lentAt)
@@ -37,11 +38,11 @@ extension Loan {
         self.init(
             id: LoanID(row.loanID),
             direction: row.direction,
-            person: Person(name: row.personName, key: PersonKey(stored: row.personKey)),
+            person: Person(name: row.personName.withoutNUL, key: PersonKey(stored: row.personKey.withoutNUL)),
             principal: principal,
             interest: Interest(stored: Int(row.interestBasisPoints)),
             totalDue: totalDue,
-            note: row.note,
+            note: row.note.withoutNUL,
             lentAt: lentAt
         )
     }

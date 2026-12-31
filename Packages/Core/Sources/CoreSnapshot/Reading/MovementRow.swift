@@ -23,6 +23,7 @@ struct MovementRow: Decodable {
 extension Movement {
     init?(_ row: MovementRow) {
         guard
+            !row.movementID.hasNUL,
             let type = MovementType(rawValue: row.type),
             let amount = Amount(fileCents: row.amountCents), amount != .zero,
             let occurredAt = OccurredAt(fileText: row.occurredAt)
@@ -31,7 +32,7 @@ extension Movement {
             id: MovementID(row.movementID),
             type: type,
             amount: amount,
-            description: row.description,
+            description: row.description.withoutNUL,
             occurredAt: occurredAt,
             accountID: AccountID(row.accountID),
             categoryID: row.categoryID.value.map { CategoryID($0) }

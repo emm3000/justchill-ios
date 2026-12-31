@@ -166,6 +166,70 @@ struct LeftOutRowsTests {
         try expectLeftOut(1)
     }
 
+    @Test(
+        "a row whose own id has a NUL is left out, with what names it",
+        arguments: [
+            ("accounts", "accountId", "acc-yape", 3), ("categories", "categoryId", "cat-mascotas", 1),
+            ("transactions", "transactionId", "mov-3", 1), ("loans", "loanId", "loan-rosa", 3),
+            ("loanPayments", "paymentId", "pay-1", 1),
+        ])
+    mutating func idWithNUL(list: String, name: String, id: String, count: Int) throws {
+        try file.set(name, of: id, in: list, to: "\"\(id)\\u0000\"")
+        switch list {
+        case "accounts":
+            expected.accounts.removeLast()
+            expected.removeMovements("mov-2", "mov-4")
+        case "categories":
+            expected.categories.removeLast()
+            try expected.changeMovement("mov-4", isUncategorized: true)
+        case "transactions": expected.removeMovements("mov-3")
+        case "loans": expected.removeLoanOfRosa()
+        default: expected.payments.removeLast()
+        }
+
+        try expectLeftOut(count)
+    }
+
+    @Test("a Loan and its Payments that write its id with the same NUL count one")
+    mutating func loanAndPaymentsWithNUL() throws {
+        try file.set("loanId", of: "loan-rosa", in: "loans", to: "\"loan-rosa\\u0000\"")
+        try file.set("loanId", of: "pay-1", in: "loanPayments", to: "\"loan-rosa\\u0000\"")
+        try file.set("loanId", of: "pay-3", in: "loanPayments", to: "\"loan-rosa\\u0000\"")
+        expected.removeLoanOfRosa()
+
+        try expectLeftOut(1)
+    }
+
+    @Test("two ids that are equal up to a NUL are both left out")
+    mutating func idsEqualUpToNUL() throws {
+        try file.repeatRow("acc-yape", in: "accounts", with: "accountId", as: "\"acc\\u0000a\"")
+        try file.repeatRow("acc-yape", in: "accounts", with: "accountId", as: "\"acc\\u0000b\"")
+
+        try expectLeftOut(2)
+    }
+
+    @Test(
+        "a row that names its Account or its Loan with a NUL is left out",
+        arguments: [
+            ("transactions", "accountId", "mov-3", "ec1cf1d3-48e3-4237-9aa0-1dd9be3e6da3"),
+            ("loanPayments", "loanId", "pay-1", "loan-rosa"),
+        ])
+    mutating func referenceWithNUL(list: String, name: String, id: String, parent: String) throws {
+        try file.set(name, of: id, in: list, to: "\"\(parent)\\u0000\"")
+        expected.removeMovements(id)
+        expected.payments.removeAll { $0.id.rawValue == id }
+
+        try expectLeftOut(1)
+    }
+
+    @Test("a Movement that names its Category with a NUL lands Uncategorized")
+    mutating func categoryReferenceWithNUL() throws {
+        try file.set("categoryId", of: "mov-4", in: "transactions", to: "\"cat-mascotas\\u0000\"")
+        try expected.changeMovement("mov-4", isUncategorized: true)
+
+        try expectLeftOut(0)
+    }
+
     @Test("rows left out of different lists add up")
     mutating func severalAtOnce() throws {
         try file.set("occurredAt", of: "mov-3", in: "transactions", to: "\"\"")

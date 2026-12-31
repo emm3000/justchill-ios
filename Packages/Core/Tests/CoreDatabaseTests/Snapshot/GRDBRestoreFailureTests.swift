@@ -82,7 +82,7 @@ struct GRDBRestoreFailureTests {
         #expect(try await tables.everything() == before)
     }
 
-    /// A text ends for SQLite at its first NUL, so these two are the same id there.
+    /// The database keeps an id up to its first NUL, so these two are the same there. The reader lets none through.
     @Test("two rows that would share one id are refused, not joined")
     mutating func refusesToJoinRows() async throws {
         for id in ["acc\0a", "acc\0b"] {

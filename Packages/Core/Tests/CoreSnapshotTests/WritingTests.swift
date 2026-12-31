@@ -87,9 +87,9 @@ struct WritingTests {
         #expect(values(of: "month", in: text) == ["2026-10", "2026-11", "2026-12"])
     }
 
-    @Test("any text comes back as it was, control characters included")
+    @Test("any text comes back as it was, control characters except NUL included")
     func anyText() async throws {
-        let controls = String(String.UnicodeScalarView((0..<0x20).compactMap { Unicode.Scalar($0) }))
+        let controls = String(String.UnicodeScalarView((1..<0x20).compactMap { Unicode.Scalar($0) }))
         let name = "\"a\\b/c\" 👩‍👩‍👧 ñ n\u{0303} \u{2028}\u{7F}\u{FEFF}" + controls
         var example = try EditableLedger.example()
         example.accounts.append(Account(id: AccountID("acc-\n"), name: name, type: .creditCard))

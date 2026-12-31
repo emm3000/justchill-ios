@@ -18,8 +18,9 @@ struct CategoryRow: Decodable {
 
 extension LedgerCategory {
     init?(_ row: CategoryRow) {
-        guard let type = CategoryType(rawValue: row.type) else { return nil }
+        guard !row.categoryID.hasNUL, let type = CategoryType(rawValue: row.type) else { return nil }
         self.init(
-            id: CategoryID(row.categoryID), name: row.name, iconID: row.icon, colorID: row.color, type: type)
+            id: CategoryID(row.categoryID), name: row.name.withoutNUL, iconID: row.icon.withoutNUL,
+            colorID: row.color.withoutNUL, type: type)
     }
 }
