@@ -1,0 +1,93 @@
+#!/usr/bin/env zsh
+source "${0:A:h}/support.zsh"
+
+# Pull request 7: open, on trunk's tip, reviewed at $tip, with local-gate green.
+new_pull_request() {
+  new_repo
+  new_peer "$@"
+  git -C "$peer" push -q origin HEAD:refs/pull/7/head
+  echo "{\"state\":\"OPEN\",\"baseRefName\":\"trunk\",\"headRefOid\":\"$tip\"}" > "$FAKE/pull-request.json"
+  local_gate_is success
+}
+pull_request_has() {
+  jq "$1" "$FAKE/pull-request.json" > "$FAKE/next.json" && mv "$FAKE/next.json" "$FAKE/pull-request.json"
+}
+local_gate_is() {
+  echo "{\"statuses\":[{\"context\":\"gate\",\"state\":\"success\"},{\"context\":\"local-gate\",\"state\":\"$1\"}]}" > "$FAKE/statuses.json"
+}
+merges() { exits 0 && called "gh pr merge 7 --rebase --match-head-commit $tip"; }
+refuses() { exits 1 && says "$1" && ! called "pr merge"; }
+
+new_pull_request
+run justchill-merge 7 "$tip"
+check "merges the reviewed and gated commit" merges
+
+for state in CLOSED MERGED; do
+  new_pull_request
+  pull_request_has ".state = \"$state\""
+  run justchill-merge 7 "$tip"
+  check "refuses a pull request that is $state" refuses "#7 is $state"
+done
+
+new_pull_request
+pull_request_has '.baseRefName = "release"'
+run justchill-merge 7 "$tip"
+check "refuses a pull request that does not target trunk" refuses "targets release"
+
+new_pull_request
+pull_request_has '.headRefOid = "1111111111111111111111111111111111111111"'
+run justchill-merge 7 "$tip"
+check "refuses a head the reviewer did not read" refuses "the reviewer read $tip"
+
+for state in failure pending error; do
+  new_pull_request
+  local_gate_is "$state"
+  run justchill-merge 7 "$tip"
+  check "refuses when local-gate is $state" refuses "local-gate is $state"
+done
+
+new_pull_request
+echo '{"statuses":[{"context":"gate","state":"success"}]}' > "$FAKE/statuses.json"
+run justchill-merge 7 "$tip"
+check "refuses when only GitHub's gate is green" refuses "local-gate is missing"
+
+new_pull_request
+trunk_moves_on
+run justchill-merge 7 "$tip"
+check "refuses a head without the current trunk" refuses "does not contain the current origin/trunk"
+
+new_pull_request docs/page.md
+local_gate_is failure
+run justchill-merge 7 "$tip"
+check "merges a pull request of only .md files with no gate" merges
+
+new_pull_request docs/page.md
+trunk_moves_on
+run justchill-merge 7 "$tip"
+check "asks documents for the current trunk too" refuses "does not contain the current origin/trunk"
+
+new_pull_request docs/page.md
+git -C "$peer" mv App/start.swift docs/start.md
+git -C "$peer" commit -q -m "change code into a document"
+git -C "$peer" push -q origin HEAD:refs/pull/7/head
+tip="$(git -C "$peer" rev-parse HEAD)"
+pull_request_has ".headRefOid = \"$tip\""
+local_gate_is failure
+run justchill-merge 7 "$tip"
+check "asks for the gate when code was renamed to .md" refuses "local-gate is failure"
+
+new_pull_request
+touch "$FAKE/github-is-down"
+run justchill-merge 7 "$tip"
+check "refuses when GitHub does not answer" refuses "GitHub did not show"
+
+new_pull_request
+touch "$FAKE/merge-does-nothing"
+run justchill-merge 7 "$tip"
+check "does not trust the exit code of the merge" exits 1
+
+new_pull_request
+run justchill-merge 7 "${tip[1,7]}"
+check "asks for the full SHA" exits 64
+
+finish

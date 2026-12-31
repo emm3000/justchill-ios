@@ -1,0 +1,21 @@
+#!/usr/bin/env zsh
+# Tests the justchill-* scripts, all files at once. Nothing real is touched:
+# each test works in a throwaway repo, with the stand-ins for gh, herdr and xcrun.
+set -uo pipefail
+
+cd "${0:A:h}"
+results="$(mktemp -d)"
+trap '/bin/rm -r "$results"' EXIT
+
+tests=(*.test)
+for test in "${tests[@]}"; do
+  { /usr/bin/timeout -k 1 55 "./$test" > "$results/$test" 2>&1; echo $? > "$results/$test.code" } &
+done
+wait
+
+failed=0
+for test in "${tests[@]}"; do
+  echo "$test: $(< "$results/$test")"
+  [[ "$(< "$results/$test.code")" == 0 ]] || failed=1
+done
+exit "$failed"
