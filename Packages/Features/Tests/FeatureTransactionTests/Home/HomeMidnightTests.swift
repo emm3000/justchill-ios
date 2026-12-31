@@ -91,7 +91,7 @@ struct HomeMidnightTests {
 
     @Test("midnight inside a Month moves today and the comparison together, with no new read")
     func movesTodayInsideMonth() async throws {
-        // 26 Dec 2026, 23:59 in Lima.
+        // 26 December, 23:59 in Lima. In UTC it is already the 27th.
         let clock = try MovableClock("2026-12-27T04:59:00Z")
         let movements = fixture.makeRepository(
             try fixture.makeMovement(cents: 1_000, month: 11, day: 1),
