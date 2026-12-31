@@ -1,9 +1,10 @@
 import CoreDomain
 import Foundation
 
-/// What the open pad holds: a Movement being typed, which no save has written yet.
+/// What the open pad holds, until a save ends well or the pad is closed.
 struct UnsavedMovement: Equatable {
-    /// One for the whole pad, so that a save tried again never writes a second Movement.
+    /// It stays while the pad is open, so that a save tried again never writes a second Movement. It changes only
+    /// with the first new Amount after "Ya lo habías anotado": from then on the pad holds another Movement.
     private(set) var movementID: MovementID
     var type = MovementType.spend
     var typedAmount = TypedAmount()
