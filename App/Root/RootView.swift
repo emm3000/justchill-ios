@@ -82,7 +82,16 @@ struct RootView: View {
     private func screen(for pad: Pad) -> some View {
         switch pad {
         case .movement(let undone):
-            AmountPadScreen(model: container.makeAmountPadModel(undone: undone), onSaved: finish)
+            AmountPadScreen(
+                model: container.makeAmountPadModel(undone: undone),
+                newCategoryPage: { new, onCreated in
+                    CategoryFormScreen(model: container.makeCategoryFormModel(for: new), onCreated: onCreated)
+                },
+                newAccountForm: { onAdded in
+                    AccountFormSheet(model: container.makeAccountFormModel(), onAdded: onAdded)
+                },
+                onSaved: finish
+            )
         case .newLoan(let undone):
             NewLoanScreen(model: container.makeNewLoanModel(undone: undone), onSaved: finish)
         case .newPayment(let person, let direction, let undone):

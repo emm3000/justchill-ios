@@ -17,6 +17,7 @@ struct PromptLine: View {
         case .askCategory: "\(type.categoryQuestion) Toca y queda guardado"
         case .askCategoryAgain: "Ya no está guardado. \(type.categoryQuestionAgain)"
         case .saveFailed: "No se guardó. Toca la categoría otra vez"
+        case .missingAccount: "Crea una cuenta primero"
         case .alreadyNoted: "Ya lo habías anotado"
         }
     }
@@ -26,14 +27,14 @@ struct PromptLine: View {
     var isAnswer: Bool {
         switch prompt {
         case .askAmount, .askCategory, .askCategoryAgain: false
-        case .missingAmount, .saveFailed, .alreadyNoted: true
+        case .missingAmount, .missingAccount, .saveFailed, .alreadyNoted: true
         }
     }
 
     private var tone: PadLine.Tone {
         switch prompt {
         case .askAmount: .quiet
-        case .missingAmount, .alreadyNoted: .attention
+        case .missingAmount, .missingAccount, .alreadyNoted: .attention
         case .askCategory, .askCategoryAgain: .normal
         case .saveFailed: .failure
         }
@@ -49,6 +50,7 @@ struct PromptLine: View {
         PromptLine(prompt: .askCategory, type: .income)
         PromptLine(prompt: .askCategoryAgain, type: .spend)
         PromptLine(prompt: .saveFailed, type: .spend)
+        PromptLine(prompt: .missingAccount, type: .spend)
         PromptLine(prompt: .alreadyNoted, type: .spend)
     }
     .padding()

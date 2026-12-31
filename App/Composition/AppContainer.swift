@@ -58,6 +58,11 @@ final class AppContainer {
             exports: exports, snapshots: snapshots, files: snapshotFiles, clock: clock, timeZone: timeZone)
     }
 
+    /// For a new one.
+    func makeAccountFormModel() -> AccountFormModel {
+        AccountFormModel(accounts: accounts)
+    }
+
     func makeAccountsModel() -> AccountsModel {
         AccountsModel(accounts: accounts)
     }
@@ -84,6 +89,10 @@ final class AppContainer {
 
     func makeCategoryFormModel(newOf type: CategoryType) -> CategoryFormModel {
         CategoryFormModel(newOf: type, categories: categories)
+    }
+
+    func makeCategoryFormModel(for new: NewCategory) -> CategoryFormModel {
+        CategoryFormModel(newOf: new.type, named: new.name, saving: new.amount, categories: categories)
     }
 
     func makeCategoryReportModel(of category: CoreDomain.Category?, in month: Month) -> CategoryReportModel {

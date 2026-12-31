@@ -19,8 +19,12 @@ public struct AccountsScreen: View {
     @State private var openForm: OpenForm?
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(model: AccountsModel) {
+    private let onAdded: (Account) -> Void
+
+    /// `onAdded` is for a page that was opened to pick an Account, and has to close it.
+    public init(model: AccountsModel, onAdded: @escaping (Account) -> Void = { _ in }) {
         _model = State(initialValue: model)
+        self.onAdded = onAdded
     }
 
     public var body: some View {
@@ -57,11 +61,14 @@ public struct AccountsScreen: View {
             if model.phase == .loading { WaitIndicator() }
         }
         .navigationTitle(Text(verbatim: "Con qué pagas"))
-        .sheet(item: $openForm) { form in
-            AccountFormSheet(model: model.makeFormModel(for: form.account)) {
-                model.formFinished()
+        .sheet(item: $openForm, onDismiss: model.formClosed) { form in
+            AccountFormSheet(model: model.makeFormModel(for: form.account)) { added in
+                model.formFinished(adding: added)
                 openForm = nil
             }
+        }
+        .onChange(of: model.accountToPick) { _, account in
+            if let account { onAdded(account) }
         }
         .task(id: model.readAttempt) { await model.observe() }
         .onAppear(perform: model.comeBack)

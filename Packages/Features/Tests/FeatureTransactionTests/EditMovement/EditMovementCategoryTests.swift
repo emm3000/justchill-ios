@@ -45,14 +45,17 @@ struct EditMovementCategoryTests {
                 == [fixture.transport, fixture.food, fixture.otherSpends])
     }
 
-    @Test("the search looks in both types, and leaves out a group where it finds nothing")
+    @Test("the search looks in both types, and leaves out the group of the other type where it finds nothing")
     func searchesBothTypes() async throws {
         let model = fixture.makeModel(movements: InMemoryMovementRepository(movements: [try fixture.makeLunch()]))
         let observing = await model.open()
         defer { observing.cancel() }
 
-        #expect(model.categoryGroups(matching: "sueld").map(\.type) == [.income])
+        #expect(model.categoryGroups(matching: "sueld").map(\.type) == [.spend, .income])
         #expect(model.categoryGroups(matching: "otros").map(\.type) == [.spend, .income])
-        #expect(model.categoryGroups(matching: "mascotas").isEmpty)
+        #expect(
+            model.categoryGroups(matching: "mascotas") == [
+                EditMovementModel.CategoryGroup(type: .spend, categories: [])
+            ])
     }
 }

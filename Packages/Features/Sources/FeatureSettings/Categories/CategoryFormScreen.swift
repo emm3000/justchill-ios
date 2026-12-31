@@ -14,12 +14,13 @@ public struct CategoryFormScreen: View {
     private let onSaved: () -> Void
     private let onDeleted: (CoreDomain.Category) -> Void
 
-    /// Each closure has to close the page. `onDeleted` gets the Category as it was stored.
+    /// Each closure has to close the page. `onDeleted` gets the Category as it was stored. A new one only needs
+    /// `onCreated`.
     public init(
         model: CategoryFormModel,
         onCreated: @escaping (CoreDomain.Category) -> Void,
-        onSaved: @escaping () -> Void,
-        onDeleted: @escaping (CoreDomain.Category) -> Void
+        onSaved: @escaping () -> Void = {},
+        onDeleted: @escaping (CoreDomain.Category) -> Void = { _ in }
     ) {
         _model = State(initialValue: model)
         self.onCreated = onCreated
@@ -208,6 +209,8 @@ private struct CategoryFormPreview: View {
     /// Nil for a new one.
     var category: CoreDomain.Category?
     var type = CategoryType.spend
+    var name: String?
+    var amount: Amount?
     var categories = PreviewCategories.repository()
     /// What the person does once the page is open.
     var act: (CategoryFormModel) async -> Void = { _ in }
@@ -217,7 +220,7 @@ private struct CategoryFormPreview: View {
             if let category {
                 CategoryFormModel(for: category.id, categories: categories)
             } else {
-                CategoryFormModel(newOf: type, categories: categories)
+                CategoryFormModel(newOf: type, named: name, saving: amount, categories: categories)
             }
         NavigationStack {
             CategoryFormScreen(model: model, onCreated: { _ in }, onSaved: {}, onDeleted: { _ in })
@@ -242,6 +245,15 @@ private struct CategoryFormPreview: View {
         $0.changeName(to: "Viajes")
         $0.pick(.teal)
     }
+}
+
+#Preview("From the search of the pad, with an Amount") {
+    CategoryFormPreview(name: "Viajes", amount: try? Amount(cents: 1_800))
+}
+
+#Preview("From the search of the pad, largest text") {
+    CategoryFormPreview(name: "Viajes", amount: try? Amount(cents: 1_800))
+        .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Name taken") {

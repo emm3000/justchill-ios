@@ -1,4 +1,4 @@
-public struct Account: Hashable, Sendable {
+public struct Account: Hashable, Identifiable, Sendable {
     public let id: AccountID
     public let name: String
     public let type: AccountType

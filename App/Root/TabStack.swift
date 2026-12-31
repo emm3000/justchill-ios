@@ -69,6 +69,15 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         case .movement(let movementID):
             EditMovementScreen(
                 model: container.makeEditMovementModel(for: movementID),
+                // Both hide the tabs too: a tap on the open one would empty the path under them.
+                newCategoryPage: { new, onCreated in
+                    CategoryFormScreen(model: container.makeCategoryFormModel(for: new), onCreated: onCreated)
+                        .toolbarVisibility(.hidden, for: .tabBar)
+                },
+                accountsPage: { onAdded in
+                    AccountsScreen(model: container.makeAccountsModel(), onAdded: onAdded)
+                        .toolbarVisibility(.hidden, for: .tabBar)
+                },
                 onSaved: {
                     messages.say("Cambios guardados")
                     place.leave()

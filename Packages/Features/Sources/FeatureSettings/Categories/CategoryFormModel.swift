@@ -22,7 +22,7 @@ public final class CategoryFormModel {
     }
 
     private enum Subject {
-        case new(CategoryType)
+        case new(CategoryType, name: String, amount: Amount?)
         case stored(CategoryID)
     }
 
@@ -44,9 +44,13 @@ public final class CategoryFormModel {
     private let subject: Subject
     private let repository: any CategoryRepository
 
-    /// For a new one, which will always be of `type`.
-    public init(newOf type: CategoryType, categories: any CategoryRepository) {
-        subject = .new(type)
+    /// For a new one, which will always be of `type`. `name` is what a search brought, and `amount` what the pad under
+    /// the page saves once it is created.
+    public init(
+        newOf type: CategoryType, named name: String? = nil, saving amount: Amount? = nil,
+        categories: any CategoryRepository
+    ) {
+        subject = .new(type, name: name ?? "", amount: amount)
         repository = categories
     }
 
@@ -58,7 +62,8 @@ public final class CategoryFormModel {
 
     var phase: Phase {
         switch subject {
-        case .new(let type): .loaded(EditedCategory(newOf: type, touched: touched))
+        case .new(let type, let name, let amount):
+            .loaded(EditedCategory(newOf: type, named: name, saving: amount, touched: touched))
         case .stored:
             switch reading {
             case .waiting: .loading

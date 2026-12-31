@@ -13,11 +13,17 @@ struct EditedCategory: Equatable {
     let name: String
     let iconID: String
     let colorID: String
+    /// The name a new one came with, from a search. Empty when it came with none.
+    private let firstName: String
+    /// What creating it also saves, when it was opened from a pad with an Amount.
+    let amountToSave: Amount?
 
-    init(newOf type: CategoryType, touched: TouchedValues) {
+    init(newOf type: CategoryType, named firstName: String = "", saving amount: Amount? = nil, touched: TouchedValues) {
         stored = nil
         self.type = type
-        name = touched.name ?? ""
+        self.firstName = firstName
+        amountToSave = amount
+        name = touched.name ?? firstName
         iconID = touched.iconID ?? Self.firstIconID
         colorID = touched.colorID ?? Self.firstColorID
     }
@@ -25,6 +31,8 @@ struct EditedCategory: Equatable {
     init(_ stored: CoreDomain.Category, touched: TouchedValues) {
         self.stored = stored
         type = stored.type
+        firstName = stored.name
+        amountToSave = nil
         name = touched.name ?? stored.name
         iconID = touched.iconID ?? stored.iconID
         colorID = touched.colorID ?? stored.colorID
@@ -39,7 +47,7 @@ struct EditedCategory: Equatable {
         if let stored {
             !stored.changes(name: name, iconID: iconID, colorID: colorID).isEmpty
         } else {
-            hasName || iconID != Self.firstIconID || colorID != Self.firstColorID
+            name.withoutOuterSpaces != firstName || iconID != Self.firstIconID || colorID != Self.firstColorID
         }
     }
 

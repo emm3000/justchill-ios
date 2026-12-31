@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Category: Hashable, Sendable {
+public struct Category: Hashable, Identifiable, Sendable {
     public let id: CategoryID
     public let name: String
     public let iconID: String

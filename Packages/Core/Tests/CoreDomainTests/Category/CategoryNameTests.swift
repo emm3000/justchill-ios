@@ -64,6 +64,14 @@ struct CategoryNameTests {
         #expect(categories.name(fromSearch: "comida", type: .income) == "Comida")
     }
 
+    @Test("the name from the search is never one that the page would refuse")
+    func bringsNoNameTakenByItsCapital() {
+        // The capital of ß is SS, and that name is taken.
+        let copied = categories + [category("SSara")]
+
+        #expect(copied.name(fromSearch: "ßara", type: .spend) == nil)
+    }
+
     @Test("a search that cannot be created brings no name", arguments: ["", "comida", "sin categoria"])
     func bringsNoName(word: String) {
         #expect(categories.name(fromSearch: word, type: .spend) == nil)

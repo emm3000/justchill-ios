@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 import Observation
 
 /// Lists the Accounts and adds the suggested ones with a tap. `docs/product/accounts.md`.
@@ -19,11 +20,12 @@ public final class AccountsModel {
 
     /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
-    /// The last tap on a suggestion added nothing.
-    private(set) var hasAddFailed = false
 
     private var reading = Reading.waiting
-    private var tapped: Set<SuggestedAccount> = []
+    private var taps = SuggestionTaps()
+    /// By a tap or by the form.
+    private var lastAdded: Account?
+    private var isFormOpen = false
     private let repository: any AccountRepository
 
     public init(accounts: any AccountRepository) {
@@ -34,9 +36,21 @@ public final class AccountsModel {
         switch reading {
         case .waiting: .loading
         case .read(let accounts, let isOutdated):
-            .loaded(AccountsContents(accounts, tapped: tapped), isOutdated: isOutdated)
+            .loaded(AccountsContents(accounts, tapped: taps.tapped), isOutdated: isOutdated)
         case .failed: .failed
         }
+    }
+
+    /// Something tapped was not added.
+    var hasAddFailed: Bool {
+        taps.hasFailed
+    }
+
+    /// What a page that was opened to pick an Account closes with. It waits for every tap to end and for the form to
+    /// close. Nil after a failure, which the page stays to say.
+    var accountToPick: Account? {
+        guard !isFormOpen, !taps.isAdding, !hasAddFailed else { return nil }
+        return lastAdded
     }
 
     /// Reads the Accounts, and every change in them, until the screen leaves.
@@ -69,21 +83,15 @@ public final class AccountsModel {
     @discardableResult
     func add(_ suggestion: SuggestedAccount) async -> Bool {
         guard case .loaded(let contents, _) = phase,
-            contents.suggestions.contains(AccountsContents.Suggestion(account: suggestion, isTapped: false))
+            contents.suggestions.contains(AccountSuggestion(account: suggestion, isTapped: false)),
+            taps.start(suggestion)
         else { return false }
-        hasAddFailed = false
-        tapped.insert(suggestion)
-        do {
-            _ = try await repository.add(name: suggestion.name, type: suggestion.type)
-            return false
-        } catch {
-            tapped.remove(suggestion)
-            // With the name taken meanwhile it is already there, and there is nothing to say.
-            guard error != .accountNameTaken, !Task.isCancelled else { return false }
-            // Only a new tap takes it away: another add can end after this one.
-            hasAddFailed = true
-            return true
-        }
+        let outcome = await repository.add(suggestion)
+        taps.finish(suggestion, as: outcome)
+        if case .added(let account) = outcome { lastAdded = account }
+        // Of taps that ran together, one that failed leaves nothing to pick.
+        if !taps.isAdding, taps.hasFailed { lastAdded = nil }
+        return outcome == .failed
     }
 
     /// The form for `account`, or for a new one.
@@ -92,12 +100,19 @@ public final class AccountsModel {
     }
 
     func formOpened() {
-        hasAddFailed = false
+        taps.forgetFailure()
+        isFormOpen = true
     }
 
-    /// The form saved or deleted an Account. Those added with a tap join the list.
-    func formFinished() {
-        tapped = []
+    /// The form saved or deleted an Account, or added `added`. Those added with a tap join the list.
+    func formFinished(adding added: Account?) {
+        taps.forgetAdded()
+        if let added { lastAdded = added }
+    }
+
+    /// The form is gone, by any way out.
+    func formClosed() {
+        isFormOpen = false
     }
 
     private var readAccounts: [CountedAccount] {

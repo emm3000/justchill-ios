@@ -4,7 +4,7 @@ import Observation
 /// Collects the name and the type of an Account, and adds, changes or deletes it. `docs/product/accounts.md`,
 /// "The form".
 @Observable
-final class AccountFormModel {
+public final class AccountFormModel {
     /// Why the last thing the person did was refused.
     enum Answer: Equatable {
         case blankName
@@ -26,6 +26,8 @@ final class AccountFormModel {
 
     /// The one that is changed, as it was when the form opened. Nil for a new one.
     let account: Account?
+    /// The new one as it was stored. Nil until then.
+    private(set) var added: Account?
     /// As typed, with the spaces at its ends.
     private(set) var name: String
     private(set) var type: AccountType
@@ -44,6 +46,11 @@ final class AccountFormModel {
         self.repository = repository
         name = account?.name ?? ""
         type = account?.type ?? .bank
+    }
+
+    /// For a new one.
+    public convenience init(accounts repository: any AccountRepository) {
+        self.init(account: nil, among: [], repository: repository)
     }
 
     var answer: Answer? {
@@ -102,7 +109,7 @@ final class AccountFormModel {
             if let account {
                 try await repository.edit(account.id, name: name, type: type)
             } else {
-                _ = try await repository.add(name: name, type: type)
+                added = try await repository.add(name: name, type: type)
             }
         }
     }

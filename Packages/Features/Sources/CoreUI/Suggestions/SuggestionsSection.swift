@@ -1,17 +1,28 @@
 import CoreDomain
-import CoreUI
 import SwiftUI
 
 /// The Accounts that are added with one tap, and "Otra" for any other.
-struct SuggestionsSection: View {
-    static let failure = "No se agregó. Prueba otra vez"
+public struct SuggestionsSection: View {
+    public static let failure = "No se agregó. Prueba otra vez"
 
-    let suggestions: [AccountsContents.Suggestion]
-    let hasAddFailed: Bool
-    let onAdd: (SuggestedAccount) -> Void
-    let onAddOther: () -> Void
+    private let suggestions: [AccountSuggestion]
+    private let hasAddFailed: Bool
+    private let onAdd: (SuggestedAccount) -> Void
+    private let onAddOther: () -> Void
 
-    var body: some View {
+    public init(
+        suggestions: [AccountSuggestion],
+        hasAddFailed: Bool,
+        onAdd: @escaping (SuggestedAccount) -> Void,
+        onAddOther: @escaping () -> Void
+    ) {
+        self.suggestions = suggestions
+        self.hasAddFailed = hasAddFailed
+        self.onAdd = onAdd
+        self.onAddOther = onAddOther
+    }
+
+    public var body: some View {
         Section {
             ForEach(suggestions, id: \.account, content: row)
             Button(action: onAddOther) {
@@ -33,7 +44,7 @@ struct SuggestionsSection: View {
         .neutralTint()
     }
 
-    private func row(_ suggestion: AccountsContents.Suggestion) -> some View {
+    private func row(_ suggestion: AccountSuggestion) -> some View {
         let name = suggestion.account.name
         return Button {
             onAdd(suggestion.account)
@@ -58,7 +69,7 @@ private struct SuggestionsPreview: View {
         List {
             SuggestionsSection(
                 suggestions: [Account]().missingSuggestions.map {
-                    AccountsContents.Suggestion(account: $0, isTapped: $0.name == "Plin")
+                    AccountSuggestion(account: $0, isTapped: $0.name == "Plin")
                 },
                 hasAddFailed: hasAddFailed,
                 onAdd: { _ in },

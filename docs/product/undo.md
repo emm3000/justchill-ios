@@ -80,7 +80,7 @@ After undoing a save, the pad opens with what was saved: type, Amount, Account, 
 - Everything can be changed, and a tap on a Category saves, says "Guardaste …" and offers "Deshacer" again.
 - **Saving on it leaves the person where they are**, also in another tab. Inicio takes the Month of the Movement, and they see it when they go there.
 - **Closing it saves nothing and asks nothing.** The Movement stays deleted.
-- A Category or an Account created on the way to the first save stays (step 7).
+- A Category or an Account created on the way to the first save stays.
 
 **Saving again really saves, because the pad comes back with a new id.** A deleted row is never written over: with its id, the save would write nothing and the pad would say "Ya lo habías anotado". So the deleted row keeps the old id. The new id is given once, when the pad comes back, and stays when the Amount changes, as `amount-pad.md` says, so repeated saves of that pad still make one Movement. After "Ya lo habías anotado", another Amount is another Movement: with its new id, the pad also forgets the hour it kept and "Ya no está guardado".
 

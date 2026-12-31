@@ -61,7 +61,7 @@ struct AddWithATapTests {
         await model.add(fixture.plin)
         await model.wait { $0.contents?.justAdded.isEmpty == false }
 
-        model.formFinished()
+        model.formFinished(adding: nil)
 
         #expect(model.contents?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
         #expect(model.contents?.justAddedNames == [])

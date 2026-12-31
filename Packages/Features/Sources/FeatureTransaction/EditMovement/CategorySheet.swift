@@ -9,8 +9,12 @@ struct CategorySheet: View {
     let pickedID: CategoryID?
     /// The groups that hold what the word finds.
     let groups: (String) -> [EditMovementModel.CategoryGroup]
+    /// The name a new Category would have, from the word. Nil when it cannot be created.
+    let newName: (String) -> String?
     /// Nil for "Dejar sin categoría".
     let onPick: (CoreDomain.Category?) -> Void
+    /// With the name for it, or nil for "Nueva". It has to close the sheet.
+    let onNew: (String?) -> Void
 
     /// Gone with the sheet, so it opens with no word.
     @State private var searchedWord = ""
@@ -20,7 +24,7 @@ struct CategorySheet: View {
         NavigationStack {
             List {
                 Section {
-                    if found.isEmpty, !searchedWord.isEmpty {
+                    if found.allSatisfy(\.categories.isEmpty), !searchedWord.isEmpty {
                         // Without it the row cuts the searched word off the title.
                         ContentUnavailableView.search(text: searchedWord)
                             .fixedSize(horizontal: false, vertical: true)
@@ -31,6 +35,10 @@ struct CategorySheet: View {
                 ForEach(found, id: \.type) { group in
                     Section(group.type.groupName) {
                         ForEach(group.categories, id: \.id, content: row)
+                        if group.type == type {
+                            let name = newName(searchedWord)
+                            NewCategoryButton(name: name) { onNew(name) }
+                        }
                     }
                 }
                 if pickedID != nil {
@@ -85,20 +93,21 @@ struct CategorySheet: View {
 private struct CategoryPreview: View {
     var type = MovementType.spend
     var pickedID: CategoryID? = PreviewLedger.food.id
-    var finds = true
 
     var body: some View {
         CategorySheet(
             type: type,
             pickedID: pickedID,
             groups: { _ in
-                finds
-                    ? [
-                        EditMovementModel.CategoryGroup(type: .spend, categories: [PreviewLedger.food]),
-                        EditMovementModel.CategoryGroup(type: .income, categories: [PreviewLedger.salary]),
-                    ] : []
+                let groups = [
+                    EditMovementModel.CategoryGroup(type: .spend, categories: [PreviewLedger.food]),
+                    EditMovementModel.CategoryGroup(type: .income, categories: [PreviewLedger.salary]),
+                ]
+                return type == .spend ? groups : groups.reversed()
             },
-            onPick: { _ in }
+            newName: { word in word.isEmpty ? nil : word },
+            onPick: { _ in },
+            onNew: { _ in }
         )
     }
 }

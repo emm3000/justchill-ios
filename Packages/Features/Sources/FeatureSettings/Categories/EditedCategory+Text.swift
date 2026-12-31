@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 
 /// The words of the page of a Category, new or not. `docs/product/categories.md`.
 extension EditedCategory {
@@ -22,7 +23,9 @@ extension EditedCategory {
 
     var mainAction: String {
         guard hasName else { return "Escribe un nombre" }
-        return stored == nil ? "Crear «\(name.withoutOuterSpaces)»" : "Guardar cambios"
+        guard stored == nil else { return "Guardar cambios" }
+        if let amountToSave { return "Crear y guardar \(MoneyText(amountToSave).text)" }
+        return "Crear «\(name.withoutOuterSpaces)»"
     }
 
     /// What "¿Salir sin guardar?" says is lost.

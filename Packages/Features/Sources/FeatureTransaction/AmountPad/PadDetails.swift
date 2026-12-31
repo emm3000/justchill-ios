@@ -12,7 +12,11 @@ struct PadDetails: View {
     let onNote: () -> Void
 
     var body: some View {
-        PadDetailsRow(details: [account, day, noteDetail].compactMap(\.self))
+        PadDetailsRow(details: [account, day, noteDetail])
+    }
+
+    var spokenAccount: String {
+        account.spokenText
     }
 
     var spokenDay: String {
@@ -23,16 +27,14 @@ struct PadDetails: View {
         noteDetail.spokenText
     }
 
-    private var account: PadDetail? {
-        accountName.map { name in
-            PadDetail(
-                text: name,
-                symbolName: "creditcard",
-                spokenText: "Con qué: \(name)",
-                hint: "Cambiar con qué",
-                onTap: onAccount
-            )
-        }
+    private var account: PadDetail {
+        PadDetail(
+            text: accountName ?? "Crear cuenta",
+            symbolName: "creditcard",
+            spokenText: accountName.map { "Con qué: \($0)" } ?? "Crear cuenta",
+            hint: accountName == nil ? "" : "Cambiar con qué",
+            onTap: onAccount
+        )
     }
 
     private var day: PadDetail {
@@ -47,6 +49,11 @@ struct PadDetails: View {
 #if DEBUG
 #Preview("Untouched") {
     PadDetails(accountName: "Efectivo", dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
+        .padding()
+}
+
+#Preview("No Account") {
+    PadDetails(accountName: nil, dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
         .padding()
 }
 

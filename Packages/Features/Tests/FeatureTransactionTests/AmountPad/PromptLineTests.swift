@@ -14,6 +14,7 @@ struct PromptLineTests {
             (.askCategoryAgain, .spend, "Ya no está guardado. ¿En qué fue?"),
             (.askCategoryAgain, .income, "Ya no está guardado. ¿De dónde vino?"),
             (.saveFailed, .income, "No se guardó. Toca la categoría otra vez"),
+            (.missingAccount, .spend, "Crea una cuenta primero"),
             (.alreadyNoted, .spend, "Ya lo habías anotado"),
         ])
     func says(prompt: AmountPadModel.Prompt, type: MovementType, expected: String) {
@@ -28,6 +29,7 @@ struct PromptLineTests {
             (.askCategory, false),
             (.askCategoryAgain, false),
             (.saveFailed, true),
+            (.missingAccount, true),
             (.alreadyNoted, true),
         ])
     func readsAnswersAloud(prompt: AmountPadModel.Prompt, isReadAloud: Bool) {
