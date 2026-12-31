@@ -42,7 +42,7 @@ Packages/Features/   Everything with a screen
 5. **No ambient dates.** Whatever asks what day it is receives a `WallClock` and a `TimeZone`, with no defaults.
 6. **A shipped migration is never edited.** A schema change adds one and tests it (`.claude/rules/grdb.md`).
 7. **English in code and docs; Spanish only in what the user reads**, as tú, never vos.
-8. **Conventional commits, linear history, no AI attribution.** No `Co-Authored-By`; a hook blocks it. Never push `trunk` without being asked.
+8. **Conventional commits, linear history, no AI attribution.** Not in a commit, a pull request, an issue or a comment; `scripts/justchill-attribution-check` blocks it. Never push `trunk` without being asked.
 
 ## Rule files
 
@@ -62,10 +62,10 @@ Each loads when a file it covers is touched. A module with facts of its own has 
 
 - `swift test --package-path Packages/Core` — the rules and the database, on the Mac, in seconds.
 - `scripts/build` — generates the project when needed and builds the app.
-- `scripts/gate` — the full check that CI runs: the style, `scripts/check-imports`, the build and every test, on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
+- `scripts/gate` — the full check: the style, `scripts/check-imports`, the build and every test, on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
 - `xcrun swift-format format --in-place <files>` and `xcrun swift-format lint --strict <files>` — the style in `.swift-format`.
 
-**Before a commit**: the tests of what you touched. **Before a merge**: `scripts/gate` green, once. A test target runs on the gate only when `project.yml` lists it under `schemes.justchill.test.targets`; a missing one is green because nobody ran it.
+**Before a commit**: the tests of what you touched. **Before a merge**: a review, then `scripts/gate` green on that exact commit, on this Mac: `scripts/justchill-local-gate` posts it as `local-gate` and `scripts/justchill-merge` checks it. Nothing waits for GitHub on a pull request; its run on `trunk` is the second check. A test target runs on the gate only when `project.yml` lists it under `schemes.justchill.test.targets`; a missing one is green because nobody ran it.
 
 Stack: Xcode 27, Swift 6.4, iOS 27.0, SwiftUI, Observation, GRDB, Swift Testing, XcodeGen. No analytics and no third-party UI.
 
@@ -73,7 +73,7 @@ Stack: Xcode 27, Swift 6.4, iOS 27.0, SwiftUI, Observation, GRDB, Swift Testing,
 
 - Issues are the work, in GitHub `emm3000/justchill-ios`: `gh issue list --label ready-for-agent`. Commands, labels and how skills use the glossary and the ADRs: `docs/agents/issue-tracker.md`.
 - `/agents-review` reviews the pending diff, `/release` tags a version.
-- `/wave <issues>` opens one session per ticket. Read `docs/agents/multi-session.md` first.
+- `/wave <issues>` opens one session per ticket, two at most. Read `docs/agents/multi-session.md` first. A session that got its ticket that way reads `docs/agents/peer.md` instead.
 - `docs/release.md` before a release or a privacy change.
 
 If a doc and the code disagree on what exists, the code is right and the doc gets fixed. The section above on today's code is the one exception.
