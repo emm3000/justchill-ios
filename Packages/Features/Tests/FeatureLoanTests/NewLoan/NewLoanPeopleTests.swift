@@ -97,7 +97,19 @@ struct NewLoanPeopleTests {
         #expect(model.typedAmount.shown == "5")
     }
 
-    @Test("a later read that fails leaves the people as they were")
+    @Test("each failed read of the people is told, also one like the one before")
+    func tellsEachFailedRead() async {
+        let model = fixture.makeNewLoanModel(loans: fixture.makeRepository(ledgerFailure: .storageFailure))
+
+        await model.observe()
+        #expect(model.failedReads == 1)
+        model.readAgain()
+        await model.observe()
+
+        #expect(model.failedReads == 2)
+    }
+
+    @Test("a later read that fails leaves the people as they were, and is not told")
     func keepsPeopleOnLaterFailure() async throws {
         let loans = fixture.makeRepository(try AnaLoans.both())
         let model = fixture.makeNewLoanModel(loans: loans)
@@ -107,5 +119,6 @@ struct NewLoanPeopleTests {
         await observing.value
 
         #expect(model.phase == .ready([fixture.ana]))
+        #expect(model.failedReads == 0)
     }
 }

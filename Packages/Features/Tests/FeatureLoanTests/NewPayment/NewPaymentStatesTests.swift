@@ -54,7 +54,19 @@ struct NewPaymentStatesTests {
         #expect(model.canSave)
     }
 
-    @Test("a later read that fails leaves the pad as it was")
+    @Test("each failed read of what is left is told, also one like the one before")
+    func tellsEachFailedRead() async {
+        let model = fixture.makeNewPaymentModel(loans: fixture.makeRepository(ledgerFailure: .storageFailure))
+
+        await model.observe()
+        #expect(model.failedReads == 1)
+        model.readAgain()
+        await model.observe()
+
+        #expect(model.failedReads == 2)
+    }
+
+    @Test("a later read that fails leaves the pad as it was, and is not told")
     func keepsPadOnLaterFailure() async throws {
         let loans = fixture.makeRepository(try AnaLoans.both())
         let model = fixture.makeNewPaymentModel(loans: loans)
@@ -64,6 +76,7 @@ struct NewPaymentStatesTests {
         await observing.value
 
         #expect(try model.shownLoans?.loans == AnaLoans.both())
+        #expect(model.failedReads == 0)
     }
 
     @Test("only the debts of its direction are paid, and the title has the name as it is shown")

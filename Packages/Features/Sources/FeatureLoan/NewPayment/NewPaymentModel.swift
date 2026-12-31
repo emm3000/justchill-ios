@@ -39,6 +39,8 @@ public final class NewPaymentModel: NoteEditing {
     private(set) var today: Day
     /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
+    /// How many failed reads the person was told of. It tells one from an equal one before it.
+    private(set) var failedReads = 0
 
     private var typedNote: TypedNote
     /// Nil until a day is picked, so an untouched one is the day of the tap that saves.
@@ -142,6 +144,7 @@ public final class NewPaymentModel: NoteEditing {
             // A read that fails after another leaves the pad as it was.
             guard !Task.isCancelled, lastRead == .reading else { return }
             lastRead = .failed
+            failedReads += 1
         }
     }
 

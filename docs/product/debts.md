@@ -110,14 +110,14 @@ Each row also marks whether the money came in or went out: a `Lent` debt and a `
 - **Direction**: changes the prompt and the order of the people. All that was typed stays.
 - **Interest**: "Interés", with the field "Porcentaje sobre el monto" (example "ej. 10") and "Listo". Any way of closing it keeps the percentage.
 - **"Otra persona"**: with no Amount it does not open, and the question turns to attention. Its title is "¿A quién le prestaste?" or "¿Quién te prestó?". It has the field "Nombre" (example "ej. Ana"), the known people whose name contains what is typed (all of them with nothing typed), and the button "Guardar S/ 50.00", disabled while the name is blank. A tap on one of those people saves too. The refusals show under the field: "Tú no puedes ser la otra persona" and "No se guardó. Prueba otra vez". They leave when the name changes or the choice is opened again. Closing it keeps the name typed.
-- **Close**: leaves at once, asks nothing, saves nothing.
+- **Close**: leaves at once, asks nothing, saves nothing. While it saves, leaving waits.
 
 | State | What is shown |
 |---|---|
 | Reading the people | Amount, details and keypad work. The prompt and the people appear when read |
 | The people could not be read | "No pudimos leer con quién tienes deudas" and "Reintentar", between the prompt and "Otra persona", which still saves |
 | A later read fails | The people stay, and nothing is said |
-| Saving | Keys, people and details are disabled. The first tap wins |
+| Saving | Keys, people and details are disabled, and leaving waits. The first tap wins |
 
 **Who is offered.** Everybody with a live Loan, paid or not, once each: first those with a Loan in the direction chosen, then the rest. Each group has the most left first, then those already paid, the last to finish first. In the first group only the direction chosen counts: whoever is paid in it goes as paid, also when something is open the other way. On the pad that "Deshacer" brought back, the Person of that debt goes first, also when it was their only debt and they have no live Loan now. "Tú" is never offered.
 
@@ -139,9 +139,9 @@ The line under the Amount. The first row that applies:
 - **Where it goes**, while the Amount can be saved. One debt: "Va a Entradas al concierto". More than one, a line each, oldest first: "S/ 125.00 a Entradas al concierto", "S/ 75.00 a Almuerzo de cumpleaños". A debt with no note reads "la deuda del 3 dic".
 - **Shortcuts**: "Todo, S/ 245.00" and "La mitad". They fill in the Amount and do not save. With nothing left they are not shown.
 - **"Guardar el pago"** is disabled until the Amount can be saved. It writes, closes to the page of the Person, and says "Guardaste S/ 200.00 que te pagó Ana Torres" or "Guardaste S/ 200.00 que le pagaste a Ana Torres", with "Deshacer".
-- **Close**: leaves at once, asks nothing, saves nothing.
+- **Close**: leaves at once, asks nothing, saves nothing. While it saves, leaving waits.
 
-One line beside the button answers the last try. It is read aloud. The two failures leave when the Amount changes or with the next try:
+One line beside the button answers the last try. With the largest text sizes it goes first under the Amount instead, where it is not cut. It is read aloud. The two failures leave when the Amount changes or with the next try:
 
 | When | Text |
 |---|---|
@@ -154,7 +154,7 @@ One line beside the button answers the last try. It is read aloud. The two failu
 | Reading what is left | The pad works, with no line, no destinations and no shortcuts, and the button is disabled |
 | Could not be read | "No pudimos leer cuánto falta pagar", the usual advice and "Reintentar", in place of the pad. What was typed is kept |
 | A later read fails | The pad stays as it was, and nothing is said |
-| Saving | Everything is disabled, and the figures do not move until the pad closes |
+| Saving | Everything is disabled, leaving waits, and the figures do not move until the pad closes |
 
 ## The pages that edit
 

@@ -11,8 +11,12 @@ public struct NewPaymentScreen: View {
         var id: Self { self }
     }
 
+    private static let couldNotRead = "No pudimos leer cuánto falta pagar"
+
     @State private var model: NewPaymentModel
     @State private var openSheet: Sheet?
+    @State private var scrollPosition = ScrollPosition(edge: .top)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
     private let onSaved: ([Payment]) -> Void
@@ -26,33 +30,62 @@ public struct NewPaymentScreen: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                // Not in the bar, which would cut a long name.
-                Text(verbatim: model.direction.paymentTitle(with: model.person))
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
+                if !scrollsWords { title }
                 switch model.phase {
                 case .reading: pad(of: nil)
                 case .ready(let loans): pad(of: loans)
-                case .failed:
-                    CouldNotReadView("No pudimos leer cuánto falta pagar", onRetry: model.readAgain)
+                case .failed: failure
                 }
             }
             .padding([.horizontal, .bottom])
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseButton { dismiss() } }
         }
-        // A pad closed half way through a save would leave a Payment that nobody saw saved.
+        // Closed half way through a save, its failure would go unseen, and its success could close a later pad.
         .disabled(!model.acceptsTaps)
         .interactiveDismissDisabled(!model.acceptsTaps)
         .sheet(item: $openSheet, content: sheet)
         .onAppear(perform: readWhatWasUndone)
         .onChange(of: model.phase, readNewLoans)
+        .onChange(of: model.failedReads) { announce(Self.couldNotRead) }
         .task(id: model.readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
                 model.dayChanged()
             }
+        }
+    }
+
+    /// With large text the title and the answer would leave no room for the shortcuts, or be cut themselves.
+    private var scrollsWords: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
+    /// Not in the bar, which would cut a long name.
+    private var title: some View {
+        Text(verbatim: model.direction.paymentTitle(with: model.person))
+            .font(.headline)
+            .multilineTextAlignment(.center)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var failure: some View {
+        let couldNotRead = CouldNotReadView(Self.couldNotRead, onRetry: model.readAgain)
+        if scrollsWords {
+            ScrollView {
+                title
+                couldNotRead
+            }
+        } else {
+            couldNotRead
+        }
+    }
+
+    @ViewBuilder
+    private var answer: some View {
+        if let answer = model.answer {
+            PadLine(answer.text, tone: answer.tone)
         }
     }
 
@@ -62,6 +95,10 @@ public struct NewPaymentScreen: View {
         TypedAmountLine(typedAmount: model.typedAmount)
         ScrollView {
             VStack(spacing: 16) {
+                if scrollsWords {
+                    answer
+                    title
+                }
                 if let answer = model.amountAnswer {
                     PadLine(answer.text(model.direction), tone: answer.tone)
                 }
@@ -72,12 +109,11 @@ public struct NewPaymentScreen: View {
                 details
             }
         }
+        .scrollPosition($scrollPosition)
         .scrollBounceBehavior(.basedOnSize)
         AmountKeypad(onKey: press, onClear: clear)
         VStack(spacing: 8) {
-            if let answer = model.answer {
-                PadLine(answer.text, tone: answer.tone)
-            }
+            if !scrollsWords { answer }
             AccentButton("Guardar el pago", action: save)
                 .disabled(!model.canSave)
         }
@@ -160,6 +196,8 @@ public struct NewPaymentScreen: View {
     }
 
     private func readAnswer() {
+        // At the largest text sizes the line may be scrolled away.
+        scrollPosition.scrollTo(edge: .top)
         announce(model.answer?.text, spokenAmountAnswer)
     }
 
