@@ -2,7 +2,6 @@ import CoreDomain
 
 /// An Amount in the few characters that fit under a day: "<1", "271", "1.2k" or "12M".
 public struct ShortAmountText: Equatable, Sendable {
-    private static let centsPerSol: Int64 = 100
     private static let centsPerThousand: Int64 = 100_000
     private static let centsPerMillion: Int64 = 100_000_000
     /// The first number that is written in the next unit.
@@ -11,9 +10,9 @@ public struct ShortAmountText: Equatable, Sendable {
     public let text: String
 
     public init(_ amount: Amount) {
-        let soles = Self.rounded(amount, to: Self.centsPerSol)
+        let soles = Self.rounded(amount, to: Amount.centsPerSol)
         let thousands = Self.rounded(amount, to: Self.centsPerThousand)
-        if amount.cents < Self.centsPerSol {
+        if amount.cents < Amount.centsPerSol {
             text = "<1"
         } else if soles < Self.nextUnit {
             text = "\(soles)"

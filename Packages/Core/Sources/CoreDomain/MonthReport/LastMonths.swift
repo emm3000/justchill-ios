@@ -7,7 +7,7 @@ public struct PastMonth: Equatable, Sendable {
     /// What is written under its bar.
     public var wholeSoles: Int64 {
         // Not `(cents + 50) / 100`, which does not fit for the largest Amounts.
-        let (soles, cents) = spend.cents.quotientAndRemainder(dividingBy: 100)
+        let (soles, cents) = spend.cents.quotientAndRemainder(dividingBy: Amount.centsPerSol)
         return cents < 50 ? soles : soles + 1
     }
 }

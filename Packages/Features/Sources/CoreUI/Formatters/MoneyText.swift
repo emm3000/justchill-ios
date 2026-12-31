@@ -5,13 +5,12 @@ public struct MoneyText: Equatable, Sendable {
     // The space does not break, so an Amount never wraps after its symbol.
     private static let symbol = "S/\u{00A0}"
     private static let digitsInGroup = 3
-    private static let centsPerSol: Int64 = 100
 
     public let sign: MoneySign
     private let number: String
 
     public init(_ amount: Amount, sign: MoneySign = .unsigned) {
-        let (soles, cents) = amount.cents.quotientAndRemainder(dividingBy: Self.centsPerSol)
+        let (soles, cents) = amount.cents.quotientAndRemainder(dividingBy: Amount.centsPerSol)
         self.sign = sign
         number = "\(Self.grouped(String(soles))).\(cents < 10 ? "0" : "")\(cents)"
     }
