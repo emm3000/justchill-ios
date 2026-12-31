@@ -12,10 +12,10 @@ public struct LoanMoment: Hashable, Sendable {
         self.kept = kept
     }
 
-    func occurredAt(now: Date, in zone: TimeZone) throws(DomainError) -> OccurredAt {
-        let time = kept ?? OccurredAt(now, in: zone)
+    func occurredAt(now: Date, in timeZone: TimeZone) throws(DomainError) -> OccurredAt {
+        let time = kept ?? OccurredAt(now, in: timeZone)
         let day = day ?? Day(time)
-        guard day <= Day(now, in: zone) else { throw DomainError.occurredAfterToday }
+        guard day <= Day(now, in: timeZone) else { throw DomainError.occurredAfterToday }
         return OccurredAt(
             month: day.month, day: day.number, hour: time.hour, minute: time.minute, second: time.second)
     }

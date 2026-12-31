@@ -54,7 +54,7 @@ public final class AmountPadModel: NoteEditing {
     private let movementRepository: any MovementRepository
     private let unsavedStore: UnsavedMovementStore
     private let clock: any WallClock
-    let zone: TimeZone
+    let timeZone: TimeZone
 
     /// Starts with what the store holds. It writes nothing there: SwiftUI also builds models that no screen uses.
     public init(
@@ -63,7 +63,7 @@ public final class AmountPadModel: NoteEditing {
         movements: any MovementRepository,
         unsavedStore: UnsavedMovementStore,
         clock: any WallClock,
-        zone: TimeZone
+        timeZone: TimeZone
     ) {
         accountRepository = accounts
         categoryRepository = categories
@@ -71,7 +71,7 @@ public final class AmountPadModel: NoteEditing {
         self.unsavedStore = unsavedStore
         unsaved = unsavedStore.load() ?? UnsavedMovement()
         self.clock = clock
-        self.zone = zone
+        self.timeZone = timeZone
         dayStartedAt = clock.now
     }
 
@@ -91,7 +91,7 @@ public final class AmountPadModel: NoteEditing {
     var allCategories: [CoreDomain.Category] {
         // Past Movements only help to order. Without them the pad opens all the same.
         (categories.value ?? [])
-            .inPadOrder(of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: zone)
+            .inPadOrder(of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: timeZone)
     }
 
     var phase: Phase {
@@ -113,7 +113,7 @@ public final class AmountPadModel: NoteEditing {
     }
 
     var today: Day {
-        Day(dayStartedAt, in: zone)
+        Day(dayStartedAt, in: timeZone)
     }
 
     var yesterday: Day {
@@ -127,7 +127,7 @@ public final class AmountPadModel: NoteEditing {
 
     /// Where the date picker opens.
     var dayAsDate: Date {
-        day.noon(in: zone) ?? dayStartedAt
+        day.noon(in: timeZone) ?? dayStartedAt
     }
 
     /// The date picker offers nothing after it.
@@ -238,7 +238,7 @@ public final class AmountPadModel: NoteEditing {
             day: unsaved.pickedDay
         )
         do {
-            let movement = try Movement(recording: draft, now: clock.now, in: zone)
+            let movement = try Movement(recording: draft, now: clock.now, in: timeZone)
             try await movementRepository.add(movement)
             lastTap = .saved
             unsavedStore.forget()

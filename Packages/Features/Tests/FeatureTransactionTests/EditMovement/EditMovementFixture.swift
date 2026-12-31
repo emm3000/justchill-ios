@@ -40,7 +40,7 @@ struct EditMovementFixture {
             accounts: accounts ?? InMemoryAccountRepository(accounts: [cashAccount, yapeAccount]),
             categories: categories ?? InMemoryCategoryRepository(categories: allCategories, clock: mondayAfternoon),
             clock: clock ?? mondayAfternoon,
-            zone: lima
+            timeZone: lima
         )
     }
 

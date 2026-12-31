@@ -27,16 +27,16 @@ public struct LoanWithPayments: Hashable, Sendable {
         return LoanBalance(due: loan.totalDue, paid: others).open ?? .zero
     }
 
-    func applying(_ changes: LoanChanges, now: Date, in zone: TimeZone) throws(DomainError) -> Loan {
-        let changed = try loan.applying(changes, now: now, in: zone)
+    func applying(_ changes: LoanChanges, now: Date, in timeZone: TimeZone) throws(DomainError) -> Loan {
+        let changed = try loan.applying(changes, now: now, in: timeZone)
         guard changed.totalDue >= paid else { throw DomainError.totalDueBelowPaid }
         return changed
     }
 
     func applying(
-        _ changes: PaymentChanges, to payment: Payment, now: Date, in zone: TimeZone
+        _ changes: PaymentChanges, to payment: Payment, now: Date, in timeZone: TimeZone
     ) throws(DomainError) -> Payment {
-        let changed = try payment.applying(changes, now: now, in: zone)
+        let changed = try payment.applying(changes, now: now, in: timeZone)
         guard changed.amount <= room(for: payment.id) else { throw DomainError.paymentAboveRemaining }
         return changed
     }

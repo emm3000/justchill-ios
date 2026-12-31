@@ -9,8 +9,8 @@ public struct Day: Hashable, Comparable, Sendable {
         self.init(try OccurredAt(year: year, month: month, day: day, hour: 0, minute: 0, second: 0))
     }
 
-    public init(_ instant: Date, in zone: TimeZone) {
-        self.init(OccurredAt(instant, in: zone))
+    public init(_ instant: Date, in timeZone: TimeZone) {
+        self.init(OccurredAt(instant, in: timeZone))
     }
 
     public init(_ occurredAt: OccurredAt) {

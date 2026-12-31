@@ -93,7 +93,7 @@ private struct MonthChoicePreview: View {
 
     /// The Months offered come from a first read, so that one works.
     private func openChoice() async {
-        let model = HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), zone: .gmt)
+        let model = HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), timeZone: .gmt)
         self.model = model
         while model.monthsOffered.isEmpty, !Task.isCancelled { await Task.yield() }
         if failsToRead { movements.failNextLedgerReads(with: .storageFailure) }

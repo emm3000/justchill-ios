@@ -30,10 +30,10 @@ public struct Movement: Hashable, Sendable {
 }
 
 extension Movement {
-    public init(recording draft: MovementDraft, now: Date, in zone: TimeZone) throws(DomainError) {
+    public init(recording draft: MovementDraft, now: Date, in timeZone: TimeZone) throws(DomainError) {
         guard draft.amount != .zero else { throw DomainError.zeroAmount }
-        let tap = OccurredAt(now, in: zone)
-        let today = Day(now, in: zone)
+        let tap = OccurredAt(now, in: timeZone)
+        let today = Day(now, in: timeZone)
         let day = draft.day ?? today
         guard day <= today else { throw DomainError.occurredAfterToday }
         self.init(

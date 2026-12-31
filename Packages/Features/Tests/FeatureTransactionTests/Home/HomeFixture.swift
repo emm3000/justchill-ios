@@ -16,7 +16,7 @@ struct HomeFixture {
     }
 
     func makeModel(movements: any MovementRepository, clock: (any WallClock)? = nil) -> HomeModel {
-        HomeModel(movements: movements, clock: clock ?? decemberNoon, zone: lima)
+        HomeModel(movements: movements, clock: clock ?? decemberNoon, timeZone: lima)
     }
 
     func makeRepository(

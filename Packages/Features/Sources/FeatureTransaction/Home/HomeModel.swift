@@ -28,13 +28,13 @@ public final class HomeModel {
 
     private let movements: any MovementRepository
     private let clock: any WallClock
-    private let zone: TimeZone
+    private let timeZone: TimeZone
 
-    public init(movements: any MovementRepository, clock: any WallClock, zone: TimeZone) {
+    public init(movements: any MovementRepository, clock: any WallClock, timeZone: TimeZone) {
         self.movements = movements
         self.clock = clock
-        self.zone = zone
-        today = Day(clock.now, in: zone)
+        self.timeZone = timeZone
+        today = Day(clock.now, in: timeZone)
     }
 
     var month: Month {
@@ -95,7 +95,7 @@ public final class HomeModel {
 
     func updateToday() {
         let previousMonth = month
-        today = Day(clock.now, in: zone)
+        today = Day(clock.now, in: timeZone)
         // A save can land in a new Month before `today` moves to it.
         if chosenMonth == today.month { chosenMonth = nil }
         // The figures of one Month never appear under the title of another.
