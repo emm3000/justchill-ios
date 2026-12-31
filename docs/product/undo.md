@@ -21,7 +21,9 @@ Nothing else offers it. A change to something stored, a Split, the monthly limit
 
 ## What the person sees
 
-The message with one button, "Deshacer", over the page they are on, whatever the tab.
+The message with one button, "Deshacer", over the page they are on, whatever the tab. The text and "Deshacer" share a line when they fit, and go one over the other when they do not.
+
+It sits over the bottom of the page, above "Anotar" and the tabs, and never covers a button that is fixed there. For its 10 seconds it may cover a part of the list, and with it what is in that part. The list scrolls past it.
 
 | State | What is shown |
 |---|---|
