@@ -1,6 +1,6 @@
 ---
 name: wave
-description: "Trigger: /wave, levantar wave, abrir peers, dispatch wave, lanzar sesiones. Boot one Warp pane per ticket and dispatch each ticket to its peer session."
+description: "Trigger: /wave, levantar wave, abrir peers, dispatch wave, lanzar sesiones. Boot one herdr pane per ticket and dispatch each ticket to its peer session."
 argument-hint: <issue numbers>
 allowed-tools: Bash(gh:*) Bash(scripts/justchill-wave:*) Bash(git worktree:*) ListAgents SendMessage Read
 license: Apache-2.0
@@ -9,7 +9,7 @@ metadata:
   version: "2.0"
 ---
 
-Open one session per issue and give each its ticket. Read `docs/agents/multi-session.md` first: it says what can run together, which peer gets the simulator and what a dispatch says.
+Open one session per issue and give each its ticket. Two peers at once is the maximum. Read `docs/agents/multi-session.md` first: it says what can run together, which peer gets the simulator and what a dispatch says.
 
 Stop and report when a number is not an open `ready-for-agent` issue, when two tickets cannot run together, when more than one needs a simulator, or when a pull request of the last wave is not merged.
 
@@ -32,6 +32,6 @@ Until step 1 of ADR 021 is merged, no file in this repo is an example to copy.
 
 1. `gh issue view <n> --json title,labels,body,comments` for each. Give each peer a short name, one lowercase word.
 2. Tell the owner one line per ticket: `@<name> #<n> <model>:<effort> <simulator or none>`.
-3. `scripts/justchill-wave <name>:<model>:<effort> ...`, once, with all of them.
-4. Look at `ListAgents` until every name is there, for 60 seconds at most.
+3. `scripts/justchill-wave <name>:<model>:<effort> ...`, once, with all of them. It opens them in this herdr workspace.
+4. Look at `ListAgents` until every name is there, for 60 seconds at most. If one is missing, look at its pane with `herdr agent read <name>` and tell the owner.
 5. Send each peer its dispatch. Then report in one or two lines.
