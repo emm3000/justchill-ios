@@ -69,7 +69,7 @@ A page with the title "Privacidad", a way back, five notes and one action. The n
 
 If one stops being true, its note, the privacy answers and the policy change in the same release (`app-store.md`).
 
-**"Leer la política completa"** opens the privacy policy in the browser. If nothing can open it: "No encontramos un navegador en tu teléfono." The address does not exist yet, and only the owner can publish it (`app-store.md`). Until then the button is not shown.
+**"Leer la política completa"** opens the privacy policy in the browser. If nothing can open it: "No encontramos un navegador en tu teléfono." The address does not exist yet, and only the owner can publish it (`app-store.md`). Until then the button is not shown, and the app is not sent to review: the link has to be inside it.
 
 ## Worked examples
 

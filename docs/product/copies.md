@@ -90,7 +90,7 @@ Every text ends with "Lo que tienes en este teléfono no cambió." When each one
 | Not a copy | "Ese archivo no es una copia de JustChill" | "Busca uno que empiece con «justchill-backup»." | "Elegir otro archivo" |
 | Damaged | "Esa copia está dañada" | "Prueba con otra que hayas guardado." | "Elegir otro archivo" |
 | From a newer app | "Esa copia es de una versión más nueva" | "Actualiza JustChill y vuelve a traerla." | "Actualizar JustChill" |
-| From an older app | "Esa copia es de una versión anterior" | "Actualiza JustChill en el Android donde la guardaste, guarda otra copia y tráela." | "Elegir otro archivo" |
+| From an older app | "Esa copia es de una versión anterior" | "Actualiza JustChill en el teléfono donde la guardaste, guarda otra copia y tráela." | "Elegir otro archivo" |
 
 All have "Cancelar", which returns to the page. "Elegir otro archivo" opens the dialog again. "Actualizar JustChill" opens the app's page in the App Store; while it has none, "Elegir otro archivo" takes its place.
 
