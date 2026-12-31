@@ -96,7 +96,7 @@ with "Salir sin guardar" and "Seguir editando".
 
 They are in the failure tone and read aloud. When it is about the name, the page goes up to it. They leave with the next change of name, icon or colour, or with the next try. Searching for an icon does not take them away. What was chosen stays.
 
-**The name.** Spaces at the ends are removed on saving, and the rest is kept as typed. There is no limit to its length, as in Android. (An Account has one.)
+**The name.** Spaces at the ends are removed on saving, and the rest is kept as typed: the keyboard does not correct it, here or in "Buscar o crear". There is no limit to its length, as in Android. (An Account has one.)
 
 **Two of the same type cannot share a name**, ignoring case and accents but not ñ. The other type does not matter: "Otros" is in both. "Sin categoría" is compared in the same way, so "sin categoria" is refused too, in both types. A deleted one does not count.
 

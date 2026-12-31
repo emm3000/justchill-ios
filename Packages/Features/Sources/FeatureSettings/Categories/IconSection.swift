@@ -54,6 +54,7 @@ struct IconSection: View {
                 Text(verbatim: "Buscar un dibujo")
             }
             .focused($isSearchFocused)
+            .autocorrectionDisabled()
             Button("Cerrar la búsqueda", systemImage: "xmark.circle.fill") { searchedWord = nil }
                 .labelStyle(.iconOnly)
                 .foregroundStyle(.secondary)
