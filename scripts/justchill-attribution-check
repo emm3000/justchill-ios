@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Claude Code runs this before every shell command (.claude/settings.json).
+
+It blocks a git or gh command that would publish AI attribution, written in the
+command or in a file the command names. Exit code 2 blocks; anything else lets it run.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ATTRIBUTION = re.compile(
+    r"""co-authored-by['"\s]*[:=]
+      | claude-session['"\s]*[:=]
+      | generated\s+(with|by)\s+\[?(claude|anthropic|codex|copilot|chatgpt|gemini|cursor)
+      | noreply@anthropic\.com
+      | claude\.com/claude-code
+      | claude\.ai/code/session""",
+    re.IGNORECASE | re.VERBOSE,
+)
+
+# The {0,500} keeps a very long command from taking seconds.
+SAME_COMMAND = r"[^;&|\n]{0,500}?"
+PUBLISHES = re.compile(
+    rf"""(^|[^\w.-])
+      ( git\s({SAME_COMMAND}\s)?(commit|commit-tree|tag|merge|notes)(\W|$)
+      | gh\s({SAME_COMMAND}\s)?(create|edit|comment|review|merge|close)(\W|$)
+      | gh\s({SAME_COMMAND}\s)?api\s({SAME_COMMAND}\s)?
+        (-X\s*\W?(POST|PUT|PATCH)|--method[\s=]*\W?(POST|PUT|PATCH)|-[fF]|--(field|raw-field|input))
+      )""",
+    re.VERBOSE,
+)
+
+PATH = r"""("[^"]+"|'[^']+'|[^\s"'`();|&<>]+)"""
+NAMED_FILES = [
+    re.compile(r"\s-[A-Za-z]*F[\s=]*" + PATH),
+    re.compile(r"--(?:file|body-file|notes-file|input)[\s=]+" + PATH),
+    re.compile(r"[<@]\s*" + PATH),
+    re.compile(r"\$\((?:cat|bat)\s+(?:-\S+\s+)*" + PATH),
+    re.compile(r"\b(?:cat|bat)\s+(?:-\S+\s+)*" + PATH + r"\s*\|"),
+]
+NAMED_FOLDERS = re.compile(r"(?:\bcd|\bpushd|\s-C)\s+" + PATH)
+
+
+def block(where):
+    print(f"Blocked: AI attribution in {where}. The owner forbids it (CLAUDE.md, rule 8).", file=sys.stderr)
+    sys.exit(2)
+
+
+def named_files(command, working_folder):
+    files = set()
+    folders = [working_folder]
+    for name in NAMED_FOLDERS.findall(command):
+        folders.append(working_folder / Path(name.strip("\"'")).expanduser())
+    for pattern in NAMED_FILES:
+        for name in pattern.findall(command):
+            for folder in folders:
+                files.add(folder / Path(name.strip("\"'")).expanduser())
+    return files
+
+
+call = json.load(sys.stdin)
+command = call["tool_input"].get("command", "").replace("\\\n", " ")
+
+if not PUBLISHES.search(command):
+    sys.exit(0)
+if ATTRIBUTION.search(command):
+    block("the command")
+for file in named_files(command, Path(call["cwd"])):
+    if os.path.isfile(file) and ATTRIBUTION.search(file.read_text(errors="replace")):
+        block(file)
