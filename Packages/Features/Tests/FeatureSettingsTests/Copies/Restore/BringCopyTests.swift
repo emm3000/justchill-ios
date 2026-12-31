@@ -221,6 +221,7 @@ struct BringCopyTests {
         await model.wait { $0.phase == .landing }
 
         model.pageLeft()
+        #expect(!model.chooseFile())
         opening.finish()
 
         #expect(await bringing.value != nil)

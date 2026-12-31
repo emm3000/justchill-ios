@@ -90,7 +90,6 @@ public final class RestoreModel {
         let ownAttempt = attempt
         do {
             let copy = try await files.read(from: url)
-            guard attempt == ownAttempt else { return nil }
             let phone = try await snapshots.ledger()
             guard attempt == ownAttempt else { return nil }
             guard copy.landsWithoutAsking(over: phone) else {
