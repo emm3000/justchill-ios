@@ -98,6 +98,30 @@ struct SplitSaveTests {
         #expect(movements.splitLoans.count == 1)
     }
 
+    @Test("a save that finds the Spend deleted closes the page, before any read says so")
+    func isGone() async throws {
+        let movements = InMemoryMovementRepository(movements: [lunch], writeFailure: .movementNotFound)
+        let (model, observing) = try await open(movements)
+        defer { observing.cancel() }
+        model.add("Ana Torres")
+
+        #expect(await model.save() == nil)
+        #expect(model.phase == .gone)
+        #expect(!model.answer.hasSaveFailed)
+    }
+
+    @Test("a save that finds the Spend changed says so, before any read brings the change")
+    func saysChange() async throws {
+        let movements = InMemoryMovementRepository(movements: [lunch], writeFailure: .changedSinceShown)
+        let (model, observing) = try await open(movements)
+        defer { observing.cancel() }
+        model.add("Ana Torres")
+
+        #expect(await model.save() == nil)
+        #expect(model.line == .spendChanged)
+        #expect(!model.answer.hasSaveFailed)
+    }
+
     @Test("a date after today is refused until the Split is touched, and typing a name is not touching it")
     func refusesDate() async throws {
         let clock = try FixedClock("2026-12-19T20:00:00Z")
