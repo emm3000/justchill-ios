@@ -1,0 +1,50 @@
+#!/usr/bin/env zsh
+source "${0:A:h}/support.zsh"
+build_fake_claude
+
+reports() { exits 0 && says "orphan: $1"; }
+finds_nothing() { exits 0 && says "orphans: none" && ! says "orphan: "; }
+
+new_repo
+run justchill-orphans
+check "finds nothing in a clean repo" finds_nothing
+
+new_repo; new_peer
+start_in "$peer" "$claude" 60
+run justchill-orphans
+check "leaves a peer at work out" finds_nothing
+
+new_repo; new_peer
+start_in "$repo" "$claude" 60
+start_in "$peer" sleep 60
+run justchill-orphans
+check "reports a folder with no session" reports "folder $peer has no session"
+
+new_repo; new_peer
+git -C "$peer" switch -q --detach
+git -C "$repo" branch -q only-here
+git -C "$repo:h/origin.git" branch -q -D feat/page
+run justchill-orphans
+check "reports a branch that is gone on GitHub" reports "branch feat/page is gone"
+check "leaves a branch that was never pushed out" eval '! says only-here'
+check "changes nothing" eval 'git -C "$repo" show-ref --quiet --verify refs/remotes/origin/feat/page && [[ -d "$peer" ]]'
+
+new_repo
+mkdir "$repo-gone" "$repo:h/elsewhere"
+start_in "$repo-gone" sleep 60; lost="$process"
+start_in "$repo:h/elsewhere" sleep 60
+rmdir "$repo-gone" "$repo:h/elsewhere"
+run justchill-orphans
+check "reports a process in a folder that is gone" reports "process $lost (sleep)"
+check "leaves another project's process out" eval '! says elsewhere'
+check "does not end it" kill -0 "$lost"
+
+new_repo
+echo "    justchill-agent (11111111-1111) (Booted)" > "$FAKE/booted"
+run justchill-orphans
+check "reports the agents' simulator when it is on" reports "simulator justchill-agent is on"
+echo "    iPhone 17 (22222222-2222) (Booted)" > "$FAKE/booted"
+run justchill-orphans
+check "says nothing about the owner's simulator" finds_nothing
+
+finish

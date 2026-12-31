@@ -1,0 +1,128 @@
+#!/usr/bin/env zsh
+# Closes a peer whose work is merged: its session, its pane, its folder
+# ../justchill-<peer> and its branch, here and on GitHub.
+set -euo pipefail
+
+refuse() {
+  echo "refused, nothing removed: $1" >&2
+  exit 1
+}
+
+if (( $# != 1 )) || [[ ! "$1" =~ '^[a-z][a-z0-9-]*$' ]]; then
+  echo "usage: scripts/justchill-wave-close <peer>" >&2
+  exit 64
+fi
+peer="$1"
+main="$(git -C "${0:A:h}" rev-parse --path-format=absolute --git-common-dir)"
+main="${main:h}"
+folder="$main-$peer"
+rg --quiet --fixed-strings --line-regexp "worktree $folder" <<< "$(git -C "$main" worktree list --porcelain)" ||
+  refuse "$folder is not a folder of this repo"
+
+# Sets branch, tip and has_merged_pull_request, or refuses.
+check_nothing_would_be_lost() {
+  local changes merged_heads
+  changes="$(git -C "$folder" status --porcelain --untracked-files=all)"
+  [[ -z "$changes" ]] || refuse "uncommitted work in $folder:"$'\n'"$changes"
+
+  branch="$(git -C "$folder" branch --show-current)"
+  tip="$(git -C "$folder" rev-parse HEAD)"
+  [[ "$branch" != trunk ]] || refuse "$folder is on trunk"
+
+  has_merged_pull_request=0
+  if [[ -n "$branch" ]]; then
+    # A rebase merge gives the commits new SHAs on trunk, so the proof is the head GitHub merged.
+    merged_heads="$(cd "$main" && gh pr list --head "$branch" --state merged --json headRefOid --jq '.[].headRefOid')" ||
+      refuse "GitHub did not say what was merged from $branch"
+    if [[ $'\n'"$merged_heads"$'\n' == *$'\n'"$tip"$'\n'* ]]; then
+      has_merged_pull_request=1
+      return 0
+    fi
+  fi
+  git -C "$main" merge-base --is-ancestor "$tip" origin/trunk ||
+    refuse "no merged pull request carries $tip, on ${branch:-no branch}"
+}
+
+# Sets inside to the pid and name of every process that works in the folder,
+# and claude_is_inside to 1 when one of them is a session.
+find_processes_inside() {
+  local line pid name lsof_answered=0
+  inside=()
+  claude_is_inside=0
+  while IFS= read -r line; do
+    case "$line" in
+      "p$$") pid="$$" lsof_answered=1 ;;
+      p*) pid="${line#p}" ;;
+      c*) name="${line#c}" ;;
+      "n$folder" | "n$folder"/*)
+        inside+=("$pid $name")
+        [[ "$name" != claude ]] || claude_is_inside=1
+        ;;
+    esac
+  done < <(lsof -a -d cwd -Fpcn +c 0 2> /dev/null)
+  (( lsof_answered )) || refuse "lsof did not list the running processes"
+}
+
+refuse_to_end_this_session() {
+  local ancestor="$$" process
+  while (( ancestor > 1 )); do
+    for process in "${inside[@]}"; do
+      [[ "${process%% *}" != "$ancestor" ]] || refuse "this session itself runs in $folder"
+    done
+    ancestor="${$(ps -o ppid= -p "$ancestor")// /}"
+  done
+}
+
+close_pane() {
+  [[ "${HERDR_ENV:-}" == 1 ]] || return 0
+  local pane panes
+  panes="$(herdr pane list | jq -r --arg peer "$peer" --arg folder "$folder" \
+    '.result.panes[] | select(.label == $peer and .cwd == $folder) | .pane_id')" ||
+    refuse "herdr did not list its panes"
+  while read -r pane; do
+    [[ -n "$pane" ]] || continue
+    herdr pane close "$pane" > /dev/null
+    echo "closed pane $pane"
+  done <<< "$panes"
+}
+
+end_processes_inside() {
+  local process
+  for attempt in {1..10}; do
+    find_processes_inside
+    (( ${#inside} )) || return 0
+    if (( attempt == 1 )); then
+      for process in "${inside[@]}"; do
+        kill "${process%% *}" 2> /dev/null || continue
+        echo "ended $process"
+      done
+    fi
+    sleep 1
+  done
+  refuse "still running in $folder: ${(j:, :)inside}"
+}
+
+check_nothing_would_be_lost
+find_processes_inside
+refuse_to_end_this_session
+if (( claude_is_inside && ! has_merged_pull_request )); then
+  refuse "$peer is at work and has no merged pull request"
+fi
+
+close_pane
+end_processes_inside
+# The session may have written something while it ended.
+check_nothing_would_be_lost
+
+git -C "$main" worktree remove "$folder"
+echo "removed $folder"
+[[ -n "$branch" ]] || exit 0
+
+git -C "$main" branch -q -D "$branch"
+echo "deleted $branch"
+branch_on_github="$(git -C "$main" ls-remote origin "refs/heads/$branch")"
+if [[ -n "$branch_on_github" ]]; then
+  # The lease keeps the branch when somebody pushed to it after the merge.
+  git -C "$main" push -q --force-with-lease="refs/heads/$branch:$tip" origin ":refs/heads/$branch"
+  echo "deleted $branch on GitHub"
+fi

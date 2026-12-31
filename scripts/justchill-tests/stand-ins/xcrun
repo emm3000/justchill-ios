@@ -1,0 +1,5 @@
+#!/usr/bin/env zsh
+# Stand-in for xcrun: only the list of simulators that are on.
+[[ "$*" == "simctl list devices booted" ]] || exit 99
+echo "== Devices =="
+cat "$FAKE/booted" 2> /dev/null || true

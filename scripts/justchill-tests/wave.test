@@ -1,0 +1,61 @@
+#!/usr/bin/env zsh
+source "${0:A:h}/support.zsh"
+export HERDR_ENV=1 HERDR_WORKSPACE_ID=w1
+
+launches_nothing() { exits "$1" && says "$2" && ! called "tab create" && ! called "agent start" && [[ ! -e "$repo-pad" ]]; }
+starts() { called "herdr agent start $1 --kind claude --pane $2 --timeout 60000 -- -n $1 --model $3 --effort $4 --permission-mode bypassPermissions"; }
+has_folder_at_trunk() { [[ "$(git -C "$repo-$1" rev-parse HEAD)" == "$(git -C "$repo" rev-parse origin/trunk)" ]]; }
+
+new_repo
+run justchill-wave pad:opus:medium month:sonnet:low
+check "opens two peers" exits 0
+check "gives each its folder from trunk" eval 'has_folder_at_trunk pad && has_folder_at_trunk month'
+check "opens a tab here without taking the focus" called "tab create --workspace w1 --cwd $repo-pad --label justchill-peers --no-focus"
+check "splits it for the second peer, without taking the focus" called "pane split w1:p2 --direction right --ratio 0.5 --cwd $repo-month --no-focus"
+check "starts each with its model and effort" eval 'starts pad w1:p2 opus medium && starts month w1:p3 sonnet low'
+check "names each pane after its peer" eval 'called "pane rename w1:p2 pad" && called "pane rename w1:p3 month"'
+
+new_repo
+HERDR_ENV="" run justchill-wave pad:opus:medium
+check "refuses outside herdr" launches_nothing 1 "does not run inside herdr"
+
+new_repo
+run justchill-wave pad:opus:medium month:opus:medium loans:opus:medium
+check "refuses three peers" launches_nothing 1 "2 peers at once is the maximum"
+
+new_repo; new_peer
+run justchill-wave pad:opus:medium month:opus:medium
+check "counts the peers already open" launches_nothing 1 "already open: page"
+run justchill-wave pad:opus:medium
+check "opens a second peer beside an open one" exits 0
+
+new_repo
+run justchill-wave pad:opus:medium pad:opus:medium
+check "refuses one name twice" launches_nothing 1 "pad is already in use"
+
+new_repo; new_peer
+run justchill-wave page:opus:medium
+check "refuses the name of an open peer" launches_nothing 1 "page is already in use"
+
+new_repo
+echo '{"result":{"agents":[{"name":"pad"}]}}' > "$FAKE/agents.json"
+run justchill-wave pad:opus:medium
+check "refuses the name of a session of another project" launches_nothing 1 "pad is already in use"
+
+for peer in pad pad:opus Pad:opus:low ../pad:opus:low pad:opus:low:more; do
+  new_repo
+  run justchill-wave "$peer"
+  check "refuses to read $peer" launches_nothing 64 "usage"
+done
+
+new_repo
+echo agent_pane_busy > "$FAKE/agent-answers"
+run justchill-wave pad:opus:medium
+check "tries again while the new pane is busy" exits 0
+
+new_repo
+echo agent_not_ready > "$FAKE/agent-answers"
+run justchill-wave pad:opus:medium month:opus:medium
+check "stops at a peer that does not start" eval 'exits 1 && says "pad did not start in pane w1:p2" && [[ ! -e "$repo-month" ]]'
+
+finish
