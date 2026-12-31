@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// "Reintentar", beside the news that something could not be read.
-struct RetryButton: View {
-    let onRetry: () -> Void
+public struct RetryButton: View {
+    private let onRetry: () -> Void
 
-    var body: some View {
+    public init(onRetry: @escaping () -> Void) {
+        self.onRetry = onRetry
+    }
+
+    public var body: some View {
         Button("Reintentar", action: onRetry)
             .buttonStyle(.bordered)
             // The regular size is less than the 44 points a tap needs.

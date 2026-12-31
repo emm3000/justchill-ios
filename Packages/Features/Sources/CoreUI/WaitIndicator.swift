@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// Says that something is being read, once the wait is long enough to notice.
-struct WaitIndicator: View {
+public struct WaitIndicator: View {
     private static let noticeableWait = Duration.milliseconds(300)
 
     @State private var isNoticeable = false
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         ProgressView()
             .accessibilityLabel(Text(verbatim: "Cargando"))
             .opacity(isNoticeable ? 1 : 0)

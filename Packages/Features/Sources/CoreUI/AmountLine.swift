@@ -1,13 +1,17 @@
 import CoreDomain
-import CoreUI
 import SwiftUI
 
 /// A line that ends in an Amount, when it has one.
-struct AmountLine<Label: View>: View {
-    let money: MoneyText?
-    @ViewBuilder let label: Label
+public struct AmountLine<Label: View>: View {
+    private let money: MoneyText?
+    private let label: Label
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    public init(money: MoneyText?, @ViewBuilder label: () -> Label) {
+        self.money = money
+        self.label = label()
+    }
 
     /// With large text the Amount goes below, where a long one has the whole width.
     private var layout: AnyLayout {
@@ -16,7 +20,7 @@ struct AmountLine<Label: View>: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
     }
 
-    var body: some View {
+    public var body: some View {
         layout {
             label
                 .frame(maxWidth: .infinity, alignment: .leading)
