@@ -73,7 +73,7 @@ Nobody has touched it while it is live and its `updatedAt` is equal to its `crea
 
 **Order of Categories**, for one type, live ones only:
 
-1. Most used first. A use is a live Movement dated in the three Months before this one **and** saved before this Month began, at local midnight. Movements that a Restore wrote together count whenever it ran.
+1. Most used first. A use is a live Movement dated in the three Months before this one **and** saved before this Month began, at local midnight. Movements that a Restore wrote together count whenever it ran: the pad knows them because two or more live Movements with a Category were saved at the same instant, and a person saves one at a time.
 2. On a tie, the one whose latest such Movement is dated later.
 3. Then the Category created first.
 4. Then by name, ignoring case and accents.
