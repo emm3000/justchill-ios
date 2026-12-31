@@ -47,11 +47,19 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         case .accounts:
             AccountsScreen(model: container.makeAccountsModel())
                 .toolbarVisibility(.hidden, for: .tabBar)
+        case .categories:
+            CategoriesScreen(
+                model: container.makeCategoriesModel(),
+                onOpen: { place.open(.editCategory($0)) },
+                onNew: { place.open(.newCategory($0)) }
+            )
         case .category(let category, let month):
             CategoryReportScreen(
                 model: container.makeCategoryReportModel(of: category, in: month),
                 onOpenMovement: { place.open(.movement($0)) }
             )
+        case .editCategory(let categoryID):
+            categoryForm(container.makeCategoryFormModel(for: categoryID))
         case .movement(let movementID):
             EditMovementScreen(
                 model: container.makeEditMovementModel(for: movementID),
@@ -70,6 +78,8 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             // A tap on the tab that is already open empties its path, and typed changes would go without asking.
             // Every page that edits hides the tabs for this reason.
             .toolbarVisibility(.hidden, for: .tabBar)
+        case .newCategory(let type):
+            categoryForm(container.makeCategoryFormModel(newOf: type))
         case .person(let person, let direction):
             PersonDebtsScreen(model: container.makePersonDebtsModel(for: person, direction))
         case .privacy:
@@ -78,9 +88,29 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             SettingsScreen(
                 model: container.makeSettingsModel(),
                 version: container.version,
+                onOpenCategories: { place.open(.categories) },
                 onOpenAccounts: { place.open(.accounts) },
                 onOpenPrivacy: { place.open(.privacy) }
             )
         }
+    }
+
+    private func categoryForm(_ model: CategoryFormModel) -> some View {
+        CategoryFormScreen(
+            model: model,
+            onCreated: { created in
+                messages.say("Categoría «\(created.name)» creada")
+                place.leave()
+            },
+            onSaved: {
+                messages.say("Cambios guardados")
+                place.leave()
+            },
+            onDeleted: { deleted in
+                messages.say("Categoría «\(deleted.name)» borrada")
+                place.leave()
+            }
+        )
+        .toolbarVisibility(.hidden, for: .tabBar)
     }
 }

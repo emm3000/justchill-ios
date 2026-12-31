@@ -1,6 +1,5 @@
 import CoreDomain
 import CoreTesting
-import Observation
 import Testing
 
 @testable import FeatureSettings
@@ -16,12 +15,12 @@ struct SettingsAccountsTests {
 
     @Test("before it is read the row has no second line")
     func startsWithNoSecondLine() {
-        #expect(SettingsModel(accounts: fixture.makeRepository()).accounts.secondLine == nil)
+        #expect(makeModel(fixture.makeRepository()).accounts.secondLine == nil)
     }
 
     @Test("the row names the Accounts in the order they were created")
     func namesAccounts() async {
-        let model = SettingsModel(accounts: fixture.makeRepository())
+        let model = makeModel(fixture.makeRepository())
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
@@ -33,7 +32,7 @@ struct SettingsAccountsTests {
     @Test("an Account added on the page behind is in the row")
     func followsWrite() async throws {
         let accounts = fixture.makeRepository()
-        let model = SettingsModel(accounts: accounts)
+        let model = makeModel(accounts)
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { $0.accounts != .waiting }
@@ -46,7 +45,7 @@ struct SettingsAccountsTests {
 
     @Test("with no Account the row says so")
     func saysNone() async {
-        let model = SettingsModel(accounts: InMemoryAccountRepository(accounts: []))
+        let model = makeModel(InMemoryAccountRepository(accounts: []))
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
@@ -57,9 +56,11 @@ struct SettingsAccountsTests {
 
     @Test("a first read that fails is said in the row")
     func saysFailure() async {
-        let model = SettingsModel(accounts: fixture.makeRepository(readFailure: .storageFailure))
+        let model = makeModel(fixture.makeRepository(readFailure: .storageFailure))
+        let reading = Task { await model.observe() }
+        defer { reading.cancel() }
 
-        await model.observe()
+        await model.wait { $0.accounts != .waiting }
 
         #expect(model.accounts.secondLine == "No pudimos leer con qué pagas")
     }
@@ -84,8 +85,10 @@ struct SettingsAccountsTests {
     @Test("coming back after a first read that failed shows the names")
     func showsNamesOnReturn() async {
         let accounts = fixture.makeRepository(readFailure: .storageFailure)
-        let model = SettingsModel(accounts: accounts)
-        await model.observe()
+        let model = makeModel(accounts)
+        let firstReading = Task { await model.observe() }
+        await model.wait { $0.accounts != .waiting }
+        firstReading.cancel()
         let failedAttempt = model.readAttempt
         accounts.stopFailing()
 
@@ -100,7 +103,7 @@ struct SettingsAccountsTests {
 
     @Test("coming back to a row that was read does not read it again")
     func keepsReadingOnReturn() async {
-        let model = SettingsModel(accounts: fixture.makeRepository())
+        let model = makeModel(fixture.makeRepository())
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { $0.accounts != .waiting }
@@ -111,22 +114,20 @@ struct SettingsAccountsTests {
         #expect(model.readAttempt == attempt)
     }
 
+    private func makeModel(_ accounts: InMemoryAccountRepository) -> SettingsModel {
+        SettingsModel(accounts: accounts, categories: CategoriesFixture().makeRepository())
+    }
+
     /// Read once, and failed after. Nobody is reading when it returns.
     private func makeModelThatFailedLater() async -> SettingsModel {
         let accounts = fixture.makeRepository()
-        let model = SettingsModel(accounts: accounts)
+        let model = makeModel(accounts)
         let reading = Task { await model.observe() }
         await model.wait { $0.accounts != .waiting }
         accounts.failReads(with: .storageFailure)
+        await model.wait { $0.hasFailedRead }
+        reading.cancel()
         await reading.value
         return model
-    }
-}
-
-extension SettingsModel {
-    fileprivate func wait(until isMet: @escaping @MainActor (SettingsModel) -> Bool) async {
-        for await met in Observations({ isMet(self) }) where met {
-            return
-        }
     }
 }

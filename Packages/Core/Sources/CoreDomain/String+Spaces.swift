@@ -1,6 +1,6 @@
 extension String {
     /// With no space at the ends. A space is every code point with the Unicode property White_Space.
-    var withoutOuterSpaces: String {
+    public var withoutOuterSpaces: String {
         let isSpace = { (scalar: Unicode.Scalar) in scalar.properties.isWhitespace }
         let start = unicodeScalars.drop(while: isSpace)
         return String(String.UnicodeScalarView(start.reversed().drop(while: isSpace).reversed()))

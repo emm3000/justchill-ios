@@ -51,6 +51,18 @@ final class AppContainer {
         )
     }
 
+    func makeCategoriesModel() -> CategoriesModel {
+        CategoriesModel(categories: categories)
+    }
+
+    func makeCategoryFormModel(for categoryID: CategoryID) -> CategoryFormModel {
+        CategoryFormModel(for: categoryID, categories: categories)
+    }
+
+    func makeCategoryFormModel(newOf type: CategoryType) -> CategoryFormModel {
+        CategoryFormModel(newOf: type, categories: categories)
+    }
+
     func makeCategoryReportModel(of category: CoreDomain.Category?, in month: Month) -> CategoryReportModel {
         CategoryReportModel(category: category, month: month, reports: reports, clock: clock, timeZone: timeZone)
     }
@@ -87,7 +99,7 @@ final class AppContainer {
     }
 
     func makeSettingsModel() -> SettingsModel {
-        SettingsModel(accounts: accounts)
+        SettingsModel(accounts: accounts, categories: categories)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {
