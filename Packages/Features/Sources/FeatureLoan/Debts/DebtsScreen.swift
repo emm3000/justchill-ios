@@ -4,6 +4,9 @@ import SwiftUI
 
 /// Deudas: who owes the user, whom the user owes, and who has already paid.
 public struct DebtsScreen: View {
+    private static let couldNotRead = "No pudimos leer tus deudas"
+    private static let couldNotReadAgain = "No pudimos volver a leer tus deudas."
+
     @State private var model: DebtsModel
     @Environment(\.scenePhase) private var scenePhase
 
@@ -28,7 +31,7 @@ public struct DebtsScreen: View {
             case .loaded(let ledger, let isOutdated):
                 if isOutdated {
                     Section {
-                        OutdatedNotice("No pudimos volver a leer tus deudas.", onRetry: model.readAgain)
+                        OutdatedNotice(Self.couldNotReadAgain, onRetry: model.readAgain)
                     }
                 }
                 if ledger.loans.isEmpty {
@@ -37,7 +40,7 @@ public struct DebtsScreen: View {
                     contents(of: ledger)
                 }
             case .failed:
-                CouldNotReadView("No pudimos leer tus deudas", onRetry: model.readAgain)
+                CouldNotReadView(Self.couldNotRead, onRetry: model.readAgain)
                     .fittingItsRow()
             }
         }
@@ -50,6 +53,7 @@ public struct DebtsScreen: View {
                 Button("Anotar una deuda", systemImage: "plus", action: onAddLoan)
             }
         }
+        .onChange(of: model.failedReads, readFailureAloud)
         .task(id: model.readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -61,6 +65,13 @@ public struct DebtsScreen: View {
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
         }
+    }
+
+    private func readFailureAloud() {
+        let isOutdated = model.phase != .failed
+        AccessibilityNotification.Announcement(
+            isOutdated ? "Puede que falte lo último. \(Self.couldNotReadAgain)" : Self.couldNotRead
+        ).post()
     }
 
     @ViewBuilder

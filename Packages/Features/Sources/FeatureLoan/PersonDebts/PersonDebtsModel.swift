@@ -19,6 +19,8 @@ public final class PersonDebtsModel {
     private(set) var today: Day
     /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
+    /// How many failed reads the person was told of. It tells one from an equal one before it.
+    private(set) var failedReads = 0
 
     private let loans: any LoanRepository
     private let clock: any WallClock
@@ -82,6 +84,7 @@ public final class PersonDebtsModel {
     }
 
     private func showFailure() {
+        failedReads += 1
         switch phase {
         case .loading, .failed: phase = .failed
         case .loaded(let loansByDirection, _):

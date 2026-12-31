@@ -4,6 +4,9 @@ import SwiftUI
 
 /// The page of a Person: what is left in one direction, how it got there, and the way to the other direction.
 public struct PersonDebtsScreen: View {
+    private static let couldNotRead = "No pudimos leer estas deudas"
+    private static let couldNotReadAgain = "No pudimos volver a leer estas deudas."
+
     @State private var model: PersonDebtsModel
     @Environment(\.scenePhase) private var scenePhase
 
@@ -22,12 +25,12 @@ public struct PersonDebtsScreen: View {
             case .loaded(let loansByDirection, let isOutdated):
                 if isOutdated {
                     Section {
-                        OutdatedNotice("No pudimos volver a leer estas deudas.", onRetry: model.readAgain)
+                        OutdatedNotice(Self.couldNotReadAgain, onRetry: model.readAgain)
                     }
                 }
                 contents(of: loansByDirection)
             case .failed:
-                CouldNotReadView("No pudimos leer estas deudas", onRetry: model.readAgain)
+                CouldNotReadView(Self.couldNotRead, onRetry: model.readAgain)
                     .fittingItsRow()
             }
         }
@@ -35,6 +38,7 @@ public struct PersonDebtsScreen: View {
             if model.phase == .loading { WaitIndicator() }
         }
         .navigationTitle(Text(verbatim: model.person.name))
+        .onChange(of: model.failedReads, readFailureAloud)
         .task(id: model.readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -46,6 +50,13 @@ public struct PersonDebtsScreen: View {
         .onChange(of: scenePhase) { _, scenePhase in
             if scenePhase == .active { model.comeBack() }
         }
+    }
+
+    private func readFailureAloud() {
+        let isOutdated = model.phase != .failed
+        AccessibilityNotification.Announcement(
+            isOutdated ? "Puede que falte lo último. \(Self.couldNotReadAgain)" : Self.couldNotRead
+        ).post()
     }
 
     @ViewBuilder
