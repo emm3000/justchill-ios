@@ -7,7 +7,7 @@ extension MonthLedger {
         self.init(
             month: month,
             listed: try [ListedMovement](reading: month, from: db),
-            monthBefore: try MovementRecord.live(in: month.previous)
+            movementsOfMonthBefore: try MovementRecord.live(in: month.previous)
                 .fetchAll(db)
                 .map { try Movement($0) },
             span: try LedgerSpan(reading: db)

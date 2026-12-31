@@ -35,7 +35,7 @@ struct GRDBMonthReportRepositoryTests {
         let ledger = try await firstLedger()
 
         #expect(ledger.monthLedger.listed.map(\.movement.id) == [MovementID("lunch")])
-        #expect(ledger.monthLedger.monthBefore.map(\.id) == [MovementID("taxi")])
+        #expect(ledger.monthLedger.movementsOfMonthBefore.map(\.id) == [MovementID("taxi")])
         #expect(ledger.monthLedger.span?.first == (try Day(year: 2026, month: 11, day: 27)))
     }
 

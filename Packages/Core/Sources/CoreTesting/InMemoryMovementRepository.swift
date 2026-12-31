@@ -215,7 +215,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         return MonthLedger(
             month: month,
             listed: movements.inMonth(month).map { listed($0) },
-            monthBefore: movements.inMonth(month.previous),
+            movementsOfMonthBefore: movements.inMonth(month.previous),
             span: span
         )
     }
