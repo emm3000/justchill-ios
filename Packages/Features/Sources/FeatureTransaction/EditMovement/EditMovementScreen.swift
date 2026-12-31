@@ -64,7 +64,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             .sheet(item: $openSheet, onDismiss: sheetClosed, content: sheet)
             .navigationDestination(item: $openPage) { page in
                 pushed(page)
-                    .onDisappear(perform: pageOverThisClosed)
+                    .onDisappear(perform: pageClosed)
             }
             .onChange(of: model.edited == nil) { _, isNotShown in
                 guard isNotShown else { return }
@@ -75,7 +75,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             .onChange(of: model.answer) { _, answer in
                 if answer == .missingAccount || answer == .noAccounts { voice.say(answer?.text) }
             }
-            .onAppear(perform: pageOverThisClosed)
+            .onAppear { model.dayChanged() }
             .task(id: model.readAttempt) { await model.observe() }
             .task {
                 for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -229,7 +229,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         self.nextPage = nil
     }
 
-    private func pageOverThisClosed() {
+    private func pageClosed() {
         // While it is covered nothing tells it that a new day started.
         model.dayChanged()
         voice.uncover(saying: model.answer?.text)
@@ -238,7 +238,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     private func split(_ spend: Movement) {
         guard model.canSplit else { return }
         model.readAgainIfOutdated()
-        voice.cover()
         onSplit(spend.id)
     }
 
