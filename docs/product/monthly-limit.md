@@ -1,8 +1,8 @@
-# Límite del mes, what is stored
+# Límite del mes, the Monthly limit
 
 ## What it is for
 
-One optional Amount for the Spends of a whole Month. This document says what is kept, which limit a Month has, and how the file writes it. The card that offers the limit, the pad that sets it, the month line and the sentences are written in step 4.
+One optional Amount for the Spends of a whole Month. It informs: it blocks nothing, sends nothing and scolds nobody. This document says what is kept, which limit a Month has, how the file writes it, the card that offers it and the pad that sets it. What the limit changes on Inicio, the month line included, is in `home.md`; in Resumen, in `report.md`.
 
 ## What one row holds
 
@@ -70,3 +70,111 @@ Payload schema 6 has a section `monthlyLimits`, a list with one object for each 
 - Deleted rows and the three times do not travel.
 
 **On a Restore**, every live row is deleted and the rows of the file are written, reusing the row of a Month that already has one. The time of the Restore is their `updatedAt`, and also the `createdAt` of a Month that had no row. So `[]` leaves no limit. A row whose `month` is not a real Month, such as `2026-13`, is left out and counted as a row that could not be read; the others land. The count of limits includes the rows with an empty `amount`. Neither app writes a Month twice; if a file does, the last one stays.
+
+## The card that offers it
+
+It is on Inicio, under the answer and above the days, or above the text of a Month with nothing:
+
+- "¿Quieres saber cuánto te queda?"
+- "Ponle un límite al mes. No bloquea nada ni te manda avisos."
+- "Poner un límite" opens the pad. "Ahora no" takes the card away.
+
+**It shows only when all of these are true:**
+
+| Condition | So it does not show |
+|---|---|
+| The ledger has a live Movement, in any Month | Before the first Movement |
+| The Month on screen is the current one | In a closed Month |
+| `monthly_limits` has no live row | With a limit, and also after it was removed: that row is live, with an empty `amount` |
+| "Ahora no" was never tapped on this phone | After it, for good |
+| Inicio could be read the last time | Under the notice "Puede que falte lo último" |
+
+**"Ahora no"** takes the card away at once and says nothing. It has no "Deshacer". It is a setting of the phone and not part of the ledger: no copy carries it, and a Restore does not change it. Only the card goes: a limit can still be set from Ajustes.
+
+**A Restore** changes the third condition, because it replaces the rows. A copy without limits leaves none, so whoever never tapped "Ahora no" is offered the limit again.
+
+**Leaving the pad without a limit** is not "Ahora no": the card is still there.
+
+## The pad
+
+One page to set the limit, change it or remove it. It opens from the card, and from Ajustes in step 7. From top to bottom:
+
+- A way back.
+- "¿Cuánto quieres gastar al mes?"
+- A hint, sometimes none.
+- The Amount being typed after "S/". With nothing typed it shows a quiet `0`.
+- One note.
+- The keypad of `amount-pad.md` without the decimal point, because a limit is in whole soles.
+- "Usar este límite", the main action.
+- "Seguir sin límite" when the current Month has no limit, "Quitar el límite" when it has one.
+
+**It opens** with the limit of the current Month already typed, or with nothing typed. The digits go after what is there: over `1,800`, a `5` makes `18,005`.
+
+**The hint.** The first row that applies:
+
+| When | Text |
+|---|---|
+| The Month before has Spends | "En noviembre gastaste S/ 1,590.00." All its Spends, whole Month |
+| It has none, and there is no limit | "Si no sabes cuánto, sigue sin límite: el próximo mes ya verás cuánto gastas." |
+| It has none, and there is a limit | No hint |
+
+**The note:**
+
+| When | No limit yet | With a limit | Tone |
+|---|---|---|---|
+| Nothing was tried, or it is saving | "No bloquea nada ni te manda avisos." | "Vale desde diciembre. Los meses de antes no cambian." The name is the current Month's | Quiet |
+| "Usar este límite" with zero or nothing typed | "El límite empieza en S/ 1. Si no quieres uno, sigue sin límite." | "El límite empieza en S/ 1. Si ya no quieres uno, quítalo." | Attention, read aloud |
+| The limit could not be saved | "No se guardó. Prueba otra vez." | The same | Failure, read aloud |
+| It could not be removed | Does not happen | "No se quitó. Prueba otra vez." | Failure, read aloud |
+
+The last three stay until a key is tapped and the Amount is above zero after it, or until the next try. So a `0` typed after a refusal leaves it there.
+
+| State | What is shown |
+|---|---|
+| Loading | The way back only. An indicator appears as in `home.md` |
+| Could not be read | "No pudimos leer tu límite", "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla." and "Reintentar", which goes back to loading. No Amount and no keypad. It is the same when what failed is the Month before |
+| A later read fails | The pad stays as it was, and nothing is said |
+| Saving or removing | The keys and both buttons are disabled. The first tap wins. The hint, the note and the names of the buttons stay as they were |
+
+**What each action does**
+
+- **"Usar este límite"** can always be tapped, also with nothing typed. It saves, goes back to where the pad was opened from, and says nothing: the answer of Inicio, or the row of Ajustes, already shows it.
+- **"Quitar el límite"** removes it at once, whatever is typed. It asks nothing and goes back, also with no message.
+- **"Seguir sin límite"** and the way back leave at once, save nothing and ask nothing. What was typed is lost.
+- None of them has a "Deshacer". The pad puts it back by hand.
+
+**Typing.** Up to 7 digits, so the largest limit is S/ 9,999,999. A digit replaces a lone zero, a key that does not fit changes nothing, delete removes the last digit, and holding it clears everything. Thousands are grouped.
+
+**A limit under what was already spent** is accepted, and Inicio says "Te pasaste".
+
+**Midnight.** If the Month changes with the pad open, the hint and the note take the new Month and what was typed stays. The limit is written in the Month of the tap that saves.
+
+**If the system closes the app**, what was typed is lost.
+
+## Worked examples on screen
+
+Today is 27 December 2026, and the ledger has Movements.
+
+- No limit ever, nothing declined → the card. In November → no card. Back in December → the card.
+- "Poner un límite", then "Seguir sin límite" → the card is still there. "Ahora no" → it is gone, and still gone when the app is opened again and after a Restore.
+- A limit of 1,800 set and then removed → no limit and no card.
+- Only an Income noted → the card.
+- November with S/ 1,590.00 in Spends, no limit → "En noviembre gastaste S/ 1,590.00.", nothing typed, "No bloquea nada ni te manda avisos.", "Seguir sin límite".
+- November with only Incomes, no limit → "Si no sabes cuánto, sigue sin límite: el próximo mes ya verás cuánto gastas."
+- 1,800 set in November → opens with `1,800` typed, "Vale desde diciembre. Los meses de antes no cambian." and "Quitar el límite". In January, with S/ 1,157.50 spent in December: "En diciembre gastaste S/ 1,157.50." and "Vale desde enero. …"
+- Nothing typed, "Usar este límite" → refused. Then `0` → still refused. Then `5` → the quiet note.
+- `1` → a limit of S/ 1. `9999999` → S/ 9,999,999. An eighth digit changes nothing.
+- 500 with S/ 1,157.50 already spent → saved. Inicio says "Te pasaste" S/ 657.50.
+- `2500` and the save fails → "No se guardó. Prueba otra vez.", and `2,500` is still typed.
+- Two quick taps, "Usar este límite" and then "Quitar el límite" → the limit is saved, once.
+- `1800` with `5` typed after it, and midnight brings January → still `18,005`, and "Vale desde enero. …"
+
+## VoiceOver
+
+- The question of the pad and the title of the card are headings.
+- The Amount is read after each key: "S/ 1,800", or "Sin monto". A refused key reads it again. The keys are said as in `amount-pad.md`, without "Punto decimal".
+- The note is one stop. A refusal and a failure are read aloud, again on each new try.
+
+## Later
+
+- Step 7: the row of Ajustes, which opens the pad. "Límite del mes", and under it "S/ 1,800", "Sin límite" or "No pudimos leer tu límite". While it is read there is no second line. Its action for VoiceOver is "Cambiar el límite del mes". Until that step the card is the only way in: a limit already set cannot be changed or removed, and whoever tapped "Ahora no" cannot set one.
