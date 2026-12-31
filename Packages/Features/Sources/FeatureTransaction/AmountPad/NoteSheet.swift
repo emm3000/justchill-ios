@@ -26,11 +26,13 @@ struct NoteSheet: View {
                     }
                     .focused($isFocused)
                     .submitLabel(.done)
-                } footer: {
+                } header: {
+                    // Above the field: below it, a long note pushes the refusal off the screen.
                     if model.isNoteRefused {
                         Text(verbatim: Self.refusal)
                             .font(.footnote)
                             .foregroundStyle(.red)
+                            .textCase(nil)
                     }
                 }
             }
