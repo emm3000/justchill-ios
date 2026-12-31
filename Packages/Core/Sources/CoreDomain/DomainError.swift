@@ -15,4 +15,5 @@ public enum DomainError: Error, Equatable, Sendable {
     case paymentAboveRemaining
     case changedSinceShown
     case storageFailure
+    case snapshotRefused(SnapshotRefusal)
 }

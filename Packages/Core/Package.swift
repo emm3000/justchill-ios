@@ -13,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "CoreDomain", targets: ["CoreDomain"]),
         .library(name: "CoreDatabase", targets: ["CoreDatabase"]),
+        .library(name: "CoreSnapshot", targets: ["CoreSnapshot"]),
         .library(name: "CoreTesting", targets: ["CoreTesting"]),
     ],
     dependencies: [
@@ -26,6 +27,7 @@ let package = Package(
             exclude: ["CLAUDE.md"],
             swiftSettings: swiftSettings
         ),
+        .target(name: "CoreSnapshot", dependencies: ["CoreDomain"], swiftSettings: swiftSettings),
         .target(name: "CoreTesting", dependencies: ["CoreDomain"], swiftSettings: swiftSettings),
         .testTarget(
             name: "CoreDomainTests",
@@ -37,6 +39,12 @@ let package = Package(
             dependencies: [
                 "CoreDatabase", "CoreDomain", "CoreTesting", .product(name: "GRDB", package: "GRDB.swift"),
             ],
+            resources: [.copy("Fixtures")],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "CoreSnapshotTests",
+            dependencies: ["CoreSnapshot", "CoreDomain", "CoreTesting"],
             resources: [.copy("Fixtures")],
             swiftSettings: swiftSettings
         ),

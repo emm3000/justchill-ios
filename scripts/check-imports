@@ -27,6 +27,8 @@ forbid "CoreDomain imports Foundation and nothing else" \
   --pcre2 'import (?!Foundation$)' Packages/Core/Sources/CoreDomain
 forbid "CoreDatabase does not know the file a person saves" \
   'import (\w+ )?CoreSnapshot' Packages/Core/Sources/CoreDatabase
+forbid "CoreSnapshot imports CoreDomain and Foundation, and no storage" \
+  --pcre2 'import (?!(CoreDomain|Foundation)$)' Packages/Core/Sources/CoreSnapshot
 forbid "the date, zone and calendar are received, never asked for" \
   --glob '!**/Tests/**' --glob '!App/Composition/**' \
   'Date(\.init)?\(\)|(Date|TimeZone|Calendar)\.(now|current|autoupdatingCurrent)\b|[\s(:=]\.(now|current|autoupdatingCurrent)\b' App Packages

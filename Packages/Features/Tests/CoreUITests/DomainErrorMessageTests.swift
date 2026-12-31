@@ -25,6 +25,7 @@ struct DomainErrorMessageTests {
             .paymentAboveRemaining,
             .changedSinceShown,
             .storageFailure,
+            .snapshotRefused(.damaged),
         ]
 
         let messages = Set(failures.map { $0.message })
