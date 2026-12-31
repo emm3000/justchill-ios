@@ -33,7 +33,7 @@ A row says "from this Month on, the limit is this". There is one only for a Mont
 
 **The current Month** is the one on the phone's clock, in its time zone, when the person saves.
 
-**Range.** From S/ 1 to S/ 9,999,999, in whole soles: `100` to `999999900`, always a multiple of 100. Zero is refused, because removing is its own action. This is checked when the person sets the limit. The table and a Restore do not check it.
+**Range.** From S/ 1 to S/ 9,999,999, in whole soles: `100` to `999999900`, always a multiple of 100. Zero is refused, because removing is its own action. This is checked when the person sets the limit. The table and a Restore do not check it, so a Restore can bring a limit with cents, or of zero. Both are limits like any other: the calculations use them whole, and where the limit is written its cents are cut off.
 
 **Untouched ledger.** A live row with an Amount means the ledger is not untouched. Rows with an empty `amount` do not count for this.
 
@@ -108,7 +108,7 @@ One page to set the limit, change it or remove it. It opens from the card, and f
 - "Usar este límite", the main action.
 - "Seguir sin límite" when the current Month has no limit, "Quitar el límite" when it has one.
 
-**It opens** with the limit of the current Month already typed, or with nothing typed. The digits go after what is there: over `1,800`, a `5` makes `18,005`.
+**It opens** with the limit of the current Month already typed, or with nothing typed. The digits go after what is there: over `1,800`, a `5` makes `18,005`. A limit with cents, which only a Restore brings, opens with its whole soles, and one under S/ 1, zero included, opens with nothing typed. Both offer "Quitar el límite". (Different from Android on purpose: it opens with the cents typed, and refuses them.)
 
 **The hint.** The first row that applies:
 
@@ -134,13 +134,13 @@ The last three stay until a key is tapped and the Amount is above zero after it,
 | Loading | The way back only. An indicator appears as in `home.md` |
 | Could not be read | "No pudimos leer tu límite", "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla." and "Reintentar", which goes back to loading. No Amount and no keypad. It is the same when what failed is the Month before |
 | A later read fails | The pad stays as it was, and nothing is said |
-| Saving or removing | The keys and both buttons are disabled. The first tap wins. The hint, the note and the names of the buttons stay as they were |
+| Saving or removing | The keys and both buttons are disabled, and the way back is not. The first tap wins. The hint and the names of the buttons stay as they were, and the note is the quiet one, also when trying again after a failure |
 
 **What each action does**
 
 - **"Usar este límite"** can always be tapped, also with nothing typed. It saves, goes back to where the pad was opened from, and says nothing: the answer of Inicio, or the row of Ajustes, already shows it.
 - **"Quitar el límite"** removes it at once, whatever is typed. It asks nothing and goes back, also with no message.
-- **"Seguir sin límite"** and the way back leave at once, save nothing and ask nothing. What was typed is lost.
+- **"Seguir sin límite"** and the way back leave at once, save nothing and ask nothing. What was typed is lost. The way back also works while the pad saves or removes: a write that has started finishes.
 - None of them has a "Deshacer". The pad puts it back by hand.
 
 **Typing.** Up to 7 digits, so the largest limit is S/ 9,999,999. A digit replaces a lone zero, a key that does not fit changes nothing, delete removes the last digit, and holding it clears everything. Thousands are grouped.
@@ -166,6 +166,8 @@ Today is 27 December 2026, and the ledger has Movements.
 - `1` → a limit of S/ 1. `9999999` → S/ 9,999,999. An eighth digit changes nothing.
 - 500 with S/ 1,157.50 already spent → saved. Inicio says "Te pasaste" S/ 657.50.
 - `2500` and the save fails → "No se guardó. Prueba otra vez.", and `2,500` is still typed.
+- A limit of 1,800.50 brought by a Restore → opens with `1,800`. Of zero → opens with nothing typed, and "Quitar el límite".
+- `2500`, "Usar este límite" and the way back at once → the limit is saved.
 - Two quick taps, "Usar este límite" and then "Quitar el límite" → the limit is saved, once.
 - `1800` with `5` typed after it, and midnight brings January → still `18,005`, and "Vale desde enero. …"
 
@@ -177,4 +179,4 @@ Today is 27 December 2026, and the ledger has Movements.
 
 ## Later
 
-- Step 7: the row of Ajustes, which opens the pad. "Límite del mes", and under it "S/ 1,800", "Sin límite" or "No pudimos leer tu límite". While it is read there is no second line. Its action for VoiceOver is "Cambiar el límite del mes". Until that step the card is the only way in: a limit already set cannot be changed or removed, and whoever tapped "Ahora no" cannot set one.
+- Step 7: the row of Ajustes, which opens the pad. "Límite del mes", and under it "S/ 1,800", "Sin límite" or "No pudimos leer tu límite". While it is read there is no second line. Its action for VoiceOver is "Cambiar el límite del mes".

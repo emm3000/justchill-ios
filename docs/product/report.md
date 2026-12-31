@@ -73,9 +73,9 @@ A section with nothing in it is not shown, title included.
 
 In the last one, the first number is Spends × 100 ÷ Incomes, rounded to the nearest whole, halves up, and the second is 100 minus it. If anything was spent it is at least 1, and it is never above 99. With nothing spent: "gastaste S/ 0 y te quedaron S/ 100".
 
-**En qué se fue.** One row for each Category with Spends in the Month: its icon and colour, its name, its percentage, its Amount, and a bar. The Spends with no Category, or whose Category was deleted, are one row, "Sin categoría", in its place by Amount like the rest.
+**En qué se fue.** One row for each Category with Spends in the Month: its icon and colour, its name, its percentage, its Amount, and a bar. The Spends with no Category, or whose Category was deleted, are one row, "Sin categoría", in its place by Amount like the rest. It has the `wallet` icon and no colour, as in `home.md`, and its bar is neutral. (Android has another icon here. Different on purpose.)
 
-- **Order**: the largest Amount first. On a tie, by name, character by character, so capitals go before small letters and "É" after "z".
+- **Order**: the largest Amount first. On a tie, by name, ignoring case and accents, as in the pad; then by id, ascending. (Different from Android on purpose: it compares character by character, and leaves equal names to chance.)
 - **Bar**: the largest Category is the whole width, and the others are measured against it.
 
 **Percentages** are of the Spends of the Month, and always add up to 100:
@@ -90,7 +90,7 @@ They are written "65 %". A Category left with 0 says "< 1 %", never "0 %", so wh
 - Months before the first Movement of the ledger, Spend or Income, are left out. Later ones stay, also with nothing.
 - The section shows only with two Months or more and something spent in at least one of them.
 - **Title**: "Tus últimos seis meses" in the current Month, "Los seis meses hasta noviembre" in any other. The number in words: dos, tres, cuatro, cinco, seis.
-- **Under each bar**: the short name, "Dic" or "Sep", never with the year, and the Amount in whole soles, "1,158", rounded to the nearest. An exact half goes to the even sol, which differs from the calendar of Inicio.
+- **Under each bar**: the short name, "Dic" or "Sep", never with the year, and the Amount in whole soles, "1,158", rounded to the nearest and with halves up, as in the calendar of Inicio. (Different from Android on purpose: there an exact half goes to the even sol.)
 - **When those do not fit** side by side, as with a large text size, each Month is a row with its full name and its exact Amount: "Diciembre", "S/ 1,157.50".
 - The Month shown stands out from the others. It is in `accent` only when it is the current one.
 
@@ -107,7 +107,7 @@ The tallest thing, bar or limit, takes the whole height.
 
 **Any bar on this page**: nothing spent has no bar, and anything above zero has one that can be seen (Android: at least 3 % of the longest).
 
-**Con qué pagaste.** One row for each Account with Spends in the Month: the icon of its type, its name, "17 movimientos" or "1 movimiento", and its Amount. Only Spends are counted. The largest first; on a tie, by name as above. It is what was spent with it, never a balance.
+**Con qué pagaste.** One row for each Account with Spends in the Month: the icon of its type, its name, "17 movimientos" or "1 movimiento", and its Amount. Only Spends are counted. The largest first; on a tie, by name and then by id, as above. An Account that was deleted and still has Spends keeps its name, with a generic icon. It is what was spent with it, never a balance.
 
 **Midnight.** The Month shown never moves by itself. If it was the current one, it becomes a closed one where it is: "Gastaste en diciembre", the comparison whole against whole, the closing sentence, and "Los seis meses hasta diciembre". It is so also when the figures cannot be read again.
 
@@ -192,7 +192,7 @@ Today is Sunday 27 December 2026, and the ledger is old, unless the example says
 - The Month of the text above → "Gastaste", S/ 1,157.50, "S/ 142.50 menos que hace un mes". Comida 65 %, Transporte 35 %, Sin categoría "< 1 %": 65.01, 34.55 and 0.43 give 65, 34 and 0, and the one missing goes to Transporte.
 - Three Categories with S/ 1.00 each, Casa, Comida and Ropa → 34 %, 33 %, 33 %, in that order.
 - S/ 5.00, S/ 3.32 and S/ 1.68 → 50 %, 33 %, 17 %. S/ 6.00 and S/ 4.00 → 60 %, 40 %. Only one Category → 100 %.
-- "Ropa" and "comida" with the same Amount → "Ropa" first.
+- "Ropa" and "comida" with the same Amount → "comida" first.
 - Spends 18.00 on 27 Dec and 9.00 on 28 Dec, after today → S/ 27.00; the comparison uses 18.00.
 - November, closed: Incomes 3,200.00 and Spends 1,590.00 → "Gastaste en noviembre", S/ 1,590.00, "S/ 110.00 más que en octubre", "Entró" +S/ 3,200.00, "Salió" S/ 1,590.00, "De cada S/ 100 que entraron, gastaste S/ 50 y te quedaron S/ 50." (49.69).
 - The same Incomes with other Spends → 3,199.99: "… gastaste S/ 99 y te quedaron S/ 1." 0.01: "… gastaste S/ 1 y te quedaron S/ 99." None: "… gastaste S/ 0 y te quedaron S/ 100." 3,200.00: "Gastaste todo lo que entró." 3,200.01: "Gastaste S/ 0.01 más de lo que entró."
@@ -201,7 +201,7 @@ Today is Sunday 27 December 2026, and the ledger is old, unless the example says
 - Yape with Spends of 1.00 and 2.00 and an Income of 50.00 → "Yape", "2 movimientos", S/ 3.00.
 - First Movement ever in October, an Income → "Tus últimos tres meses": Oct, Nov, Dic. First in December → no last Months. Only Incomes in every Month → no last Months.
 - Movements in May and December only → "Tus últimos seis meses", July to December, five of them at `0`: May is out of the six, but the ledger is older than July.
-- Under a bar: 1,157.50 → `1,158`; 270.50 → `270`; 271.50 → `272`; 0.40 → `0`.
+- Under a bar: 1,157.50 → `1,158`; 270.49 → `270`; 270.50 → `271`; 0.40 → `0`.
 - 1,500 set in September and 1,800 in December → "Límite de diciembre S/ 1,800": a line at 1,500 from September to November, another at 1,800 in December, none in July and August. November shown → "Límite S/ 1,500". 1,800 set for the first time in December → "Límite S/ 1,800". 1,500 in September, removed in December → "Límite en puntos".
 - 31 December with December on screen, and midnight comes → "Diciembre 2026", "Gastaste en diciembre", compared with the whole of November. Inicio shows January.
 - Comida, December: 752.50; November: 700.00 up to the 27th and 90.00 after → "En diciembre", S/ 752.50, "65 % de lo que gastaste. S/ 52.50 más que hace un mes."
