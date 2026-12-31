@@ -13,24 +13,15 @@ struct AccountSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                // The navigation bar would cut the question short.
                 Section {
                     ForEach(accounts, id: \.id, content: row)
                 } header: {
-                    Text(verbatim: type.accountQuestion)
-                        .font(.headline)
-                        .foregroundStyle(Color.primary)
-                        .textCase(nil)
+                    QuestionHeader(question: type.accountQuestion)
                 }
             }
-            // The system's blue is not one of the app's colours.
-            .tint(.primary)
+            .neutralTint()
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cerrar", systemImage: "xmark", role: .close) { dismiss() }
-                }
-            }
+            .toolbar { CloseButton { dismiss() } }
         }
     }
 

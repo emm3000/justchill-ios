@@ -2,6 +2,7 @@
 
 `Home/` is Inicio, from `docs/product/home.md`. `AmountPad/` is Anotar, from `docs/product/amount-pad.md`. Both are examples for the next screens.
 
+- What the sheets share is at the root: `QuestionHeader`, `CloseButton` and `neutralTint()`.
 - Inicio follows the current Month until another is chosen. `HomeModel.show(_:)` changes it, and choosing the current one follows it again.
 - `HomeModel.readRequest` says what to read. The screen starts `observe()` again when it changes: a new Month, or another try after a failure.
 - The tests need a simulator: `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`.

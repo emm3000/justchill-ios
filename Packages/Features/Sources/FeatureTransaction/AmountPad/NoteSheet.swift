@@ -36,7 +36,7 @@ struct NoteSheet: View {
                     }
                 }
             }
-            .tint(.primary)
+            .neutralTint()
             .navigationTitle(Text(verbatim: "Nota"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

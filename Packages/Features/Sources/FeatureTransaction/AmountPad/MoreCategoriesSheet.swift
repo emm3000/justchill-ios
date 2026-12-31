@@ -17,7 +17,6 @@ struct MoreCategoriesSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                // The navigation bar would cut the question short.
                 Section {
                     ForEach(found, id: \.id, content: row)
                     if found.isEmpty, !searchedWord.isEmpty {
@@ -26,10 +25,7 @@ struct MoreCategoriesSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } header: {
-                    Text(verbatim: title)
-                        .font(.headline)
-                        .foregroundStyle(Color.primary)
-                        .textCase(nil)
+                    QuestionHeader(question: title)
                 }
                 Section {
                     Button {
@@ -39,8 +35,7 @@ struct MoreCategoriesSheet: View {
                     }
                 }
             }
-            // The system's blue is not one of the app's colours.
-            .tint(.primary)
+            .neutralTint()
             // At the bottom, where the system puts it, it would cover "Guardar sin categoría".
             .searchable(
                 text: $searchedWord,
@@ -48,11 +43,7 @@ struct MoreCategoriesSheet: View {
                 prompt: Text(verbatim: "Buscar o crear")
             )
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cerrar", systemImage: "xmark", role: .close) { dismiss() }
-                }
-            }
+            .toolbar { CloseButton { dismiss() } }
         }
     }
 
