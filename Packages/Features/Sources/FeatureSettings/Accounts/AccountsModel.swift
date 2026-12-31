@@ -70,17 +70,17 @@ public final class AccountsModel {
     }
 
     @discardableResult
-    func add(_ suggestion: SuggestedAccount) async -> Bool {
+    func add(_ suggestion: SuggestedAccount) async -> SuggestionOutcome? {
         guard case .loaded(let contents, _) = phase,
             contents.suggestions.contains(AccountSuggestion(account: suggestion, isTapped: false)),
             taps.start(suggestion)
-        else { return false }
+        else { return nil }
         let outcome = await repository.add(suggestion)
         taps.finish(suggestion, as: outcome)
         if case .added(let account) = outcome { lastAdded = account }
         // Of taps that ran together, one that failed leaves nothing to pick.
         if !taps.isAdding, taps.hasFailed { lastAdded = nil }
-        return outcome == .failed
+        return outcome
     }
 
     func makeFormModel(for account: Account?) -> AccountFormModel {
