@@ -40,9 +40,18 @@ struct AccountToPickTests {
         #expect(afterFirst == nil)
         #expect(model.accountToPick == nil)
         #expect(model.hasAddFailed)
-        // Opening the form takes the failure away, and what was added before it is not picked by closing it.
+    }
+
+    @Test(
+        "what was added beside a failure is not picked by opening the form, which forgets the failure, and closing it",
+        arguments: [(.storageFailure, nil), (nil, .storageFailure)] as [(DomainError?, DomainError?)])
+    func picksNothingAfterClosingForm(firstFailure: DomainError?, secondFailure: DomainError?) async {
+        let (model, _) = await addTwoAtOnce(firstFailure: firstFailure, secondFailure: secondFailure)
+
         model.formOpened()
         model.formClosed()
+
+        #expect(!model.hasAddFailed)
         #expect(model.accountToPick == nil)
     }
 
