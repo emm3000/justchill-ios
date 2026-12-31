@@ -1,5 +1,4 @@
 extension Split {
-    /// The first of `SplitRefusal` that applies. Nil when the Spend can be split into these Shares.
     static func refusal(of spend: Movement, into shares: SplitShares) -> SplitRefusal? {
         let people = shares.others.map(\.person)
         if spend.type != .spend { return .notASpend }

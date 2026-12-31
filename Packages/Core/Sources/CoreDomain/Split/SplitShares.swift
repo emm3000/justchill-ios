@@ -1,10 +1,6 @@
-/// What each one bears of a Spend, also while it cannot be saved. `docs/product/split.md`, "The rules".
 public struct SplitShares: Hashable, Sendable {
-    /// In the order of the people given.
     public let others: [Share]
-    /// The user's: what the others leave, spare cents included. Zero when they leave less than nothing.
     public let own: Amount
-    /// How much the others add up to over the Spend. Nil when they fit in it.
     public let excess: Amount?
 
     public init(of amount: Amount, among people: [SplitPerson]) {
@@ -21,7 +17,6 @@ public struct SplitShares: Hashable, Sendable {
 }
 
 extension Amount {
-    /// Nil when `other` is larger.
     fileprivate func minus(_ other: Amount) -> Amount? {
         other <= self ? Amount(validCents: cents - other.cents) : nil
     }

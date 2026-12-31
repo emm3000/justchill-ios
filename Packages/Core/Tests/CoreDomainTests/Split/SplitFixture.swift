@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreTesting
 
-/// The lunch of the worked examples in `docs/product/split.md`.
 enum SplitFixture {
     static func lunch(
         _ type: MovementType = .spend, cents: Int64 = 8_000, note: String = "Almuerzo",
