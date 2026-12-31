@@ -32,6 +32,7 @@ struct DomainErrorMessageTests {
             .categoryNameTaken,
             .reservedCategoryName,
             .categoryGone,
+            .splitRefused(.nobodyElse),
             .storageFailure,
             .snapshotRefused(.damaged),
         ]

@@ -24,6 +24,7 @@ extension DomainError {
         case .categoryNameTaken: "Ya tienes una categoría con ese nombre"
         case .reservedCategoryName: "«Sin categoría» es para lo que no tiene una. Prueba con otro nombre"
         case .categoryGone: "Esta categoría ya no está"
+        case .splitRefused: "No se pudo repartir. Revisa las partes y prueba otra vez."
         case .storageFailure: "No se pudo leer ni guardar en este iPhone. Inténtalo de nuevo."
         case .snapshotRefused: "No pudimos traer la copia. Lo de este teléfono no cambió."
         }

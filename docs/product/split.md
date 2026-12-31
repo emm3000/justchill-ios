@@ -82,7 +82,7 @@ They are worked out again with each change. While the user's Share would be belo
 | The changed Shares add up to more than the Spend | "Las partes suman S/ 0.01 más que el gasto", with the difference |
 | Somebody's Share is zero | "Cada parte debe ser mayor a cero" |
 | The user's Share is zero | "Tu parte no puede quedar en cero". Money lent whole is a debt, not a Spend |
-| The Spend is dated after today, known when saving | "No puedes registrar un movimiento con fecha futura" |
+| The Spend is dated after today, known when saving | "No puedes registrar un movimiento con fecha futura". It stays, with the button disabled, until the person touches the Split, as in "If the Spend changes while the page is open" |
 
 These belong to the rule, not only to the page: a Split that breaks one is never written. In Android "Tú" was refused only by the field.
 
