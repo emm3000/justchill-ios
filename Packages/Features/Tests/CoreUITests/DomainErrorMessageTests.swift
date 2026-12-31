@@ -14,6 +14,7 @@ struct DomainErrorMessageTests {
             .negativeAmount(cents: -1),
             .zeroAmount,
             .occurredAfterToday,
+            .alreadyNoted,
             .impossibleOccurredAt,
             .impossibleMonth(year: 2026, month: 13),
             .blankPersonName,

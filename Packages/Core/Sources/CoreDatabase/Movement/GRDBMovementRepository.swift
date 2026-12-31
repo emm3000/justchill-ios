@@ -14,9 +14,12 @@ public final class GRDBMovementRepository: MovementRepository {
         let record = MovementRecord(movement, writtenAt: clock.now.epochMilliseconds)
         do {
             try await database.writer.write { db in
-                // Not `insert(onConflict: .ignore)`, which would also swallow a row that breaks a rule.
-                guard try !record.exists(db) else { return }
-                try record.insert(db)
+                guard try record.exists(db) else { return try record.insert(db) }
+                let untouched = MovementRecord.live()
+                    .filter(key: record.movementID)
+                    .filter(MovementRecord.updatedAt == MovementRecord.createdAt)
+                guard try !untouched.isEmpty(db) else { throw DomainError.alreadyNoted }
+                try record.update(db)
             }
         } catch {
             throw DomainError(translating: error)

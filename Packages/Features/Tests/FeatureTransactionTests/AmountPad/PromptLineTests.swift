@@ -12,18 +12,20 @@ struct PromptLineTests {
             (.askCategory, .spend, "¿En qué? Toca y queda guardado"),
             (.askCategory, .income, "¿De dónde vino? Toca y queda guardado"),
             (.saveFailed, .income, "No se guardó. Toca la categoría otra vez"),
+            (.alreadyNoted, .spend, "Ya lo habías anotado"),
         ])
     func says(prompt: AmountPadModel.Prompt, type: MovementType, expected: String) {
         #expect(PromptLine(prompt: prompt, type: type).text == expected)
     }
 
     @Test(
-        "the missing Amount and the failed save are read aloud, the questions are not",
+        "the answers to a tap are read aloud, the questions are not",
         arguments: [
             (AmountPadModel.Prompt.askAmount, false),
             (.missingAmount, true),
             (.askCategory, false),
             (.saveFailed, true),
+            (.alreadyNoted, true),
         ])
     func readsAnswersAloud(prompt: AmountPadModel.Prompt, isReadAloud: Bool) {
         #expect(PromptLine(prompt: prompt, type: .spend).isAnswer == isReadAloud)

@@ -26,6 +26,7 @@ struct PromptLine: View {
         case .askAmount, .missingAmount: "¿Cuánto fue?"
         case .askCategory: "\(type.categoryQuestion) Toca y queda guardado"
         case .saveFailed: "No se guardó. Toca la categoría otra vez"
+        case .alreadyNoted: "Ya lo habías anotado"
         }
     }
 
@@ -33,14 +34,14 @@ struct PromptLine: View {
     var isAnswer: Bool {
         switch prompt {
         case .askAmount, .askCategory: false
-        case .missingAmount, .saveFailed: true
+        case .missingAmount, .saveFailed, .alreadyNoted: true
         }
     }
 
     private var color: Color {
         switch prompt {
         case .askAmount: .secondary
-        case .missingAmount: AppColor.attention
+        case .missingAmount, .alreadyNoted: AppColor.attention
         case .askCategory: .primary
         case .saveFailed: .red
         }
@@ -55,6 +56,7 @@ struct PromptLine: View {
         PromptLine(prompt: .askCategory, type: .spend)
         PromptLine(prompt: .askCategory, type: .income)
         PromptLine(prompt: .saveFailed, type: .spend)
+        PromptLine(prompt: .alreadyNoted, type: .spend)
     }
     .padding()
 }

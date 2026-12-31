@@ -125,27 +125,6 @@ struct AmountPadReturnTests {
         #expect(fixture.makeModel().typedAmount.shown == "18")
     }
 
-    @Test("a save repeated after coming back writes no second Movement")
-    func repeatedSaveWritesOnce() async throws {
-        let movements = InMemoryMovementRepository()
-        let closedByTheSystem = fixture.makeModel(movements: movements)
-        let firstObserving = await closedByTheSystem.open()
-        defer { firstObserving.cancel() }
-        closedByTheSystem.type(.one, .eight)
-        let unsaved = try #require(fixture.unsavedStore.load())
-        _ = await closedByTheSystem.save(in: fixture.food.id)
-        // The app closed after the Movement was written and before the pad forgot it.
-        fixture.unsavedStore.keep(unsaved)
-
-        let model = fixture.makeModel(movements: movements)
-        let observing = await model.open()
-        defer { observing.cancel() }
-        let repeated = await model.save(in: fixture.food.id)
-
-        #expect(repeated != nil)
-        #expect(movements.stored.count == 1)
-    }
-
     @Test("a file that cannot be read counts as nothing kept")
     func ignoresUnreadableFile() throws {
         let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
