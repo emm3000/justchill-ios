@@ -1,7 +1,7 @@
 import CoreDomain
 import Testing
 
-@testable import FeatureTransaction
+@testable import CoreUI
 
 /// Where "The month line" of `docs/product/home.md` is drawn.
 struct MonthLineShapeTests {
@@ -94,7 +94,7 @@ struct MonthLineShapeTests {
     }
 
     private func spend(_ cents: Int64, day: Int, month: Int = 12) throws -> Movement {
-        try fixture.home.makeMovement(cents: cents, month: month, day: day)
+        try fixture.makeSpend(cents: cents, month: month, day: day)
     }
 
     private func shape(
