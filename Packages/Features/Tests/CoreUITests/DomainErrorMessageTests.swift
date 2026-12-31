@@ -16,6 +16,12 @@ struct DomainErrorMessageTests {
             .occurredAfterToday,
             .impossibleOccurredAt,
             .impossibleMonth(year: 2026, month: 13),
+            .blankPersonName,
+            .personIsUser,
+            .interestOutOfRange,
+            .totalDueBelowPaid,
+            .paymentAboveRemaining,
+            .changedSinceShown,
             .storageFailure,
         ]
 

@@ -8,6 +8,12 @@ extension DomainError {
         case .occurredAfterToday: "La fecha no puede ser posterior a hoy."
         case .impossibleOccurredAt: "Esa fecha no existe."
         case .impossibleMonth: "Ese mes no existe."
+        case .blankPersonName: "Escribe un nombre."
+        case .personIsUser: "Tú no puedes ser la otra persona."
+        case .interestOutOfRange: "El interés va de 0% a 100%."
+        case .totalDueBelowPaid: "La deuda no puede ser menor que lo ya pagado."
+        case .paymentAboveRemaining: "El pago no puede ser mayor que lo que falta."
+        case .changedSinceShown: "Algo cambió mientras tanto y no se guardó. Revisa y prueba otra vez."
         case .storageFailure: "No se pudo leer ni guardar en este iPhone. Inténtalo de nuevo."
         }
     }
