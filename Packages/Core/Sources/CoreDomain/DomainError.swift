@@ -22,6 +22,7 @@ public enum DomainError: Error, Equatable, Sendable {
     case categoryNameTaken
     case reservedCategoryName
     case categoryGone
+    case splitRefused(SplitRefusal)
     case storageFailure
     case snapshotRefused(SnapshotRefusal)
 }
