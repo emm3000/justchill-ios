@@ -22,7 +22,7 @@ struct SettingsCategoriesTests {
     @Test("both types are counted, and one that is deleted no longer is")
     func followsLedger() async throws {
         let categories = fixture.makeRepository()
-        let model = makeModel(categories)
+        let model = try makeModel(categories)
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { $0.categories == .read(5) }
@@ -33,8 +33,8 @@ struct SettingsCategoriesTests {
     }
 
     @Test("Categories that cannot be read leave the row of the Accounts alone")
-    func failsAlone() async {
-        let model = makeModel(fixture.makeRepository(readFailure: .storageFailure))
+    func failsAlone() async throws {
+        let model = try makeModel(fixture.makeRepository(readFailure: .storageFailure))
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
@@ -48,7 +48,7 @@ struct SettingsCategoriesTests {
     func readsAgainOnReturn() async throws {
         let categories = fixture.makeRepository()
         let accounts = InMemoryAccountRepository(accounts: [cash])
-        let model = SettingsModel(accounts: accounts, categories: categories)
+        let model = try LimitsFixture().makeModel(accounts: accounts, categories: categories)
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { $0.categories == .read(5) && $0.accounts != .waiting }
@@ -68,7 +68,8 @@ struct SettingsCategoriesTests {
         Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     }
 
-    private func makeModel(_ categories: InMemoryCategoryRepository) -> SettingsModel {
-        SettingsModel(accounts: InMemoryAccountRepository(accounts: [cash]), categories: categories)
+    private func makeModel(_ categories: InMemoryCategoryRepository) throws -> SettingsModel {
+        try LimitsFixture().makeModel(
+            accounts: InMemoryAccountRepository(accounts: [cash]), categories: categories)
     }
 }

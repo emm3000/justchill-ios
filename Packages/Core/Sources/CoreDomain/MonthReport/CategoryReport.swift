@@ -18,7 +18,7 @@ public struct CategoryReport: Equatable, Sendable {
         guard categoryID == nil || category != nil else { return nil }
         let filed = ledger.movements.filter { ledger.liveCategoryID(of: $0) == categoryID }
         let span = ledger.monthLedger.span
-        let answer = span.map { MonthAnswer(of: ledger.month, movements: filed, ledger: $0, today: today) }
+        let answer = span.map { MonthAnswer(of: ledger.month, movements: filed, ledger: $0, limit: nil, today: today) }
         let row = MonthReport(ledger, today: today)?.categories.first { $0.category?.id == categoryID }
         month = ledger.month
         isCurrent = ledger.month == today.month

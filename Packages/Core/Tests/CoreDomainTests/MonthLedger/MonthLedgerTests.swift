@@ -28,9 +28,27 @@ struct MonthLedgerTests {
     @Test("a ledger with nothing noted ever has no answer")
     func hasNoAnswerWithNothingNoted() throws {
         let ledger = MonthLedger(
-            month: try Month(year: 2026, month: 12), listed: [], movementsOfMonthBefore: [], span: nil)
+            month: try Month(year: 2026, month: 12), listed: [], movementsOfMonthBefore: [], span: nil,
+            limitChanges: [])
 
         #expect(ledger.answer(on: try day(2026, 12, 27)) == nil)
+    }
+
+    @Test("a ledger answers with the limit its Month had, and not with a later one")
+    func answersWithItsLimit() throws {
+        let november = try Month(year: 2026, month: 11)
+        let limit = try Amount(cents: 180_000)
+        let ledger = MonthLedger(
+            month: november, listed: [], movementsOfMonthBefore: [],
+            span: LedgerSpan(first: try day(2026, 11, 27), last: try day(2026, 11, 27)),
+            limitChanges: [
+                MonthlyLimitChange(month: november, amount: limit),
+                MonthlyLimitChange(month: november.next, amount: try Amount(cents: 200_000)),
+            ])
+
+        let answer = ledger.answer(on: try day(2026, 11, 30))
+
+        #expect(answer?.leftToSpend == .left(limit))
     }
 
     private func makeLedger(listed: [Movement], movementsOfMonthBefore: [Movement]) throws -> MonthLedger {
@@ -44,7 +62,8 @@ struct MonthLedgerTests {
                 )
             },
             movementsOfMonthBefore: movementsOfMonthBefore,
-            span: LedgerSpan(first: try day(2026, 11, 27), last: try day(2026, 12, 27))
+            span: LedgerSpan(first: try day(2026, 11, 27), last: try day(2026, 12, 27)),
+            limitChanges: []
         )
     }
 }

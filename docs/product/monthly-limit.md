@@ -97,7 +97,7 @@ It is on Inicio, under the answer and above the days, or above the text of a Mon
 
 ## The pad
 
-One page to set the limit, change it or remove it. It opens from the card, and from Ajustes in step 7. From top to bottom:
+One page to set the limit, change it or remove it. It opens from the card, and from Ajustes (`settings.md`). From top to bottom:
 
 - A way back.
 - "¿Cuánto quieres gastar al mes?"
@@ -108,7 +108,7 @@ One page to set the limit, change it or remove it. It opens from the card, and f
 - "Usar este límite", the main action.
 - "Seguir sin límite" when the current Month has no limit, "Quitar el límite" when it has one.
 
-**It opens** with the limit of the current Month already typed, or with nothing typed. The digits go after what is there: over `1,800`, a `5` makes `18,005`. A limit with cents, which only a Restore brings, opens with its whole soles, and one under S/ 1, zero included, opens with nothing typed. Both offer "Quitar el límite". (Different from Android on purpose: it opens with the cents typed, and refuses them.)
+**It opens** with the limit of the current Month already typed, or with nothing typed. The digits go after what is there: over `1,800`, a `5` makes `18,005`. A limit with cents, which only a Restore brings, opens with its whole soles, and one that cannot be typed, under S/ 1 with zero included or over S/ 9,999,999, opens with nothing typed. All of them offer "Quitar el límite". (Different from Android on purpose: it opens with the cents typed, and refuses them.)
 
 **The hint.** The first row that applies:
 
@@ -176,7 +176,3 @@ Today is 27 December 2026, and the ledger has Movements.
 - The question of the pad and the title of the card are headings.
 - The Amount is read after each key: "S/ 1,800", or "Sin monto". A refused key reads it again. The keys are said as in `amount-pad.md`, without "Punto decimal".
 - The note is one stop. A refusal and a failure are read aloud, again on each new try.
-
-## Later
-
-- Step 7: the row of Ajustes, which opens the pad. "Límite del mes", and under it "S/ 1,800", "Sin límite" or "No pudimos leer tu límite". While it is read there is no second line. Its action for VoiceOver is "Cambiar el límite del mes". The page is in `settings.md`.

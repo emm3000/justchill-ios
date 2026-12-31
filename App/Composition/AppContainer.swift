@@ -15,6 +15,7 @@ final class AppContainer {
     private let timeZone = TimeZone.current
     private let accounts: any AccountRepository
     private let categories: any CategoryRepository
+    private let limits: any MonthlyLimitRepository
     let loans: any LoanRepository
     let movements: any MovementRepository
     private let ledgerVersions: any LedgerVersionRepository
@@ -28,6 +29,7 @@ final class AppContainer {
         let database = try AppDatabase.open(at: directory.appending(path: Self.databaseFileName))
         accounts = GRDBAccountRepository(database: database, clock: clock)
         categories = GRDBCategoryRepository(database: database, clock: clock)
+        limits = GRDBMonthlyLimitRepository(database: database, clock: clock, timeZone: timeZone)
         loans = GRDBLoanRepository(database: database, clock: clock, timeZone: timeZone)
         movements = GRDBMovementRepository(database: database, clock: clock)
         ledgerVersions = GRDBLedgerVersionRepository(database: database)
@@ -83,7 +85,12 @@ final class AppContainer {
     }
 
     func makeHomeModel() -> HomeModel {
-        HomeModel(movements: movements, clock: clock, timeZone: timeZone)
+        HomeModel(
+            movements: movements, limitOffer: LimitOfferStore(defaults: .standard), clock: clock, timeZone: timeZone)
+    }
+
+    func makeLimitPadModel() -> LimitPadModel {
+        LimitPadModel(movements: movements, limits: limits, clock: clock, timeZone: timeZone)
     }
 
     func makeMessageModel() -> MessageModel {
@@ -120,7 +127,8 @@ final class AppContainer {
     }
 
     func makeSettingsModel() -> SettingsModel {
-        SettingsModel(accounts: accounts, categories: categories)
+        SettingsModel(
+            accounts: accounts, categories: categories, limits: limits, clock: clock, timeZone: timeZone)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {

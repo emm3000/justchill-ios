@@ -23,6 +23,7 @@ struct HomeTab: View {
                 model: container.makeHomeModel(),
                 isCovered: isCovered || !place.path.isEmpty,
                 lastSaved: lastSaved,
+                onOpenLimit: { place.open(.limit) },
                 onOpenMovement: { place.open(.movement($0)) },
                 onOpenSearch: { place.open(.search) },
                 onOpenSettings: { place.open(.settings) }

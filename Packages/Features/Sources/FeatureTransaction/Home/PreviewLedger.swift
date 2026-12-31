@@ -30,12 +30,34 @@ enum PreviewLedger {
     ]
     static let onlyMonthBefore = [movement("Mercado", cents: 9_000, daysAgo: 40, in: food)]
 
-    static func repository(_ movements: [Movement], ledgerFailure: DomainError? = nil) -> InMemoryMovementRepository {
+    /// Holds for the current Month and the one before.
+    static func limitChanges(cents: Int64?) -> [MonthlyLimitChange] {
+        guard let cents else { return [] }
+        return [MonthlyLimitChange(month: today.month.previous, amount: try? Amount(cents: cents))]
+    }
+
+    static var declinedLimitOffer: LimitOfferStore {
+        let offer = newLimitOffer()
+        offer.decline()
+        return offer
+    }
+
+    /// Nobody has answered it yet.
+    static func newLimitOffer() -> LimitOfferStore {
+        LimitOfferStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+    }
+
+    static func repository(
+        _ movements: [Movement], limitCents: Int64? = nil, ledgerFailure: DomainError? = nil,
+        withholdsLedgerReads: Bool = false
+    ) -> InMemoryMovementRepository {
         InMemoryMovementRepository(
             movements: movements,
             categories: [food, salary],
             accounts: [cashAccount],
-            ledgerFailure: ledgerFailure
+            limitChanges: limitChanges(cents: limitCents),
+            ledgerFailure: ledgerFailure,
+            withholdsLedgerReads: withholdsLedgerReads
         )
     }
 

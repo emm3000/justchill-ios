@@ -8,6 +8,7 @@ public struct SettingsScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private let version: String?
+    private let onOpenLimit: () -> Void
     private let onOpenCategories: () -> Void
     private let onOpenAccounts: () -> Void
     private let onOpenPrivacy: () -> Void
@@ -16,12 +17,14 @@ public struct SettingsScreen: View {
     public init(
         model: SettingsModel,
         version: String?,
+        onOpenLimit: @escaping () -> Void,
         onOpenCategories: @escaping () -> Void,
         onOpenAccounts: @escaping () -> Void,
         onOpenPrivacy: @escaping () -> Void
     ) {
         _model = State(initialValue: model)
         self.version = version
+        self.onOpenLimit = onOpenLimit
         self.onOpenCategories = onOpenCategories
         self.onOpenAccounts = onOpenAccounts
         self.onOpenPrivacy = onOpenPrivacy
@@ -30,6 +33,9 @@ public struct SettingsScreen: View {
     public var body: some View {
         List {
             Section {
+                SettingsRow(
+                    title: "Límite del mes", secondLine: model.limit.secondLine, hint: "Cambiar el límite del mes",
+                    onOpen: onOpenLimit)
                 SettingsRow(
                     title: "Categorías", secondLine: model.categories.secondLine, hint: "Ver tus categorías",
                     onOpen: onOpenCategories)
@@ -53,6 +59,11 @@ public struct SettingsScreen: View {
         }
         .navigationTitle(Text(verbatim: "Ajustes"))
         .task(id: model.readAttempt) { await model.observe() }
+        .task {
+            for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
+                model.dayChanged()
+            }
+        }
         // Coming back from a page or from another tab.
         .onAppear(perform: model.comeBack)
         .onChange(of: scenePhase) { _, scenePhase in
@@ -67,12 +78,16 @@ import CoreTesting
 private struct SettingsPreview: View {
     var accounts = PreviewAccounts.repository()
     var categories = PreviewCategories.repository()
+    var limits = PreviewLimits.repository(cents: 180_000)
 
     var body: some View {
         NavigationStack {
             SettingsScreen(
-                model: SettingsModel(accounts: accounts, categories: categories),
+                model: SettingsModel(
+                    accounts: accounts, categories: categories, limits: limits, clock: PreviewLimits.clock,
+                    timeZone: .gmt),
                 version: "1.0.0",
+                onOpenLimit: {},
                 onOpenCategories: {},
                 onOpenAccounts: {},
                 onOpenPrivacy: {}
@@ -93,7 +108,8 @@ private struct SettingsPreview: View {
 #Preview("Loading") {
     SettingsPreview(
         accounts: InMemoryAccountRepository(accounts: [], withholdsReads: true),
-        categories: PreviewCategories.repository(withholdsReads: true))
+        categories: PreviewCategories.repository(withholdsReads: true),
+        limits: PreviewLimits.repository(cents: nil, withholdsReads: true))
 }
 
 #Preview("Accounts could not be read") {
@@ -102,6 +118,14 @@ private struct SettingsPreview: View {
 
 #Preview("Categories could not be read") {
     SettingsPreview(categories: PreviewCategories.repository(readFailure: .storageFailure))
+}
+
+#Preview("No limit") {
+    SettingsPreview(limits: PreviewLimits.repository(cents: nil))
+}
+
+#Preview("The limit could not be read") {
+    SettingsPreview(limits: PreviewLimits.repository(cents: nil, readFailure: .storageFailure))
 }
 
 #Preview("Very long name") {

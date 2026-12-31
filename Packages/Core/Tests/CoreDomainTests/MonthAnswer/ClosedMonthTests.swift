@@ -52,6 +52,6 @@ struct ClosedMonthTests {
 
     private func answer(_ movements: [Movement], first: Day, today: Day) throws -> MonthAnswer {
         let ledger = LedgerSpan(first: first, last: today)
-        return MonthAnswer(of: november, movements: movements, ledger: ledger, today: today)
+        return MonthAnswer(of: november, movements: movements, ledger: ledger, limit: nil, today: today)
     }
 }

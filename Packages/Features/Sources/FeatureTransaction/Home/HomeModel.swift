@@ -25,13 +25,22 @@ public final class HomeModel {
     /// Kept while another Month is read, so the choice still knows what to offer.
     private var ledgerSpan: LedgerSpan?
     private var attempt = 1
+    private var isLimitDeclined: Bool
 
     private let movements: any MovementRepository
+    private let limitOffer: LimitOfferStore
     private let clock: any WallClock
     private let timeZone: TimeZone
 
-    public init(movements: any MovementRepository, clock: any WallClock, timeZone: TimeZone) {
+    public init(
+        movements: any MovementRepository,
+        limitOffer: LimitOfferStore,
+        clock: any WallClock,
+        timeZone: TimeZone
+    ) {
         self.movements = movements
+        self.limitOffer = limitOffer
+        isLimitDeclined = limitOffer.isDeclined
         self.clock = clock
         self.timeZone = timeZone
         today = Day(clock.now, in: timeZone)
@@ -44,6 +53,12 @@ public final class HomeModel {
     /// Oldest first. Empty until something noted is read, and then there is nothing to choose.
     var monthsOffered: [Month] {
         ledgerSpan?.monthsOffered(showing: month, today: today) ?? []
+    }
+
+    /// If the card that offers a limit is on screen.
+    var offersLimit: Bool {
+        guard case .loaded(let ledger, let isOutdated) = phase else { return false }
+        return ledger.offersLimit(today: today, isDeclined: isLimitDeclined, isOutdated: isOutdated)
     }
 
     var readRequest: ReadRequest {
@@ -79,6 +94,12 @@ public final class HomeModel {
         phase = .loading
         // Going to another Month and back before the screen looks would leave the request as it was.
         attempt += 1
+    }
+
+    /// "Ahora no". The limit is not offered again on this phone.
+    func declineLimit() {
+        limitOffer.decline()
+        isLimitDeclined = true
     }
 
     /// "Reintentar". With a Month on screen, it stays until the answer comes.

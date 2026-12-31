@@ -68,13 +68,13 @@ struct MonthIncomeTests {
             try income(999, on: today),
         ]
 
-        let answer = MonthAnswer(of: november, movements: movements, ledger: try ledger(), today: today)
+        let answer = MonthAnswer(of: november, movements: movements, ledger: try ledger(), limit: nil, today: today)
 
         #expect(try answer.income?.net == .positive(Amount(cents: 161_000)))
     }
 
     private func answer(_ movements: [Movement]) throws -> MonthAnswer {
-        MonthAnswer(of: today.month, movements: movements, ledger: try ledger(), today: today)
+        MonthAnswer(of: today.month, movements: movements, ledger: try ledger(), limit: nil, today: today)
     }
 
     private func ledger() throws -> LedgerSpan {

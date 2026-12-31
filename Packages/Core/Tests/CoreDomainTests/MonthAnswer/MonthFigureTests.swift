@@ -14,7 +14,7 @@ struct MonthFigureTests {
     func addsSpends() throws {
         let movements = [try spend(1_250, on: day(2026, 12, 1)), try spend(1_800, on: day(2026, 12, 27))]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(answer.spend.cents == 3_050)
     }
@@ -23,7 +23,7 @@ struct MonthFigureTests {
     func countsFuture() throws {
         let movements = [try spend(1_800, on: day(2026, 12, 27)), try spend(900, on: day(2026, 12, 28))]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(answer.spend.cents == 2_700)
     }
@@ -32,7 +32,7 @@ struct MonthFigureTests {
     func leavesOutOtherMonths() throws {
         let movements = [try spend(1_800, on: day(2026, 12, 1)), try spend(900, on: day(2026, 11, 30))]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(answer.spend.cents == 1_800)
     }

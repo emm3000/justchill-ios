@@ -69,7 +69,7 @@ struct GRDBMonthReportRepositoryTests {
                     """)
         }
 
-        let limits = try await firstLedger().limitChanges
+        let limits = try await firstLedger().monthLedger.limitChanges
 
         #expect(limits.map(\.amount?.cents).sorted { ($0 ?? 0) > ($1 ?? 0) } == [150_000, nil])
     }
@@ -114,7 +114,7 @@ struct GRDBMonthReportRepositoryTests {
             }
         }
 
-        #expect(ledger.limitChanges.map(\.amount?.cents) == [180_000])
+        #expect(ledger.monthLedger.limitChanges.map(\.amount?.cents) == [180_000])
     }
 
     @Test("a renamed Category gives a new value", .timeLimit(.minutes(1)))

@@ -7,6 +7,7 @@ enum Route: Hashable {
     /// Its Spends in that Month. With no Category, the Uncategorized ones.
     case category(CoreDomain.Category?, Month)
     case editCategory(CategoryID)
+    case limit
     case movement(MovementID)
     case newCategory(CategoryType)
     case person(Person, LoanDirection)
@@ -17,7 +18,7 @@ enum Route: Hashable {
     /// Opening a page that edits ends "Deshacer". `docs/product/undo.md`, "What ends it".
     var isEditing: Bool {
         switch self {
-        case .editCategory, .movement, .newCategory: true
+        case .editCategory, .limit, .movement, .newCategory: true
         case .accounts, .categories, .category, .person, .privacy, .search, .settings: false
         }
     }

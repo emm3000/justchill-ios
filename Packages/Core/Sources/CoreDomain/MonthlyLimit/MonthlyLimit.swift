@@ -9,4 +9,9 @@ public struct MonthlyLimit: Hashable, Sendable {
         guard amount.cents.isMultiple(of: Amount.centsPerSol) else { return nil }
         self.amount = amount
     }
+
+    /// A stored limit without its cents, which only a copy can bring. Nil when what is left cannot be set.
+    public init?(cuttingCentsOf stored: Amount) {
+        self.init(Amount(validCents: stored.cents - stored.cents % Amount.centsPerSol))
+    }
 }

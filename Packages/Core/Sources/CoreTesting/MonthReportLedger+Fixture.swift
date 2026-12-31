@@ -29,10 +29,10 @@ extension MonthReportLedger {
                 month: month,
                 listed: listed,
                 movementsOfMonthBefore: movements.filter { $0.occurredAt.month == month.previous },
-                span: span
+                span: span,
+                limitChanges: limitChanges
             ),
             earlier: movements.filter { earlierMonths.contains($0.occurredAt.month) },
-            limitChanges: limitChanges,
             categories: categories,
             liveAccountIDs: Set(accounts.map(\.id)).subtracting(deletedAccountIDs)
         )

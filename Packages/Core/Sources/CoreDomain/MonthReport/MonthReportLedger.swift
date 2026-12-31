@@ -3,7 +3,6 @@ public struct MonthReportLedger: Equatable, Sendable {
     public let monthLedger: MonthLedger
     /// The Movements of the last Months that come before the two of `monthLedger`, in no order.
     public let earlier: [Movement]
-    public let limitChanges: [MonthlyLimitChange]
     /// The live ones.
     public let categories: [Category]
     public let liveAccountIDs: Set<AccountID>
@@ -11,13 +10,11 @@ public struct MonthReportLedger: Equatable, Sendable {
     public init(
         monthLedger: MonthLedger,
         earlier: [Movement],
-        limitChanges: [MonthlyLimitChange],
         categories: [Category],
         liveAccountIDs: Set<AccountID>
     ) {
         self.monthLedger = monthLedger
         self.earlier = earlier
-        self.limitChanges = limitChanges
         self.categories = categories
         self.liveAccountIDs = liveAccountIDs
     }

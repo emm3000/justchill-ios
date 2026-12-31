@@ -12,6 +12,18 @@ extension RowReading<[Account]> {
     }
 }
 
+extension RowReading<Amount?> {
+    /// Under "Límite del mes". Nothing while it is read the first time.
+    var secondLine: String? {
+        switch self {
+        case .waiting: nil
+        case .read(nil): "Sin límite"
+        case .read(let limit?): SolesText(limit: limit).text
+        case .failed: "No pudimos leer tu límite"
+        }
+    }
+}
+
 extension RowReading<Int> {
     /// Under "Categorías", with how many there are. Nothing while it is read the first time.
     var secondLine: String? {

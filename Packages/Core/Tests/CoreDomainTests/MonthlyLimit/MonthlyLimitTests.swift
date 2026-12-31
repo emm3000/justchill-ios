@@ -13,4 +13,14 @@ struct MonthlyLimitTests {
     func refuses(cents: Int64) throws {
         #expect(MonthlyLimit(try Amount(cents: cents)) == nil)
     }
+
+    @Test("a stored limit loses its cents")
+    func cutsCents() throws {
+        #expect(MonthlyLimit(cuttingCentsOf: try Amount(cents: 180_050))?.amount.cents == 180_000)
+    }
+
+    @Test("a stored limit that cannot be set by hand is none", arguments: [0, 99, 1_000_000_000] as [Int64])
+    func cutsToNothing(cents: Int64) throws {
+        #expect(MonthlyLimit(cuttingCentsOf: try Amount(cents: cents)) == nil)
+    }
 }

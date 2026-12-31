@@ -39,7 +39,7 @@ public struct Month: Hashable, Comparable, Sendable {
     }
 
     /// How many days it has.
-    var length: Int {
+    public var length: Int {
         switch number {
         case 2: isInLeapYear ? 29 : 28
         case 4, 6, 9, 11: 30

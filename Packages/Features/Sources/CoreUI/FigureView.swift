@@ -11,8 +11,7 @@ public struct FigureView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let money = figure.money {
-                Text(verbatim: figure.title)
-                    .foregroundStyle(.secondary)
+                titleOverMoney
                 Text(verbatim: money.text)
                     .font(.largeTitle.bold())
                     .monospacedDigit()
@@ -29,5 +28,17 @@ public struct FigureView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var titleOverMoney: some View {
+        HStack(spacing: 4) {
+            // Without it only the colour would say that the Month is over its limit.
+            if figure.needsAttention {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .accessibilityHidden(true)
+            }
+            Text(verbatim: figure.title)
+        }
+        .foregroundStyle(figure.needsAttention ? AppColor.attention : .secondary)
     }
 }
