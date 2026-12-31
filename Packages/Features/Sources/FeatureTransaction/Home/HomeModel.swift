@@ -89,11 +89,11 @@ public final class HomeModel {
 
     /// The day can change while nobody looks, and a read that failed gets another try.
     func comeBack() {
-        updateToday()
+        dayChanged()
         if hasFailed { readAgain() }
     }
 
-    func updateToday() {
+    func dayChanged() {
         let previousMonth = month
         today = Day(clock.now, in: timeZone)
         // A save can land in a new Month before `today` moves to it.

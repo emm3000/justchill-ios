@@ -38,7 +38,7 @@ struct HomeMidnightTests {
 
         try clock.move(to: "2027-01-01T05:00:00Z")
         switch moment {
-        case .midnight: model.updateToday()
+        case .midnight: model.dayChanged()
         case .comingBack: model.comeBack()
         }
         await model.wait { $0.ledger != nil }
@@ -55,7 +55,7 @@ struct HomeMidnightTests {
         await model.wait { $0.ledger != nil }
 
         try clock.move(to: "2027-01-01T05:00:00Z")
-        model.updateToday()
+        model.dayChanged()
 
         #expect(model.phase == .loading)
     }
@@ -66,7 +66,7 @@ struct HomeMidnightTests {
         let reading = Task { await model.observe() }
         await model.wait { $0.ledger != nil }
         try clock.move(to: "2027-01-01T05:00:00Z")
-        model.updateToday()
+        model.dayChanged()
 
         try await movements.add(try fixture.makeMovement(cents: 500, month: 12, day: 31))
         // The read of December has to end for the test to know that nothing more arrives.
@@ -82,7 +82,7 @@ struct HomeMidnightTests {
         let reading = Task { await model.observe() }
         await model.wait { $0.ledger != nil }
         try clock.move(to: "2027-01-01T05:00:00Z")
-        model.updateToday()
+        model.dayChanged()
 
         movements.failLedgerReads(with: .storageFailure)
         await reading.value
@@ -105,7 +105,7 @@ struct HomeMidnightTests {
         #expect(model.answer?.sentence == .compared(.less(try Amount(cents: 1_000))))
 
         try clock.move(to: "2026-12-27T05:00:00Z")
-        model.updateToday()
+        model.dayChanged()
 
         #expect(try model.today == Day(year: 2026, month: 12, day: 27))
         #expect(model.answer?.sentence == .compared(.less(try Amount(cents: 1_300))))
@@ -122,7 +122,7 @@ struct HomeMidnightTests {
 
         try clock.move(to: "2027-01-01T05:00:00Z")
         switch moment {
-        case .midnight: model.updateToday()
+        case .midnight: model.dayChanged()
         case .comingBack: model.comeBack()
         }
 
@@ -138,7 +138,7 @@ struct HomeMidnightTests {
         model.show(try Month(year: 2026, month: 12))
 
         try clock.move(to: "2027-01-01T05:00:00Z")
-        model.updateToday()
+        model.dayChanged()
 
         #expect(try model.month == Month(year: 2027, month: 1))
     }
@@ -148,11 +148,11 @@ struct HomeMidnightTests {
         let model = fixture.makeModel(movements: movements, clock: clock)
         try clock.move(to: "2027-01-01T05:00:00Z")
         model.showMonth(of: try fixture.makeMovement(cents: 900, year: 2027, month: 1, day: 1))
-        model.updateToday()
+        model.dayChanged()
         #expect(try model.month == Month(year: 2027, month: 1))
 
         try clock.move(to: "2027-02-01T05:00:00Z")
-        model.updateToday()
+        model.dayChanged()
 
         #expect(try model.month == Month(year: 2027, month: 2))
     }
