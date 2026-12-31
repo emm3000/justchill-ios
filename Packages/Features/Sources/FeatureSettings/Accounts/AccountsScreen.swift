@@ -28,25 +28,25 @@ public struct AccountsScreen: View {
             switch model.phase {
             case .loading:
                 EmptyView()
-            case .loaded(let page, let isOutdated):
+            case .loaded(let contents, let isOutdated):
                 if isOutdated {
                     Section {
                         OutdatedNotice("No pudimos volver a leer con qué pagas.", onRetry: model.readAgain)
                     }
                 }
-                if page.listed.isEmpty {
-                    noAccounts(isReady: !page.justAdded.isEmpty)
+                if contents.listed.isEmpty {
+                    noAccounts(isReady: !contents.justAdded.isEmpty)
                 } else {
-                    rows(of: page.listed)
+                    rows(of: contents.listed)
                 }
                 SuggestionsSection(
-                    suggestions: page.suggestions,
+                    suggestions: contents.suggestions,
                     hasAddFailed: model.hasAddFailed,
                     onAdd: add,
                     onAddOther: { open(nil) }
                 )
-                if !page.listed.isEmpty, !page.justAdded.isEmpty {
-                    justAddedRows(page.justAdded)
+                if !contents.listed.isEmpty, !contents.justAdded.isEmpty {
+                    justAddedRows(contents.justAdded)
                 }
             case .failed:
                 CouldNotReadView("No pudimos leer con qué pagas", onRetry: model.readAgain)

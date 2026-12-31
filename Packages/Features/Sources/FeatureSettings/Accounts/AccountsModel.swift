@@ -7,7 +7,7 @@ public final class AccountsModel {
     enum Phase: Equatable {
         case loading
         /// Outdated when a later read failed. What was read before stays.
-        case loaded(AccountsPage, isOutdated: Bool)
+        case loaded(AccountsContents, isOutdated: Bool)
         case failed
     }
 
@@ -34,7 +34,7 @@ public final class AccountsModel {
         switch reading {
         case .waiting: .loading
         case .read(let accounts, let isOutdated):
-            .loaded(AccountsPage(accounts, tapped: tapped), isOutdated: isOutdated)
+            .loaded(AccountsContents(accounts, tapped: tapped), isOutdated: isOutdated)
         case .failed: .failed
         }
     }
@@ -68,8 +68,8 @@ public final class AccountsModel {
     /// True when it could not be added, which has to be said.
     @discardableResult
     func add(_ suggestion: SuggestedAccount) async -> Bool {
-        guard case .loaded(let page, _) = phase,
-            page.suggestions.contains(AccountsPage.Suggestion(account: suggestion, isTapped: false))
+        guard case .loaded(let contents, _) = phase,
+            contents.suggestions.contains(AccountsContents.Suggestion(account: suggestion, isTapped: false))
         else { return false }
         hasAddFailed = false
         tapped.insert(suggestion)

@@ -4,8 +4,8 @@ import Observation
 
 extension AccountsModel {
     /// What is on screen, or nil while there is nothing.
-    var page: AccountsPage? {
-        if case .loaded(let page, _) = phase { page } else { nil }
+    var contents: AccountsContents? {
+        if case .loaded(let contents, _) = phase { contents } else { nil }
     }
 
     var isOutdated: Bool {
@@ -19,7 +19,7 @@ extension AccountsModel {
     }
 }
 
-extension AccountsPage {
+extension AccountsContents {
     var listedNames: [String] { listed.map(\.account.name) }
     var justAddedNames: [String] { justAdded.map(\.account.name) }
     var suggestedNames: [String] { suggestions.map(\.account.name) }
