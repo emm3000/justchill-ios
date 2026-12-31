@@ -68,6 +68,30 @@ struct PadOrderTests {
         #expect(ignored.map(\.name) == ["Comida", "Ropa"])
     }
 
+    @Test("Movements that a Restore wrote together count, also when it ran this Month")
+    func countsWhatARestoreWrote() throws {
+        let uses = [
+            try use("Ropa", at: "2026-11-03T12:00:00", savedAt: "2026-12-10T12:00:00"),
+            try use("Ropa", at: "2026-10-03T12:00:00", savedAt: "2026-12-10T12:00:00"),
+            try use("Comida", at: "2026-11-20T12:00:00", savedAt: "2026-12-10T12:00:00"),
+        ]
+        let categories = [category("Comida", createdAt: 1), category("Ropa", createdAt: 2)]
+
+        let ordered = categories.inPadOrder(of: .spend, uses: uses, now: december, in: .gmt)
+
+        #expect(ordered.map(\.name) == ["Ropa", "Comida"])
+    }
+
+    @Test("of what a Restore wrote, only the three Months before count")
+    func countsOnlyThreeMonthsOfARestore() throws {
+        let uses = [
+            try use("Ropa", at: "2026-08-31T12:00:00", savedAt: "2026-12-10T12:00:00"),
+            try use("Ropa", at: "2026-12-01T12:00:00", savedAt: "2026-12-10T12:00:00"),
+        ]
+
+        #expect(try !isCounted(uses, now: december))
+    }
+
     @Test("the Category used most comes first")
     func ordersByUses() throws {
         let uses = [
