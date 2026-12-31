@@ -34,6 +34,15 @@ struct CategoryNameTests {
         #expect(try categories.name("Ano", for: nil, type: .spend) == "Ano")
     }
 
+    @Test("another Category cannot take a name with ñ in other capitals")
+    func foldsTheCaseOfEnye() {
+        let clothes = categories + [category("Ropa")]
+
+        #expect(throws: DomainError.categoryNameTaken) {
+            try clothes.name("AÑO", for: CategoryID("Ropa"), type: .spend)
+        }
+    }
+
     @Test("Sin categoría is reserved in both types", arguments: [CategoryType.spend, .income])
     func refusesReserved(type: CategoryType) {
         #expect(throws: DomainError.reservedCategoryName) {

@@ -41,6 +41,31 @@ struct GRDBCategoryWriteTests {
         #expect(try await lines("SELECT name FROM categories WHERE name = 'Mascotas'") == ["Mascotas"])
     }
 
+    @Test("a deleted Category created again is another one, with no Movement", .timeLimit(.minutes(1)))
+    func startsOverAfterADelete() async throws {
+        try await storeMovement(of: .seededGroceries, type: "Spend")
+        try await repository.delete(.seededGroceries)
+
+        let new = try await repository.add(pets("Mercado"))
+
+        #expect(new.id != .seededGroceries)
+        var iterator = repository.list.makeAsyncIterator()
+        let list = try #require(try await iterator.next(isolation: #isolation))
+        #expect(list.categories.first { $0.category.id == new.id }?.movements == 0)
+    }
+
+    @Test("what is created is answered as it is read back", .timeLimit(.minutes(1)))
+    func answersWhatIsStored() async throws {
+        let fraction = FixedClock(now: Date(timeIntervalSince1970: 1_798_480_000.000_456_7))
+        let repository = GRDBCategoryRepository(database: database, clock: fraction)
+
+        let created = try await repository.add(pets("Mascotas"))
+
+        var iterator = repository.categories.makeAsyncIterator()
+        let stored = try #require(try await iterator.next(isolation: #isolation))
+        #expect(stored.first { $0.id == created.id } == created)
+    }
+
     @Test("a change writes only what was touched, over what is stored")
     func writesOnlyTheTouched() async throws {
         let pets = try await repository.add(pets("Mascotas"))

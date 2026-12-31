@@ -29,7 +29,8 @@ struct AmountPadFixture {
     ) -> AmountPadModel {
         AmountPadModel(
             accounts: accounts ?? InMemoryAccountRepository(accounts: [cashAccount, bankAccount]),
-            categories: categories ?? InMemoryCategoryRepository(categories: [food, transport, salary]),
+            categories: categories
+                ?? InMemoryCategoryRepository(categories: [food, transport, salary], clock: decemberNoon),
             movements: movements,
             unsavedStore: unsavedStore,
             clock: clock ?? decemberNoon,
