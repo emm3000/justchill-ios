@@ -1,15 +1,8 @@
 import CoreDomain
 import CoreUI
-import Foundation
 
-/// The words of a Movement's row.
+/// The words of a Movement's row in Inicio. Its title is the one of every list.
 extension ListedMovement {
-    private static let noCategory = "Sin categoría"
-
-    var title: String {
-        note.isEmpty ? categoryName : note
-    }
-
     /// The Category, unless the title already says it, and the Account. Nil with nothing to say.
     var secondLine: String? {
         secondLineParts.isEmpty ? nil : secondLineParts.joined(separator: " · ")
@@ -23,14 +16,6 @@ extension ListedMovement {
     var spokenText: String {
         let amount = "\(movement.type.name) \(MoneyText(movement.amount).text)"
         return ([title] + secondLineParts + [amount]).joined(separator: ", ")
-    }
-
-    private var note: String {
-        movement.description.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var categoryName: String {
-        category?.name ?? Self.noCategory
     }
 
     private var secondLineParts: [String] {

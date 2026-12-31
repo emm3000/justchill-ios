@@ -8,28 +8,15 @@ struct MonthFigure: View {
     let month: Month
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: label)
-                .foregroundStyle(.secondary)
-            Text(verbatim: spend.text)
-                .font(.largeTitle.bold())
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .accessibilityLabel(Text(verbatim: spend.spokenText))
-            if let sentence = answer.sentence.text(in: month, isClosed: answer.isClosed) {
-                Text(verbatim: sentence)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        FigureView(
+            figure: FigureText(
+                title: label,
+                money: MoneyText(answer.spend),
+                detail: answer.sentence.text(in: month, isClosed: answer.isClosed)
+            ))
     }
 
     var label: String {
-        answer.isClosed ? "Gastaste en \(MonthText(month).inSentence)" : "Gastaste"
-    }
-
-    private var spend: MoneyText {
-        MoneyText(answer.spend)
+        MonthText(month).spendLabel(isCurrent: !answer.isClosed)
     }
 }

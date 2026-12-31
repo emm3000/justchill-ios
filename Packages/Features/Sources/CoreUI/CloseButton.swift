@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// "Cerrar", in the bar of whatever opens over a screen.
-struct CloseButton: ToolbarContent {
-    let onClose: () -> Void
+public struct CloseButton: ToolbarContent {
+    private let onClose: () -> Void
 
-    var body: some ToolbarContent {
+    public init(onClose: @escaping () -> Void) {
+        self.onClose = onClose
+    }
+
+    public var body: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Cerrar", systemImage: "xmark", role: .close, action: onClose)
         }
