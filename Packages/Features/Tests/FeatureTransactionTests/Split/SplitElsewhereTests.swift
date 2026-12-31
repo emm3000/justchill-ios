@@ -155,6 +155,8 @@ struct SplitElsewhereTests {
         let model = try fixture.makeModel(movements: movements, loans: fixture.makeLoans([], withholdsLedger: true))
         let observing = model.readLikeTheScreen()
         defer { observing.cancel() }
+        // Time for the other three reads, which change nothing that can be waited for.
+        for _ in 0..<200 { await Task.yield() }
         model.add("Ana")
 
         #expect(model.phase == .loading)
