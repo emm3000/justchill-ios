@@ -25,16 +25,16 @@ struct LimitPadMidnightTests {
         let model = fixture.makeModel(movements: movements, clock: clock)
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         model.type("5")
-        #expect(model.page?.hint == nil)
+        #expect(model.contents?.hint == nil)
 
         try clock.move(to: "2027-01-01T05:00:00Z")
         model.dayChanged()
-        await model.wait { $0.page?.month.number == 1 }
+        await model.wait { $0.contents?.month.number == 1 }
 
         #expect(model.typedAmount.shown == "18,005")
-        #expect(model.page?.hint == "En diciembre gastaste S/\u{00A0}1,157.50.")
+        #expect(model.contents?.hint == "En diciembre gastaste S/\u{00A0}1,157.50.")
         #expect(model.noteText == "Vale desde enero. Los meses de antes no cambian.")
     }
 
@@ -49,7 +49,7 @@ struct LimitPadMidnightTests {
         movements.stopFailing()
         try clock.move(to: "2027-01-01T05:00:00Z")
         model.dayChanged()
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
         #expect(model.typedAmount.shown == "1,800")
     }
@@ -60,7 +60,7 @@ struct LimitPadMidnightTests {
         let model = fixture.makeModel(movements: movements, limits: limits, clock: clock)
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
         try clock.move(to: "2027-01-01T05:00:00Z")
         _ = await model.save()
@@ -72,7 +72,7 @@ struct LimitPadMidnightTests {
     func ignoresLateLedger() async throws {
         let model = fixture.makeModel(movements: movements, clock: clock)
         let reading = Task { await model.observe() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         try clock.move(to: "2027-01-01T05:00:00Z")
         model.dayChanged()
 
@@ -81,6 +81,6 @@ struct LimitPadMidnightTests {
         movements.failLedgerReads(with: .storageFailure)
         await reading.value
 
-        #expect(model.page?.hasLimit == true)
+        #expect(model.contents?.hasLimit == true)
     }
 }

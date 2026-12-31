@@ -21,7 +21,7 @@ struct LimitPadOpeningTests {
         let model = try await fixture.makeOpenModel(limitCents: cents)
 
         #expect(model.typedAmount.shown == typed)
-        #expect(model.page?.otherAction == "Quitar el límite")
+        #expect(model.contents?.otherAction == "Quitar el límite")
     }
 
     @Test("with no limit it opens with nothing typed, and lets go on without one")
@@ -29,7 +29,7 @@ struct LimitPadOpeningTests {
         let model = try await fixture.makeOpenModel()
 
         #expect(model.typedAmount.shown.isEmpty)
-        #expect(model.page?.otherAction == "Seguir sin límite")
+        #expect(model.contents?.otherAction == "Seguir sin límite")
         #expect(model.noteText == "No bloquea nada ni te manda avisos.")
     }
 
@@ -42,9 +42,9 @@ struct LimitPadOpeningTests {
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
 
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
-        #expect(model.page?.hasLimit == false)
+        #expect(model.contents?.hasLimit == false)
         #expect(model.typedAmount.shown.isEmpty)
     }
 
@@ -76,7 +76,7 @@ struct LimitPadOpeningTests {
 
     @Test("with a limit and nothing spent in the Month before there is no hint")
     func hasNoHint() async throws {
-        #expect(try await fixture.makeOpenModel(limitCents: 180_000).page?.hint == nil)
+        #expect(try await fixture.makeOpenModel(limitCents: 180_000).contents?.hint == nil)
     }
 
     @Test("before it is read there is no pad")
@@ -110,7 +110,7 @@ struct LimitPadOpeningTests {
 
         movements.stopFailing()
         model.readAgain()
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
         #expect(model.typedAmount.shown == "1,800")
     }
@@ -122,12 +122,12 @@ struct LimitPadOpeningTests {
         ])
         let model = fixture.makeModel(movements: movements)
         let reading = Task { await model.observe() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
         movements.failLedgerReads(with: .storageFailure)
         await reading.value
 
-        #expect(model.page?.hasLimit == true)
+        #expect(model.contents?.hasLimit == true)
         #expect(model.failedReads == 0)
     }
 
@@ -137,11 +137,11 @@ struct LimitPadOpeningTests {
         let model = fixture.makeModel(movements: movements)
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         model.type("25")
 
         movements.changeElsewhere([try fixture.home.makeLimit(cents: 180_000, month: 11)])
-        await model.wait { $0.page?.hasLimit == true }
+        await model.wait { $0.contents?.hasLimit == true }
 
         #expect(model.typedAmount.shown == "25")
     }
@@ -150,7 +150,7 @@ struct LimitPadOpeningTests {
         let model = fixture.makeModel(movements: movements)
         let reading = model.readLikeTheScreen()
         defer { reading.cancel() }
-        await model.wait { $0.page != nil }
-        return model.page?.hint
+        await model.wait { $0.contents != nil }
+        return model.contents?.hint
     }
 }
