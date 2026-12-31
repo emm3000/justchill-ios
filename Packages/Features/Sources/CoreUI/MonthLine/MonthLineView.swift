@@ -5,7 +5,6 @@ import SwiftUI
 /// VoiceOver reads it in one stop.
 public struct MonthLineView: View {
     private static let height: CGFloat = 120
-    private static let firstDayText = "Tu línea empieza aquí"
 
     private let line: MonthLine
     private let text: MonthLineText
@@ -21,8 +20,8 @@ public struct MonthLineView: View {
         VStack(alignment: .leading, spacing: 8) {
             if let name = text.referenceName { referenceName(name) }
             // Beside the dot it would not fit.
-            if line.isFirstDay, dynamicTypeSize.isAccessibilitySize { Text(verbatim: Self.firstDayText) }
-            MonthLineDrawing(line: line, dotName: dotName)
+            if let dotName = text.dotName, dynamicTypeSize.isAccessibilitySize { Text(verbatim: dotName) }
+            MonthLineDrawing(line: line, dotName: dynamicTypeSize.isAccessibilitySize ? nil : text.dotName)
                 .frame(height: Self.height)
             HStack {
                 Text(verbatim: text.ends.first)
@@ -34,10 +33,6 @@ public struct MonthLineView: View {
         .foregroundStyle(.secondary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: text.spokenText))
-    }
-
-    private var dotName: String? {
-        line.isFirstDay && !dynamicTypeSize.isAccessibilitySize ? Self.firstDayText : nil
     }
 
     private func referenceName(_ name: String) -> some View {
@@ -67,6 +62,8 @@ public struct MonthLineView: View {
 #if DEBUG
 /// The line on Sunday 27 December 2026, or of November when it is closed.
 private struct MonthLineSample: View {
+    /// The cents of each Spend and its day.
+    var spends: [(cents: Int64, day: Int)] = [(24_000, 2), (41_000, 9), (50_750, 21)]
     var isClosed = false
     var isFirstDay = false
     var limitCents: Int64?
@@ -85,13 +82,7 @@ private struct MonthLineSample: View {
     private func ledger(on today: Day) throws -> MonthLedger {
         let month = isClosed ? today.month.previous : today.month
         let first = isFirstDay ? today : try Day(year: 2025, month: 1, day: 1)
-        let listed =
-            isFirstDay
-            ? [try spend(1_200, on: 27, of: month)]
-            : [
-                try spend(24_000, on: 2, of: month), try spend(41_000, on: 9, of: month),
-                try spend(50_750, on: 21, of: month),
-            ]
+        let listed = try spends.map { try spend($0.cents, on: $0.day, of: month) }
         return MonthLedger(
             month: month,
             listed: listed.map { ListedMovement(movement: $0, category: nil, account: account) },
@@ -135,6 +126,14 @@ private struct MonthLineSample: View {
         .preferredColorScheme(.light)
 }
 
+#Preview("Over the limit after today") {
+    MonthLineSample(spends: [(10_000, 1), (30_000, 28)], limitCents: 10_000)
+}
+
+#Preview("Nothing spent") {
+    MonthLineSample(spends: [], limitCents: 180_000)
+}
+
 #Preview("With the Month before") {
     MonthLineSample()
 }
@@ -144,7 +143,11 @@ private struct MonthLineSample: View {
 }
 
 #Preview("First day") {
-    MonthLineSample(isFirstDay: true)
+    MonthLineSample(spends: [(1_200, 27)], isFirstDay: true)
+}
+
+#Preview("First day with a limit") {
+    MonthLineSample(spends: [(1_200, 27)], isFirstDay: true, limitCents: 180_000)
 }
 
 #Preview("Largest text") {
@@ -153,7 +156,7 @@ private struct MonthLineSample: View {
 }
 
 #Preview("First day, largest text") {
-    MonthLineSample(isFirstDay: true)
+    MonthLineSample(spends: [(1_200, 27)], isFirstDay: true)
         .dynamicTypeSize(.accessibility5)
 }
 #endif

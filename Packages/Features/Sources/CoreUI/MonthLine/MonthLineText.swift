@@ -15,6 +15,11 @@ struct MonthLineText {
         }
     }
 
+    /// Beside the only dot of the first day.
+    var dotName: String? {
+        line.isFirstDay ? "Tu línea empieza aquí" : nil
+    }
+
     /// "1 dic" and "31 dic"
     var ends: (first: String, last: String) {
         let month = ShortDayText.monthName(of: line.month)

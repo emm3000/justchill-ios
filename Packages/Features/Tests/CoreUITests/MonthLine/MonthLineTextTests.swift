@@ -22,6 +22,12 @@ struct MonthLineTextTests {
         #expect(try fixture.makeText([]).referenceName == nil)
     }
 
+    @Test("only on the first day the dot has a name")
+    func namesTheDot() throws {
+        #expect(try fixture.makeText([spend(100, day: 27)], first: fixture.today).dotName == "Tu línea empieza aquí")
+        #expect(try fixture.makeText([spend(100, day: 27)]).dotName == nil)
+    }
+
     @Test("the ends are the first and the last day of the Month")
     func namesTheEnds() throws {
         let ends = try fixture.makeText([], month: 11).ends

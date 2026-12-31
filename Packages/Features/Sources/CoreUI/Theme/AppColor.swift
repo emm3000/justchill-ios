@@ -3,7 +3,7 @@ import UIKit
 
 /// JustChill's own colours (ADR 022). Everything else is a system colour.
 public enum AppColor {
-    /// What the user does, and this Month. In light mode only a fill, under `onAccent`.
+    /// What the user does, and this Month. In light mode a fill under `onAccent`, or a line with a dark edge.
     public static let accent = Color(dark: 0xC9F24B, light: 0xC9F24B)
     /// Text over the accent.
     public static let onAccent = Color(dark: 0x14160A, light: 0x14160A)

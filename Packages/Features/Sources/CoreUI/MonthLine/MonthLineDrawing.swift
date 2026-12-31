@@ -20,16 +20,16 @@ struct MonthLineDrawing: View {
             // The dot is never cut, wherever it is.
             let inside = CGRect(origin: .zero, size: size).insetBy(dx: Self.dotRadius + 1, dy: Self.dotRadius + 1)
             let dot = shape.dot.place(in: inside)
+            let limitY = shape.limitHeight.map { MonthLineShape.Point(x: 0, y: $0).place(in: inside).y }
 
             context.drawLayer { lines in
                 // A hole around the dot, so it is seen over any line.
                 lines.clip(to: Path(ellipseIn: circle(at: dot, radius: Self.dotRadius + Self.gap)), options: .inverse)
                 lines.stroke(path(shape.monthBefore, in: inside), with: .color(.secondary), style: Self.stroke(2))
-                if let limitHeight = shape.limitHeight {
-                    let y = MonthLineShape.Point(x: 0, y: limitHeight).place(in: inside).y
+                if let limitY {
                     let limit = Path { path in
-                        path.move(to: CGPoint(x: 1, y: y))
-                        path.addLine(to: CGPoint(x: size.width - 1, y: y))
+                        path.move(to: CGPoint(x: 1, y: limitY))
+                        path.addLine(to: CGPoint(x: size.width - 1, y: limitY))
                     }
                     lines.stroke(limit, with: .color(.primary), style: Self.limitStroke)
                 }
@@ -47,7 +47,7 @@ struct MonthLineDrawing: View {
                 context.fill(Path(ellipseIn: circle(at: dot, radius: Self.dotRadius + 1)), with: .color(.primary))
             }
             context.fill(Path(ellipseIn: circle(at: dot, radius: Self.dotRadius)), with: .color(dotColor))
-            if let dotName { draw(dotName, beside: dot, in: context, size: size) }
+            if let dotName { draw(dotName, beside: dot, limitY: limitY, in: context, size: size) }
         }
     }
 
@@ -56,12 +56,16 @@ struct MonthLineDrawing: View {
     }
 
     /// Centred over the dot, or under it when a limit leaves no room above, but never past the edges.
-    private func draw(_ name: String, beside dot: CGPoint, in context: GraphicsContext, size: CGSize) {
+    private func draw(
+        _ name: String, beside dot: CGPoint, limitY: CGFloat?, in context: GraphicsContext, size: CGSize
+    ) {
         let text = context.resolve(Text(verbatim: name).font(.caption).foregroundStyle(.secondary))
         let textSize = text.measure(in: size)
         let x = min(max(dot.x - textSize.width / 2, 0), size.width - textSize.width)
         let distance = Self.dotRadius + Self.gap
-        let hasRoomAbove = dot.y - distance >= textSize.height
+        // The dots of a limit over the dot do not run through the words.
+        let top = limitY.map { $0 < dot.y ? $0 + Self.gap : 0 } ?? 0
+        let hasRoomAbove = dot.y - distance - textSize.height >= top
         context.draw(
             text,
             at: CGPoint(x: x, y: hasRoomAbove ? dot.y - distance : dot.y + distance),
@@ -81,7 +85,7 @@ struct MonthLineDrawing: View {
     }
 
     private var dotColor: Color {
-        line.isOverLimit && !line.isClosed ? AppColor.attention : lineColor
+        line.needsAttention ? AppColor.attention : lineColor
     }
 
     /// Lime over white cannot be seen without one.

@@ -85,6 +85,16 @@ struct MonthLineShapeTests {
         #expect(shape.line.allSatisfy { $0.y == 0 })
     }
 
+    @Test("with only a Spend dated after today the line lies on the bottom, under its limit")
+    func liesOnTheBottomUnderTheLimit() throws {
+        let shape = try shape([spend(10_000, day: 28)], limitCents: 180_000)
+
+        #expect(shape.line.count == 28)
+        #expect(shape.line.allSatisfy { $0.y == 0 })
+        #expect(shape.dot.y == 0)
+        #expect(shape.limitHeight == 1)
+    }
+
     @Test("over a limit of zero, which only a Restore brings, the whole line is over it")
     func acceptsZero() throws {
         let shape = try shape([spend(100, day: 1)], limitCents: 0)
