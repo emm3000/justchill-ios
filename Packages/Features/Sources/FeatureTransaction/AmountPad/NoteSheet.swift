@@ -78,7 +78,8 @@ private struct NotePreview: View {
     private func makeModel() -> AmountPadModel {
         let model = AmountPadModel(
             accounts: InMemoryAccountRepository(accounts: []),
-            categories: InMemoryCategoryRepository(categories: []),
+            categories: InMemoryCategoryRepository(
+                categories: [], clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400))),
             movements: InMemoryMovementRepository(),
             unsavedStore: UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString)),
             clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400)),

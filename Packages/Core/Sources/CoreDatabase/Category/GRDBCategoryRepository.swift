@@ -35,8 +35,10 @@ public final class GRDBCategoryRepository: CategoryRepository {
                 id: CategoryID(UUID().uuidString),
                 name: try categories.name(draft.name, for: nil, type: draft.type),
                 iconID: draft.iconID, colorID: draft.colorID, type: draft.type, createdAt: now)
-            try CategoryRecord(category, writtenAt: now.epochMilliseconds).insert(db)
-            return category
+            let record = CategoryRecord(category, writtenAt: now.epochMilliseconds)
+            try record.insert(db)
+            // The row keeps whole milliseconds, so the answer is read from it.
+            return try CoreDomain.Category(record)
         }
     }
 

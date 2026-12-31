@@ -30,6 +30,11 @@ struct AccountNameTests {
         #expect(try accounts.name("Ano", for: nil) == "Ano")
     }
 
+    @Test("another Account cannot take a name with ñ in other capitals")
+    func foldsTheCaseOfEnye() {
+        #expect(throws: DomainError.accountNameTaken) { try accounts.name("AÑO", for: AccountID("bank")) }
+    }
+
     @Test("an Account keeps its own name with other capitals")
     func allowsOwnName() throws {
         #expect(try accounts.name("YAPE", for: AccountID("yape")) == "YAPE")

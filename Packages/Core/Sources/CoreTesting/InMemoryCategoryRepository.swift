@@ -21,9 +21,9 @@ public final class InMemoryCategoryRepository: CategoryRepository {
     /// With a `writeGate`, each write waits until that stream is finished.
     public init(
         categories: [CoreDomain.Category],
+        clock: any WallClock,
         movementCounts: [CategoryID: Int] = [:],
         uncategorizedSpends: Int = 0,
-        clock: any WallClock = FixedClock(now: .distantPast),
         writeFailure: DomainError? = nil,
         writeGate: AsyncStream<Void>? = nil
     ) {

@@ -200,15 +200,16 @@ private struct AmountPadPreview: View {
     private func makeModel() -> AmountPadModel {
         let model = AmountPadModel(
             accounts: accounts,
-            categories: InMemoryCategoryRepository(categories: [
-                makeCategory("Comida", .spend, iconID: "food", colorID: "orange"),
-                makeCategory("Transporte", .spend, iconID: "car", colorID: "blue"),
-                makeCategory("Mercado", .spend, iconID: "groceries", colorID: "green"),
-                makeCategory("Salidas", .spend, iconID: "party", colorID: "pink"),
-                makeCategory("Casa", .spend, iconID: "home", colorID: "purple"),
-                makeCategory("Sueldo", .income, iconID: "salary", colorID: "green"),
-                makeCategory("Ventas", .income, iconID: "shopping", colorID: "blue"),
-            ]),
+            categories: InMemoryCategoryRepository(
+                categories: [
+                    makeCategory("Comida", .spend, iconID: "food", colorID: "orange"),
+                    makeCategory("Transporte", .spend, iconID: "car", colorID: "blue"),
+                    makeCategory("Mercado", .spend, iconID: "groceries", colorID: "green"),
+                    makeCategory("Salidas", .spend, iconID: "party", colorID: "pink"),
+                    makeCategory("Casa", .spend, iconID: "home", colorID: "purple"),
+                    makeCategory("Sueldo", .income, iconID: "salary", colorID: "green"),
+                    makeCategory("Ventas", .income, iconID: "shopping", colorID: "blue"),
+                ], clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400))),
             movements: InMemoryMovementRepository(),
             unsavedStore: UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString)),
             clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400)),

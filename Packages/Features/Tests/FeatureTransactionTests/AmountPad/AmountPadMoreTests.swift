@@ -77,7 +77,8 @@ struct AmountPadMoreTests {
     @Test("Más lists the Categories that have no place on the pad too")
     func listsEveryCategory() async {
         let categories = (1...13).map { Category(id: "\($0)", name: "\($0)", type: .spend, order: Double($0)) }
-        let model = fixture.makeModel(categories: InMemoryCategoryRepository(categories: categories))
+        let model = fixture.makeModel(
+            categories: InMemoryCategoryRepository(categories: categories, clock: fixture.decemberNoon))
         let observing = await model.open()
         defer { observing.cancel() }
 
