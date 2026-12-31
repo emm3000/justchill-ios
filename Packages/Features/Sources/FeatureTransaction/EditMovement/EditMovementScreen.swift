@@ -23,10 +23,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     @State private var openPage: Page?
     /// It waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
     @State private var nextPage: Page?
-    /// From when a page starts to cover this one until it is gone.
-    @State private var isUnderPage = false
-    /// The page has to say that an Account is missing, once what is over it is gone.
-    @State private var isAnswerUnread = false
+    @State private var voice = AnswerVoice()
     @Environment(\.dismiss) private var dismiss
 
     private let newCategoryPage: (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
@@ -64,7 +61,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             .sheet(item: $openSheet, onDismiss: sheetClosed, content: sheet)
             .navigationDestination(item: $openPage) { page in
                 pushed(page)
-                    .onAppear { isUnderPage = true }
                     .onDisappear(perform: pageClosed)
             }
             .onChange(of: model.edited == nil) { _, isNotShown in
@@ -74,7 +70,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
                 openPage = nil
             }
             .onChange(of: model.answer) { _, answer in
-                if answer == .missingAccount || answer == .noAccounts { readOnceUncovered() }
+                if answer == .missingAccount || answer == .noAccounts { voice.say(answer?.text) }
             }
             .task(id: model.readAttempt) { await model.observe() }
             .task {
@@ -210,6 +206,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
 
     private func open(_ sheet: Sheet) {
         model.readAgainIfOutdated()
+        voice.cover()
         openSheet = sheet
     }
 
@@ -219,16 +216,16 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     }
 
     private func sheetClosed() {
-        readUnreadAnswer()
+        // A page that takes the place of the sheet covers this one just the same.
+        guard let nextPage else { return voice.uncover(saying: model.answer?.text) }
         openPage = nextPage
-        nextPage = nil
+        self.nextPage = nil
     }
 
     private func pageClosed() {
-        isUnderPage = false
         // While it is covered nothing tells it that a new day started.
         model.dayChanged()
-        readUnreadAnswer()
+        voice.uncover(saying: model.answer?.text)
     }
 
     private func save() {
@@ -236,7 +233,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             if await model.save() {
                 onSaved()
             } else {
-                readAnswer()
+                voice.say(model.answer?.text)
             }
         }
     }
@@ -246,29 +243,9 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             if let deleted = await model.delete() {
                 onDeleted(deleted.movement, deleted.category)
             } else {
-                readAnswer()
+                voice.say(model.answer?.text)
             }
         }
-    }
-
-    /// Closing a sheet or a page cuts off what VoiceOver is saying, so what one leaves behind is said after it.
-    private func readOnceUncovered() {
-        if openSheet == nil, !isUnderPage {
-            readAnswer()
-        } else {
-            isAnswerUnread = true
-        }
-    }
-
-    private func readUnreadAnswer() {
-        guard isAnswerUnread else { return }
-        isAnswerUnread = false
-        readAnswer()
-    }
-
-    private func readAnswer() {
-        guard let answer = model.answer else { return }
-        AccessibilityNotification.Announcement(answer.text).post()
     }
 }
 

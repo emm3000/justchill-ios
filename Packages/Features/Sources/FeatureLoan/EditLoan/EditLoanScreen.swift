@@ -15,8 +15,7 @@ public struct EditLoanScreen: View {
 
     @State private var model: EditLoanModel
     @State private var openSheet: Sheet?
-    /// The page has something to say once the sheet over it is gone.
-    @State private var isAnswerUnread = false
+    @State private var voice = AnswerVoice()
     @Environment(\.dismiss) private var dismiss
 
     private let onSaved: () -> Void
@@ -42,11 +41,11 @@ public struct EditLoanScreen: View {
                 hasChanges: model.hasChanges, acceptsTaps: model.acceptsTaps,
                 lossWarning: "Se pierde lo que cambiaste en esta deuda."
             )
-            .sheet(item: $openSheet, onDismiss: readUnreadAnswer, content: sheet)
+            .sheet(item: $openSheet, onDismiss: { voice.uncover(saying: answer) }, content: sheet)
             .onChange(of: model.edited == nil) { _, isNotShown in
                 if isNotShown { openSheet = nil }
             }
-            .onChange(of: model.answersGiven, readOnceUncovered)
+            .onChange(of: model.answersGiven) { voice.say(answer) }
             .onChange(of: model.failedReads) { announce(Self.couldNotRead) }
             .task(id: model.readAttempt) { await model.observe() }
             .task {
@@ -54,6 +53,10 @@ public struct EditLoanScreen: View {
                     model.dayChanged()
                 }
             }
+    }
+
+    private var answer: String? {
+        model.answer?.text
     }
 
     @ViewBuilder
@@ -76,7 +79,7 @@ public struct EditLoanScreen: View {
 
     private func details(of edited: EditedLoan) -> some View {
         EditList(
-            answer: model.answer?.text,
+            answer: answer,
             answersGiven: model.answersGiven,
             hasChanges: edited.hasChanges,
             canSave: model.canSave,
@@ -138,6 +141,7 @@ public struct EditLoanScreen: View {
 
     private func open(_ sheet: Sheet) {
         model.readAgainIfOutdated()
+        voice.cover()
         openSheet = sheet
     }
 
@@ -152,26 +156,6 @@ public struct EditLoanScreen: View {
             guard let deleted = await model.delete() else { return }
             onDeleted(deleted, DeletedLoanText(deleted, today: model.today))
         }
-    }
-
-    /// Closing a sheet cuts off what VoiceOver is saying, so what one leaves behind is said after it.
-    private func readOnceUncovered() {
-        if openSheet == nil {
-            readAnswer()
-        } else {
-            isAnswerUnread = true
-        }
-    }
-
-    private func readUnreadAnswer() {
-        guard isAnswerUnread else { return }
-        isAnswerUnread = false
-        readAnswer()
-    }
-
-    private func readAnswer() {
-        guard let answer = model.answer else { return }
-        announce(answer.text)
     }
 
     private func announce(_ text: String) {
