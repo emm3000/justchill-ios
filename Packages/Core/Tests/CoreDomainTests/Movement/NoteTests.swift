@@ -19,6 +19,20 @@ struct NoteTests {
         #expect(Note(String(repeating: "a", count: 120)) != nil)
     }
 
+    @Test("a note over 120 characters, from a copy, can be made shorter one by one")
+    func takesShorterThanStored() {
+        let stored = String(repeating: "a", count: 130)
+
+        #expect(Note(String(repeating: "a", count: 129), replacing: stored)?.text.count == 129)
+    }
+
+    @Test("a note over 120 characters, from a copy, cannot grow or stay as long", arguments: [130, 131])
+    func refusesNotShorterThanStored(count: Int) {
+        let stored = String(repeating: "a", count: 130)
+
+        #expect(Note(String(repeating: "b", count: count), replacing: stored) == nil)
+    }
+
     @Test("a note of 121 characters is refused")
     func refusesLonger() {
         #expect(Note(String(repeating: "a", count: 121)) == nil)

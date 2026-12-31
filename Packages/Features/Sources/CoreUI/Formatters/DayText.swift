@@ -9,6 +9,8 @@ public struct DayText: Equatable, Sendable {
     public let text: String
     /// "jueves 24 de diciembre", or "Hoy, domingo 27 de diciembre".
     public let spokenText: String
+    /// "Hoy", "Ayer", "Domingo 22 de noviembre", or "Miércoles 31 de diciembre de 2025" when it is not this year.
+    public let textInFull: String
 
     public init(_ day: Day, today: Day) {
         let name = Self.weekdayAndNumber(of: day)
@@ -16,10 +18,14 @@ public struct DayText: Equatable, Sendable {
         spokenText = day == today ? "Hoy, \(nameInFull)" : nameInFull
         if day == today {
             text = "Hoy"
+            textInFull = "Hoy"
         } else if day == today.previous {
             text = "Ayer, \(name)"
+            textInFull = "Ayer"
         } else {
             text = name.capitalized
+            let year = day.month.year == today.month.year ? "" : " de \(day.month.year)"
+            textInFull = "\(name.capitalized) de \(MonthText(day.month).inSentence)\(year)"
         }
     }
 

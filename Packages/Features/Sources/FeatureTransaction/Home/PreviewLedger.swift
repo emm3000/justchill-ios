@@ -14,7 +14,7 @@ enum PreviewLedger {
     static let salary = CoreDomain.Category(
         id: CategoryID("salary"), name: "Sueldo", iconID: "salary", colorID: "green", type: .income, createdAt: noon)
 
-    private static let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
+    static let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
 
     static let spends = [
         movement("Almuerzo", cents: 1_800, daysAgo: 0, in: food),

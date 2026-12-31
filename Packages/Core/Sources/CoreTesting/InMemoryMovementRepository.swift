@@ -27,7 +27,11 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
 
         mutating func replace(_ movement: Movement) {
-            movements = movements.map { $0.id == movement.id ? movement : $0 }
+            if let index = movements.firstIndex(where: { $0.id == movement.id }) {
+                movements[index] = movement
+            } else {
+                movements.append(movement)
+            }
             touchedIDs.insert(movement.id)
         }
 
@@ -106,7 +110,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         if isTouched { throw DomainError.alreadyNoted }
     }
 
-    /// As another screen would. Its save counts as touched from then on.
+    /// As another screen would, a deleted one that comes back included. Its save counts as touched from then on.
     public func changeElsewhere(_ movement: Movement) {
         state.withLock { state in
             state.replace(movement)

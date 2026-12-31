@@ -9,6 +9,17 @@ public struct Note: Hashable, Sendable {
 
     public init?(_ typed: String) {
         guard typed.count <= Self.longestLength else { return nil }
+        self.init(trimming: typed)
+    }
+
+    /// Takes also a text over the limit when it is shorter than `previous`, because a copy can bring a longer note and
+    /// a person has to be able to shorten it.
+    public init?(_ typed: String, replacing previous: String) {
+        guard typed.count <= Self.longestLength || typed.count < previous.count else { return nil }
+        self.init(trimming: typed)
+    }
+
+    private init(trimming typed: String) {
         text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

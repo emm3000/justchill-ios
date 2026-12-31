@@ -14,13 +14,17 @@ public struct HomeScreen: View {
 
     private let isCovered: Bool
     private let lastSaved: Movement?
+    private let onOpenMovement: (MovementID) -> Void
 
-    /// `isCovered` is true while something is open over Inicio, such as the pad.
+    /// `isCovered` is true while something is open over Inicio, such as the pad or a page.
     /// After each save, `lastSaved` takes Inicio to the Month of that Movement, at the top.
-    public init(model: HomeModel, isCovered: Bool, lastSaved: Movement?) {
+    public init(
+        model: HomeModel, isCovered: Bool, lastSaved: Movement?, onOpenMovement: @escaping (MovementID) -> Void
+    ) {
         _model = State(initialValue: model)
         self.isCovered = isCovered
         self.lastSaved = lastSaved
+        self.onOpenMovement = onOpenMovement
     }
 
     public var body: some View {
@@ -127,7 +131,7 @@ public struct HomeScreen: View {
             }
             if ledger.listed.isEmpty { nothingNoted(in: ledger.month, isClosed: answer.isClosed) }
             ForEach(ledger.listed.days, id: \.day) { day in
-                MovementDaySection(day: day, today: model.today)
+                MovementDaySection(day: day, today: model.today, onOpen: onOpenMovement)
             }
         } else {
             nothingNotedEver
@@ -189,7 +193,8 @@ private struct HomePreview: View {
             HomeScreen(
                 model: HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), zone: .gmt),
                 isCovered: false,
-                lastSaved: savedAfterOpening
+                lastSaved: savedAfterOpening,
+                onOpenMovement: { _ in }
             )
         }
         .task { savedAfterOpening = lastSaved }

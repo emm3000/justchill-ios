@@ -6,11 +6,18 @@ import SwiftUI
 struct MovementDaySection: View {
     let day: MovementDay
     let today: Day
+    let onOpen: (MovementID) -> Void
 
     var body: some View {
         Section {
             ForEach(day.movements, id: \.movement.id) { listed in
-                MovementRow(listed: listed)
+                Button {
+                    onOpen(listed.movement.id)
+                } label: {
+                    MovementRow(listed: listed)
+                }
+                .neutralTint()
+                .accessibilityHint(Text(verbatim: "Ver el movimiento"))
             }
         } header: {
             AmountLine(money: day.spend.map { MoneyText($0) }) {
