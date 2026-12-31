@@ -11,6 +11,13 @@ struct IconSection: View {
     @State private var searchedWord: String?
     @FocusState private var isSearchFocused: Bool
 
+    /// With a `searchedWord` the search starts open.
+    init(edited: EditedCategory, searchedWord: String? = nil, onPick: @escaping (CategoryIcon) -> Void) {
+        self.edited = edited
+        self.onPick = onPick
+        _searchedWord = State(initialValue: searchedWord)
+    }
+
     var body: some View {
         let icons = edited.icons(matching: searchedWord ?? "")
         Section {
@@ -60,15 +67,33 @@ struct IconSection: View {
     }
 
     private var noIconsText: String {
-        "No hay dibujos para «\(searchedWord ?? "")». Prueba con otra palabra."
+        NoIconsText(word: searchedWord ?? "").text
     }
 }
 
 #if DEBUG
-#Preview {
-    Form {
-        IconSection(edited: EditedCategory(PreviewCategories.pets, touched: TouchedValues())) { _ in }
+private struct IconSectionPreview: View {
+    var searchedWord: String?
+
+    var body: some View {
+        Form {
+            IconSection(
+                edited: EditedCategory(PreviewCategories.pets, touched: TouchedValues()), searchedWord: searchedWord
+            ) { _ in }
+        }
+        .neutralTint()
     }
-    .neutralTint()
+}
+
+#Preview("Search closed") {
+    IconSectionPreview()
+}
+
+#Preview("Search open") {
+    IconSectionPreview(searchedWord: "agua")
+}
+
+#Preview("Nothing found") {
+    IconSectionPreview(searchedWord: "dinosaurio")
 }
 #endif
