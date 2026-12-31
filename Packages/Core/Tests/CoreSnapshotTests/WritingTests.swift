@@ -11,7 +11,8 @@ struct WritingTests {
 
     @Test("the example ledger is written as the example file, byte by byte")
     func writesExample() async throws {
-        let snapshot = Snapshot(ledger: try ExampleLedger().ledger, exportedAt: exportedAt, appVersion: "1.0.0")
+        let snapshot = Snapshot(
+            ledger: try EditableLedger.example().ledger, exportedAt: exportedAt, appVersion: "1.0.0")
 
         let written = await SnapshotFile.bytes(of: snapshot)
 
@@ -21,7 +22,8 @@ struct WritingTests {
 
     @Test("what is written is read again as the same copy")
     func readsWhatItWrote() async throws {
-        let snapshot = Snapshot(ledger: try ExampleLedger().ledger, exportedAt: exportedAt, appVersion: "1.0.0")
+        let snapshot = Snapshot(
+            ledger: try EditableLedger.example().ledger, exportedAt: exportedAt, appVersion: "1.0.0")
 
         let reading = try SnapshotFile.read(await SnapshotFile.bytes(of: snapshot))
 
@@ -54,7 +56,7 @@ struct WritingTests {
 
     @Test("rows go latest first and the limits by Month, whatever order they came in; ties go by id")
     func ordersRows() async throws {
-        var example = try ExampleLedger()
+        var example = try EditableLedger.example()
         let movement = example.movements[0]
         let loan = example.loans[0]
         let payment = example.payments[0]
@@ -89,7 +91,7 @@ struct WritingTests {
     func anyText() async throws {
         let controls = String(String.UnicodeScalarView((0..<0x20).compactMap { Unicode.Scalar($0) }))
         let name = "\"a\\b/c\" 👩‍👩‍👧 ñ n\u{0303} \u{2028}\u{7F}\u{FEFF}" + controls
-        var example = try ExampleLedger()
+        var example = try EditableLedger.example()
         example.accounts.append(Account(id: AccountID("acc-\n"), name: name, type: .creditCard))
         let snapshot = Snapshot(ledger: example.ledger, exportedAt: exportedAt, appVersion: name)
 
@@ -103,7 +105,7 @@ struct WritingTests {
     @Test("the instant keeps its milliseconds", arguments: [1_797_388_859_999, 2_147_483_834_134] as [Int64])
     func keepsMilliseconds(epochMilliseconds: Int64) async throws {
         let instant = Date(timeIntervalSince1970: Double(epochMilliseconds) / 1_000)
-        let snapshot = Snapshot(ledger: try ExampleLedger().ledger, exportedAt: instant, appVersion: "")
+        let snapshot = Snapshot(ledger: try EditableLedger.example().ledger, exportedAt: instant, appVersion: "")
 
         let written = await SnapshotFile.bytes(of: snapshot)
 

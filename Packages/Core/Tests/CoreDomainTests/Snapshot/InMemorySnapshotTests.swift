@@ -7,7 +7,7 @@ struct InMemorySnapshotTests {
     private let copy: Ledger
 
     init() throws {
-        copy = try ExampleLedger().ledger
+        copy = try EditableLedger.example().ledger
     }
 
     @Test("a Restore replaces the ledger shown and counts what landed")
@@ -24,7 +24,7 @@ struct InMemorySnapshotTests {
     func refusesAChangedLedger() async throws {
         let repository = InMemorySnapshotRepository(ledger: copy)
         let shown = try await repository.ledger()
-        var changed = try ExampleLedger()
+        var changed = try EditableLedger.example()
         try changed.changeMovement("mov-1", cents: 990)
         repository.changeElsewhere(changed.ledger)
 

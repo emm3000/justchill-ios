@@ -16,7 +16,7 @@ struct GRDBRestoreTests {
     private let tables: LedgerTables
     private let repository: GRDBSnapshotRepository
     private let now: Int64
-    private var copy: ExampleLedger
+    private var copy: EditableLedger
 
     init() async throws {
         directory = try TemporaryDirectory()
@@ -25,7 +25,7 @@ struct GRDBRestoreTests {
         let clock = try FixedClock("2026-12-28T18:45:00Z")
         repository = GRDBSnapshotRepository(database: database, clock: clock)
         now = clock.now.epochMilliseconds
-        copy = try ExampleLedger()
+        copy = try EditableLedger.example()
     }
 
     @Test("the example file lands on a new phone with the counts of its document")

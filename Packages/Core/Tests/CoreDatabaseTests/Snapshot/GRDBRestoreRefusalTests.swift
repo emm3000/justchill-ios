@@ -18,7 +18,7 @@ struct GRDBRestoreRefusalTests {
         let database = try AppDatabase.open(at: directory.databaseURL)
         tables = LedgerTables(database: database)
         repository = GRDBSnapshotRepository(database: database, clock: try FixedClock("2026-12-28T18:45:00Z"))
-        copy = try ExampleLedger().ledger
+        copy = try EditableLedger.example().ledger
         try await tables.storePhoneInUse()
     }
 

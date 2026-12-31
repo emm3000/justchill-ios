@@ -15,7 +15,7 @@ struct OpeningTests {
 
         let reading = try await SnapshotFile.read(from: file.url)
 
-        #expect(reading.snapshot.ledger == (try ExampleLedger().ledger))
+        #expect(reading.snapshot.ledger == (try EditableLedger.example().ledger))
     }
 
     @Test("a file of exactly 64 MiB is accepted")
@@ -25,7 +25,7 @@ struct OpeningTests {
 
         let reading = try await SnapshotFile.read(from: file.url)
 
-        #expect(reading.snapshot.ledger == (try ExampleLedger().ledger))
+        #expect(reading.snapshot.ledger == (try EditableLedger.example().ledger))
     }
 
     @Test("one byte more is too large, whatever it holds")

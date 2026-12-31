@@ -5,10 +5,10 @@ import Testing
 /// `docs/product/copies.md`, "What is only on this phone" and its worked examples. The copy is the example file.
 struct OnlyOnPhoneTests {
     private let copy: Ledger
-    private var phone: ExampleLedger
+    private var phone: EditableLedger
 
     init() throws {
-        phone = try ExampleLedger()
+        phone = try EditableLedger.example()
         copy = phone.ledger
     }
 
@@ -53,14 +53,14 @@ struct OnlyOnPhoneTests {
 
     @Test("a new install has nothing that is only here")
     mutating func newInstall() {
-        phone = ExampleLedger(.seeded)
+        phone = EditableLedger(.seeded)
 
         #expect(onlyHere.isEmpty)
     }
 
     @Test("the seed as it came is not made by hand, also when the copy has none of it")
     mutating func seedThatDoesNotLand() {
-        phone = ExampleLedger(.seeded)
+        phone = EditableLedger(.seeded)
         let empty = Ledger(accounts: [], categories: [], movements: [], loans: [], payments: [], monthlyLimits: [])
 
         #expect(OnlyOnPhone(on: phone.ledger, landing: empty).isEmpty)
@@ -116,7 +116,7 @@ struct OnlyOnPhoneTests {
     @Test("limits of September and November, removed in December, are earlier ones")
     mutating func removedLimit() throws {
         phone.monthlyLimits = [try limit(9, 90_000), try limit(11, 100_000), try limit(12, nil)]
-        var copyWithout = try ExampleLedger()
+        var copyWithout = try EditableLedger.example()
         copyWithout.monthlyLimits = []
 
         #expect(OnlyOnPhone(on: phone.ledger, landing: copyWithout.ledger).limits == .earlier)

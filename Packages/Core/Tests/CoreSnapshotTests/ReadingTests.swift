@@ -8,11 +8,11 @@ import Testing
 /// Files where every row lands. `docs/product/copy-file.md`, "The example file" and "Worked examples: one row changed".
 struct ReadingTests {
     private var file: ExampleFile
-    private var expected: ExampleLedger
+    private var expected: EditableLedger
 
     init() throws {
         file = try ExampleFile()
-        expected = try ExampleLedger()
+        expected = try EditableLedger.example()
     }
 
     @Test("the example file lands whole, with the instant it was made")
