@@ -20,6 +20,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
                         MessageLine(message: $place.message)
                         bottomButton
                     }
+                    .animation(.default, value: place.message)
                 }
                 .navigationDestination(for: Route.self, destination: screen)
         }
@@ -34,6 +35,9 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
                 onSaved: { place.leave(saying: "Cambios guardados") },
                 onDeleted: { place.leave(saying: DeletedText($0, in: $1).text) }
             )
+            // A tap on the tab that is already open empties its path, and typed changes would go without asking.
+            // Every page that edits hides the tabs for this reason.
+            .toolbarVisibility(.hidden, for: .tabBar)
             .onDisappear { MessageLine.announce(place.message) }
         case .person(let person, let direction):
             PersonDebtsScreen(model: container.makePersonDebtsModel(for: person, direction))
