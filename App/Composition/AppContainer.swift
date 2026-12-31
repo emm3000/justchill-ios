@@ -9,7 +9,7 @@ final class AppContainer {
     private static let unsavedMovementFileName = "unsaved-movement.json"
 
     private let clock = SystemClock()
-    private let zone = TimeZone.current
+    private let timeZone = TimeZone.current
     private let accounts: any AccountRepository
     private let categories: any CategoryRepository
     private let loans: any LoanRepository
@@ -21,7 +21,7 @@ final class AppContainer {
         let database = try AppDatabase.open(at: directory.appending(path: Self.databaseFileName))
         accounts = GRDBAccountRepository(database: database, clock: clock)
         categories = GRDBCategoryRepository(database: database, clock: clock)
-        loans = GRDBLoanRepository(database: database, clock: clock, timeZone: zone)
+        loans = GRDBLoanRepository(database: database, clock: clock, timeZone: timeZone)
         movements = GRDBMovementRepository(database: database, clock: clock)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
     }
@@ -33,12 +33,12 @@ final class AppContainer {
             movements: movements,
             unsavedStore: unsavedStore,
             clock: clock,
-            timeZone: zone
+            timeZone: timeZone
         )
     }
 
     func makeDebtsModel() -> DebtsModel {
-        DebtsModel(loans: loans, clock: clock, timeZone: zone)
+        DebtsModel(loans: loans, clock: clock, timeZone: timeZone)
     }
 
     func makeEditMovementModel(for movementID: MovementID) -> EditMovementModel {
@@ -48,16 +48,16 @@ final class AppContainer {
             accounts: accounts,
             categories: categories,
             clock: clock,
-            timeZone: zone
+            timeZone: timeZone
         )
     }
 
     func makeHomeModel() -> HomeModel {
-        HomeModel(movements: movements, clock: clock, timeZone: zone)
+        HomeModel(movements: movements, clock: clock, timeZone: timeZone)
     }
 
     func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {
-        PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: zone)
+        PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: timeZone)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {
