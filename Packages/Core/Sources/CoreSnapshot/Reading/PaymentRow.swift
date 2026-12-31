@@ -21,12 +21,13 @@ struct PaymentRow: Decodable {
 extension Payment {
     init?(_ row: PaymentRow) {
         guard
+            !row.paymentID.hasNUL,
             let amount = Amount(fileCents: row.amountCents), amount != .zero,
             let method = PaymentMethod(rawValue: row.method),
             let paidAt = OccurredAt(fileText: row.paidAt)
         else { return nil }
         self.init(
             id: PaymentID(row.paymentID), loanID: LoanID(row.loanID), amount: amount, method: method,
-            paidAt: paidAt, note: row.note)
+            paidAt: paidAt, note: row.note.withoutNUL)
     }
 }

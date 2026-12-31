@@ -26,7 +26,9 @@ struct AccountRow: Decodable {
 
 extension Account {
     /// An unknown type lands as a Bank: losing the Account would take its Movements with it.
-    init(_ row: AccountRow) {
-        self.init(id: AccountID(row.accountID), name: row.name, type: AccountType(rawValue: row.type) ?? .bank)
+    init?(_ row: AccountRow) {
+        guard !row.accountID.hasNUL else { return nil }
+        self.init(
+            id: AccountID(row.accountID), name: row.name.withoutNUL, type: AccountType(rawValue: row.type) ?? .bank)
     }
 }

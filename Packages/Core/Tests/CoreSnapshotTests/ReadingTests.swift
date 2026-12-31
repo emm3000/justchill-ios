@@ -15,6 +15,28 @@ struct ReadingTests {
         expected = try EditableLedger.example()
     }
 
+    /// The database keeps a text only up to its first NUL.
+    @Test("a NUL in a name, a note, an icon or a colour is dropped, and the rest is kept")
+    mutating func dropsNUL() throws {
+        let names = [
+            ("accounts", "acc-yape", ["name": "Yape"]),
+            ("categories", "cat-mascotas", ["name": "Mascotas", "icon": "gift", "color": "teal"]),
+            ("transactions", "mov-3", ["description": "Menú con Ana"]),
+            ("loans", "loan-rosa", ["personName": "Rosa", "personKey": "rosa", "note": "Pasaje"]),
+            ("loanPayments", "pay-2", ["note": "Primera parte"]),
+        ]
+        for (list, id, texts) in names {
+            for (name, text) in texts {
+                try file.set(name, of: id, in: list, to: "\"\(text.prefix(2))\\u0000\(text.dropFirst(2))\\u0000\"")
+            }
+        }
+
+        let reading = try SnapshotFile.read(file.bytes)
+
+        #expect(reading.leftOutCount == 0)
+        #expect(reading.snapshot.ledger == expected.ledger)
+    }
+
     @Test("the example file lands whole, with the instant it was made")
     func example() throws {
         let reading = try SnapshotFile.read(try ExampleFile.bytes())

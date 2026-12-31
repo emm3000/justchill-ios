@@ -16,7 +16,7 @@ One file that holds the whole ledger, so it can leave the phone and come back. A
 - Amounts are whole numbers of cents: S/ 18.50 is `1850`. Never a decimal point, never quotes.
 - A whole number fits in 64 bits, and `interestBps` in 32, as in Android.
 - Ids are text and are copied letter by letter. Many are not UUIDs, the seeded Servicios and Sueldo among them, so nothing checks their shape.
-- Names, notes, icons and colours are kept as they are: not trimmed, not shortened, not checked. A note over 120 characters lands whole.
+- Names, notes, icons and colours are kept as they are: not trimmed, not shortened, not checked, except for a NUL ("A NUL in a text"). A note over 120 characters lands whole.
 
 ## The top level
 
@@ -173,6 +173,8 @@ The steps go in this order:
    | `loanPayments` | `method` is not one of its words, `paidAt` cannot be read, or `amountCents` is zero or less, or too large |
    | `monthlyLimits` | `month` is not a Month, or `amountCents` is below zero, or too large |
 
+   A row of `accounts`, `categories`, `transactions`, `loans` or `loanPayments` cannot be read either when its own id has a NUL. See "A NUL in a text" below.
+
    *Too large* is above `1000000000000`, S/ 10,000,000,000.00. That Amount itself lands.
 
 2. **Repeated ids.** Of the rows of one list with the same id, the last one in the file stays. Each of the others counts one. In `monthlyLimits` the id is the `month`.
@@ -181,6 +183,12 @@ The steps go in this order:
 5. **Movements without their Category.** A Movement whose `categoryId` is not among the Categories that stayed, or is of the other type, lands Uncategorized.
 
 Only the file decides. A deleted Account, Category or Loan that is still stored on the phone never completes a row of the file, so the same file gives the same ledger on every phone.
+
+**A NUL in a text**, `\u0000`. The database keeps a text only up to its first one, so what follows would be lost with nobody told, and two ids that are equal up to it would be one. No app is known to write one. It is decided here, before anything is written:
+
+- In a name, a Person key, a note, an icon or a colour, it is dropped and the rest is kept. It is not counted.
+- A row whose own id has one cannot be read: step 1.
+- An id that names another row and has one names nothing: steps 3 to 5.
 
 **Not counted**, because the row lands or nobody can miss it:
 
