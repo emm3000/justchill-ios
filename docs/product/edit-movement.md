@@ -144,4 +144,4 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 
 - Step 5: "Repartir" (`split.md`). Until then the offer is not shown.
 - Step 6: the page also opens from the page of a Category in Resumen.
-- Step 7: "Nueva" in the choice of the Category, or "Crear «Mascotas»" with a new name typed. It goes in the group of the type on the page, which then always shows. It creates it in the type on the page, with the button "Crear «Mascotas»", and comes back with it picked and not saved. In the choice of the Account, "Agregar otra cuenta", which does the same. What was created stays, also when the change is not saved.
+- Step 7: "Nueva" in the choice of the Category, or "Crear «Mascotas»" with a new name typed. It goes in the group of the type on the page, which then always shows. It creates it in the type on the page, with the button "Crear «Mascotas»", and comes back with it picked and not saved. In the choice of the Account, "Agregar otra cuenta", which does the same. What was created stays, also when the change is not saved. `accounts.md` and `categories.md` say the rest.

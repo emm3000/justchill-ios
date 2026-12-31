@@ -224,4 +224,4 @@ Today is Sunday 27 December 2026, and the ledger is old, unless the example says
 ## Later
 
 - The tap that opens a Movement uses the page of step 3.
-- Renaming or deleting a Category or an Account comes with step 7. Until then only a Restore changes them.
+- Renaming or deleting a Category or an Account comes with step 7 (`categories.md`, `accounts.md`). Until then only a Restore changes them.

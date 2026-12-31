@@ -179,4 +179,4 @@ Today is 27 December 2026, and the ledger has Movements.
 
 ## Later
 
-- Step 7: the row of Ajustes, which opens the pad. "Límite del mes", and under it "S/ 1,800", "Sin límite" or "No pudimos leer tu límite". While it is read there is no second line. Its action for VoiceOver is "Cambiar el límite del mes".
+- Step 7: the row of Ajustes, which opens the pad. "Límite del mes", and under it "S/ 1,800", "Sin límite" or "No pudimos leer tu límite". While it is read there is no second line. Its action for VoiceOver is "Cambiar el límite del mes". The page is in `settings.md`.
