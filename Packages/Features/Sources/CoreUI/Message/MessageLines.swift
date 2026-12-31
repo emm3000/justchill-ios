@@ -22,6 +22,7 @@ public struct MessageLines: View {
         VStack(spacing: 8) {
             if let notice {
                 Text(verbatim: notice.text)
+                    .padding(.vertical, 12)
                     .messageCard()
             }
             if let offer {
@@ -42,8 +43,9 @@ private struct OfferLine: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { content }
-            VStack(spacing: 8) { content }
+            HStack(spacing: 16) { content }
+            VStack(spacing: 0) { content }
+                .padding(.top, 12)
         }
     }
 
@@ -53,10 +55,10 @@ private struct OfferLine: View {
         Button(action: onUndo) {
             Text(verbatim: "Deshacer")
                 .fontWeight(.semibold)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
         }
-        .buttonStyle(.bordered)
-        // The regular size is less than the 44 points a tap needs.
-        .controlSize(.large)
+        .buttonStyle(.borderless)
         .neutralTint()
     }
 }
@@ -64,7 +66,6 @@ private struct OfferLine: View {
 extension View {
     fileprivate func messageCard() -> some View {
         padding(.horizontal, 16)
-            .padding(.vertical, 12)
             .background(.regularMaterial, in: .rect(cornerRadius: 12))
             .padding([.horizontal, .top])
             .transition(.opacity)
