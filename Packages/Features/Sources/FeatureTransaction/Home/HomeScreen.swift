@@ -59,11 +59,14 @@ public struct HomeScreen: View {
                 EmptyView()
             case .loaded(let ledger, let isOutdated):
                 if isOutdated {
-                    Section { OutdatedNotice(onRetry: model.readAgain) }
+                    Section {
+                        OutdatedNotice("No pudimos volver a leer tus movimientos.", onRetry: model.readAgain)
+                    }
                 }
                 contents(of: ledger)
             case .failed:
-                couldNotRead
+                CouldNotReadView("No pudimos leer tus movimientos", onRetry: model.readAgain)
+                    .fittingItsRow()
             }
         }
         .overlay {
@@ -156,17 +159,6 @@ public struct HomeScreen: View {
         return ContentUnavailableView(
             text.title, systemImage: "calendar", description: Text(verbatim: text.detail)
         )
-        .fittingItsRow()
-    }
-
-    private var couldNotRead: some View {
-        ContentUnavailableView {
-            Label("No pudimos leer tus movimientos", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(verbatim: "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla.")
-        } actions: {
-            RetryButton(onRetry: model.readAgain)
-        }
         .fittingItsRow()
     }
 }
