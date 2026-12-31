@@ -118,5 +118,5 @@ The Android product requirements commit to all of capture. Its ADR 028 spells ou
 
 ## Later
 
-- Step 3: "Deshacer" on the message after a save, which brings the pad back as it was.
+- Step 3: "Deshacer" on the message after a save, which brings the pad back as it was: `undo.md`. From then on that message lasts 10 seconds, not four.
 - Step 7: creating a Category or an Account from the pad, and the pages that manage them. Until then the seed is what there is, and the parts marked "step 7" are not shown.

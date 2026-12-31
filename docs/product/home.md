@@ -110,7 +110,7 @@ The Android product requirements commit to the Month's summary; the rest is what
 ## Later
 
 - Step 2: "Traer una copia" when nothing was ever noted.
-- Step 3: a tap on a row opens the Movement; "Buscar".
+- Step 3: a tap on a row opens the Movement (`edit-movement.md`); "Buscar", beside the title (`search.md`).
 - Step 4: the monthly limit, which changes the answer; the card that offers it; the month line and its spoken sentence.
 - Steps 5, 6 and 7: Deudas, Resumen, "Ajustes".
 - Step 8: the welcome before the first Movement.
