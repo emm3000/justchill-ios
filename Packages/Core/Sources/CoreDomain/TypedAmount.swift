@@ -4,7 +4,6 @@ import Foundation
 public struct TypedAmount: Hashable, Sendable {
     private static let mostWholeDigits = 7
     private static let mostDecimals = 2
-    private static let centsPerSol: Int64 = 100
     private static let decimalPoint: Character = "."
 
     private var text = ""
@@ -13,7 +12,7 @@ public struct TypedAmount: Hashable, Sendable {
 
     /// The keys that type `amount`: `18` for S/ 18.00, `18.50` for S/ 18.50.
     public init(_ amount: Amount) {
-        let (soles, cents) = amount.cents.quotientAndRemainder(dividingBy: Self.centsPerSol)
+        let (soles, cents) = amount.cents.quotientAndRemainder(dividingBy: Amount.centsPerSol)
         text = String(soles)
         guard cents > 0 else { return }
         text += "\(Self.decimalPoint)\(cents < 10 ? "0" : "")\(cents)"
@@ -32,7 +31,7 @@ public struct TypedAmount: Hashable, Sendable {
     public var amount: Amount {
         let soles = Int64(wholeDigits) ?? 0
         let cents = Int64((decimals ?? "").padding(toLength: Self.mostDecimals, withPad: "0", startingAt: 0)) ?? 0
-        return Amount(validCents: soles * Self.centsPerSol + cents)
+        return Amount(validCents: soles * Amount.centsPerSol + cents)
     }
 
     private var wholeDigits: String {

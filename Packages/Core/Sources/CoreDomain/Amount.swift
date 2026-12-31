@@ -1,6 +1,8 @@
 public struct Amount: Hashable, Comparable, Sendable {
     public static let zero = Amount(validCents: 0)
 
+    public static let centsPerSol: Int64 = 100
+
     public let cents: Int64
 
     public init(cents: Int64) throws(DomainError) {
