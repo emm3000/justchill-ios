@@ -1,4 +1,5 @@
-public struct Month: Hashable, Sendable {
+public struct Month: Hashable, Comparable, Sendable {
+    static let longestLength = 31
     private static let numbersInYear: ClosedRange<Int> = 1...12
 
     public let year: Int
@@ -30,5 +31,9 @@ public struct Month: Hashable, Sendable {
             return Month(validYear: year + 1, validNumber: Month.numbersInYear.lowerBound)
         }
         return Month(validYear: year, validNumber: number + 1)
+    }
+
+    public static func < (lhs: Month, rhs: Month) -> Bool {
+        (lhs.year, lhs.number) < (rhs.year, rhs.number)
     }
 }
