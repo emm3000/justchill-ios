@@ -79,7 +79,7 @@ After undoing a save, the pad opens with what was saved: type, Amount, Account, 
 - **Closing it saves nothing and asks nothing.** The Movement stays deleted.
 - A Category or an Account created on the way to the first save stays (step 7).
 
-**Saving again really saves, because the pad comes back with a new id.** A deleted row is never written over: with its id, the save would write nothing and the pad would say "Ya lo habías anotado". So the deleted row keeps the old id. The new id is given once, when the pad comes back, and stays until the Amount changes, so repeated saves of that pad still make one Movement.
+**Saving again really saves, because the pad comes back with a new id.** A deleted row is never written over: with its id, the save would write nothing and the pad would say "Ya lo habías anotado". So the deleted row keeps the old id. The new id is given once, when the pad comes back, and stays when the Amount changes, as `amount-pad.md` says, so repeated saves of that pad still make one Movement.
 
 **If the system closes the app** with this pad open, it comes back as it was, as every amount pad does. That includes the hour it keeps, its new id and its prompt. (The pads of a debt and of a Payment do not: `debts.md`.)
 
