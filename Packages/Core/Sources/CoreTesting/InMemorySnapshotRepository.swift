@@ -12,6 +12,7 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
     }
 
     private let state: Mutex<State>
+    private let (heldReads, heldRead) = AsyncStream.makeStream(of: Void.self)
 
     /// With a `readFailure` or a `writeFailure`, each read or Restore fails until `stopFailing()`.
     public init(
@@ -39,6 +40,11 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         state.withLock { $0.readGate = gate }
     }
 
+    /// Returns once a read waits for its gate.
+    public func waitForRead() async {
+        for await _ in heldReads { return }
+    }
+
     /// Each Restore from now on waits until `gate` is finished.
     public func holdWrites(until gate: AsyncStream<Void>) {
         state.withLock { $0.writeGate = gate }
@@ -58,7 +64,10 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
 
     public func ledger() async throws(DomainError) -> Ledger {
         await Task.yield()
-        if let gate = state.withLock({ $0.readGate }) { for await _ in gate {} }
+        if let gate = state.withLock({ $0.readGate }) {
+            heldRead.yield()
+            for await _ in gate {}
+        }
         return try state.withLock { state throws(DomainError) in
             if let readFailure = state.readFailure { throw readFailure }
             return state.ledger
