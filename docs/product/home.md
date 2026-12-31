@@ -18,7 +18,7 @@ It answers "how am I doing this Month" before anything else: what was spent, and
 |---|---|
 | Nothing noted ever | "Todavía no anotas nada" and "Empieza con lo último que gastaste. Aquí verás cuánto llevas en el mes y en qué se va." No figure. The title does not open the choice of Month |
 | With data | The answer and the days |
-| Nothing this Month, but Movements in others | The answer stays, with S/ 0.00 and its comparison. Below: "Aún no hay nada en diciembre" and "Lo que anotes este mes aparecerá aquí, día por día." |
+| Nothing this Month, but Movements in others | The answer stays, with nothing spent (see the table of every case). Below: "Aún no hay nada en diciembre" and "Lo que anotes este mes aparecerá aquí, día por día." |
 | Nothing in a closed Month | The same, with "No anotaste nada en noviembre" and "Elige otro mes para ver tus gastos día por día." |
 | Loading | The title only. An indicator appears if the wait is noticeable (Android waits 0.3 s). Never a zero, nor one of the empty texts |
 | Could not be read | "No pudimos leer tus movimientos", "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla." and "Reintentar". No figure |
@@ -59,7 +59,7 @@ The comparison is Spends from day 1 to today against day 1 to the same day of th
 - **Current Month.** The label is "Te quedan", or "Te pasaste" when it is over, in `attention` and with a warning sign. The figure is Left to spend, without a sign: over the limit, it is by how much.
 - **For each day**: Left to spend divided by the days left, today included, dropping the fraction of a cent.
 - **Closed Month.** The label and the figure are those of a closed Month with no limit, never "Te quedan". The sentence compares the whole Month with the limit it had, and says nothing of the Month before.
-- **How a limit is written**: in whole soles, "S/ 1,800". Every other Amount keeps its two decimals.
+- **How a limit is written**: in whole soles, "S/ 1,800". Every other Amount keeps its two decimals. A Restore can bring a limit with cents: they are cut off where the limit is written, and still count in every calculation.
 
 **The answer in every case.** In each group, the first row that applies:
 
@@ -94,7 +94,7 @@ A Month with nothing noted, or with only Incomes, follows the same table with S/
 - **Height.** Zero is the bottom. The top is the highest of what is drawn: the line up to today, and the limit or the last point of the Month before. So under the limit, the limit is the top.
 - **Colour.** The current Month is in `accent`. Over the limit, the part of the line above the limit and the dot are in `attention`. At exactly the limit there is no such part. If only a Movement dated after today takes the Month over, the line does not cross and the dot is in `attention`. A closed Month is in one neutral colour, also when it went over.
 - **The first day.** In the current Month, while every Movement in the ledger is dated today, there is only the dot, with "Tu línea empieza aquí". With a limit, its dotted line is there too. The dot leaves free room above, so it does not look like a full Month.
-- On day 1 there is no room for a line, only the dot. With nothing spent the line lies on the bottom.
+- The line stops a little before the dot. On day 1 with little or nothing spent there is no room for it, and only the dot is seen. With nothing spent the line lies on the bottom.
 - The line does nothing when tapped.
 
 **Under the line.** In the current Month with a limit: "Gastaste" with all the Spends of the Month, always, also at S/ 0.00; and "Entró" when the Month has an Income. "Diferencia" is not there. Every other Month follows the next rule.
@@ -159,7 +159,7 @@ With a limit of S/ 1,800 in every Month, unless the example says otherwise:
 - Only one Spend, 100.00 on 28 Dec, after today → "Te quedan", S/ 1,700.00, "S/ 340.00 por día hasta el 31". The line lies on the bottom.
 - Limit 100: 100.00 on 1 Dec and 300.00 on 28 Dec, after today → "Te pasaste", S/ 300.00, "Gastaste S/ 400.00 de S/ 100". The line ends at the limit without crossing it, and its dot is in `attention`.
 - First Movement ever today, 12.00 → "Te quedan", S/ 1,788.00, "Contando desde el 27 de diciembre", the dot and "Tu línea empieza aquí". First ever today, 1,801.00 → "Te pasaste", S/ 1.00, "Gastaste S/ 1,801.00 de S/ 1,800".
-- November closed with 1,590.00 → "Gastaste en noviembre", S/ 1,590.00, "S/ 210.00 menos que tu límite de S/ 1,800". With 1,500 → "S/ 90.00 más que tu límite de S/ 1,500". With 1,590 → "Lo mismo que tu límite de S/ 1,590". With an Income, "Entró" and "Diferencia" as with no limit.
+- November closed with 1,590.00 → "Gastaste en noviembre", S/ 1,590.00, "S/ 210.00 menos que tu límite de S/ 1,800". With 1,500 → "S/ 90.00 más que tu límite de S/ 1,500". With 1,590 → "Lo mismo que tu límite de S/ 1,590". With 1,800.50, from a Restore → "S/ 210.50 menos que tu límite de S/ 1,800". With an Income, "Entró" and "Diferencia" as with no limit.
 - 1,800 set for the first time in December → November is compared with October, as with no limit. 2,000 set in December over the 1,800 of November → November still says 1,800.
 - 31 December, 1,700.00 spent, and midnight comes → January: "Te quedan", S/ 1,800.00, "S/ 58.06 por día hasta el 31".
 
