@@ -5,13 +5,13 @@ import Synchronization
 public final class InMemoryLoanRepository: LoanRepository {
     private struct State {
         var loans: [LoanWithPayments]
-        var writes = 0
+        var writes: Int64 = 0
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
         var subscribers: [UUID: AsyncStream<Result<LoanLedger, DomainError>>.Continuation] = [:]
 
         var ledger: LoanLedger { LoanLedger(loans) }
-        var version: LedgerVersion { LedgerVersion(writes: writes) }
+        var version: LedgerVersion { LedgerVersion(writes) }
 
         mutating func replaceLoan(_ id: LoanID, with change: (LoanWithPayments) -> LoanWithPayments) {
             loans = loans.map { $0.loan.id == id ? change($0) : $0 }
