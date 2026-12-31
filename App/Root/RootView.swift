@@ -42,16 +42,8 @@ struct RootView: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 12))
                     .transition(.opacity)
             }
-            Button(action: openPad) {
-                Text(verbatim: "Anotar")
-                    .font(.headline)
-                    .foregroundStyle(AppColor.onAccent)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(AppColor.accent)
-            .accessibilityLabel(Text(verbatim: "Anotar movimiento"))
+            AccentButton("Anotar", action: openPad)
+                .accessibilityLabel(Text(verbatim: "Anotar movimiento"))
         }
         .padding()
         .animation(.default, value: savedText)

@@ -16,20 +16,12 @@ extension ListedMovement {
     }
 
     var money: MoneyText {
-        switch movement.type {
-        case .income: MoneyText(movement.amount, sign: .positive)
-        case .spend: MoneyText(movement.amount)
-        }
+        movement.money
     }
 
     /// What VoiceOver says. The type is a word, so the Amount needs no sign.
     var spokenText: String {
-        let type =
-            switch movement.type {
-            case .income: "Ingreso"
-            case .spend: "Gasto"
-            }
-        let amount = "\(type) \(MoneyText(movement.amount).text)"
+        let amount = "\(movement.type.name) \(MoneyText(movement.amount).text)"
         return ([title] + secondLineParts + [amount]).joined(separator: ", ")
     }
 
