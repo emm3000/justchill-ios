@@ -119,7 +119,13 @@ public struct HomeScreen: View {
                     .listRowBackground(Color.clear)
                     .id(Self.figureID)
             }
-            totals(of: answer)
+            if !answer.totals.isEmpty {
+                Section {
+                    ForEach(answer.totals, id: \.name) { total in
+                        AmountLine(money: total.money) { Text(verbatim: total.name) }
+                    }
+                }
+            }
             if model.offersLimit {
                 Section { LimitOfferCard(onSet: onOpenLimit, onDecline: model.declineLimit) }
             }
@@ -130,26 +136,6 @@ public struct HomeScreen: View {
         } else {
             nothingNotedEver
         }
-    }
-
-    /// Under the answer. When it says what is left, what was spent is here.
-    @ViewBuilder
-    private func totals(of answer: MonthAnswer) -> some View {
-        if answer.leftToSpend != nil {
-            Section {
-                AmountLine(money: MoneyText(answer.spend)) { Text(verbatim: "Gastaste") }
-                if let income = answer.income { incomeLine(income) }
-            }
-        } else if let income = answer.income {
-            Section {
-                incomeLine(income)
-                AmountLine(money: MoneyText(income.net)) { Text(verbatim: "Diferencia") }
-            }
-        }
-    }
-
-    private func incomeLine(_ income: MonthIncome) -> some View {
-        AmountLine(money: MoneyText(income.total, sign: .positive)) { Text(verbatim: "Entró") }
     }
 
     private var nothingNotedEver: some View {
