@@ -85,13 +85,7 @@ public struct AmountPadScreen: View {
                 if dynamicTypeSize.isAccessibilitySize { details }
             }
         case .failed:
-            ContentUnavailableView {
-                Label("No pudimos leer tus cuentas y categorías", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(verbatim: "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla.")
-            } actions: {
-                RetryButton { readAttempt += 1 }
-            }
+            CouldNotReadView("No pudimos leer tus cuentas y categorías") { readAttempt += 1 }
         }
     }
 

@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Over a Month that was read before, when it could not be read again.
+/// Over what was read before, when it could not be read again.
 public struct OutdatedNotice: View {
+    private let detail: String
     private let onRetry: () -> Void
 
-    public init(onRetry: @escaping () -> Void) {
+    /// `detail` says what it is: "No pudimos volver a leer tus movimientos."
+    public init(_ detail: String, onRetry: @escaping () -> Void) {
+        self.detail = detail
         self.onRetry = onRetry
     }
 
@@ -13,7 +16,7 @@ public struct OutdatedNotice: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label("Puede que falte lo último", systemImage: "exclamationmark.triangle")
                     .font(.headline)
-                Text(verbatim: "No pudimos volver a leer tus movimientos.")
+                Text(verbatim: detail)
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)

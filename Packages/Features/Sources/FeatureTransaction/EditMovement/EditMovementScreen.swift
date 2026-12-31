@@ -91,13 +91,7 @@ public struct EditMovementScreen: View {
                     .neutralTint()
             }
         case .failed:
-            ContentUnavailableView {
-                Label("No pudimos leer este movimiento", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(verbatim: "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla.")
-            } actions: {
-                RetryButton(onRetry: model.readAgain)
-            }
+            CouldNotReadView("No pudimos leer este movimiento", onRetry: model.readAgain)
         }
     }
 
