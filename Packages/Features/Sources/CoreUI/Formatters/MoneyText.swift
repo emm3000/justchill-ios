@@ -3,7 +3,7 @@ import CoreDomain
 /// An Amount as it is written, "S/ 1,234.56", and as VoiceOver says it.
 public struct MoneyText: Equatable, Sendable {
     // The space does not break, so an Amount never wraps after its symbol.
-    private static let symbol = "S/\u{00A0}"
+    static let symbol = "S/\u{00A0}"
     private static let digitsInGroup = 3
 
     public let sign: MoneySign
@@ -32,7 +32,7 @@ public struct MoneyText: Equatable, Sendable {
         return "\(word) \(number) soles"
     }
 
-    private static func grouped(_ digits: String) -> String {
+    static func grouped(_ digits: String) -> String {
         guard digits.count > digitsInGroup else { return digits }
         return "\(grouped(String(digits.dropLast(digitsInGroup)))),\(digits.suffix(digitsInGroup))"
     }

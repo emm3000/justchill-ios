@@ -9,6 +9,6 @@ extension ListedMovement {
     }
 
     public var categoryName: String {
-        category?.name ?? "Sin categoría"
+        category.nameOrNone
     }
 }
