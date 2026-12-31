@@ -22,13 +22,13 @@ struct GRDBMovementRepositoryTests {
         august = try Month(year: 2026, month: 8)
         directory = try TemporaryDirectory()
         database = try AppDatabase.open(at: directory.databaseURL)
-        let clock: FixedClock = FixedClock(now: Date(timeIntervalSince1970: 1_790_091_000.25))
+        let clock = FixedClock(now: Date(timeIntervalSince1970: 1_790_091_000.25))
         repository = GRDBMovementRepository(database: database, clock: clock)
     }
 
     @Test("refuses a Spend filed under an Income category and stores nothing")
     func refusesSpendUnderIncomeCategory() async throws {
-        let spendUnderIncome: Movement = try makeMovement(
+        let spendUnderIncome = try makeMovement(
             "mismatched",
             occurredAt: OccurredAt(year: 2026, month: 8, day: 12, hour: 9, minute: 0, second: 0),
             categoryID: CategoryID.seededSalary
@@ -59,12 +59,12 @@ struct GRDBMovementRepositoryTests {
             makeMovement("stamped", occurredAt: OccurredAt(year: 2026, month: 8, day: 5, hour: 7, minute: 8, second: 9))
         )
 
-        let stored: StoredColumns? = try await database.writer.read { (db: Database) throws -> StoredColumns? in
+        let stored = try await database.writer.read { db in
             try Row.fetchOne(
                 db,
                 sql: "SELECT occurredAt, createdAt, updatedAt FROM transactions WHERE transactionId = 'stamped'"
             )
-            .map { (row: Row) -> StoredColumns in
+            .map { row in
                 StoredColumns(
                     occurredAt: row["occurredAt"], createdAt: row["createdAt"], updatedAt: row["updatedAt"])
             }
@@ -117,7 +117,7 @@ struct GRDBMovementRepositoryTests {
     }
 
     private func augustMovements() async throws -> [Movement] {
-        var iterator: any AsyncIteratorProtocol<MonthLedger, DomainError> = repository.ledger(for: august)
+        var iterator = repository.ledger(for: august)
             .makeAsyncIterator()
         return try #require(try await iterator.next(isolation: #isolation)).listed.map(\.movement)
     }

@@ -17,7 +17,7 @@ struct GRDBAccountRepositoryTests {
 
     @Test("lists live Accounts oldest createdAt first and leaves soft-deleted ones out")
     func listsLiveAccountsOldestFirst() async throws {
-        try await database.writer.write { (db: Database) throws in
+        try await database.writer.write { db in
             try db.execute(
                 sql: """
                     INSERT INTO accounts (accountId, name, type, currency, createdAt, updatedAt, deletedAt) VALUES
@@ -26,9 +26,9 @@ struct GRDBAccountRepositoryTests {
                     ('wallet', 'Yape', 'Wallet', 'PEN', 1790038000000, 1790038000000, NULL)
                     """)
         }
-        var iterator: any AsyncIteratorProtocol<[Account], DomainError> = repository.accounts.makeAsyncIterator()
+        var iterator = repository.accounts.makeAsyncIterator()
 
-        let accounts: [Account] = try #require(try await iterator.next(isolation: #isolation))
+        let accounts = try #require(try await iterator.next(isolation: #isolation))
 
         #expect(
             accounts == [

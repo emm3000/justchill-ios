@@ -15,8 +15,8 @@ struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
         case updatedAt
     }
 
-    static let databaseTableName: String = "transactions"
-    static let occurredAt: Column = Column(CodingKeys.occurredAt)
+    static let databaseTableName = "transactions"
+    static let occurredAt = Column(CodingKeys.occurredAt)
     static let categoryID = Column(CodingKeys.categoryID)
     static let createdAt = Column(CodingKeys.createdAt)
 
@@ -53,7 +53,7 @@ extension MovementRecord {
 
 extension Movement {
     init(_ record: MovementRecord) throws(DomainError) {
-        guard let type: MovementType = MovementType(rawValue: record.type) else { throw DomainError.storageFailure }
+        guard let type = MovementType(rawValue: record.type) else { throw DomainError.storageFailure }
         self.init(
             id: MovementID(record.movementID),
             type: type,

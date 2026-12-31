@@ -9,7 +9,7 @@ public struct FixedClock: WallClock {
     }
 
     public init(_ iso8601: String) throws {
-        guard let instant: Date = ISO8601DateFormatter().date(from: iso8601) else {
+        guard let instant = ISO8601DateFormatter().date(from: iso8601) else {
             throw FixtureError.unreadableInstant(iso8601)
         }
         now = instant
@@ -23,7 +23,7 @@ public enum FixtureError: Error {
 
 extension TimeZone {
     public static func fixture(_ identifier: String) throws -> TimeZone {
-        guard let zone: TimeZone = TimeZone(identifier: identifier) else { throw FixtureError.unknownZone(identifier) }
+        guard let zone = TimeZone(identifier: identifier) else { throw FixtureError.unknownZone(identifier) }
         return zone
     }
 }

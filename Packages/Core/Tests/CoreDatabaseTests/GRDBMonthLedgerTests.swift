@@ -168,7 +168,7 @@ struct GRDBMonthLedgerTests {
     )
     func readsTheMonthBeforeTogether() async throws {
         try await store("lunch", at: "2026-12-27T13:00:00")
-        var iterator: any AsyncIteratorProtocol<MonthLedger, DomainError> = repository.ledger(for: december)
+        var iterator = repository.ledger(for: december)
             .makeAsyncIterator()
         _ = try await iterator.next(isolation: #isolation)
 
@@ -208,7 +208,7 @@ struct GRDBMonthLedgerTests {
     }
 
     private func firstLedger() async throws -> MonthLedger {
-        var iterator: any AsyncIteratorProtocol<MonthLedger, DomainError> = repository.ledger(for: december)
+        var iterator = repository.ledger(for: december)
             .makeAsyncIterator()
         return try #require(try await iterator.next(isolation: #isolation))
     }

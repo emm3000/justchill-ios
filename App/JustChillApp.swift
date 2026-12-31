@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct JustChillApp: App {
-    @State private var launch: Result<AppContainer, DomainError> = Result { () throws(DomainError) -> AppContainer in
+    @State private var launch = Result { () throws(DomainError) in
         try AppContainer()
     }
 

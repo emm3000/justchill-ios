@@ -18,14 +18,14 @@ struct GRDBCategoryRepositoryTests {
 
     @Test("lists the fifteen seeded Categories of both types on a fresh database")
     func listsDefaultCategories() async throws {
-        var iterator: any AsyncIteratorProtocol<[CoreDomain.Category], DomainError> = repository.categories
+        var iterator = repository.categories
             .makeAsyncIterator()
 
-        let categories: [CoreDomain.Category] = try #require(try await iterator.next(isolation: #isolation))
+        let categories = try #require(try await iterator.next(isolation: #isolation))
 
         #expect(categories.count == 15)
-        #expect(categories.filter { (category: CoreDomain.Category) -> Bool in category.type == .spend }.count == 11)
-        #expect(categories.filter { (category: CoreDomain.Category) -> Bool in category.type == .income }.count == 4)
+        #expect(categories.filter { $0.type == .spend }.count == 11)
+        #expect(categories.filter { $0.type == .income }.count == 4)
     }
 
     @Test("lists Categories oldest first, each with when it was created")
@@ -38,7 +38,7 @@ struct GRDBCategoryRepositoryTests {
                     """)
         }
 
-        var iterator: any AsyncIteratorProtocol<[CoreDomain.Category], DomainError> = repository.categories
+        var iterator = repository.categories
             .makeAsyncIterator()
         let categories = try #require(try await iterator.next(isolation: #isolation))
 
@@ -49,17 +49,17 @@ struct GRDBCategoryRepositoryTests {
 
     @Test("hides a soft-deleted Category")
     func hidesSoftDeleted() async throws {
-        try await database.writer.write { (db: Database) throws in
+        try await database.writer.write { db in
             try db.execute(
                 sql: "UPDATE categories SET deletedAt = 1790091000250 WHERE categoryId = ?",
                 arguments: [CategoryID.seededGroceries.rawValue])
         }
 
-        var iterator: any AsyncIteratorProtocol<[CoreDomain.Category], DomainError> = repository.categories
+        var iterator = repository.categories
             .makeAsyncIterator()
-        let categories: [CoreDomain.Category] = try #require(try await iterator.next(isolation: #isolation))
+        let categories = try #require(try await iterator.next(isolation: #isolation))
 
         #expect(categories.count == 14)
-        #expect(categories.allSatisfy { (category: CoreDomain.Category) -> Bool in category.id != .seededGroceries })
+        #expect(categories.allSatisfy { $0.id != .seededGroceries })
     }
 }

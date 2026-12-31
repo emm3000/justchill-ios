@@ -149,7 +149,7 @@ struct FixtureMigrationTests {
     func readsMovementThroughRepository() async throws {
         let repository = GRDBMovementRepository(
             database: database, clock: FixedClock(now: Date(timeIntervalSince1970: 0)))
-        var iterator: any AsyncIteratorProtocol<MonthLedger, DomainError> = repository.ledger(
+        var iterator = repository.ledger(
             for: try Month(year: 2026, month: 8)
         ).makeAsyncIterator()
 
@@ -172,7 +172,7 @@ struct FixtureMigrationTests {
     @Test("reads the Accounts of the v1 fixture through their repository")
     func readsAccountsThroughRepository() async throws {
         let repository = GRDBAccountRepository(database: database)
-        var iterator: any AsyncIteratorProtocol<[Account], DomainError> = repository.accounts.makeAsyncIterator()
+        var iterator = repository.accounts.makeAsyncIterator()
 
         let accounts = try #require(try await iterator.next(isolation: #isolation))
 

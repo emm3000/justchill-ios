@@ -8,8 +8,7 @@ public struct InMemoryAccountRepository: AccountRepository {
     }
 
     public var accounts: any AsyncSequence<[Account], DomainError> {
-        let (stream, continuation): (AsyncStream<[Account]>, AsyncStream<[Account]>.Continuation) =
-            AsyncStream.makeStream(of: [Account].self)
+        let (stream, continuation) = AsyncStream.makeStream(of: [Account].self)
         continuation.yield(live)
         return NeverFailingSequence(stream)
     }

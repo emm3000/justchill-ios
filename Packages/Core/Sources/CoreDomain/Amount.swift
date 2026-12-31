@@ -1,5 +1,5 @@
 public struct Amount: Hashable, Comparable, Sendable {
-    public static let zero: Amount = Amount(validCents: 0)
+    public static let zero = Amount(validCents: 0)
 
     public let cents: Int64
 

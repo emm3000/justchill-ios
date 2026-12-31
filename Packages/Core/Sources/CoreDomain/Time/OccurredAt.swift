@@ -8,7 +8,7 @@ public struct OccurredAt: Hashable, Sendable {
     public let second: Int
 
     public init(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) throws(DomainError) {
-        let components: DateComponents = DateComponents(
+        let components = DateComponents(
             calendar: Calendar.wallClock(in: .gmt),
             year: year,
             month: month,
@@ -23,7 +23,7 @@ public struct OccurredAt: Hashable, Sendable {
     }
 
     public init(_ instant: Date, in zone: TimeZone) {
-        let calendar: Calendar = Calendar.wallClock(in: zone)
+        let calendar = Calendar.wallClock(in: zone)
         self.init(
             month: Month(
                 validYear: calendar.component(.year, from: instant),
@@ -54,7 +54,7 @@ extension OccurredAt: Comparable {
 
 extension Calendar {
     static func wallClock(in zone: TimeZone) -> Calendar {
-        var calendar: Calendar = Calendar(identifier: .gregorian)
+        var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
         return calendar
     }

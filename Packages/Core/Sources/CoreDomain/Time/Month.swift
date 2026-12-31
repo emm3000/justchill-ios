@@ -1,6 +1,6 @@
 public struct Month: Hashable, Comparable, Sendable {
     static let longestLength = 31
-    private static let numbersInYear: ClosedRange<Int> = 1...12
+    private static let numbersInYear = 1...12
 
     public let year: Int
     public let number: Int
