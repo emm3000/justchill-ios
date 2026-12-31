@@ -3,12 +3,12 @@ public struct MonthAnswer: Equatable, Sendable {
     public let spend: Amount
     public let sentence: MonthSentence
     public let isClosed: Bool
-    public let earnings: MonthEarnings?
+    public let income: MonthIncome?
 
     public init(of month: Month, movements: [Movement], ledger: LedgerSpan, today: Day) {
         let inMonth = movements.filter { $0.occurredAt.month == month }
         spend = inMonth.total(of: .spend)
-        earnings = MonthEarnings(inMonth)
+        income = MonthIncome(inMonth)
         isClosed = month < today.month
         sentence = MonthSentence(of: month, movements: movements, ledger: ledger, today: today, isClosed: isClosed)
     }
