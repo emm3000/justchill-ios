@@ -47,7 +47,7 @@ public final class GRDBLoanRepository: LoanRepository {
             }
             try stored.payments.map(\.id).markDeleted(at: now, in: db)
             try id.markDeleted(at: now, in: db)
-            return DeletedLoan(loan: stored, version: LedgerVersion(db))
+            return DeletedLoan(loan: stored, version: try LedgerVersion(reading: db))
         }
     }
 
@@ -78,7 +78,8 @@ public final class GRDBLoanRepository: LoanRepository {
                 let loan = try LoanRecord.live(LoanID(record.loanID)).fetchOne(db)
             else { throw DomainError.changedSinceShown }
             try [id].markDeleted(at: now, in: db)
-            return DeletedPayment(payment: try Payment(record), loan: try Loan(loan), version: LedgerVersion(db))
+            return DeletedPayment(
+                payment: try Payment(record), loan: try Loan(loan), version: try LedgerVersion(reading: db))
         }
     }
 
@@ -100,7 +101,7 @@ public final class GRDBLoanRepository: LoanRepository {
 
     public func undoDeleting(_ deleted: DeletedLoan) async throws(DomainError) {
         try await write { db, now in
-            guard deleted.version == LedgerVersion(db) else { throw DomainError.changedSinceShown }
+            guard try deleted.version == LedgerVersion(reading: db) else { throw DomainError.changedSinceShown }
             try deleted.loan.loan.id.bringBack(at: now, in: db)
             try deleted.loan.payments.map(\.id).bringBack(at: now, in: db)
         }
@@ -108,7 +109,7 @@ public final class GRDBLoanRepository: LoanRepository {
 
     public func undoDeleting(_ deleted: DeletedPayment) async throws(DomainError) {
         try await write { db, now in
-            guard deleted.version == LedgerVersion(db) else { throw DomainError.changedSinceShown }
+            guard try deleted.version == LedgerVersion(reading: db) else { throw DomainError.changedSinceShown }
             try [deleted.payment.id].bringBack(at: now, in: db)
         }
     }

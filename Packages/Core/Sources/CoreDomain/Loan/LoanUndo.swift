@@ -1,9 +1,9 @@
-/// Which writes the ledger has seen. Any write, also one of a Movement, gives another. It holds until the app closes.
+/// Tells whether anything in the ledger was written since a delete. `docs/product/undo.md`, "What is stored".
 public struct LedgerVersion: Hashable, Sendable {
-    private let writes: Int
+    private let rawValue: Int64
 
-    public init(writes: Int) {
-        self.writes = writes
+    public init(_ rawValue: Int64) {
+        self.rawValue = rawValue
     }
 }
 

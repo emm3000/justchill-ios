@@ -113,6 +113,27 @@ struct GRDBLoanUndoTests {
         #expect(try await tables.everything() == before)
     }
 
+    @Test("an undo that failed can be tried again")
+    func undoesOnASecondTry() async throws {
+        let deleted = try await repository.delete(LoanID("concert"))
+        try await tables.refuse("UPDATE", on: "loan_payments", when: "NEW.deletedAt IS NULL")
+        await #expect(throws: DomainError.storageFailure) { try await repository.undoDeleting(deleted) }
+        try await tables.execute("DROP TRIGGER refuse")
+
+        try await repository.undoDeleting(deleted)
+
+        #expect(try await tables.liveIDs() == ["concert", "lunch", "concert-paid-1"])
+    }
+
+    @Test("a write made with the clock moved back also ends an undo")
+    func refusesAfterTheClockMovesBack() async throws {
+        let deleted = try await repository.delete(LoanID("concert"))
+        try clock.move(to: "2026-12-01T12:00:00Z")
+        _ = try await repository.add(draft("new", person: "Luis"))
+
+        await #expect(throws: DomainError.changedSinceShown) { try await repository.undoDeleting(deleted) }
+    }
+
     @Test("undoing the delete of a Payment brings it back")
     func undoesAPaymentDeleted() async throws {
         let deleted = try await repository.delete(PaymentID("concert-paid-1"))
