@@ -165,6 +165,39 @@ struct HomeMonthChoiceTests {
         #expect(model.answer?.spend == (try Amount(cents: 148_000)))
     }
 
+    @Test("deleting the last Movement of the ledger, on a closed Month, returns to the current one")
+    func returnsWhenLedgerEmpties() async throws {
+        let onlyMovement = try fixture.makeMovement(cents: 159_000, month: 11, day: 20)
+        let movements = fixture.makeRepository(onlyMovement)
+        let model = fixture.makeModel(movements: movements)
+        model.show(november)
+        let reading = model.readLikeTheScreen()
+        defer { reading.cancel() }
+        await model.wait { $0.ledger != nil }
+
+        movements.deleteElsewhere(onlyMovement.id)
+        await model.wait { $0.ledger != nil && $0.answer == nil }
+
+        #expect(model.month == december)
+        #expect(model.ledger?.month == december)
+        #expect(model.monthsOffered.isEmpty)
+    }
+
+    @Test("deleting the last Movement of a closed Month stays on it while other Months have some")
+    func staysWhenOnlyTheMonthEmpties() async throws {
+        let model = fixture.makeModel(movements: movements)
+        model.show(november)
+        let reading = model.readLikeTheScreen()
+        defer { reading.cancel() }
+        await model.wait { $0.ledger != nil }
+
+        movements.deleteElsewhere(try fixture.makeMovement(cents: 159_000, month: 11, day: 20).id)
+        await model.wait { $0.ledger?.listed.isEmpty == true }
+
+        #expect(model.ledger?.month == november)
+        #expect(model.monthsOffered == [october, november, december])
+    }
+
     /// Showing December. Nobody is reading when it returns.
     private func makeReadModel() async -> HomeModel {
         let model = fixture.makeModel(movements: movements)
