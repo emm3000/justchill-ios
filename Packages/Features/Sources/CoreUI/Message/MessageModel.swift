@@ -47,10 +47,11 @@ public final class MessageModel {
     private var offersMade = 0
 
     private var lastNotice: Notice?
-    /// Nil until it is seen: it waits while a pad or a page that edits is open.
+    /// Nil until it is seen: it waits while a pad or a page that edits is open, and while the app is in the background.
     private var noticeEndsAt: Instant?
 
     private var isEditing = false
+    private var isInBackground = false
     private var isVoiceOverOn = false
 
     private let ledger: any LedgerVersionRepository
@@ -144,6 +145,14 @@ public final class MessageModel {
         }
     }
 
+    /// The app went to the background, or came back. What was already on screen keeps its time.
+    public func backgroundChanged(isInBackground: Bool) {
+        guard isInBackground != self.isInBackground else { return }
+        self.isInBackground = isInBackground
+        guard !isInBackground, noticeEndsAt == nil, let lastNotice else { return }
+        show(lastNotice)
+    }
+
     public func voiceOverChanged(isOn: Bool) {
         endWhatIsOver()
         guard isOn != isVoiceOverOn else { return }
@@ -195,7 +204,7 @@ public final class MessageModel {
 
     private func show(_ notice: Notice) {
         lastNotice = notice
-        guard !isEditing else {
+        guard !isEditing, !isInBackground else {
             noticeEndsAt = nil
             return
         }

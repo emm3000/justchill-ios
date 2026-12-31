@@ -6,6 +6,7 @@ import FeatureLoan
 import FeatureReport
 import FeatureSettings
 import FeatureTransaction
+import FeatureWelcome
 import Foundation
 
 final class AppContainer {
@@ -23,6 +24,7 @@ final class AppContainer {
     let movements: any MovementRepository
     private let ledgerVersions: any LedgerVersionRepository
     private let reports: any MonthReportRepository
+    private let snapshots: any SnapshotRepository
     let unsavedStore: UnsavedMovementStore
     /// The only ones: a copy goes on being made, and a Restore that has begun goes on, when the page is left.
     let exports: ExportModel
@@ -41,7 +43,7 @@ final class AppContainer {
         ledgerVersions = GRDBLedgerVersionRepository(database: database)
         reports = GRDBMonthReportRepository(database: database)
         unsavedStore = UnsavedMovementStore(file: directory.appending(path: Self.unsavedMovementFileName))
-        let snapshots = GRDBSnapshotRepository(database: database, clock: clock)
+        snapshots = GRDBSnapshotRepository(database: database, clock: clock)
         let snapshotFiles = DiskSnapshotFiles(
             tableDirectory: URL.temporaryDirectory.appending(path: Self.sharedTableDirectoryName))
         exports = ExportModel(
@@ -148,6 +150,10 @@ final class AppContainer {
     func makeSettingsModel() -> SettingsModel {
         SettingsModel(
             accounts: accounts, categories: categories, limits: limits, clock: clock, timeZone: timeZone)
+    }
+
+    func makeWelcomeModel() -> WelcomeModel {
+        WelcomeModel(store: WelcomeStore(defaults: .standard), snapshots: snapshots)
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {

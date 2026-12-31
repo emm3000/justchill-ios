@@ -100,6 +100,15 @@ struct AmountPadReturnTests {
         #expect(fixture.makeModel().typedAmount == TypedAmount())
     }
 
+    @Test("a Restore forgets a pad that the system closed and nobody opened again")
+    func forgetsUnopenedPad() {
+        fixture.makeModel().type(.one, .eight)
+
+        fixture.unsavedStore.forget()
+
+        #expect(fixture.makeModel().typedAmount == TypedAmount())
+    }
+
     @Test("saving forgets what was typed")
     func forgetsOnSave() async {
         let model = fixture.makeModel()

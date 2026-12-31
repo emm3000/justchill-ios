@@ -11,7 +11,7 @@
 - Its own delete reaches the page while it leaves. `phase` shows it as gone only when nothing is being written.
 - The question before deleting a Category is a sheet, because the system's dialog closes with any tap.
 - What refuses a name or a delete is in `CoreDomain/Account/` and `CoreDomain/Category/`. Here there are only its words.
-- `ExportModel` lives as long as the app, in `AppContainer`: a copy goes on being made when Ajustes is left, and its failure waits there. It makes one file at a time, for the `CopiesPage` that asked: Ajustes stays under "Traer una copia", so a dialog, an answer or a page that leaves is always of one of the two.
+- `ExportModel` lives as long as the app, in `AppContainer`: a copy goes on being made when Ajustes is left, and its failure waits there. It makes one file at a time, for the `CopiesPage` that asked: Ajustes can stay under "Traer una copia", which also opens from Inicio and from the welcome, so a dialog, an answer or a page that leaves is always of one of the two.
 - `RestoreModel` lives as long as the app too, so that a second file waits when the page is opened again. It only writes with the ledger that the question shows, `RestoreQuestion.phone`. When the phone holds another one, the database refuses and the question opens again with it. Never try again alone.
 - The system opens no dialog from under a sheet, nor while one closes. That is what `isSheetGone` waits for.
 - The feature sees no file: `SnapshotFiles` makes and reads them, and `CoreSnapshot` has the real one.

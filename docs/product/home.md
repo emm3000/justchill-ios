@@ -197,4 +197,3 @@ With "al 27 de diciembre" the Amount is what the line draws, up to today. With "
 
 - Step 3: "Buscar", beside the title (`search.md`).
 - Steps 5, 6 and 7: Deudas, Resumen, "Ajustes" (`settings.md`).
-- Step 8: the welcome before the first Movement (`first-open.md`).

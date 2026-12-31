@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "FeatureReport", targets: ["FeatureReport"]),
         .library(name: "FeatureSettings", targets: ["FeatureSettings"]),
         .library(name: "FeatureTransaction", targets: ["FeatureTransaction"]),
+        .library(name: "FeatureWelcome", targets: ["FeatureWelcome"]),
     ],
     dependencies: [
         .package(path: "../Core")
@@ -70,6 +71,14 @@ let package = Package(
             exclude: ["CLAUDE.md"],
             swiftSettings: swiftSettings
         ),
+        .target(
+            name: "FeatureWelcome",
+            dependencies: [
+                "CoreUI",
+                .product(name: "CoreDomain", package: "Core"),
+            ],
+            swiftSettings: swiftSettings
+        ),
         .testTarget(
             name: "CoreUITests",
             dependencies: [
@@ -114,6 +123,15 @@ let package = Package(
             dependencies: [
                 "CoreUI",
                 "FeatureTransaction",
+                .product(name: "CoreDomain", package: "Core"),
+                .product(name: "CoreTesting", package: "Core"),
+            ],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "FeatureWelcomeTests",
+            dependencies: [
+                "FeatureWelcome",
                 .product(name: "CoreDomain", package: "Core"),
                 .product(name: "CoreTesting", package: "Core"),
             ],

@@ -35,6 +35,8 @@ The message with one button, "Deshacer", over the page they are on, whatever the
 
 **How long.** 10 seconds from when it appears. They keep running with the app in the background: coming back after 10 seconds, it is gone. A tap that arrives when the time is over undoes nothing. Once "Deshacer" was tapped, the time no longer cuts it.
 
+**A message with no button said while the app is in the background** waits, and shows when the person returns. One that was already on screen keeps its time.
+
 **With VoiceOver on it does not end by time.** If VoiceOver is turned on while the message shows, its clock stops. If it is turned off, the message has 10 whole seconds from then. (Android also gives longer when an accessibility setting of the phone asks for it. Here there are only these two cases.)
 
 **What ends it**, besides its time:

@@ -1,15 +1,20 @@
 import CoreUI
 import SwiftUI
 
-/// What the messages need from the app, once for all the tabs: their time, the ledger, and VoiceOver.
+/// What the messages need from the app, once for the welcome and all the tabs: their time, the ledger, the background,
+/// and VoiceOver.
 struct MessageUpkeep: ViewModifier {
     let messages: MessageModel
 
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     func body(content: Content) -> some View {
         content
             .onChange(of: isVoiceOverOn, initial: true) { messages.voiceOverChanged(isOn: isVoiceOverOn) }
+            .onChange(of: scenePhase, initial: true) {
+                messages.backgroundChanged(isInBackground: scenePhase == .background)
+            }
             .onChange(of: messages.announcement) { announce(messages.announcement) }
             .task(id: messages.offer?.id) { await messages.followLedger() }
             .task(id: messages.nextEnd) { await endOnTime() }
