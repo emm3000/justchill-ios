@@ -40,6 +40,6 @@ struct EditMovementTextTests {
             (.noAccounts, "Crea una cuenta primero"),
         ])
     func saysAnswer(answer: EditMovementModel.Answer, expected: String) {
-        #expect(AnswerLine(answer: answer).text == expected)
+        #expect(answer.text == expected)
     }
 }

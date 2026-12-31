@@ -1,15 +1,21 @@
-import CoreUI
 import SwiftUI
 
-/// One value of the Movement with its label. A tap opens its choice.
-struct DetailRow: View {
-    let label: String
-    let value: String
-    /// Only a Category has one.
-    var look: CategoryLook?
-    let onTap: () -> Void
+/// One value of what a page edits, with its label. A tap opens its choice.
+public struct DetailRow: View {
+    private let label: String
+    private let value: String
+    private let look: CategoryLook?
+    private let onTap: () -> Void
 
-    var body: some View {
+    /// Only a Category has a `look`.
+    public init(label: String, value: String, look: CategoryLook? = nil, onTap: @escaping () -> Void) {
+        self.label = label
+        self.value = value
+        self.look = look
+        self.onTap = onTap
+    }
+
+    public var body: some View {
         Button(action: onTap) {
             LabeledContent {
                 HStack(spacing: 8) {
