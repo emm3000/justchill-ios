@@ -8,7 +8,7 @@ public struct Amount: Hashable, Comparable, Sendable {
         self.cents = cents
     }
 
-    private init(validCents: Int64) {
+    init(validCents: Int64) {
         cents = validCents
     }
 

@@ -1,5 +1,5 @@
 public protocol MovementRepository: Sendable {
-    func create(_ movement: Movement) async throws(DomainError)
+    /// Adding an id that is already stored writes nothing, so a repeated save makes one Movement.
+    func add(_ movement: Movement) async throws(DomainError)
     func movements(in month: Month) -> any AsyncSequence<[Movement], DomainError>
-    func categorizedMovements(from start: OccurredAt) -> any AsyncSequence<[Movement], DomainError>
 }
