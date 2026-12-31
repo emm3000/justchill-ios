@@ -26,6 +26,8 @@ public struct FigureView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        // A row can offer less height than the text needs, and the detail would be cut to one line.
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
