@@ -115,7 +115,6 @@ public struct AmountPadScreen: View {
         case .day:
             DaySheet(
                 today: model.today,
-                yesterday: model.yesterday,
                 pickedDay: model.day,
                 pickedDate: model.dayAsDate,
                 latestDate: model.latestDate,
