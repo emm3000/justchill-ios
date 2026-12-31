@@ -9,6 +9,7 @@ struct AccountRecord: Decodable, FetchableRecord, TableRecord {
     }
 
     static let databaseTableName: String = "accounts"
+    static let accountID = Column(CodingKeys.accountID)
     static let createdAt: Column = Column("createdAt")
 
     let accountID: String

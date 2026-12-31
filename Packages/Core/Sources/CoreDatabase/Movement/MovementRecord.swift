@@ -1,4 +1,5 @@
 import CoreDomain
+import Foundation
 import GRDB
 
 struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
@@ -16,6 +17,8 @@ struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
 
     static let databaseTableName: String = "transactions"
     static let occurredAt: Column = Column(CodingKeys.occurredAt)
+    static let categoryID = Column(CodingKeys.categoryID)
+    static let createdAt = Column(CodingKeys.createdAt)
 
     let movementID: String
     let type: String
@@ -55,6 +58,17 @@ extension Movement {
                 accountID: AccountID(record.accountID),
                 categoryID: record.categoryID.map { (rawValue: String) -> CategoryID in CategoryID(rawValue) }
             )
+        )
+    }
+}
+
+extension CategoryUse {
+    init(_ record: MovementRecord) throws(DomainError) {
+        guard let categoryID = record.categoryID else { throw DomainError.storageFailure }
+        self.init(
+            categoryID: CategoryID(categoryID),
+            occurredAt: try OccurredAt(databaseText: record.occurredAt),
+            savedAt: Date(epochMilliseconds: record.createdAt)
         )
     }
 }
