@@ -139,6 +139,7 @@ struct SaveCopyTests {
         await model.wait { $0.fileToPlace != nil }
 
         #expect(!model.acceptsTaps)
+        #expect(model.secondLine == "No tenemos registro de uno")
         await model.shareTable()
         #expect(model.answer == .busy)
         #expect(model.fileToPlace != nil)
