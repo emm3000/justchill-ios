@@ -58,7 +58,7 @@ public final class InMemoryMovementRepository: MovementRepository {
     }
 
     public var stored: [Movement] {
-        state.withLock { (state: inout State) -> [Movement] in state.movements }
+        state.withLock { $0.movements }
     }
 
     public func stopFailing() {
@@ -72,7 +72,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         await Task.yield()
         if let addGate { for await _ in addGate {} }
         if let addFailure = state.withLock({ $0.addFailure }) { throw addFailure }
-        state.withLock { (state: inout State) in
+        state.withLock { state in
             guard !state.movements.contains(where: { $0.id == movement.id }) else { return }
             state.movements.append(movement)
             for subscriber in state.ledgerSubscribers.values {
@@ -84,7 +84,7 @@ public final class InMemoryMovementRepository: MovementRepository {
     public func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError> {
         let (stream, continuation) = AsyncStream.makeStream(of: Result<MonthLedger, DomainError>.self)
         let subscriberID = UUID()
-        state.withLock { (state: inout State) in
+        state.withLock { state in
             if let ledgerFailure = state.ledgerFailure {
                 continuation.yield(.failure(ledgerFailure))
                 return
@@ -93,14 +93,14 @@ public final class InMemoryMovementRepository: MovementRepository {
             continuation.yield(.success(ledger(for: month, of: state.movements)))
         }
         continuation.onTermination = { [weak self] _ in
-            self?.state.withLock { (state: inout State) in state.ledgerSubscribers[subscriberID] = nil }
+            self?.state.withLock { $0.ledgerSubscribers[subscriberID] = nil }
         }
         return ResultSequence(stream)
     }
 
     /// Every ledger read already running fails with `failure`. One asked for later works again.
     public func failLedgerReads(with failure: DomainError) {
-        let running = state.withLock { (state: inout State) in Array(state.ledgerSubscribers.values) }
+        let running = state.withLock { Array($0.ledgerSubscribers.values) }
         for subscriber in running {
             subscriber.continuation.yield(.failure(failure))
             subscriber.continuation.finish()
@@ -137,6 +137,6 @@ public final class InMemoryMovementRepository: MovementRepository {
 
 extension [Movement] {
     fileprivate func inMonth(_ month: Month) -> [Movement] {
-        filter { (movement: Movement) -> Bool in movement.occurredAt.month == month }
+        filter { $0.occurredAt.month == month }
     }
 }

@@ -4,11 +4,11 @@ import FeatureTransaction
 import Foundation
 
 final class AppContainer {
-    private static let databaseFileName: String = "justchill.sqlite"
+    private static let databaseFileName = "justchill.sqlite"
     private static let unsavedMovementFileName = "unsaved-movement.json"
 
-    private let clock: any WallClock = SystemClock()
-    private let zone: TimeZone = TimeZone.current
+    private let clock = SystemClock()
+    private let zone = TimeZone.current
     private let accounts: any AccountRepository
     private let categories: any CategoryRepository
     private let movements: any MovementRepository
@@ -39,7 +39,7 @@ final class AppContainer {
     }
 
     private static func makeDataDirectory() throws(DomainError) -> URL {
-        let directory: URL = URL.applicationSupportDirectory
+        let directory = URL.applicationSupportDirectory
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         } catch {

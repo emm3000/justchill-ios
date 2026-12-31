@@ -8,8 +8,7 @@ public struct InMemoryCategoryRepository: CategoryRepository {
     }
 
     public var categories: any AsyncSequence<[Category], DomainError> {
-        let (stream, continuation): (AsyncStream<[Category]>, AsyncStream<[Category]>.Continuation) =
-            AsyncStream.makeStream(of: [Category].self)
+        let (stream, continuation) = AsyncStream.makeStream(of: [Category].self)
         continuation.yield(live)
         return NeverFailingSequence(stream)
     }

@@ -128,13 +128,13 @@ struct GRDBPadReadsTests {
     }
 
     private func categoryUses() async throws -> [CategoryUse] {
-        var iterator: any AsyncIteratorProtocol<[CategoryUse], DomainError> = repository.categoryUses
+        var iterator = repository.categoryUses
             .makeAsyncIterator()
         return try #require(try await iterator.next(isolation: #isolation))
     }
 
     private func lastUsedAccountID() async throws -> AccountID? {
-        var iterator: any AsyncIteratorProtocol<AccountID?, DomainError> = repository.lastUsedAccountID
+        var iterator = repository.lastUsedAccountID
             .makeAsyncIterator()
         return try #require(try await iterator.next(isolation: #isolation))
     }

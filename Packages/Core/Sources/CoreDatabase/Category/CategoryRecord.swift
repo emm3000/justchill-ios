@@ -12,7 +12,7 @@ struct CategoryRecord: Decodable, FetchableRecord, TableRecord {
         case createdAt
     }
 
-    static let databaseTableName: String = "categories"
+    static let databaseTableName = "categories"
     static let categoryID = Column(CodingKeys.categoryID)
     static let createdAt = Column(CodingKeys.createdAt)
 
@@ -26,7 +26,7 @@ struct CategoryRecord: Decodable, FetchableRecord, TableRecord {
 
 extension CoreDomain.Category {
     init(_ record: CategoryRecord) throws(DomainError) {
-        guard let type: CategoryType = CategoryType(rawValue: record.type) else { throw DomainError.storageFailure }
+        guard let type = CategoryType(rawValue: record.type) else { throw DomainError.storageFailure }
         self.init(
             id: CategoryID(record.categoryID), name: record.name, iconID: record.iconID, colorID: record.colorID,
             type: type, createdAt: Date(epochMilliseconds: record.createdAt))

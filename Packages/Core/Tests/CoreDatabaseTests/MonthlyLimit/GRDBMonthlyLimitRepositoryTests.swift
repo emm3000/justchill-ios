@@ -180,7 +180,7 @@ struct GRDBMonthlyLimitRepositoryTests {
 
     @Test("a write arrives with no new subscription", .timeLimit(.minutes(1)))
     func observesWrites() async throws {
-        var iterator: any AsyncIteratorProtocol<Amount?, DomainError> = repository.limit(for: november)
+        var iterator = repository.limit(for: november)
             .makeAsyncIterator()
         _ = try await iterator.next(isolation: #isolation)
 
@@ -197,7 +197,7 @@ struct GRDBMonthlyLimitRepositoryTests {
     private func limits(of months: [Month]) async throws -> [Int64?] {
         var limits: [Int64?] = []
         for month in months {
-            var iterator: any AsyncIteratorProtocol<Amount?, DomainError> = repository.limit(for: month)
+            var iterator = repository.limit(for: month)
                 .makeAsyncIterator()
             let limit = try #require(try await iterator.next(isolation: #isolation))
             limits.append(limit?.cents)

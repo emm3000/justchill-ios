@@ -9,12 +9,11 @@ public final class GRDBCategoryRepository: CategoryRepository {
     }
 
     public var categories: any AsyncSequence<[Category], DomainError> {
-        let observation: ValueObservation<ValueReducers.Fetch<[Category]>> = ValueObservation.tracking {
-            (db: Database) throws -> [Category] in
+        let observation = ValueObservation.tracking { db in
             try CategoryRecord.live()
                 .order(CategoryRecord.createdAt)
                 .fetchAll(db)
-                .map { (record: CategoryRecord) throws(DomainError) -> Category in try Category(record) }
+                .map { try Category($0) }
         }
         return DomainFailingSequence(observation.values(in: database.writer))
     }

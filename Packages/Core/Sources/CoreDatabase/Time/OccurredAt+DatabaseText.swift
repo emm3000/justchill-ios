@@ -2,17 +2,15 @@ import CoreDomain
 import Foundation
 
 extension OccurredAt {
-    private static let databaseTextFormat: String = "%04d-%02d-%02dT%02d:%02d:%02d"
+    private static let databaseTextFormat = "%04d-%02d-%02dT%02d:%02d:%02d"
     private static let databaseTextSeparators: Set<Character> = ["-", "T", ":"]
-    private static let databaseTextComponentCount: Int = 6
+    private static let databaseTextComponentCount = 6
 
     init(databaseText: String) throws(DomainError) {
-        let components: [Int] =
+        let components =
             databaseText
-            .split(whereSeparator: { (character: Character) -> Bool in
-                OccurredAt.databaseTextSeparators.contains(character)
-            })
-            .compactMap { (component: Substring) -> Int? in Int(component) }
+            .split { OccurredAt.databaseTextSeparators.contains($0) }
+            .compactMap { Int($0) }
         guard components.count == OccurredAt.databaseTextComponentCount else { throw DomainError.impossibleOccurredAt }
         try self.init(
             year: components[0],

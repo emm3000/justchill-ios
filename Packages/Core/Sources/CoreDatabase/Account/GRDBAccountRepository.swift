@@ -9,12 +9,11 @@ public final class GRDBAccountRepository: AccountRepository {
     }
 
     public var accounts: any AsyncSequence<[Account], DomainError> {
-        let observation: ValueObservation<ValueReducers.Fetch<[Account]>> = ValueObservation.tracking {
-            (db: Database) throws -> [Account] in
+        let observation = ValueObservation.tracking { db in
             try AccountRecord.live()
                 .order(AccountRecord.createdAt)
                 .fetchAll(db)
-                .map { (record: AccountRecord) throws(DomainError) -> Account in try Account(record) }
+                .map { try Account($0) }
         }
         return DomainFailingSequence(observation.values(in: database.writer))
     }

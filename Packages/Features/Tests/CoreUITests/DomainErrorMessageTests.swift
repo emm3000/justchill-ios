@@ -19,7 +19,7 @@ struct DomainErrorMessageTests {
             .storageFailure,
         ]
 
-        let messages: Set<String> = Set(failures.map { (failure: DomainError) -> String in failure.message })
+        let messages = Set(failures.map { $0.message })
 
         #expect(messages.count == failures.count)
     }

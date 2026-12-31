@@ -8,9 +8,9 @@ struct AccountRecord: Decodable, FetchableRecord, TableRecord {
         case type
     }
 
-    static let databaseTableName: String = "accounts"
+    static let databaseTableName = "accounts"
     static let accountID = Column(CodingKeys.accountID)
-    static let createdAt: Column = Column("createdAt")
+    static let createdAt = Column("createdAt")
 
     let accountID: String
     let name: String
@@ -19,7 +19,7 @@ struct AccountRecord: Decodable, FetchableRecord, TableRecord {
 
 extension Account {
     init(_ record: AccountRecord) throws(DomainError) {
-        guard let type: AccountType = AccountType(rawValue: record.type) else { throw DomainError.storageFailure }
+        guard let type = AccountType(rawValue: record.type) else { throw DomainError.storageFailure }
         self.init(id: AccountID(record.accountID), name: record.name, type: type)
     }
 }
