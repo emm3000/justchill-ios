@@ -104,7 +104,7 @@ struct GRDBFoundMovementsTests {
         let found = try await firstFound(MovementFilter(word: FilterWord("almuerzo")))
 
         print("Read and searched 10,000 stored Movements in \(clock.now - start)")
-        #expect(found.count == FoundMovements.most)
+        #expect(found.count == 200)
     }
 
     private func add(_ id: String, _ note: String, on day: String) async throws {
