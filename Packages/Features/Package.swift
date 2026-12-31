@@ -12,6 +12,7 @@ let package = Package(
     platforms: [.iOS("27.0")],
     products: [
         .library(name: "CoreUI", targets: ["CoreUI"]),
+        .library(name: "FeatureLoan", targets: ["FeatureLoan"]),
         .library(name: "FeatureTransaction", targets: ["FeatureTransaction"]),
     ],
     dependencies: [
@@ -21,6 +22,17 @@ let package = Package(
         .target(
             name: "CoreUI",
             dependencies: [.product(name: "CoreDomain", package: "Core")],
+            swiftSettings: swiftSettings
+        ),
+        .target(
+            name: "FeatureLoan",
+            dependencies: [
+                "CoreUI",
+                .product(name: "CoreDomain", package: "Core"),
+                // Only for the previews, inside `#if DEBUG`.
+                .product(name: "CoreTesting", package: "Core"),
+            ],
+            exclude: ["CLAUDE.md"],
             swiftSettings: swiftSettings
         ),
         .target(
@@ -37,6 +49,16 @@ let package = Package(
         .testTarget(
             name: "CoreUITests",
             dependencies: ["CoreUI", .product(name: "CoreDomain", package: "Core")],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "FeatureLoanTests",
+            dependencies: [
+                "CoreUI",
+                "FeatureLoan",
+                .product(name: "CoreDomain", package: "Core"),
+                .product(name: "CoreTesting", package: "Core"),
+            ],
             swiftSettings: swiftSettings
         ),
         .testTarget(

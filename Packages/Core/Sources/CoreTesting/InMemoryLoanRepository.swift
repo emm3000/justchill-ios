@@ -30,23 +30,27 @@ public final class InMemoryLoanRepository: LoanRepository {
 
     private let state: Mutex<State>
     private let writeGate: AsyncStream<Void>?
+    private let withholdsLedger: Bool
     private let clock: any WallClock
     private let timeZone: TimeZone
 
     /// With a `writeFailure` or a `ledgerFailure`, each write or read fails until `stopFailing()`.
     /// With a `writeGate`, each write waits until that stream is finished.
+    /// With `withholdsLedger`, no read ever answers.
     public init(
         loans: [LoanWithPayments] = [],
         clock: any WallClock,
         timeZone: TimeZone,
         writeFailure: DomainError? = nil,
         ledgerFailure: DomainError? = nil,
-        writeGate: AsyncStream<Void>? = nil
+        writeGate: AsyncStream<Void>? = nil,
+        withholdsLedger: Bool = false
     ) {
         state = Mutex(State(loans: loans, writeFailure: writeFailure, ledgerFailure: ledgerFailure))
         self.clock = clock
         self.timeZone = timeZone
         self.writeGate = writeGate
+        self.withholdsLedger = withholdsLedger
     }
 
     public var stored: LoanLedger {
@@ -76,6 +80,7 @@ public final class InMemoryLoanRepository: LoanRepository {
 
     public var ledger: any AsyncSequence<LoanLedger, DomainError> {
         let (stream, continuation) = AsyncStream.makeStream(of: Result<LoanLedger, DomainError>.self)
+        guard !withholdsLedger else { return ResultSequence(stream) }
         let subscriberID = UUID()
         state.withLock { state in
             if let ledgerFailure = state.ledgerFailure {
