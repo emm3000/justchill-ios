@@ -14,12 +14,9 @@ public final class InMemorySnapshotFiles: SnapshotFiles {
 
     private let state: Mutex<State>
 
-    /// `reading` is the answer for any file. With a `tableFailure`, no table is made.
-    public init(
-        reading: Result<SnapshotReading, DomainError> = .failure(.snapshotRefused(.cannotBeOpened)),
-        tableFailure: DomainError? = nil
-    ) {
-        state = Mutex(State(reading: reading, tableFailure: tableFailure))
+    /// `reading` is the answer for any file.
+    public init(reading: Result<SnapshotReading, DomainError> = .failure(.snapshotRefused(.cannotBeOpened))) {
+        state = Mutex(State(reading: reading))
     }
 
     /// What went into each full copy.
@@ -31,13 +28,18 @@ public final class InMemorySnapshotFiles: SnapshotFiles {
         state.withLock { $0.reading = reading }
     }
 
+    /// No table is made from now on.
+    public func failTables(with failure: DomainError) {
+        state.withLock { $0.tableFailure = failure }
+    }
+
     /// Each file made from now on waits until `gate` is finished.
     public func holdMaking(until gate: AsyncStream<Void>) {
         state.withLock { $0.makingGate = gate }
     }
 
-    /// Each file read from now on waits until `gate` is finished.
-    public func holdReading(until gate: AsyncStream<Void>) {
+    /// Each file read from now on waits until `gate` is finished. With no gate, none waits.
+    public func holdReading(until gate: AsyncStream<Void>?) {
         state.withLock { $0.readingGate = gate }
     }
 
