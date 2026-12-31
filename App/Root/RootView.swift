@@ -7,9 +7,15 @@ struct RootView: View {
 
     let container: AppContainer
 
-    @State private var isPadOpen = false
+    @State private var isPadOpen: Bool
     /// What the last save says, while it is on screen.
     @State private var savedText: String?
+
+    /// The pad opens by itself when the app closed with it open.
+    init(container: AppContainer) {
+        self.container = container
+        _isPadOpen = State(initialValue: !container.unsavedStore.isEmpty)
+    }
 
     var body: some View {
         NavigationStack {

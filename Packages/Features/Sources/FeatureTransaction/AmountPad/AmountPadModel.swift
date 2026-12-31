@@ -31,14 +31,12 @@ public final class AmountPadModel {
     /// Three rows of four, less the place of "Más".
     private static let roomForCategories = 11
 
-    private(set) var type = MovementType.spend
-    private(set) var typedAmount = TypedAmount()
-    /// As typed: the spaces at its ends stay until the note is closed.
-    private(set) var noteText = ""
+    private var unsaved: UnsavedMovement {
+        didSet {
+            if unsaved != oldValue { keep() }
+        }
+    }
     private(set) var isNoteRefused = false
-    private var pickedAccountID: AccountID?
-    /// Nil until a day is picked, so an untouched one is the day of the tap that saves.
-    private var pickedDay: Day?
 
     private var accounts = Reading<[Account]>.waiting
     private var categories = Reading<[CoreDomain.Category]>.waiting
@@ -48,27 +46,42 @@ public final class AmountPadModel {
     /// When the pad opened or the day last changed: what "today" and the order are read from.
     private var dayStartedAt: Date
 
-    /// One for the whole pad, so that a save tried again never writes a second Movement.
-    private let movementID = MovementID(UUID().uuidString)
     private let accountRepository: any AccountRepository
     private let categoryRepository: any CategoryRepository
     private let movementRepository: any MovementRepository
+    private let unsavedStore: UnsavedMovementStore
     private let clock: any WallClock
     let zone: TimeZone
 
+    /// Starts with what the store holds. It writes nothing there: SwiftUI also builds models that no screen uses.
     public init(
         accounts: any AccountRepository,
         categories: any CategoryRepository,
         movements: any MovementRepository,
+        unsavedStore: UnsavedMovementStore,
         clock: any WallClock,
         zone: TimeZone
     ) {
         accountRepository = accounts
         categoryRepository = categories
         movementRepository = movements
+        self.unsavedStore = unsavedStore
+        unsaved = unsavedStore.load() ?? UnsavedMovement()
         self.clock = clock
         self.zone = zone
         dayStartedAt = clock.now
+    }
+
+    var type: MovementType {
+        unsaved.type
+    }
+
+    var typedAmount: TypedAmount {
+        unsaved.typedAmount
+    }
+
+    var noteText: String {
+        unsaved.noteText
     }
 
     /// Every Category of the type, in the pad's order: what "Más" lists.
@@ -93,7 +106,7 @@ public final class AmountPadModel {
 
     /// The Account a tap would save to.
     var account: Account? {
-        allAccounts.startingAccount(picked: pickedAccountID, lastUsed: lastUsedAccountID.value.flatMap { $0 })
+        allAccounts.startingAccount(picked: unsaved.pickedAccountID, lastUsed: lastUsedAccountID.value.flatMap { $0 })
     }
 
     var today: Day {
@@ -106,7 +119,7 @@ public final class AmountPadModel {
 
     /// The day a tap would save on.
     var day: Day {
-        pickedDay ?? today
+        unsaved.pickedDay ?? today
     }
 
     /// Where the date picker opens.
@@ -143,23 +156,32 @@ public final class AmountPadModel {
         _ = await (accountsEnd, categoriesEnd, categoryUsesEnd, lastUsedAccountEnd)
     }
 
+    /// Called when the pad opens, so that an untouched one comes back too. Every change is kept by itself.
+    func keep() {
+        unsavedStore.keep(unsaved)
+    }
+
+    func close() {
+        unsavedStore.forget()
+    }
+
     func dayChanged() {
         dayStartedAt = clock.now
     }
 
     func change(to type: MovementType) {
         guard acceptsTaps else { return }
-        self.type = type
+        unsaved.type = type
     }
 
     func pick(_ accountID: AccountID) {
         guard acceptsTaps else { return }
-        pickedAccountID = accountID
+        unsaved.pickedAccountID = accountID
     }
 
     func pickDay(_ day: Day) {
         guard acceptsTaps else { return }
-        pickedDay = day
+        unsaved.pickedDay = day
     }
 
     /// Text that does not fit is refused whole.
@@ -168,11 +190,11 @@ public final class AmountPadModel {
         guard acceptsTaps, text != noteText else { return }
         isNoteRefused = Note(text) == nil
         guard !isNoteRefused else { return }
-        noteText = text
+        unsaved.noteText = text
     }
 
     func closeNote() {
-        noteText = note.text
+        unsaved.noteText = note.text
         isNoteRefused = false
     }
 
@@ -201,18 +223,19 @@ public final class AmountPadModel {
         }
         lastTap = .saving
         let draft = MovementDraft(
-            id: movementID,
+            id: unsaved.movementID,
             type: type,
             amount: typedAmount.amount,
             accountID: account.id,
             categoryID: categoryID,
             note: note,
-            day: pickedDay
+            day: unsaved.pickedDay
         )
         do {
             let movement = try Movement(recording: draft, now: clock.now, in: zone)
             try await movementRepository.add(movement)
             lastTap = .saved
+            unsavedStore.forget()
             return movement
         } catch {
             lastTap = Task.isCancelled ? .none : .failed
@@ -232,7 +255,7 @@ public final class AmountPadModel {
 
     private func edit(_ change: (inout TypedAmount) -> Void) {
         guard acceptsTaps else { return }
-        change(&typedAmount)
+        change(&unsaved.typedAmount)
         if lastTap == .withoutAmount, typedAmount.amount > .zero {
             lastTap = .none
         }

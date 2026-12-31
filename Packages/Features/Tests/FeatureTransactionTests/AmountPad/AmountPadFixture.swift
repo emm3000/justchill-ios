@@ -1,12 +1,15 @@
 import CoreDomain
 import CoreTesting
-import FeatureTransaction
 import Foundation
+
+@testable import FeatureTransaction
 
 struct AmountPadFixture {
     let lima: TimeZone
     /// 15 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
+    /// Shared by the models of one test, as by an app that closes and starts again.
+    let unsavedStore = UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString))
     let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     let bankAccount = Account(id: AccountID("bank"), name: "BCP", type: .bank)
     let food = Category(id: "food", name: "Comida", type: .spend, order: 1)
@@ -28,6 +31,7 @@ struct AmountPadFixture {
             accounts: accounts ?? InMemoryAccountRepository(accounts: [cashAccount, bankAccount]),
             categories: categories ?? InMemoryCategoryRepository(categories: [food, transport, salary]),
             movements: movements,
+            unsavedStore: unsavedStore,
             clock: clock ?? decemberNoon,
             zone: lima
         )

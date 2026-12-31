@@ -47,6 +47,9 @@ public struct AmountPadScreen: View {
             }
         }
         .sheet(item: $openSheet, onDismiss: readUnreadAnswer, content: sheet)
+        .onAppear(perform: model.keep)
+        // Reached by "Cerrar" and by a swipe down alike.
+        .onDisappear(perform: model.close)
         .task(id: readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -212,6 +215,7 @@ private struct AmountPadPreview: View {
                 makeCategory("Ventas", .income, iconID: "shopping", colorID: "blue"),
             ]),
             movements: InMemoryMovementRepository(),
+            unsavedStore: UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString)),
             clock: FixedClock(now: Date(timeIntervalSince1970: 1_797_350_400)),
             zone: .gmt
         )
