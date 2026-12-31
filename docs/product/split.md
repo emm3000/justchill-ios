@@ -14,7 +14,7 @@ On the page of a saved Spend, never on the amount pad:
 |---|---|
 | A Spend as it is stored | "¿Pagaste por todos?", "Repártelo y sabrás quién te debe." and "Repartir" |
 | A Spend with changes not saved | "¿Pagaste por todos?", "Guarda los cambios y podrás repartirlo." and "Repartir", disabled. A Split works on what is stored |
-| An Income | Nothing |
+| An Income, stored or only changed to one on the page and not saved | Nothing |
 
 (Android's ADR calls the row "Pagué por todos". Its app says the texts above.)
 
@@ -35,11 +35,12 @@ The line. The first row that applies:
 | When | Text | Button |
 |---|---|---|
 | Something is refused | The text of that refusal, below | Disabled |
-| A name is typed and not added yet | "Falta agregar a María" | Disabled |
+| A name is typed, not added yet and not refused | "Falta agregar a María" | Disabled |
+| The name under the field is refused, also with people already added | Nothing: the text is under the field | Disabled |
 | Nobody was added | Nothing | Disabled |
 | It can be done | "Te van a deber S/ 60.00. Tu gasto baja a S/ 20.00, aunque de Yape salieron S/ 80.00." When the Account cannot be named: "… aunque salieron S/ 80.00." | Enabled |
 
-If the last save failed, "No se guardó. Prueba otra vez" shows too, until something changes, and the button still works. While a name under the field is refused, that text is under the field and "Falta agregar a …" does not show, but the button stays disabled.
+If the last save failed, "No se guardó. Prueba otra vez" shows too, until something changes, and the button still works.
 
 | State | What is shown |
 |---|---|
@@ -85,9 +86,9 @@ They are worked out again with each change. While the user's Share would be belo
 
 These belong to the rule, not only to the page: a Split that breaks one is never written. In Android "Tú" was refused only by the field.
 
-**Who is offered.** Everybody with a live Loan, paid or not, once each: first those with a `Lent` one, then the rest, in the order of Deudas. "Tú" is never offered. If the known people cannot be read, the whole page could not be read.
+**Who is offered.** Everybody with a live Loan, paid or not, once each: first those with a `Lent` one, then the rest, each group in the order that `debts.md` gives for its pad with "Presté". "Tú" is never offered. If the known people cannot be read, the whole page could not be read.
 
-**If the Spend changes while the page is open**, the page takes the new one. With people already added it says "El gasto cambió mientras lo repartías. Revisa las partes", with the button disabled, until the person touches the Split: adds or takes out somebody, looks at a Share or changes it, or taps "Partes iguales". The people and the Shares changed by hand stay, and the equal ones are worked out from the new Amount. With nobody added, nothing is said.
+**If the Spend changes while the page is open**, the page takes the new one. With people already added it says "El gasto cambió mientras lo repartías. Revisa las partes", with the button disabled, until the person touches the Split: adds or takes out somebody, looks at a Share or changes it, or taps "Partes iguales". The people and the Shares changed by hand stay, and the equal ones are worked out from the new Amount. With nobody added, nothing is said. This text goes before every refusal in the table above.
 
 **What each debt holds**
 

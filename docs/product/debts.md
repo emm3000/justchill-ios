@@ -84,7 +84,7 @@ Each row also marks whether the money came in or went out: a `Lent` debt and a `
 | Could not be read | "No pudimos leer estas deudas", the same advice as in Deudas, and "Reintentar" |
 | Read before, and now it fails | With no Loan read, the row above. Otherwise the page stays, with "Puede que falte lo último", "No pudimos volver a leer estas deudas." and "Reintentar". "Pedirle la plata" is disabled, because the amount may be old |
 
-**What counts as already paid.** The two figures of "Ya te dio … de …" cover the Loans with something left, and those already paid whose last Payment is dated **after** the day of the oldest Loan with something left. A debt that ended before this one began is another story.
+**What counts as already paid.** The two figures of "Ya te dio … de …" cover the Loans with something left, and those already paid whose last Payment is dated **after** the day of the oldest Loan with something left. The second figure is the Total due of those Loans, and the first is that total minus the Person balance; when it is zero or less, the line is "Desde …". A debt that ended before this one began is another story.
 
 **The total of a paid direction** is the Total due of every live Loan in it.
 
@@ -119,7 +119,7 @@ Each row also marks whether the money came in or went out: a `Lent` debt and a `
 | A later read fails | The people stay, and nothing is said |
 | Saving | Keys, people and details are disabled. The first tap wins |
 
-**Who is offered.** Everybody with a live Loan, paid or not, once each: first those with a Loan in the direction chosen, then the rest. Inside each group, the order of Deudas. On the pad that "Deshacer" brought back, the Person of that debt goes first. "Tú" is never offered.
+**Who is offered.** Everybody with a live Loan, paid or not, once each: first those with a Loan in the direction chosen, then the rest. Each group has the most left first, then those already paid, the last to finish first. In the first group only the direction chosen counts: whoever is paid in it goes as paid, also when something is open the other way. On the pad that "Deshacer" brought back, the Person of that debt goes first, also when it was their only debt and they have no live Loan now. "Tú" is never offered.
 
 ## The pad of a Payment
 
@@ -181,7 +181,7 @@ Both work the same way. Each value is a row that opens its own choice. Nothing i
 | "Cómo" | "Efectivo" or "Transferencia" | "¿Cómo se pagó?" |
 | "Cuándo", "Nota" | As in a debt | The same |
 
-One line above the button. The first two disable it and show while the value is there; the others show after a try and leave with the next change:
+One line above the button. The first two disable it and show while the value is there, only if something on the page was changed; the others show after a try and leave with the next change:
 
 | When | Text |
 |---|---|
@@ -222,7 +222,7 @@ After saving a debt or a Payment, and after deleting one, the message carries "D
 - **It lasts 10 seconds**, also with the app in the background. With VoiceOver on it does not end by time.
 - It stays through a change of tab or of an ordinary page. It ends when a pad or a page that edits or splits opens, when the app closes, and with any other write to the ledger: what it would bring back might no longer fit.
 - There is one at a time: the last one replaces the one before. A message with no button does not replace it.
-- **It refuses** when what it would touch is not exactly as it was left: a debt saved and since edited or with a live Payment, a Payment since edited or deleted, or, after a delete, any write to the ledger since then. Nothing changes, and the message says "No se pudo deshacer. Prueba otra vez", with its 10 seconds again. If it is gone by then, a message with no button says so.
+- **It refuses** when what it would touch is not exactly as it was left: a debt saved and since edited or with a live Payment, a Payment since edited or deleted, or, after a delete, any write to the ledger since then. Nothing changes, and the message says "No se pudo deshacer. Prueba otra vez", with its 10 seconds again. If it is gone by then, a message with no button says only "No se pudo deshacer".
 - The pad that comes back keeps the hour of what was deleted, not that of the new tap, also if another day is picked. **It saves under a new id**: the deleted row keeps the old one.
 
 ## "Pedirle la plata"
@@ -238,9 +238,9 @@ A message ready to send, only for what they owe the user. It opens with the titl
 The text is made of these, joined by one space:
 
 1. "Hola, Ana Torres. ¿Me puedes pagar los S/ 245.00 cuando tengas?", with the Person balance.
-2. Where it comes from, counting only the Loans with something left:
+2. Where it comes from. It counts every Loan whose Remaining is not zero, also one with more paid than due, so the sentence always adds up to the balance:
 
-| Loans with something left | Nothing paid on them | Something paid on them |
+| Loans counted | Nothing paid on them | Something paid on them |
 |---|---|---|
 | One | "Son de «Almuerzo de cumpleaños»." | "Son S/ 180.00 de «Entradas al concierto», menos los S/ 55.00 que ya me diste." |
 | Two or three | "Son S/ 180.00 de «Entradas al concierto» y S/ 120.00 de «Almuerzo de cumpleaños»." | The same, ending ", menos los S/ 55.00 que ya me diste." |
@@ -252,7 +252,7 @@ The Amount of each is its Total due. They go oldest first, with commas and a "y"
 
 ## The rules
 
-**Total due** is Principal plus Interest. The Interest is the Principal times the percentage, rounded to the cent with halves up. It is stored, and worked out again only when the person changes the Principal or the percentage. It never grows with time. ("Frozen when it is created", in ADR 010, means that.)
+**Total due** is Principal plus Interest. The Interest is the Principal times the percentage, rounded to the cent with halves up. It is stored, and worked out again only when the person changes the Principal or the percentage. (Different from Android on purpose: there every edit works it out again. It only shows in a debt from a copy whose Total due does not match its Interest.) It never grows with time. ("Frozen when it is created", in ADR 010, means that.)
 
 **Interest** goes from 0% to 100%, with up to two decimals after a point or a comma. Nothing typed, or 0, is no Interest. A change that does not fit is refused whole and the field keeps what it had; above 100 it also says "El interés llega hasta 100%", until the next change that fits. A `%` or spaces around are accepted only when pasted with a number. It is shown with no zeros at the end.
 
@@ -260,7 +260,7 @@ The Amount of each is its Total due. They go oldest first, with commas and a "y"
 
 **Remaining** is Total due minus the live Payments. **Person balance** is the sum of Remaining in one direction. The two directions are never subtracted, for a Person or in the totals. A direction is open while its Person balance is above zero, and paid ("Al día") at zero or below. Only a copy can bring a Loan with more paid than due: its Remaining is below zero and lowers the balance.
 
-**One Person** is one Person key, made from the name in this order: lower case; `á à â ä ã é è ê ë í ì î ï ó ò ô ö õ ú ù û ü ñ ç` without their mark, so `ñ` is `n`; any combining mark (U+0300 to U+036F) removed; each run of spaces made one; no spaces at the ends. No other letter changes. The key is stored and travels in the file, so both apps must make the same one.
+**One Person** is one Person key, made from the name in this order: lower case; `á à â ä ã é è ê ë í ì î ï ó ò ô ö õ ú ù û ü ñ ç` without their mark, so `ñ` is `n`; any combining mark (U+0300 to U+036F) removed; each run of spaces made one; no spaces at the ends. A space is every code point with the Unicode property White_Space: U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000. No other letter changes. The key is stored and travels in the file, so both apps must make the same one.
 
 **The name shown** is the one on the Person's Loan with the latest date, in either direction; on a tie, the one created first, and then the lower id. (Android leaves the tie to the database.) So correcting the name on an older debt can change nothing on screen. A name is stored without spaces at the ends. A new name whose key is already known is stored as that Person is already shown. On the page of a debt, writing its own Person in another way does change the spelling of that debt.
 
@@ -272,11 +272,11 @@ The Amount of each is its Total due. They go oldest first, with commas and a "y"
 
 **"La mitad"** is half of what is left, rounded up to the cent.
 
-**How a debt is named** beside another thing. The note on one line; when it is longer than 40 characters, its first 40, without a space at the end, and "…". With no note, "Deuda del 2 dic", and "la deuda del 2 dic" inside a sentence. In a Payment's second line, where a Payment goes and the message that asks for the money, two debts with the same name in the set told add their day: "Almuerzo del 2 dic". That set is every Loan of the Person in that direction, and in the message only those with something left.
+**How a debt is named** beside another thing. The note on one line; when it is longer than 40 characters, its first 40, without a space at the end, and "…". With no note, "Deuda del 2 dic", and "la deuda del 2 dic" inside a sentence. In a Payment's second line, where a Payment goes and the message that asks for the money, two debts with the same name in the set told add their day: "Almuerzo del 2 dic". That set is every Loan of the Person in that direction, and in the message only those it counts.
 
 **Days.** In a sentence: "hoy", "ayer", "el 22 de noviembre", and "el 31 de diciembre de 2025" when it is another year. In a row: "22 nov", "31 dic 2025". At the start of a line they take a capital: "Ayer. Fueron S/ 150.00 en total." They change at local midnight, with the page open.
 
-**Day and hour of a save.** On both pads, the same as on the amount pad: an untouched day is the day of the tap, and the hour is always that of the tap. Changing the day of something stored keeps its hour. A day after today cannot be picked, and is refused. Nothing checks that a Payment is dated after its debt.
+**Day and hour of a save.** On both pads, the same as on the amount pad: an untouched day is the day of the tap, and the hour is that of the tap, except on the pad that "Deshacer" brought back, which keeps the hour it had. Changing the day of something stored keeps its hour. A day after today cannot be picked, and is refused. Nothing checks that a Payment is dated after its debt.
 
 **A debt edited** keeps its direction and its Payments, also when it changes to another Person. Its page then belongs to the new Person, and the one behind can be left with "Ya no hay deudas anotadas aquí.".
 
@@ -307,7 +307,7 @@ Whether a debt is paid is never stored: it comes from its Payments. A deleted ro
 |---|---|
 | Save a debt | One row in `loans` |
 | Save a Payment | Read the Loans of that Person and direction again with what each has paid. If anything differs from what the pad showed, a paid Loan included, write nothing. Otherwise one row in `loan_payments` for each Loan reached |
-| Edit a debt | Read it again and refuse if it differs from what the page showed. Check the new Total due against its live Payments. Write name, key, Principal, Interest, Total due, note and date |
+| Edit a debt | Read it again and refuse if it differs from what the page showed. Check the new Total due against its live Payments. Write name, key, Principal, Interest, note and date, and the Total due if the Principal or the percentage changed |
 | Edit a Payment | The same with the Payment. Check that it fits in the Total due minus the other live Payments. Write Amount, method, date and note |
 | Delete a debt | Mark it and each of its live Payments as deleted, with the same time |
 | Delete a Payment | Mark that one |
@@ -370,6 +370,7 @@ Ana Torres owes two debts: "Entradas al concierto", S/ 180.00, 22 Nov, and "Almu
 
 - "Juan Pérez", "juan perez" and "  Juan   Pérez " are one Person. So are "Muñoz" and "Munoz".
 - "Ana Torres" is known and "ana torres" is typed on the pad → stored as "Ana Torres". On the page of one of her debts → stored as "ana torres".
+- "Ana", a no-break space (U+00A0), "Torres" → the key `ana torres`, the same as with an ordinary space.
 - "Tú", "tu", "TÚ" and " Tú " are refused. "Tulio" and "Tú Quispe" are not.
 - A note "Pan", a line break, " y  queso " → "Pan y queso". A note of 40 characters names its debt whole; one of 41, with 40 and "…".
 - Two debts noted "Almuerzo", of 2 and 12 Dec → "Almuerzo del 2 dic · 20 dic".
@@ -380,8 +381,9 @@ Ana Torres owes two debts: "Entradas al concierto", S/ 180.00, 22 Nov, and "Almu
 - Only the lunch → "Hola, Ana Torres. ¿Me puedes pagar los S/ 120.00 cuando tengas? Son de «Almuerzo de cumpleaños». ¡Gracias!"
 - One debt of S/ 90.00 of 3 Dec with no note → "… los S/ 90.00 cuando tengas? Son del 3 de diciembre. ¡Gracias!"
 - Ana's two debts, S/ 90.00 and S/ 1.00 more → four debts: "… los S/ 336.00 cuando tengas? Ya me diste S/ 55.00. ¡Gracias!"
+- From a copy, the concert debt of S/ 180.00 has S/ 185.00 paid, and the lunch is S/ 65.00 with nothing paid → "… los S/ 60.00 cuando tengas? Son S/ 180.00 de «Entradas al concierto» y S/ 65.00 de «Almuerzo de cumpleaños», menos los S/ 185.00 que ya me diste. ¡Gracias!"
 
-**Who is offered.** Ana owes S/ 245.00, Luis owes S/ 120.00, Juan finished paying, and the user owes Rosa S/ 80.00 → with "Presté": Ana, Luis, Juan, Rosa. With "Me prestaron": Rosa, Ana, Luis, Juan.
+**Who is offered.** Ana owes S/ 245.00, Luis owes S/ 120.00, Juan finished paying, and the user owes Rosa S/ 80.00 → with "Presté": Ana, Luis, Juan, Rosa. With "Me prestaron": Rosa, Ana, Luis, Juan. Another case: Luis owes S/ 20.00, Juan finished paying, and the user owes Juan S/ 80.00 → with "Presté": Luis, Juan. With "Me prestaron": Juan, Luis.
 
 **"Deshacer"**
 
@@ -404,4 +406,4 @@ Ana Torres owes two debts: "Entradas al concierto", S/ 180.00, 22 Nov, and "Almu
 ## Later
 
 - Splitting a Spend among people: `split.md`.
-- What the file holds of debts and what a Restore does with them: `copy-file.md`, step 2.
+- What the file holds of debts and what a Restore does with them: `backup-file.md`, step 2.
