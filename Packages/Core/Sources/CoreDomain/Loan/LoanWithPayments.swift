@@ -21,6 +21,16 @@ public struct LoanWithPayments: Hashable, Sendable {
         LoanBalance(due: loan.totalDue, paid: paid)
     }
 
+    /// The Total due would be less than what was paid. False when it cannot be worked out, which has its own refusal.
+    public func isBelowPaid(applying changes: LoanChanges) -> Bool {
+        guard let totalDue = try? loan.totalDue(applying: changes) else { return false }
+        return totalDue < paid
+    }
+
+    public func payment(_ id: PaymentID) -> Payment? {
+        payments.first { $0.id == id }
+    }
+
     /// The most this Payment can be: the Total due minus the other Payments.
     public func room(for paymentID: PaymentID) -> Amount {
         let others = payments.filter { $0.id != paymentID }.total
@@ -29,7 +39,7 @@ public struct LoanWithPayments: Hashable, Sendable {
 
     func applying(_ changes: LoanChanges, now: Date, in timeZone: TimeZone) throws(DomainError) -> Loan {
         let changed = try loan.applying(changes, now: now, in: timeZone)
-        guard changed.totalDue >= paid else { throw DomainError.totalDueBelowPaid }
+        guard !isBelowPaid(applying: changes) else { throw DomainError.totalDueBelowPaid }
         return changed
     }
 

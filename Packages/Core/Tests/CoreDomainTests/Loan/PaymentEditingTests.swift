@@ -45,6 +45,31 @@ struct PaymentEditingTests {
         #expect(overpaid.room(for: PaymentID("concert-paid-1")) == .zero)
     }
 
+    @Test("a value that is already stored is no change")
+    func leavesStoredValuesOut() throws {
+        let same = try PaymentChanges(
+            amount: payment.amount, method: payment.method, note: Note(" "), day: .fixture("2026-12-20"))
+
+        #expect(same.differing(from: payment).isEmpty)
+    }
+
+    @Test("a value that differs from the stored one is a change")
+    func keepsDifferentValues() throws {
+        let changes = try PaymentChanges(
+            amount: Amount(cents: 100), method: .transfer, note: Note("Yape"), day: .fixture("2026-12-21"))
+
+        #expect(changes.differing(from: payment) == changes)
+    }
+
+    @Test("a Payment is found with the Loan it is of")
+    func findsPayment() throws {
+        let ledger = LoanLedger([try AnaLoans.lunch(), concert])
+
+        #expect(ledger.loan(paidWith: payment.id) == concert)
+        #expect(concert.payment(payment.id) == payment)
+        #expect(ledger.loan(paidWith: PaymentID("other")) == nil)
+    }
+
     @Test("another day keeps the hour")
     func keepsHour() throws {
         #expect(

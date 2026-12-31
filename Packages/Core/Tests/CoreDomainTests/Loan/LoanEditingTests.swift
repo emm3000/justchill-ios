@@ -72,6 +72,33 @@ struct LoanEditingTests {
         #expect(edited.totalDue.cents == 12_000)
     }
 
+    @Test("before it is saved, the page knows whether the Total due would be less than what was paid")
+    func knowsBelowPaid() throws {
+        #expect(try concert.isBelowPaid(applying: LoanChanges(principal: Amount(cents: 5_499))))
+        #expect(try !concert.isBelowPaid(applying: LoanChanges(principal: Amount(cents: 5_500))))
+    }
+
+    @Test("a value that is already stored is no change")
+    func leavesStoredValuesOut() throws {
+        let stored = try LoanWithPayments.fixture(
+            "a", cents: 10_000, interest: Interest(stored: 1_000), note: "Pasajes ", on: "2026-12-01"
+        ).loan
+        let same = try LoanChanges(
+            person: stored.person, principal: stored.principal, interest: stored.interest, note: Note("Pasajes"),
+            day: .fixture("2026-12-01"))
+
+        #expect(same.differing(from: stored).isEmpty)
+    }
+
+    @Test("a value that differs from the stored one is a change, another spelling of the name included")
+    func keepsDifferentValues() throws {
+        let changes = try LoanChanges(
+            person: Person(typed: "ana torres"), principal: Amount(cents: 100), interest: Interest(stored: 50),
+            note: Note("Pan"), day: .fixture("2026-11-23"))
+
+        #expect(changes.differing(from: concert.loan) == changes)
+    }
+
     @Test("a zero Principal is refused")
     func refusesZero() {
         #expect(throws: DomainError.zeroAmount) { try edit(concert.loan, LoanChanges(principal: .zero)) }

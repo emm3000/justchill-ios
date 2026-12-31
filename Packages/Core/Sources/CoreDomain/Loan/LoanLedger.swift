@@ -11,6 +11,11 @@ public struct LoanLedger: Hashable, Sendable {
         loans.first { $0.loan.id == id }
     }
 
+    /// The Loan that this Payment is of.
+    public func loan(paidWith id: PaymentID) -> LoanWithPayments? {
+        loans.first { $0.payment(id) != nil }
+    }
+
     /// Nil when no Loan is left with this Person in this direction.
     public func loans(with key: PersonKey, _ direction: LoanDirection) -> PersonLoans? {
         let loans = loans.filter { $0.loan.person.key == key && $0.loan.direction == direction }
