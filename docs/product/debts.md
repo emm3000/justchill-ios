@@ -406,4 +406,4 @@ Ana Torres owes two debts: "Entradas al concierto", S/ 180.00, 22 Nov, and "Almu
 ## Later
 
 - Splitting a Spend among people: `split.md`.
-- What the file holds of debts and what a Restore does with them: `backup-file.md`, step 2.
+- What the file holds of debts and what a Restore does with them: `copy-file.md`, step 2.
