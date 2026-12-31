@@ -13,12 +13,12 @@ struct HomeTab: View {
     /// While another tab or the pad is over it.
     let isCovered: Bool
     let lastSaved: Movement?
-    let onOpenPad: () -> Void
+    let onOpenPad: (Pad) -> Void
 
     @State private var place = TabPlace()
 
     var body: some View {
-        TabStack(container: container, messages: messages, place: $place) {
+        TabStack(container: container, messages: messages, onOpenPad: onOpenPad, place: $place) {
             HomeScreen(
                 model: container.makeHomeModel(),
                 isCovered: isCovered || !place.path.isEmpty,
@@ -28,7 +28,7 @@ struct HomeTab: View {
                 onOpenSettings: { place.open(.settings) }
             )
         } bottomButton: {
-            AccentButton("Anotar", action: onOpenPad)
+            AccentButton("Anotar") { onOpenPad(.movement(undone: nil)) }
                 .accessibilityLabel(Text(verbatim: "Anotar movimiento"))
                 .padding([.horizontal, .bottom])
                 .padding(.top, hasMessage ? Self.spaceUnderMessage : Self.spaceAbove)

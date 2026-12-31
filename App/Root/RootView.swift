@@ -1,5 +1,6 @@
 import CoreDomain
 import CoreUI
+import FeatureLoan
 import FeatureTransaction
 import SwiftUI
 
@@ -8,24 +9,6 @@ import SwiftUI
 struct RootView: View {
     private enum Place {
         case home, report, debts
-    }
-
-    private enum Pad: Identifiable {
-        /// Empty, or as it was when the system closed the app.
-        case usual
-        /// The one that "Deshacer" brings back, with what had been saved.
-        case undone(Movement)
-
-        var id: MovementID? {
-            undoneMovement?.id
-        }
-
-        var undoneMovement: Movement? {
-            switch self {
-            case .usual: nil
-            case .undone(let movement): movement
-            }
-        }
     }
 
     let container: AppContainer
@@ -39,7 +22,7 @@ struct RootView: View {
     init(container: AppContainer) {
         self.container = container
         _messages = State(initialValue: container.makeMessageModel())
-        _openPad = State(initialValue: container.unsavedStore.isEmpty ? nil : .usual)
+        _openPad = State(initialValue: container.unsavedStore.isEmpty ? nil : .movement(undone: nil))
     }
 
     var body: some View {
@@ -50,29 +33,61 @@ struct RootView: View {
                     messages: messages,
                     isCovered: isPadOpen || place != .home,
                     lastSaved: lastSaved,
-                    onOpenPad: { openPad = .usual }
+                    onOpenPad: { openPad = $0 }
                 )
             }
             Tab("Resumen", systemImage: "chart.bar", value: Place.report) {
-                ReportTab(container: container, messages: messages)
+                ReportTab(container: container, messages: messages, onOpenPad: { openPad = $0 })
             }
             Tab("Deudas", systemImage: "person.2", value: Place.debts) {
-                DebtsTab(container: container, messages: messages)
+                DebtsTab(container: container, messages: messages, onOpenPad: { openPad = $0 })
             }
         }
-        .sheet(item: $openPad) { pad in
-            AmountPadScreen(model: container.makeAmountPadModel(undone: pad.undoneMovement), onSaved: finishPad)
-        }
+        .sheet(item: $openPad, content: screen)
         .onChange(of: isPadOpen, initial: true) { messages.editingChanged(isEditing: isPadOpen) }
         .modifier(MessageUpkeep(messages: messages))
     }
 
-    private func finishPad(_ movement: Movement, in category: CoreDomain.Category?) {
+    @ViewBuilder
+    private func screen(for pad: Pad) -> some View {
+        switch pad {
+        case .movement(let undone):
+            AmountPadScreen(model: container.makeAmountPadModel(undone: undone), onSaved: finish)
+        case .newLoan(let undone):
+            NewLoanScreen(model: container.makeNewLoanModel(undone: undone), onSaved: finish)
+        case .newPayment(let person, let direction, let undone):
+            NewPaymentScreen(
+                model: container.makeNewPaymentModel(for: person, direction, undone: undone),
+                onSaved: { finish($0, with: person, direction) }
+            )
+        }
+    }
+
+    private func finish(_ movement: Movement, in category: CoreDomain.Category?) {
         lastSaved = movement
         messages.offerUndo(of: SavedText(movement, in: category).text) { () async throws(DomainError) in
             try await container.movements.undoAdding(movement)
         } onUndone: {
-            openPad = .undone(movement)
+            openPad = .movement(undone: movement)
+        }
+        openPad = nil
+    }
+
+    private func finish(_ loan: Loan) {
+        messages.offerUndo(of: SavedLoanText(loan).text) { () async throws(DomainError) in
+            try await container.loans.undoAdding(loan)
+        } onUndone: {
+            openPad = .newLoan(undone: loan)
+        }
+        openPad = nil
+    }
+
+    private func finish(_ payments: [Payment], with person: Person, _ direction: LoanDirection) {
+        messages.offerUndo(of: SavedLoanText(payments, with: person, direction).text) {
+            () async throws(DomainError) in
+            try await container.loans.undoAdding(payments)
+        } onUndone: {
+            openPad = .newPayment(person, direction, undone: payments)
         }
         openPad = nil
     }

@@ -15,7 +15,7 @@ final class AppContainer {
     private let timeZone = TimeZone.current
     private let accounts: any AccountRepository
     private let categories: any CategoryRepository
-    private let loans: any LoanRepository
+    let loans: any LoanRepository
     let movements: any MovementRepository
     private let ledgerVersions: any LedgerVersionRepository
     private let reports: any MonthReportRepository
@@ -92,6 +92,17 @@ final class AppContainer {
 
     func makeMonthReportModel() -> MonthReportModel {
         MonthReportModel(reports: reports, clock: clock, timeZone: timeZone)
+    }
+
+    func makeNewLoanModel(undone: Loan?) -> NewLoanModel {
+        NewLoanModel(undone: undone, loans: loans, clock: clock, timeZone: timeZone)
+    }
+
+    func makeNewPaymentModel(
+        for person: Person, _ direction: LoanDirection, undone: [Payment]
+    ) -> NewPaymentModel {
+        NewPaymentModel(
+            person: person, direction: direction, undone: undone, loans: loans, clock: clock, timeZone: timeZone)
     }
 
     func makePersonDebtsModel(for person: Person, _ direction: LoanDirection) -> PersonDebtsModel {

@@ -10,6 +10,7 @@ import SwiftUI
 struct TabStack<FirstScreen: View, BottomButton: View>: View {
     let container: AppContainer
     let messages: MessageModel
+    let onOpenPad: (Pad) -> Void
     @Binding var place: TabPlace
     @ViewBuilder let firstScreen: FirstScreen
     /// Under the message, always at hand.
@@ -81,7 +82,10 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
         case .newCategory(let type):
             categoryForm(container.makeCategoryFormModel(newOf: type))
         case .person(let person, let direction):
-            PersonDebtsScreen(model: container.makePersonDebtsModel(for: person, direction))
+            PersonDebtsScreen(
+                model: container.makePersonDebtsModel(for: person, direction),
+                onAddPayment: { onOpenPad(.newPayment($0, $1, undone: [])) }
+            )
         case .privacy:
             PrivacyScreen()
         case .search:
