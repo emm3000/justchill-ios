@@ -54,7 +54,7 @@ Everything below that no source prescribes is a house choice, and says so.
 
    | Token | Dark | Light | Means |
    |---|---|---|---|
-   | `accent` | `#C9F24B` | the same, only as a fill | What the user does, and this Month |
+   | `accent` | `#C9F24B` | the same, as a fill under dark text or a line with a dark edge | What the user does, and this Month |
    | `onAccent` | `#14160A` | the same | Text over the accent |
    | `income` | `#7BE3BC` | `#0A6647` | Money that came in, always with `+` |
    | `attention` | `#FFB454` | `#854800` | Over the limit, no Amount yet |
