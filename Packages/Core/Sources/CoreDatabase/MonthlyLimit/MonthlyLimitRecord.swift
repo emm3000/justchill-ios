@@ -18,7 +18,7 @@ extension MonthlyLimitChange {
     init(_ record: MonthlyLimitRecord) throws(DomainError) {
         var amount: Amount?
         if let cents = record.amount {
-            amount = try Amount(cents: cents)
+            amount = try Amount(storedCents: cents)
         }
         self.init(month: try Month(databaseText: record.month), amount: amount)
     }

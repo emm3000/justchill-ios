@@ -59,7 +59,7 @@ extension Movement {
         self.init(
             id: MovementID(record.movementID),
             type: type,
-            amount: try Amount(cents: record.amount),
+            amount: try Amount(storedCents: record.amount),
             description: record.description,
             occurredAt: try OccurredAt(databaseText: record.occurredAt),
             accountID: AccountID(record.accountID),
