@@ -14,6 +14,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
     @Binding var place: TabPlace
     /// A copy took the place of the whole ledger, so no page is about what is stored any more.
     let onRestored: (RestoredCopy) -> Void
+    let onLeaveForHome: (String) -> Void
     @ViewBuilder let firstScreen: FirstScreen
     /// Under the message, always at hand.
     @ViewBuilder let bottomButton: BottomButton
@@ -90,6 +91,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
                     AccountsScreen(model: container.makeAccountsModel(), onAdded: onAdded)
                         .toolbarVisibility(.hidden, for: .tabBar)
                 },
+                onSplit: { place.open(.split($0)) },
                 onSaved: finishChanges,
                 onDeleted: { deleted, category in
                     messages.offerUndo(of: DeletedText(deleted.movement, in: category).text) {
@@ -142,6 +144,13 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
                 onOpenPrivacy: { place.open(.privacy) },
                 onCopySaved: sayCopySaved
             )
+        case .split(let movementID):
+            SplitScreen(
+                model: container.makeSplitModel(for: movementID),
+                onSaved: { onLeaveForHome(SavedSplitText($0).text) },
+                onGone: { onLeaveForHome("Ese gasto ya no está") }
+            )
+            .toolbarVisibility(.hidden, for: .tabBar)
         }
     }
 

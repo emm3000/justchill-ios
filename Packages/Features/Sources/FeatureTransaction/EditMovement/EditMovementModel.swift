@@ -125,6 +125,17 @@ public final class EditMovementModel: NoteEditing {
         return allAccounts.isEmpty ? .noAccounts : .missingAccount
     }
 
+    var splitOffer: SplitOffer? {
+        guard case .loaded(let edited) = phase, stored?.type == .spend, edited.movement.type == .spend else {
+            return nil
+        }
+        return hasChanges ? .afterSaving : .ready
+    }
+
+    var canSplit: Bool {
+        splitOffer == .ready && acceptsTaps
+    }
+
     public var noteText: String {
         typedNote ?? edited?.movement.description.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }

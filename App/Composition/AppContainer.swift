@@ -139,6 +139,18 @@ final class AppContainer {
         MonthReportModel(reports: reports, clock: clock, timeZone: timeZone)
     }
 
+    func makeSplitModel(for movementID: MovementID) -> SplitModel {
+        SplitModel(
+            movementID: movementID,
+            movements: movements,
+            loans: loans,
+            accounts: accounts,
+            categories: categories,
+            clock: clock,
+            timeZone: timeZone
+        )
+    }
+
     func makeNewLoanModel(undone: Loan?) -> NewLoanModel {
         NewLoanModel(undone: undone, loans: loans, clock: clock, timeZone: timeZone)
     }

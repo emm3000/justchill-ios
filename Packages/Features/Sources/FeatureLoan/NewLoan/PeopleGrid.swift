@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 import SwiftUI
 
 /// The known people, and "Otra persona" for anybody else. A tap on a Person saves.
@@ -18,37 +19,15 @@ struct PeopleGrid: View {
                 Button {
                     onTap(person)
                 } label: {
-                    GridFace(text: person.name)
+                    GridFace(person.name)
                 }
                 .accessibilityLabel(Text(verbatim: person.spokenName(saving: amount, direction)))
             }
             Button(action: onOther) {
-                GridFace(text: "Otra persona", symbolName: "plus")
+                GridFace("Otra persona", symbolName: "plus")
             }
         }
         .buttonStyle(.plain)
-    }
-}
-
-private struct GridFace: View {
-    let text: String
-    var symbolName: String?
-
-    var body: some View {
-        HStack(spacing: 4) {
-            if let symbolName {
-                Image(systemName: symbolName)
-                    .foregroundStyle(.secondary)
-            }
-            Text(verbatim: text)
-                .multilineTextAlignment(.center)
-        }
-        .font(.subheadline)
-        .padding(8)
-        // As tall as the tallest of its row, which has the longest name.
-        .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
-        .background(.fill.tertiary, in: .rect(cornerRadius: 12))
-        .contentShape(.rect)
     }
 }
 

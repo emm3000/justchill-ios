@@ -1,12 +1,13 @@
 # FeatureTransaction
 
-`Home/` is Inicio, from `docs/product/home.md`. `AmountPad/` is Anotar, from `docs/product/amount-pad.md`. `EditMovement/` is the page of a Movement, from `docs/product/edit-movement.md`. `Search/` is Buscar, from `docs/product/search.md`. `LimitPad/` is the pad of the Monthly limit, from `docs/product/monthly-limit.md`. They are examples for the next screens.
+`Home/` is Inicio, from `docs/product/home.md`. `AmountPad/` is Anotar, from `docs/product/amount-pad.md`. `EditMovement/` is the page of a Movement, from `docs/product/edit-movement.md`. `Search/` is Buscar, from `docs/product/search.md`. `LimitPad/` is the pad of the Monthly limit, from `docs/product/monthly-limit.md`. `Split/` is Repartir, from `docs/product/split.md`. They are examples for the next screens.
 
 - What two of them share is at the root, such as the choice of an Account. What the pads of a debt also need is in `CoreUI/Pad/`: the Amount as it is typed, the details, the line that asks, and the choices of a day and a note.
 - The page of a new Category, the form of an Account and "Con qué pagas" are in `FeatureSettings`. `App` hands them to `AmountPadScreen` and `EditMovementScreen` as view builders, and what they open and close is state of these two. On the page of a Movement nothing else is opened through the tab's path while one of them is up.
 - `LiveList` holds what was just created until a read brings it, so a late read drops no pick.
 - `EditMovementModel` keeps only what differs from the stored Movement, in a `MovementChange`, and compares again with each read. So a change made elsewhere is never lost, and there is nothing to reset.
 - A page that edits asks before leaving with `askingBeforeLeaving`, in `CoreUI/Editing/`, with the Amount, the rows and the bar of its page. It hides the system's back button meanwhile, because SwiftUI has no way to stop a pop. Its swipe goes with it, so the page has its own. `AnswerVoice`, there too, reads its answers aloud, and a sheet and a pushed page cover it alike.
+- `SplitModel` keeps the people and the changed Shares, and `CoreDomain` works out the rest: `SplitShares` for what is shown and `Split` for what can be saved. `SplitLine` is the one line above the button, the first row that applies.
 - Inicio follows the current Month until another is chosen. `HomeModel.show(_:)` changes it, and choosing the current one follows it again.
 - `HomeModel.readRequest` says what to read. The screen starts `observe()` again when it changes: a new Month, or another try after a failure.
 - `MonthLedger` brings the limits with the Movements, so Inicio and the pad of the limit never show one without the other. `MonthlyLimitRepository` only writes for them.

@@ -17,11 +17,12 @@ enum Route: Hashable {
     case restore
     case search
     case settings
+    case split(MovementID)
 
     /// Opening a page that edits ends "Deshacer". `docs/product/undo.md`, "What ends it".
     var isEditing: Bool {
         switch self {
-        case .editCategory, .limit, .loan, .movement, .newCategory, .payment: true
+        case .editCategory, .limit, .loan, .movement, .newCategory, .payment, .split: true
         case .accounts, .categories, .category, .person, .privacy, .restore, .search, .settings: false
         }
     }

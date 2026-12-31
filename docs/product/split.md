@@ -28,7 +28,7 @@ The page is titled "Repartir". From top to bottom:
 - The Shares: "Tú" first, then each person in the order they were added. A person's Share can be changed, and the person taken out. The user's own cannot be changed: it is what the others leave.
 - "Partes iguales", only when a Share was changed.
 - The way back, only when the Split can be done: "No hay Deshacer. Para volver atrás, pon otra vez S/ 80.00 en el gasto y borra las 3 deudas." With one person it ends "… y borra la deuda."
-- One line, always in sight with the button "Guardar el reparto".
+- One line, always in sight with the button "Guardar el reparto". At the accessibility text sizes the line goes first on the page and scrolls with it, and only the button stays in sight.
 
 The line. The first row that applies:
 
@@ -147,8 +147,4 @@ A lunch of S/ 80.00, noted "Almuerzo", in Comida, paid with Yape on 20 Dec at 13
 
 - A Share: "S/ 20.00, cambiar la parte de Ana". Taking out: "Quitar a Ana". The user's row is one stop: "Tú, S/ 20.00".
 - "Agregar" says "Agregar a María". The known people are a group, "Gente que ya conoces", and each says whether it is chosen.
-- The line above the button is read each time it changes. A refused name and a failed save are read aloud, again on each new try.
-
-## Later
-
-- The page of a Movement, where this starts, comes with step 3.
+- The line above the button is read each time it changes; while a name is typed, once the typing pauses. A refused name and a failed save are read aloud, again on each new try.
