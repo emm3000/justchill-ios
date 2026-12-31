@@ -23,7 +23,7 @@ Data goes one way: **database → repository → model → view**. An action goe
 
 A type two features need goes down to `CoreDomain` or `CoreUI`. A feature never imports another.
 
-SwiftPM does not fully hold these borders inside a package (ADR 022), so `scripts/check-imports` does, and the gate runs it. It also refuses a `Date()` or `TimeZone.current` outside `App/Composition/`. A check that reads no file is also green: when you add a module or a rule, break it once on purpose and see the script fail. `CoreSnapshot` brings its own rule in step 2: it imports neither `CoreDatabase` nor GRDB.
+SwiftPM does not fully hold these borders inside a package (ADR 022), so `scripts/check-imports` does, and the gate runs it. It also refuses a `Date()` or `TimeZone.current` outside `App/Composition/`. A check that reads no file is also green: when you add a module or a rule, break it once on purpose and see the script fail. `CoreSnapshot` imports neither `CoreDatabase` nor GRDB.
 
 ## The domain has named functions
 
