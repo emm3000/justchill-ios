@@ -24,20 +24,13 @@ final class AccountFormModel {
         }
     }
 
-    private enum LastTry: Equatable {
-        case none
-        case writing
-        case refused(Answer)
-        case done
-    }
-
     /// The one that is changed, as it was when the form opened. Nil for a new one.
     let account: Account?
     /// As typed, with the spaces at its ends.
     private(set) var name: String
     private(set) var type: AccountType
 
-    private var lastTry = LastTry.none
+    private var lastTry = LastTry<Answer>.none
     /// The live ones.
     private var accounts: [CountedAccount]
     /// What the last delete answered, until the Accounts are read again.
@@ -54,15 +47,12 @@ final class AccountFormModel {
     }
 
     var answer: Answer? {
-        if case .refused(let answer) = lastTry { answer } else { nil }
+        lastTry.answer
     }
 
     /// False while it saves or deletes, and after it until the form is gone.
     var acceptsTaps: Bool {
-        switch lastTry {
-        case .none, .refused: true
-        case .writing, .done: false
-        }
+        lastTry.acceptsTaps
     }
 
     var canSave: Bool {
