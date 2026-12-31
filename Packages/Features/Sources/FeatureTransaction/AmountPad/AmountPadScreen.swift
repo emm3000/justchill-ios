@@ -92,10 +92,7 @@ public struct AmountPadScreen: View {
             } description: {
                 Text(verbatim: "Prueba otra vez. Si sigue igual, cierra la app y vuelve a abrirla.")
             } actions: {
-                Button("Reintentar") { readAttempt += 1 }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .tint(.primary)
+                RetryButton { readAttempt += 1 }
             }
         }
     }
