@@ -6,6 +6,7 @@ public struct NoteSheet: View {
 
     // Not the text of the model, which refuses what does not fit: the field can run ahead of it.
     @State private var draft: String
+    @State private var isDone = false
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -40,7 +41,10 @@ public struct NoteSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Listo") { dismiss() }
+                    Button("Listo") {
+                        isDone = true
+                        dismiss()
+                    }
                 }
             }
         }
@@ -50,6 +54,8 @@ public struct NoteSheet: View {
     }
 
     private func write() {
+        // As the keyboard leaves it corrects the last word, which nobody would see before it is stored.
+        guard !isDone else { return }
         // A field that grows downwards takes Return as a new line. Here it means "Listo".
         let text = Note.withoutTypedLineBreaks(draft, replacing: model.noteText)
         guard draft == text else {

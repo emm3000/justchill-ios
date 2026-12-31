@@ -60,6 +60,8 @@ struct PaymentRequestSheet: View {
             Text(verbatim: "Mensaje")
         }
         .focused($isFocused)
+        // It would change the last word on the tap that copies or sends it.
+        .autocorrectionDisabled()
     }
 
     private var written: String {

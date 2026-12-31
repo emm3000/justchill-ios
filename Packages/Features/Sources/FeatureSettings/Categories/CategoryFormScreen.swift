@@ -126,6 +126,7 @@ public struct CategoryFormScreen: View {
                 Text(verbatim: "Nombre")
             }
             .focused($isNameFocused)
+            .autocorrectionDisabled()
             .id(Self.nameSectionID)
         } header: {
             SectionHeader(title: "Nombre")

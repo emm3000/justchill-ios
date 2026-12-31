@@ -231,7 +231,7 @@ A message ready to send, only for what they owe the user. It opens with the titl
 
 - **"Enviar por…"** opens the phone's share sheet with the text, which stays open behind it. The app sends nothing and does not know whether it was sent.
 - **"Copiar"** copies it, closes, and says "Mensaje copiado". (Android leaves that message to its newer systems; iOS says nothing by itself.)
-- **"Cambiar el texto"** turns it into a field, "Mensaje", that starts with the same words. With nothing in it, neither action does anything and "Enviar por…" is disabled.
+- **"Cambiar el texto"** turns it into a field, "Mensaje", that starts with the same words. The keyboard does not correct it, so what is sent is what is on screen. With nothing in it, neither action does anything and "Enviar por…" is disabled.
 - Closing it forgets the change: the next time it is written again from the debts.
 - Until the person changes it, the text follows the debts. If there is nothing left to pay, or the debts cannot be read again, it closes.
 

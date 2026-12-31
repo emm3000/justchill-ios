@@ -88,7 +88,7 @@ All are in the failure tone and read aloud. They leave when the name changes or 
 
 ## The rules
 
-**The name.** Spaces at its ends are removed on saving, and the rest is kept as typed. Up to 30 characters, counting those spaces while typing. What would pass it is refused whole, and the field stays as it was. A longer name, which only a copy brings, stays as it is: it can be shortened little by little, and the type can be changed without touching it.
+**The name.** Spaces at its ends are removed on saving, and the rest is kept as typed: the keyboard does not correct it. Up to 30 characters, counting those spaces while typing. What would pass it is refused whole, and the field stays as it was. A longer name, which only a copy brings, stays as it is: it can be shortened little by little, and the type can be changed without touching it.
 
 **No two alike.** Two live Accounts cannot share a name, ignoring case and accents but not ñ, the rule that `amount-pad.md` has for Categories. (Different from Android on purpose: there accents make another name, but only in Accounts.) A deleted Account does not count, and its name can be used again: it makes a new Account, and does not bring the old one back.
 

@@ -54,6 +54,7 @@ public struct AccountFormSheet: View {
             TextField(text: $draft, prompt: Text(verbatim: "Caja Arequipa")) {
                 Text(verbatim: "Nombre")
             }
+            .autocorrectionDisabled()
         } header: {
             // The navigation bar would cut a long name short.
             VStack(alignment: .leading, spacing: 16) {

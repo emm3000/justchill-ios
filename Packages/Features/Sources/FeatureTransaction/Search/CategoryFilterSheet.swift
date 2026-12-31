@@ -32,6 +32,7 @@ struct CategoryFilterSheet: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Text(verbatim: "Buscar una categoría")
             )
+            .autocorrectionDisabled()
             .navigationTitle(Text(verbatim: "Categorías"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

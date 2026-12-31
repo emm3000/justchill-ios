@@ -43,6 +43,7 @@ struct MoreCategoriesSheet: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Text(verbatim: "Buscar o crear")
             )
+            .autocorrectionDisabled()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseButton { dismiss() } }
         }
