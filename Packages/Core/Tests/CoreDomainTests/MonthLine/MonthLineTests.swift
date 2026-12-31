@@ -1,8 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "The month line" of `docs/product/home.md`. Today is 27 December 2026 and the ledger is old, unless a test says
-/// otherwise.
 struct MonthLineTests {
     private let today: Day
     private let old: Day
@@ -179,7 +177,6 @@ struct MonthLineTests {
         #expect(try !line([spend(1_200, on: today)], today: day(2026, 12, 28), first: today).isFirstDay)
     }
 
-    /// 10.00 on the 28th and 90.00 on the 29th.
     private var january: [Movement] {
         get throws { [try spend(1_000, on: day(2027, 1, 28)), try spend(9_000, on: day(2027, 1, 29))] }
     }

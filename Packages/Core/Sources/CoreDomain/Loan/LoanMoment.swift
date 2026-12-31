@@ -1,10 +1,7 @@
 import Foundation
 
-/// The day and hour of a Loan or a Payment, as its pad or its page has them.
 public struct LoanMoment: Hashable, Sendable {
-    /// Nil until the person picks a day.
     public let day: Day?
-    /// What is already stored, or what "Deshacer" brought back: its hour stays, and its day too if none is picked.
     public let kept: OccurredAt?
 
     public init(day: Day? = nil, kept: OccurredAt? = nil) {

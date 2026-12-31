@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The page of a Category in one Month.
 struct CategoryReportTests {
     private let food = ReportFixture.food.id
 

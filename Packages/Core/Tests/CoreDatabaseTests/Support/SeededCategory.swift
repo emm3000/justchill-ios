@@ -1,6 +1,5 @@
 import GRDB
 
-/// A row of the Seed table in `docs/product/amount-pad.md`.
 struct SeededCategory: Equatable {
     let name: String
     let type: String

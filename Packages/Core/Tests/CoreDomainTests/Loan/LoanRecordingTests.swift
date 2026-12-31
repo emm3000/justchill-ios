@@ -3,12 +3,9 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// What the pad of a new debt saves.
 struct LoanRecordingTests {
     private let lima: TimeZone
-    /// 28 Dec 2026, 13:45 in Lima.
     private let earlyAfternoon: Date
-    /// 29 Dec 2026, 00:05 in Lima.
     private let justAfterMidnight: Date
 
     init() throws {

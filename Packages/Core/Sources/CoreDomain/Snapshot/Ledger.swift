@@ -1,14 +1,9 @@
-/// Every live row at one moment: what a copy carries, and what a Restore replaces.
 public struct Ledger: Equatable, Sendable {
-    /// In the order they were created; on a tie, the lower id first.
     public let accounts: [Account]
-    /// In the order they were created; on a tie, the lower id first.
     public let categories: [LedgerCategory]
-    /// Latest first; on a tie, the lower id. So are the Loans and the Payments.
     public let movements: [Movement]
     public let loans: [Loan]
     public let payments: [Payment]
-    /// In order of Month.
     public let monthlyLimits: [MonthlyLimitChange]
 
     public init(

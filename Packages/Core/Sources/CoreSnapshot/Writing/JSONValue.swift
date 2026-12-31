@@ -1,4 +1,4 @@
-/// JSON to be written. `JSONEncoder` does not keep the order of the names, and the file promises one.
+// `JSONEncoder` does not keep the order of the names, and the file promises one.
 indirect enum JSONValue {
     case null
     case number(Int64)
@@ -8,7 +8,6 @@ indirect enum JSONValue {
 
     private static let indentation = "    "
 
-    /// With line breaks and four spaces for each level, so that a person can read it.
     func text(level: Int = 0) -> String {
         switch self {
         case .null: "null"
@@ -31,7 +30,6 @@ indirect enum JSONValue {
 }
 
 extension String {
-    /// Between quotes, with what JSON does not allow inside them escaped.
     fileprivate var quoted: String {
         var result = String.UnicodeScalarView()
         for scalar in unicodeScalars {
@@ -41,7 +39,7 @@ extension String {
             case "\n": result.append(contentsOf: "\\n".unicodeScalars)
             case "\r": result.append(contentsOf: "\\r".unicodeScalars)
             case "\t": result.append(contentsOf: "\\t".unicodeScalars)
-            case "\0"..<" ": result.append(contentsOf: scalar.escapedByNumber.unicodeScalars)
+            case "\0"..<" ": result.append(contentsOf: scalar.escapedControlCharacter.unicodeScalars)
             default: result.append(scalar)
             }
         }
@@ -50,8 +48,7 @@ extension String {
 }
 
 extension Unicode.Scalar {
-    /// `\u001F`: always four hexadecimal digits. Only for the control characters, which have two at most.
-    fileprivate var escapedByNumber: String {
+    fileprivate var escapedControlCharacter: String {
         let digits = String(value, radix: 16, uppercase: true)
         return "\\u" + String(repeating: "0", count: 4 - digits.count) + digits
     }

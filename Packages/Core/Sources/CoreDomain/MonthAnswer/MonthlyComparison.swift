@@ -1,4 +1,3 @@
-/// A Month's Spend against the one of the Month before, or against its limit.
 public enum MonthlyComparison: Equatable, Sendable {
     case more(Amount)
     case less(Amount)

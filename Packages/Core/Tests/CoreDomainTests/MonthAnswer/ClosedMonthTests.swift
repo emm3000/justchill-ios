@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The Month is November 2026 and today is 27 December, unless a test says otherwise.
 struct ClosedMonthTests {
     private let november: Month
     private let today: Day

@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// The top of a stored Amount. Only a damaged database holds one above it.
 struct StoredAmountTests {
     private static let top: Int64 = 1_000_000_000_000
     private static let aboveTop = top + 1

@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// What is stored, for the tests of Resumen. Today is 27 December 2026 unless a test says otherwise.
 struct ReportFixture {
     static let cash = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     static let yape = Account(id: AccountID("yape"), name: "Yape", type: .wallet)
@@ -60,7 +59,6 @@ struct ReportFixture {
         return try Day(year: parts[0], month: parts[1], day: parts[2])
     }
 
-    /// `date` is `2026-12-27`, at noon, or `2026-12-27 20:00`.
     private mutating func note(
         _ type: MovementType,
         _ cents: Int64,

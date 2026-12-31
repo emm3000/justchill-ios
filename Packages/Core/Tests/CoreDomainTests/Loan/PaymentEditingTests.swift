@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// What the page of a Payment saves.
 struct PaymentEditingTests {
     private let lima: TimeZone
     private let now: Date

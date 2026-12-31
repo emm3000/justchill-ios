@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// `docs/product/copies.md`, "Untouched ledger" and the third step of "Bringing a copy".
 struct UntouchedLedgerTests {
     private var phone = EditableLedger(.seeded)
     private let example: EditableLedger

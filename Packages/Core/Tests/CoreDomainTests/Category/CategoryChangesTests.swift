@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// What is a change on the page of a Category. `docs/product/categories.md`, "The rules of both pages".
 struct CategoryChangesTests {
     private let food = category("Comida")
 

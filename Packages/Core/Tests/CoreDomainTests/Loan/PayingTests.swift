@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// The pad of a Payment: what it says, and which Loans it covers.
 struct PayingTests {
     private let lima: TimeZone
     private let now: Date

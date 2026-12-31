@@ -20,7 +20,6 @@ extension [PaymentID] {
             .setDeletedAt(now.epochMilliseconds, writtenAt: now, in: db)
     }
 
-    /// All of them, or a refusal when one is no longer deleted.
     func bringBack(at now: Date, in db: Database) throws {
         let broughtBack =
             try PaymentRecord
@@ -35,7 +34,6 @@ extension [PaymentID] {
 }
 
 extension QueryInterfaceRequest {
-    /// Answers with how many rows it wrote.
     @discardableResult
     fileprivate func setDeletedAt(_ deletedAt: Int64?, writtenAt now: Date, in db: Database) throws -> Int {
         try updateAll(

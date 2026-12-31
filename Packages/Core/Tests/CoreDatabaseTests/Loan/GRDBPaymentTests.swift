@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// A Payment: how it is saved over several debts, edited and deleted.
 struct GRDBPaymentTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase
@@ -144,7 +143,6 @@ struct GRDBPaymentTests {
             moment: LoanMoment())
     }
 
-    /// What the pad of a Payment by Ana has read.
     private func shownToAna() async throws -> PersonLoans {
         var iterator = repository.ledger.makeAsyncIterator()
         let ledger = try #require(try await iterator.next(isolation: #isolation))

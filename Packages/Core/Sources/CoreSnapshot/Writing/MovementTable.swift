@@ -1,10 +1,8 @@
 import CoreDomain
 import Foundation
 
-/// The Movements as a table for a spreadsheet, which never comes back. `docs/product/copies.md`,
-/// "The table for a spreadsheet", is its contract.
 public enum MovementTable {
-    /// Without it, Excel does not show the accents.
+    // Without it, Excel does not show the accents.
     private static let byteOrderMark = "\u{FEFF}"
     private static let columns = ["fecha", "tipo", "monto", "cuenta", "categoría", "nota"]
 
@@ -40,14 +38,14 @@ public enum MovementTable {
         }
     }
 
-    /// `1250.50`. From whole cents: a floating point value would round a large Amount.
+    // From whole cents: a floating point value would round a large Amount.
     private static func solesText(_ amount: Amount) -> String {
         let soles = amount.cents / Amount.centsPerSol
         let cents = amount.cents % Amount.centsPerSol
         return String(format: "%lld.%02lld", soles, cents)
     }
 
-    /// Looks at scalars: CR and LF together are one `Character`, and so is a quote with a combining mark.
+    // By scalars: CR and LF together are one `Character`, and so is a quote with a combining mark.
     private static func quotedIfNeeded(_ field: String) -> String {
         guard field.unicodeScalars.contains(where: { ",\"\r\n".unicodeScalars.contains($0) }) else { return field }
         var quoted = String.UnicodeScalarView()

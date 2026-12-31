@@ -34,10 +34,6 @@ public final class InMemoryCategoryRepository: CategoryRepository {
     private let writeGate: AsyncStream<Void>?
     private let withholdsReads: Bool
 
-    /// `movementCounts` holds the live Movements of each Category that has any. `clock` dates what is added.
-    /// With a `writeFailure` or a `readFailure`, each write or read fails until `stopFailing()`.
-    /// With a `writeGate`, each write waits until that stream is finished.
-    /// With `withholdsReads`, no read ever answers.
     public init(
         categories: [CoreDomain.Category],
         clock: any WallClock,
@@ -68,7 +64,6 @@ public final class InMemoryCategoryRepository: CategoryRepository {
         }
     }
 
-    /// Every read already running fails with `failure`. One asked for later works again.
     public func failReads(with failure: DomainError) {
         let (running, listRunning) = state.withLock {
             (Array($0.subscribers.values), Array($0.listSubscribers.values))
@@ -83,7 +78,6 @@ public final class InMemoryCategoryRepository: CategoryRepository {
         }
     }
 
-    /// As when Movements are noted or deleted elsewhere.
     public func changeMovementCount(of id: CategoryID, to count: Int) {
         state.withLock { state in
             state.movementCounts[id] = count

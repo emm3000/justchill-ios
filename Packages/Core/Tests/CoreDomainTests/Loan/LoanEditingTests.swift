@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// What the page of a debt saves.
 struct LoanEditingTests {
     private let lima: TimeZone
     private let now: Date
@@ -49,7 +48,7 @@ struct LoanEditingTests {
 
     @Test("a stored Total due stays while neither Principal nor Interest changes")
     func keepsStoredTotalDue() throws {
-        let odd = try oddLoan()
+        let odd = try mismatchedLoan()
 
         let edited = try odd.applying(
             LoanChanges(principal: odd.principal, note: Note("Pasajes")), now: now, in: lima)
@@ -60,14 +59,15 @@ struct LoanEditingTests {
 
     @Test("another Principal works the Total due out again")
     func recalculatesWithPrincipal() throws {
-        let edited = try oddLoan().applying(LoanChanges(principal: Amount(cents: 20_000)), now: now, in: lima)
+        let edited = try mismatchedLoan().applying(LoanChanges(principal: Amount(cents: 20_000)), now: now, in: lima)
 
         #expect(edited.totalDue.cents == 22_000)
     }
 
     @Test("another Interest works the Total due out again")
     func recalculatesWithInterest() throws {
-        let edited = try oddLoan().applying(LoanChanges(interest: Interest(basisPoints: 2_000)), now: now, in: lima)
+        let edited = try mismatchedLoan().applying(
+            LoanChanges(interest: Interest(basisPoints: 2_000)), now: now, in: lima)
 
         #expect(edited.totalDue.cents == 12_000)
     }
@@ -76,6 +76,16 @@ struct LoanEditingTests {
     func knowsBelowPaid() throws {
         #expect(try concert.isBelowPaid(applying: LoanChanges(principal: Amount(cents: 5_499))))
         #expect(try !concert.isBelowPaid(applying: LoanChanges(principal: Amount(cents: 5_500))))
+    }
+
+    @Test("with an Interest out of range, which has its own refusal, it is not less than what was paid")
+    func leavesInterestToItsOwnRefusal() throws {
+        let changes = LoanChanges(interest: Interest(stored: 10_001))
+
+        #expect(!concert.isBelowPaid(applying: changes))
+        #expect(throws: DomainError.interestOutOfRange) {
+            try ledger.loan(applying: changes, to: concert.loan, now: now, in: lima)
+        }
     }
 
     @Test("a value that is already stored is no change")
@@ -167,8 +177,7 @@ struct LoanEditingTests {
         try ledger.loan(applying: changes, to: shown, now: now, in: lima)
     }
 
-    /// From a copy: S/ 100.00 at 10%, with a Total due that does not match.
-    private func oddLoan() throws -> Loan {
+    private func mismatchedLoan() throws -> Loan {
         try LoanWithPayments.fixture(
             "odd", cents: 10_000, interest: Interest(stored: 1_000), totalDue: 11_111, on: "2026-12-01"
         ).loan

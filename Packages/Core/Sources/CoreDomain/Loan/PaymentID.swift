@@ -7,7 +7,6 @@ public struct PaymentID: Hashable, Comparable, Sendable {
         self.rawValue = rawValue
     }
 
-    /// One save makes as many Payments as Loans it reaches, so no pad can bring their ids.
     static func unique() -> PaymentID {
         PaymentID(UUID().uuidString)
     }

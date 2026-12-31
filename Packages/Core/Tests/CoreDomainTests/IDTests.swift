@@ -1,9 +1,8 @@
 import CoreDomain
 import Testing
 
-/// `docs/product/copy-file.md`: ids are copied letter by letter.
 struct IDTests {
-    /// The same letter on screen, and equal as Swift texts: one scalar, and `n` followed by U+0303.
+    // Equal as Swift texts, and stored with other bytes.
     private let composed = "ba\u{F1}o"
     private let decomposed = "ban\u{303}o"
 
@@ -21,7 +20,6 @@ struct IDTests {
         #expect(Set([AccountID(composed), AccountID(decomposed), AccountID(composed)]).count == 2)
     }
 
-    /// The first byte that differs is `n`, below the first byte of `ñ`.
     @Test("ids go in the order of their bytes")
     func ordersByBytes() {
         #expect(MovementID(decomposed) < MovementID(composed))

@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// A database read whose failures arrive as `DomainError`, the only error a model knows.
 struct DomainFailingSequence<Base: AsyncSequence>: AsyncSequence {
     typealias Element = Base.Element
     typealias Failure = DomainError

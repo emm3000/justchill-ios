@@ -29,10 +29,6 @@ public final class InMemoryAccountRepository: AccountRepository {
     private let writeGate: AsyncStream<Void>?
     private let withholdsReads: Bool
 
-    /// `movementCounts` holds the live Movements of each Account that has any.
-    /// With a `writeFailure` or a `readFailure`, each write or read fails until `stopFailing()`.
-    /// With a `writeGate`, each write waits until that stream is finished.
-    /// With `withholdsReads`, no read ever answers.
     public init(
         accounts: [Account],
         movementCounts: [AccountID: Int] = [:],
@@ -60,7 +56,6 @@ public final class InMemoryAccountRepository: AccountRepository {
         }
     }
 
-    /// Every read already running fails with `failure`. One asked for later works again.
     public func failReads(with failure: DomainError) {
         let (running, countedRunning) = state.withLock {
             (Array($0.subscribers.values), Array($0.countedSubscribers.values))
@@ -75,7 +70,6 @@ public final class InMemoryAccountRepository: AccountRepository {
         }
     }
 
-    /// As when Movements are noted or deleted elsewhere.
     public func changeMovementCount(of id: AccountID, to count: Int) {
         state.withLock { state in
             state.movementCounts[id] = count

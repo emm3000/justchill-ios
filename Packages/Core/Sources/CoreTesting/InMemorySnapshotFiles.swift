@@ -2,7 +2,6 @@ import CoreDomain
 import Foundation
 import Synchronization
 
-/// Makes files with no contents of their own, and reads whatever it was given to read.
 public final class InMemorySnapshotFiles: SnapshotFiles {
     private struct State {
         var reading: Result<SnapshotReading, DomainError>
@@ -14,12 +13,10 @@ public final class InMemorySnapshotFiles: SnapshotFiles {
 
     private let state: Mutex<State>
 
-    /// `reading` is the answer for any file.
     public init(reading: Result<SnapshotReading, DomainError> = .failure(.snapshotRefused(.cannotBeOpened))) {
         state = Mutex(State(reading: reading))
     }
 
-    /// What went into each full copy.
     public var copied: [Snapshot] {
         state.withLock { $0.copied }
     }
@@ -28,17 +25,14 @@ public final class InMemorySnapshotFiles: SnapshotFiles {
         state.withLock { $0.reading = reading }
     }
 
-    /// No table is made from now on.
     public func failTables(with failure: DomainError) {
         state.withLock { $0.tableFailure = failure }
     }
 
-    /// Each file made from now on waits until `gate` is finished.
     public func holdMaking(until gate: AsyncStream<Void>) {
         state.withLock { $0.makingGate = gate }
     }
 
-    /// Each file read from now on waits until `gate` is finished. With no gate, none waits.
     public func holdReading(until gate: AsyncStream<Void>?) {
         state.withLock { $0.readingGate = gate }
     }

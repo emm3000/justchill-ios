@@ -34,7 +34,6 @@ struct CategoryRecord: Codable, FetchableRecord, PersistableRecord {
 }
 
 extension CategoryRecord {
-    /// A Category that a person creates or a Restore brings. Only the migration writes `isDefault`.
     init(_ category: CoreDomain.Category, writtenAt epochMilliseconds: Int64) {
         categoryID = category.id.rawValue
         name = category.name

@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// The read behind Buscar, on a real database. The rules are in `FoundMovementsTests`.
 @Suite(.timeLimit(.minutes(1)))
 struct GRDBFoundMovementsTests {
     private let directory: TemporaryDirectory

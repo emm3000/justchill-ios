@@ -1,7 +1,6 @@
 import CoreDomain
 import Foundation
 
-/// The ledger of the worked examples in `docs/product/search.md`. It is Sunday 27 December 2026.
 public enum SearchExample {
     public static let noon = Date(timeIntervalSince1970: 1_798_372_800)
     public static let today = Day(noon, in: .gmt)
@@ -9,7 +8,6 @@ public enum SearchExample {
     public static let transport = category("transport", "Transporte", "car", "blue")
     public static let food = category("food", "Comida", "food", "orange")
     public static let salary = category("salary", "Sueldo", "salary", "green", .income)
-    /// "Viajes" was deleted, so it is not among these.
     public static let liveCategories = [transport, food, salary]
     private static let deletedTripsID = CategoryID("trips")
 
@@ -18,7 +16,6 @@ public enum SearchExample {
     public static let bank = Account(id: AccountID("bank"), name: "BCP", type: .bank)
     public static let accounts = [cash, yape, bank]
 
-    /// Each id is the number of its row in the document.
     public static func movements() throws -> [Movement] {
         [
             try movement("1", cents: 1_250, "Taxi al centro", in: transport.id, from: cash, on: "2026-12-27"),

@@ -2,10 +2,9 @@ import CoreDomain
 import Foundation
 
 extension SnapshotFile {
-    /// 64 MiB. A ledger written by hand gets nowhere near it, and a video picked by mistake is far above.
     private static let largestByteCount = 67_108_864
 
-    /// Asks the system for the file first: one in the cloud is downloaded, and with no internet it is refused.
+    // Coordinated, because that is what downloads a file that is still in the cloud.
     static func coordinatedBytes(at url: URL) async throws(DomainError) -> Data {
         let intent = NSFileAccessIntent.readingIntent(with: url)
         let read: Result<Data, DomainError> = await withCheckedContinuation { continuation in
@@ -31,7 +30,6 @@ extension SnapshotFile {
         return try bytes(of: handle)
     }
 
-    /// Reads one byte past the limit at most, so a huge file never fills the memory.
     static func bytes(of handle: FileHandle) throws(DomainError) -> Data {
         let bytes: Data
         do {
@@ -60,7 +58,6 @@ extension SnapshotFile {
         return SnapshotReading(rows)
     }
 
-    /// A broken copy still has one of these names in it. Anything else was never a copy.
     private static func refusalOfUnreadable(_ bytes: Data) -> SnapshotRefusal {
         let namesOfCopy = ["\"schemaVersion\"", "\"exportedAt\""]
         return namesOfCopy.contains { bytes.firstRange(of: Data($0.utf8)) != nil } ? .damaged : .notSnapshot
@@ -71,7 +68,6 @@ extension Data {
     private static let byteOrderMark = Data([0xEF, 0xBB, 0xBF])
     private static let spacesAndLineBreaks = Set(" \n\r".utf8)
 
-    /// Some editors add one when they save, and the rest of the file is sound.
     fileprivate var withoutByteOrderMark: Data {
         starts(with: Data.byteOrderMark) ? dropFirst(Data.byteOrderMark.count) : self
     }
@@ -80,7 +76,7 @@ extension Data {
         allSatisfy { Data.spacesAndLineBreaks.contains($0) }
     }
 
-    /// `JSONDecoder` would also read UTF-16, which is full of zero bytes, and would let a broken byte pass.
+    // `JSONDecoder` would also read UTF-16, which is full of zero bytes, and would let a broken byte pass.
     fileprivate var isUTF8Text: Bool {
         firstRange(of: Data([0])) == nil && String(validating: self, as: UTF8.self) != nil
     }

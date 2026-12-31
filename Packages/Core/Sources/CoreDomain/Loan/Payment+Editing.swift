@@ -1,7 +1,6 @@
 import Foundation
 
 extension Payment {
-    /// The Payment as it would be stored. It stays with its Loan.
     public func applying(_ changes: PaymentChanges, now: Date, in timeZone: TimeZone) throws(DomainError) -> Payment {
         let amount = changes.amount ?? amount
         guard amount != .zero else { throw DomainError.zeroAmount }

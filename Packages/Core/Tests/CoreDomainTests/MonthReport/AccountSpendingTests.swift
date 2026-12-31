@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "Con qué pagaste".
 struct AccountSpendingTests {
     @Test("an Account counts its Spends and not its Incomes")
     func countsOnlySpends() throws {

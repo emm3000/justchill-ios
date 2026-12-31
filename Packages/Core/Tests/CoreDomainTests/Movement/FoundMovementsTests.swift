@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The filters, the order, the sums and the most that is shown, from `docs/product/search.md`.
 struct FoundMovementsTests {
     private let transport = SearchExample.transport.id
     private let food = SearchExample.food.id

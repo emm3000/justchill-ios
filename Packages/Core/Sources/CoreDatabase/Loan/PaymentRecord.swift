@@ -16,7 +16,6 @@ struct PaymentRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "loan_payments"
     static let paymentID = Column(CodingKeys.paymentID)
     static let loanID = Column(CodingKeys.loanID)
-    /// What an edit can change. A Payment stays with its Loan.
     static let editedColumns = [CodingKeys]([.amount, .method, .paidAt, .note, .updatedAt]).map(\.stringValue)
 
     let paymentID: String

@@ -1,18 +1,13 @@
-/// The figures of one Category in one Month, for its page.
 public struct CategoryReport: Equatable, Sendable {
     public let month: Month
     public let isCurrent: Bool
-    /// Nil for the Uncategorized Spends.
     public let category: Category?
     public let spend: Amount
-    /// The one of its row in Resumen. Nil with nothing spent in it.
     public let share: Int?
     public let comparison: MonthlyComparison?
     public let lastMonths: LastMonths?
-    /// Its Spends, in the order of the rows of Inicio.
     public let movements: [ListedMovement]
 
-    /// Nil when the Category was deleted. With nothing noted left in the ledger there is still a page.
     public init?(of categoryID: CategoryID?, in ledger: MonthReportLedger, today: Day) {
         let category = ledger.categories.first { $0.id == categoryID }
         guard categoryID == nil || category != nil else { return nil }

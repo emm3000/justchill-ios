@@ -7,7 +7,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// `docs/product/copies.md`, "What a Restore writes" and its worked examples. The copy is the example file.
 struct GRDBRestoreTests {
     private static let seededAt: Int64 = 1_790_035_200_000
 
@@ -172,7 +171,7 @@ struct GRDBRestoreTests {
         #expect(try await tables.row("deletedAt", of: "mov-3", in: "transactions") == [3])
     }
 
-    /// `mov-1` and `mov-3` name Mascotas as an Income. Without them in the file, both stay deleted.
+    // `mov-1` and `mov-3` name Mascotas as an Income. Without them in the file, both stay deleted.
     @Test("a Category stored with the other type changes it, and the stored Movements that named it lose it")
     mutating func changesTheTypeOfACategory() async throws {
         try await tables.storePhoneInUse()
@@ -220,7 +219,6 @@ struct GRDBRestoreTests {
         #expect(try await tables.ids(in: "categories", where: "deletedAt IS NULL").count == 3)
     }
 
-    /// `ñ` as one scalar, and as `n` followed by U+0303.
     @Test("two ids that look alike are two rows")
     mutating func idsThatLookAlike() async throws {
         for id in ["ba\u{F1}o", "ban\u{303}o"] {
@@ -250,7 +248,6 @@ struct GRDBRestoreTests {
     }
 }
 
-/// Each time it is asked, one second later than the last.
 private final class TickingClock: WallClock {
     private let seconds = Mutex(0.0)
 

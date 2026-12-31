@@ -1,4 +1,3 @@
-/// A Category without the time it was created, which no copy carries. Its place in the list says the order.
 public struct LedgerCategory: Hashable, Sendable {
     public let id: CategoryID
     public let name: String

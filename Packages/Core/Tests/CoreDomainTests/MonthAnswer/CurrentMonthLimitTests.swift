@@ -1,8 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The rows "Current, with a limit" of `docs/product/home.md` and their worked examples.
-/// Today is 27 December 2026, the ledger is old and the limit is S/ 1,800, unless a test says otherwise.
 struct CurrentMonthLimitTests {
     private let today: Day
     private let ledger: LedgerSpan
@@ -119,8 +117,7 @@ struct CurrentMonthLimitTests {
         #expect(answer.sentence == .spentOfLimit(.zero))
     }
 
-    /// Only a clock that was moved back shows such a Month. With the days of today it would divide by zero.
-    @Test("a Month still to come has all its days left")
+    @Test("a Month still to come, which only a clock moved back shows, has all its days left")
     func sharesAMonthToCome() throws {
         let february = try Month(year: 2027, month: 2)
         let limit = try Amount(cents: 2_800)

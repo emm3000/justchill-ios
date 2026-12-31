@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// "Deshacer" after each save and each delete.
 struct GRDBLoanUndoTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase

@@ -1,6 +1,4 @@
-/// What makes two spellings of a name one Person. It is stored and travels in the file, so Android makes the same one.
 public struct PersonKey: Hashable, Comparable, Sendable {
-    /// "Tú", the person who uses the app.
     static let user = PersonKey(stored: "tu")
 
     private static let combiningMarks: ClosedRange<Unicode.Scalar> = "\u{0300}"..."\u{036F}"
@@ -23,7 +21,6 @@ public struct PersonKey: Hashable, Comparable, Sendable {
         rawValue = String(folded).withSingleSpaces
     }
 
-    /// The key of a stored row, as it was.
     public init(stored: String) {
         rawValue = stored
     }

@@ -1,6 +1,5 @@
 import Foundation
 
-/// A file that goes away with the test.
 final class TemporaryFile: Sendable {
     let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
 

@@ -3,7 +3,6 @@ import Foundation
 import GRDB
 
 extension LoanLedger {
-    /// Loans and Payments are read through the same `db`, so both are from the same moment.
     init(reading loans: QueryInterfaceRequest<LoanRecord>, from db: Database) throws {
         let payments = try PaymentRecord.live()
             .filter(loans.select(LoanRecord.loanID).contains(PaymentRecord.loanID))
@@ -23,7 +22,6 @@ extension LoanLedger {
 }
 
 extension LoanRecord {
-    /// A write reads only the Loans it is about, so a row it does not need cannot stop it.
     static func live(_ id: LoanID) -> QueryInterfaceRequest<LoanRecord> {
         live().filter(loanID == id.rawValue)
     }

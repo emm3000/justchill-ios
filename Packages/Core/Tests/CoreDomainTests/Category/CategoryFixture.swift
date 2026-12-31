@@ -12,7 +12,6 @@ func category(_ name: String, _ type: CategoryType = .spend, createdAt seconds: 
     )
 }
 
-/// A use saved at the time it is dated, unless `savedAt` says another one. Both are local to `timeZone`.
 func use(_ name: String, at dated: String, savedAt saved: String? = nil, in timeZone: TimeZone = .gmt) throws
     -> CategoryUse
 {

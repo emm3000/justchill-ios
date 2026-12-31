@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// `docs/product/copies.md`, "If the ledger changed meanwhile".
 struct SameRowsTests {
     private let shown: Ledger
     private var phone: EditableLedger

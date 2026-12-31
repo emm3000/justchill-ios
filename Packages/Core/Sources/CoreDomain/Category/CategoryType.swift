@@ -4,7 +4,6 @@ public enum CategoryType: String, CaseIterable, Hashable, Sendable {
 }
 
 extension CategoryType {
-    /// The type of the Categories that a Movement of `movementType` can carry.
     public init(for movementType: MovementType) {
         switch movementType {
         case .income: self = .income

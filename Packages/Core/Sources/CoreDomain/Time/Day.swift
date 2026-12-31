@@ -1,6 +1,5 @@
 import Foundation
 
-/// A day of the calendar, with no time.
 public struct Day: Hashable, Comparable, Sendable {
     public let month: Month
     public let number: Int

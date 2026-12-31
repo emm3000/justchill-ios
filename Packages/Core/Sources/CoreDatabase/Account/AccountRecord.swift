@@ -44,7 +44,6 @@ extension AccountRecord {
         MovementRecord.live().filter(Column(MovementRecord.CodingKeys.accountID) == id.rawValue)
     }
 
-    /// The order of "Con qué pagas" and of every choice of an Account.
     static func liveOldestFirst() -> QueryInterfaceRequest<AccountRecord> {
         live().order(createdAt, accountID)
     }

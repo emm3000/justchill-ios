@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// What the amount pad reads about past Movements to choose its defaults.
 struct GRDBPadReadsTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase

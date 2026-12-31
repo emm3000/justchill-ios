@@ -22,10 +22,6 @@ public final class InMemoryMonthlyLimitRepository: MonthlyLimitRepository {
     private let timeZone: TimeZone
     private let writeGate: AsyncStream<Void>?
 
-    /// With a `readFailure`, each read fails until `stopFailing()`.
-    /// With a `writeFailure`, each write fails until `stopFailing()`.
-    /// With `withholdsReads`, the first answer to a read never arrives.
-    /// With a `writeGate`, each write waits until that stream is finished.
     public init(
         changes: [MonthlyLimitChange] = [],
         clock: any WallClock,
@@ -47,7 +43,6 @@ public final class InMemoryMonthlyLimitRepository: MonthlyLimitRepository {
         state.withLock { $0.changes }
     }
 
-    /// Every write that landed, in order.
     public var writes: [MonthlyLimitChange] {
         state.withLock { $0.writes }
     }
@@ -59,7 +54,6 @@ public final class InMemoryMonthlyLimitRepository: MonthlyLimitRepository {
         }
     }
 
-    /// Every read already running fails with `failure`. One asked for later works again.
     public func failReads(with failure: DomainError) {
         for subscriber in state.withLock({ Array($0.subscribers.values) }) {
             subscriber.continuation.yield(.failure(failure))

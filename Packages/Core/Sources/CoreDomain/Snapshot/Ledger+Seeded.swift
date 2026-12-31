@@ -1,6 +1,4 @@
 extension Ledger {
-    /// What a new install holds. `docs/product/amount-pad.md`, "Seed".
-    /// The migration writes its own copy of these rows, because a migration never changes and this list could.
     public static let seeded = Ledger(
         accounts: [
             Account(id: AccountID("ec1cf1d3-48e3-4237-9aa0-1dd9be3e6da3"), name: "Efectivo", type: .cash)
@@ -28,7 +26,6 @@ extension Ledger {
         monthlyLimits: []
     )
 
-    /// Nobody has written anything of their own in it. `docs/product/copies.md`, "Untouched ledger".
     public var isUntouched: Bool {
         Set(accounts) == Set(Ledger.seeded.accounts)
             && Set(categories) == Set(Ledger.seeded.categories)

@@ -1,4 +1,3 @@
-/// What the page of a new Category collects.
 public struct CategoryDraft: Hashable, Sendable {
     public let name: String
     public let iconID: String

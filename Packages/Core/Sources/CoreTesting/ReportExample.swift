@@ -1,7 +1,6 @@
 import CoreDomain
 import Foundation
 
-/// What is stored in the worked examples of `docs/product/report.md`. Today is Sunday 27 December 2026.
 public enum ReportExample {
     public static let food = category("food", "Comida", iconID: "food", colorID: "orange")
     public static let transport = category("transport", "Transporte", iconID: "car", colorID: "blue")
@@ -12,12 +11,10 @@ public enum ReportExample {
     public static let yape = Account(id: AccountID("yape"), name: "Yape", type: .wallet)
     public static let accounts = [cash, yape]
 
-    /// The text that is shared in the document: S/ 1,157.50 in December, with an Income, and five Months before.
     public static func movements() throws -> [Movement] {
         try decemberSpends() + monthsBefore() + [movement(320_000, as: .income, on: "2026-12-01", in: salary)]
     }
 
-    /// Seventeen with Yape and one in cash.
     public static func decemberSpends() throws -> [Movement] {
         let small = try (1...15).map { try movement(1_000, on: "2026-12-\($0)", in: food, with: yape) }
         return small + [
@@ -27,7 +24,6 @@ public enum ReportExample {
         ]
     }
 
-    /// November has S/ 1,300.00 up to the 27th.
     public static func monthsBefore() throws -> [Movement] {
         [
             try movement(164_000, on: "2026-07-10", in: food),
@@ -39,7 +35,6 @@ public enum ReportExample {
         ]
     }
 
-    /// S/ 1,500 from September and S/ 1,800 from December.
     public static func limitChanges() throws -> [MonthlyLimitChange] {
         [
             MonthlyLimitChange(month: try Month(year: 2026, month: 9), amount: try Amount(cents: 150_000)),
@@ -47,7 +42,6 @@ public enum ReportExample {
         ]
     }
 
-    /// `date` is `2026-12-27`, at noon, or `2026-12-27 20:00:00`.
     public static func movement(
         _ cents: Int64, as type: MovementType = .spend, on date: String, in category: CoreDomain.Category? = nil,
         with account: Account = cash, note: String = ""

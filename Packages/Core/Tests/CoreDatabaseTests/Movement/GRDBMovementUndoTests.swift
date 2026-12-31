@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// "Deshacer" after a save and after a delete. `docs/product/undo.md`, "What is stored".
 @Suite(.timeLimit(.minutes(1)))
 struct GRDBMovementUndoTests {
     private let lunch: Movement
@@ -212,7 +211,6 @@ struct GRDBMovementUndoTests {
         try await tables.ids(in: "transactions", where: "deletedAt IS NULL")
     }
 
-    /// S/ 18.00, "Almuerzo", saved on 28 December 2026 at 13:45:10.
     private static func makeLunch(
         id: String = "A", cents: Int64 = 1_800, categoryID: CategoryID? = .seededGroceries
     ) throws -> Movement {

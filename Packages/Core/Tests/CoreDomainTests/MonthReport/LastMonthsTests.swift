@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The last six Months, with their limits.
 struct LastMonthsTests {
     @Test("six Months ending in the one shown, oldest first, with what was spent in each")
     func listsSixMonths() throws {

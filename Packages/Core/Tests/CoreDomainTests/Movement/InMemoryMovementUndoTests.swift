@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// The fake undoes and refuses as the database does.
 struct InMemoryMovementUndoTests {
     private let lunch: Movement
     private let movements = InMemoryMovementRepository()

@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The colours, the icons and their search. `docs/product/categories.md`, "Colours" and "Icons".
 struct CategoryLooksTests {
     @Test("the ten colours are offered in their order")
     func offersTenColours() {

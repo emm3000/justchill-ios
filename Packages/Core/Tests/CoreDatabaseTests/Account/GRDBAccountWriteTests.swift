@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// How an Account is added, changed and deleted. `docs/product/accounts.md`, "What is stored".
 struct GRDBAccountWriteTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase
@@ -31,8 +30,8 @@ struct GRDBAccountWriteTests {
 
     @Test("two adds with the same name at once leave one")
     func addsOneOfTwoAlike() async throws {
-        async let first = added("Plin")
-        async let second = added("Plin")
+        async let first = refusalOfAdding("Plin")
+        async let second = refusalOfAdding("Plin")
 
         let results = await [first, second]
 
@@ -189,8 +188,7 @@ struct GRDBAccountWriteTests {
         #expect(counted.map(\.movements) == [0, 0, 2])
     }
 
-    /// The refusal of an add, nil when it was stored.
-    private func added(_ name: String) async -> DomainError? {
+    private func refusalOfAdding(_ name: String) async -> DomainError? {
         do {
             _ = try await repository.add(name: name, type: .wallet)
             return nil

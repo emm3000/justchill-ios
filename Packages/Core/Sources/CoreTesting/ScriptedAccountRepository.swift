@@ -1,12 +1,9 @@
 import CoreDomain
 import Synchronization
 
-/// Accounts for a test that needs a read to fail after another, or to work after one that failed.
-/// Only `accounts` is scripted: the counted read and every write fail.
 public final class ScriptedAccountRepository: AccountRepository {
     private let reads: Mutex<[[Result<[Account], DomainError>]]>
 
-    /// One list of results for each time `accounts` is asked for, in order.
     public init(reads: [[Result<[Account], DomainError>]]) {
         self.reads = Mutex(reads)
     }

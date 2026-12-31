@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// `docs/product/copy-file.md`, "The file" and "Each row".
 struct WritingTests {
     private let exportedAt = Date(timeIntervalSince1970: 1_797_388_800)
 
@@ -101,7 +100,7 @@ struct WritingTests {
         #expect(read.ledger.accounts.last?.id == AccountID("acc-\n"))
     }
 
-    /// Rounded down, the second one would be written 1 ms earlier: a `Date` keeps it a hair below.
+    // Rounded down, the second one would be written 1 ms earlier: a `Date` keeps it a hair below.
     @Test("the instant keeps its milliseconds", arguments: [1_797_388_859_999, 2_147_483_834_134] as [Int64])
     func keepsMilliseconds(epochMilliseconds: Int64) async throws {
         let instant = Date(timeIntervalSince1970: Double(epochMilliseconds) / 1_000)

@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// The files that `docs/product/copies.md` saves, shares and reads.
 struct DiskSnapshotFilesTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     private let files: DiskSnapshotFiles

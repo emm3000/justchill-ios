@@ -134,7 +134,6 @@ public final class GRDBMovementRepository: MovementRepository {
         return DomainFailingSequence(observation.values(in: database.writer))
     }
 
-    /// One transaction: when `change` throws, nothing it wrote stays.
     private func write<Value: Sendable>(
         _ change: @escaping @Sendable (Database, _ writtenAt: Int64) throws -> Value
     ) async throws(DomainError) -> Value {
@@ -148,12 +147,10 @@ public final class GRDBMovementRepository: MovementRepository {
 }
 
 extension MovementRecord {
-    /// The live row that a save left, if nobody has changed it since.
     fileprivate static func untouched(_ movementID: MovementID) -> QueryInterfaceRequest<MovementRecord> {
         live(movementID).filter(updatedAt == createdAt)
     }
 
-    /// Writes over the row that an earlier save of the same pad left, if nobody has changed or deleted it since.
     fileprivate func replaceUntouched(in db: Database) throws {
         guard try !Self.untouched(MovementID(movementID)).isEmpty(db) else { throw DomainError.alreadyNoted }
         try update(db)
@@ -164,7 +161,6 @@ extension MovementRecord {
         return try CategoryRecord.live(CategoryID(categoryID)).fetchOne(db)?.name
     }
 
-    /// True too with no Category.
     fileprivate func hasLiveAccountAndCategory(in db: Database) throws -> Bool {
         guard try !AccountRecord.live().filter(key: accountID).isEmpty(db) else { return false }
         guard let categoryID else { return true }

@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The row "Closed, with a limit" of `docs/product/home.md`: November, with S/ 1,590.00 spent.
 struct ClosedMonthLimitTests {
     @Test("under its limit, a closed Month spent less")
     func isLess() throws {

@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// How a Category is created, changed and deleted. `docs/product/categories.md`, "What is stored".
 struct GRDBCategoryWriteTests {
     private let directory: TemporaryDirectory
     private let database: AppDatabase

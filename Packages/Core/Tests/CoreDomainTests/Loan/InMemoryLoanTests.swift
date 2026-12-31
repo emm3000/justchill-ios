@@ -3,7 +3,6 @@ import CoreTesting
 import Foundation
 import Testing
 
-/// The fake refuses and undoes as the database does.
 struct InMemoryLoanTests {
     private let repository: InMemoryLoanRepository
     private let ana: PersonLoans

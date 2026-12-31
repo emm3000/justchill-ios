@@ -1,6 +1,4 @@
 extension Ledger {
-    /// Every row and every field that a copy carries, in whatever order. `docs/product/copies.md`,
-    /// "If the ledger changed meanwhile".
     public func hasSameRows(as other: Ledger) -> Bool {
         Set(accounts) == Set(other.accounts)
             && Set(categories) == Set(other.categories)

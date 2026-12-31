@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// A ledger whose rows a test can change one by one. `Ledger` itself does not change.
 public struct EditableLedger: Sendable {
     public var accounts: [Account]
     public var categories: [LedgerCategory]
@@ -24,7 +23,6 @@ public struct EditableLedger: Sendable {
         monthlyLimits = ledger.monthlyLimits
     }
 
-    /// What the example file holds, written by hand from the tables of `docs/product/copy-file.md`.
     public static func example() throws -> EditableLedger {
         let cash = AccountID("ec1cf1d3-48e3-4237-9aa0-1dd9be3e6da3")
         let yape = AccountID("acc-yape")
@@ -79,7 +77,6 @@ public struct EditableLedger: Sendable {
         movements.removeAll { ids.contains($0.id.rawValue) }
     }
 
-    /// Changes only what is given.
     public mutating func changeMovement(
         _ id: String, cents: Int64? = nil, on occurredAt: String? = nil, isUncategorized: Bool = false
     ) throws {

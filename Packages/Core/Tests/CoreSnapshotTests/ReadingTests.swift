@@ -5,7 +5,6 @@ import Testing
 
 @testable import CoreSnapshot
 
-/// Files where every row lands. `docs/product/copy-file.md`, "The example file" and "Worked examples: one row changed".
 struct ReadingTests {
     private var file: ExampleFile
     private var expected: EditableLedger
@@ -15,7 +14,6 @@ struct ReadingTests {
         expected = try EditableLedger.example()
     }
 
-    /// The database keeps a text only up to its first NUL.
     @Test("a NUL in a name, a note, an icon or a colour is dropped, and the rest is kept")
     mutating func dropsNUL() throws {
         let names = [

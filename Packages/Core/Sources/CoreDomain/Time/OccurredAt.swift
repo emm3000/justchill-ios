@@ -1,6 +1,5 @@
 import Foundation
 
-/// The date and time a person's clock showed, with no zone, so that travelling never moves a Movement to another day.
 public struct OccurredAt: Hashable, Sendable {
     public let month: Month
     public let day: Int

@@ -1,4 +1,3 @@
-/// Money given back for one Loan. It is never an Income or a Spend (ADR 010).
 public struct Payment: Hashable, Sendable {
     public let id: PaymentID
     public let loanID: LoanID

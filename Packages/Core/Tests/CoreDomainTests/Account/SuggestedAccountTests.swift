@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The Accounts added with one tap. `docs/product/accounts.md`, "Adding one".
 struct SuggestedAccountTests {
     @Test("only those whose name is free are offered, in their order")
     func offersTheMissingOnes() {

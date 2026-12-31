@@ -2,7 +2,6 @@ import CoreDomain
 import Foundation
 import Synchronization
 
-/// A clock a test moves by hand, over midnight or into another Month.
 public final class MovableClock: WallClock {
     private let instant: Mutex<Date>
 

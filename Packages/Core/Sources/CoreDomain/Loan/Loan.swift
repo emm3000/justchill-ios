@@ -1,18 +1,15 @@
 import Foundation
 
-/// Money lent to a Person or borrowed from one. It never touches a Movement (ADR 010).
 public struct Loan: Hashable, Sendable {
     public let id: LoanID
     public let direction: LoanDirection
     public let person: Person
     public let principal: Amount
     public let interest: Interest
-    /// Stored, and not always Principal plus Interest: a copy can bring another.
     public let totalDue: Amount
     public let note: String
     public let lentAt: OccurredAt
 
-    /// A stored Loan, as it was. What a person asks to save now uses `init(recording:now:in:)`.
     public init(
         id: LoanID,
         direction: LoanDirection,

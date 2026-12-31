@@ -20,7 +20,6 @@ struct LoanRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "loans"
     static let loanID = Column(CodingKeys.loanID)
     static let personKey = Column(CodingKeys.personKey)
-    /// What an edit can change. The direction and `createdAt` never do.
     static let editedColumns = [CodingKeys]([
         .personName, .personKey, .principal, .interestBasisPoints, .totalDue, .note, .lentAt, .updatedAt,
     ]).map(\.stringValue)

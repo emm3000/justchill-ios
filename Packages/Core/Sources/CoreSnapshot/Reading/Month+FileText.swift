@@ -1,7 +1,6 @@
 import CoreDomain
 
 extension Month {
-    /// From `2026-07`, and from nothing shorter or longer.
     init?(fileText: String) {
         guard
             let numbers = fileText.numbers(separatedBy: "-", lengths: [4, 2]),

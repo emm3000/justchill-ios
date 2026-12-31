@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreDomain
 
-/// "What the word finds" and "When a word is an Amount" in `docs/product/search.md`.
 struct FilterWordTests {
     @Test(
         "each word of the examples finds its Movements",
@@ -57,7 +56,6 @@ struct FilterWordTests {
 }
 
 extension FoundMovements {
-    /// In the order they are shown.
     var ids: [String] {
         months.flatMap(\.movements).map(\.movement.id.rawValue)
     }

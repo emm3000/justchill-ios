@@ -1,4 +1,3 @@
-/// An Account that is added with one tap.
 public struct SuggestedAccount: Hashable, Sendable {
     public let name: String
     public let type: AccountType
@@ -16,7 +15,6 @@ public struct SuggestedAccount: Hashable, Sendable {
 }
 
 extension [Account] {
-    /// Those whose name no live Account has.
     public var missingSuggestions: [SuggestedAccount] {
         SuggestedAccount.all.filter { suggestion in
             !contains { $0.name.isSameName(as: suggestion.name) }

@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// "La última vez, hace 3 días" in `docs/product/copies.md` counts days of the calendar.
 struct DaysSinceTests {
     @Test(
         "the days between two dates are those of the calendar, over Months and years",

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// What a tap on a suggested Account comes to. `docs/product/accounts.md`, "Adding one".
 struct AddSuggestionTests {
     private let plin: SuggestedAccount
 

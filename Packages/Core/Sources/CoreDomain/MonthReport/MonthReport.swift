@@ -1,19 +1,15 @@
-/// The figures of one Month. All come from one reading, so they add up. `docs/product/report.md`.
 public struct MonthReport: Equatable, Sendable {
     public let month: Month
     public let isCurrent: Bool
-    /// Nothing is noted in the Month, neither a Spend nor an Income.
     public let isEmpty: Bool
     public let spend: Amount
     public let comparison: MonthlyComparison?
-    /// Nil when the Month has no Income.
     public let income: MonthIncome?
     public let closing: ClosingSentence?
     public let categories: [CategorySpending]
     public let lastMonths: LastMonths?
     public let accounts: [AccountSpending]
 
-    /// Nil when nothing was ever noted.
     public init?(_ ledger: MonthReportLedger, today: Day) {
         guard let answer = ledger.monthLedger.answer(on: today) else { return nil }
         let listed = ledger.monthLedger.listed
@@ -36,7 +32,6 @@ public struct MonthReport: Equatable, Sendable {
 }
 
 extension MonthAnswer {
-    /// Resumen compares nothing in a Month after the current one.
     func comparison(of month: Month, today: Day) -> MonthlyComparison? {
         month <= today.month ? comparison : nil
     }

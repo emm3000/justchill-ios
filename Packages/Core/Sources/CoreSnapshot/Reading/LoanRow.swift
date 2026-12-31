@@ -21,7 +21,6 @@ struct LoanRow: Decodable {
     let totalDueCents: Int64
     let note: String
     let lentAt: String
-    /// Decoded as one of its words, so any other makes the whole file damaged, as in Android.
     let direction: LoanDirection
 }
 

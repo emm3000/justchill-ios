@@ -2,7 +2,6 @@ import CoreDomain
 import CoreTesting
 import Testing
 
-/// What "Pedirle la plata" counts. Its words are tested in `FeatureLoanTests`.
 struct PaymentRequestTests {
     @Test("it asks for the Person balance, and names each Loan with something left, oldest first")
     func asksForBalance() throws {

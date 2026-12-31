@@ -1,7 +1,6 @@
 import CoreDomain
 import Testing
 
-/// The name of a Category. `docs/product/categories.md`, "The rules of both pages".
 struct CategoryNameTests {
     private let categories = [
         category("Comida"), category("Transporte"), category("Año"), category("Sueldo", .income),

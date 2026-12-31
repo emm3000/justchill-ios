@@ -6,7 +6,6 @@ import Testing
 
 @testable import CoreDatabase
 
-/// The one read of Resumen: a Month with the last ones, the limits, the Categories and the Accounts.
 struct GRDBMonthReportRepositoryTests {
     private let december: Month
     private let directory: TemporaryDirectory
@@ -167,7 +166,6 @@ struct GRDBMonthReportRepositoryTests {
         return try #require(try await iterator.next(isolation: #isolation))
     }
 
-    /// The value that follows `write`, listened for before it happens.
     private func ledger(after write: () async throws -> Void) async throws -> MonthReportLedger {
         var iterator = repository.ledger(for: december)
             .makeAsyncIterator()
