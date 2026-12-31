@@ -47,7 +47,7 @@ struct MonthTotalsTests {
         defer { observing.cancel() }
         _ = await model.waitUntilLoaded()
 
-        try await movements.create(try fixture.makeMovement("lunch", .spend, cents: 1_250, day: 22))
+        try await movements.add(try fixture.makeMovement("lunch", .spend, cents: 1_250, day: 22))
 
         #expect(await recorded == [try Amount(cents: 4_000), try Amount(cents: 5_250)])
     }

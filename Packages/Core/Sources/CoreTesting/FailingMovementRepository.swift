@@ -7,15 +7,11 @@ public struct FailingMovementRepository: MovementRepository {
         self.failure = failure
     }
 
-    public func create(_ movement: Movement) async throws(DomainError) {
+    public func add(_ movement: Movement) async throws(DomainError) {
         throw failure
     }
 
     public func movements(in month: Month) -> any AsyncSequence<[Movement], DomainError> {
-        FailingSequence<[Movement]>(failure: failure)
-    }
-
-    public func categorizedMovements(from start: OccurredAt) -> any AsyncSequence<[Movement], DomainError> {
         FailingSequence<[Movement]>(failure: failure)
     }
 }

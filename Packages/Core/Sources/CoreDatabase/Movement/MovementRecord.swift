@@ -29,13 +29,6 @@ struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
 }
 
 extension MovementRecord {
-    static let account: BelongsToAssociation<MovementRecord, AccountRecord> =
-        belongsTo(AccountRecord.self, using: ForeignKey(["accountId"], to: ["accountId"]))
-    static let category: BelongsToAssociation<MovementRecord, CategoryRecord> =
-        belongsTo(CategoryRecord.self, using: ForeignKey(["categoryId", "type"], to: ["categoryId", "categoryType"]))
-}
-
-extension MovementRecord {
     init(_ movement: Movement, writtenAt epochMilliseconds: Int64) {
         movementID = movement.id.rawValue
         type = movement.type.rawValue

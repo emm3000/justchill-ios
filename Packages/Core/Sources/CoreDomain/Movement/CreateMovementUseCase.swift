@@ -16,7 +16,7 @@ public struct CreateMovementUseCase: Sendable {
         let today: OccurredAt = OccurredAt(clock.now, in: zone)
         guard !insert.occurredAt.isOnLaterDay(than: today) else { throw DomainError.occurredAfterToday }
         let movement: Movement = Movement(id: MovementID(UUID().uuidString), insert)
-        try await movements.create(movement)
+        try await movements.add(movement)
         return movement.id
     }
 }

@@ -28,16 +28,16 @@ struct GRDBMovementRepositoryTests {
 
     @Test("keeps both ends of August in its window and drops the seconds either side")
     func windowsTheMonth() async throws {
-        try await repository.create(
+        try await repository.add(
             makeMovement(
                 "july-last", occurredAt: OccurredAt(year: 2026, month: 7, day: 31, hour: 23, minute: 59, second: 59)))
-        try await repository.create(
+        try await repository.add(
             makeMovement(
                 "august-first", occurredAt: OccurredAt(year: 2026, month: 8, day: 1, hour: 0, minute: 0, second: 0)))
-        try await repository.create(
+        try await repository.add(
             makeMovement(
                 "august-last", occurredAt: OccurredAt(year: 2026, month: 8, day: 31, hour: 23, minute: 59, second: 59)))
-        try await repository.create(
+        try await repository.add(
             makeMovement(
                 "september-first", occurredAt: OccurredAt(year: 2026, month: 9, day: 1, hour: 0, minute: 0, second: 0)))
 
@@ -49,9 +49,9 @@ struct GRDBMovementRepositoryTests {
 
     @Test("hides a soft-deleted movement from its Month")
     func hidesSoftDeleted() async throws {
-        try await repository.create(
+        try await repository.add(
             makeMovement("kept", occurredAt: OccurredAt(year: 2026, month: 8, day: 10, hour: 9, minute: 0, second: 0)))
-        try await repository.create(
+        try await repository.add(
             makeMovement(
                 "deleted", occurredAt: OccurredAt(year: 2026, month: 8, day: 11, hour: 9, minute: 0, second: 0)))
         try await database.writer.write { (db: Database) throws in
@@ -72,7 +72,7 @@ struct GRDBMovementRepositoryTests {
         )
 
         await #expect(throws: DomainError.storageFailure) {
-            try await repository.create(spendUnderIncome)
+            try await repository.add(spendUnderIncome)
         }
         let augustMovements: [Movement] = try await firstValue(of: repository.movements(in: august))
         #expect(augustMovements.isEmpty)
@@ -90,7 +90,7 @@ struct GRDBMovementRepositoryTests {
         var recorded: [[Movement]] = []
 
         recorded.append(try #require(try await iterator.next(isolation: #isolation)))
-        try await repository.create(lunch)
+        try await repository.add(lunch)
         recorded.append(try #require(try await iterator.next(isolation: #isolation)))
 
         #expect(recorded == [[], [lunch]])
@@ -98,7 +98,7 @@ struct GRDBMovementRepositoryTests {
 
     @Test("stores occurredAt as zone-less text and stamps createdAt and updatedAt with the clock's epoch ms")
     func storesTextAndEpochMilliseconds() async throws {
-        try await repository.create(
+        try await repository.add(
             makeMovement("stamped", occurredAt: OccurredAt(year: 2026, month: 8, day: 5, hour: 7, minute: 8, second: 9))
         )
 
@@ -119,106 +119,16 @@ struct GRDBMovementRepositoryTests {
                     occurredAt: "2026-08-05T07:08:09", createdAt: 1_790_091_000_250, updatedAt: 1_790_091_000_250))
     }
 
-    @Test("keeps a movement on or after the window start and drops the second before it")
-    func windowsFromStart() async throws {
-        let start: OccurredAt = try OccurredAt(year: 2026, month: 6, day: 24, hour: 0, minute: 0, second: 0)
-        try await repository.create(
-            makeMovement(
-                "counted",
-                occurredAt: start,
-                categoryID: CategoryID.seededGroceries
-            ))
-        try await repository.create(
-            makeMovement(
-                "excluded",
-                occurredAt: try OccurredAt(year: 2026, month: 6, day: 23, hour: 23, minute: 59, second: 59),
-                categoryID: CategoryID.seededGroceries
-            ))
+    @Test("adding an id that is already stored succeeds and writes nothing")
+    func addsOnce() async throws {
+        let noon = try OccurredAt(year: 2026, month: 8, day: 12, hour: 12, minute: 0, second: 0)
+        let later = try OccurredAt(year: 2026, month: 8, day: 13, hour: 12, minute: 0, second: 0)
+        try await repository.add(makeMovement("lunch", occurredAt: noon))
 
-        let fromStart: [Movement] = try await firstValue(of: repository.categorizedMovements(from: start))
+        try await repository.add(makeMovement("lunch", occurredAt: later))
 
-        #expect(fromStart.map { (movement: Movement) -> String in movement.id.rawValue } == ["counted"])
-    }
-
-    @Test("drops a Movement filed under a soft-deleted Account and keeps a live control")
-    func dropsMovementUnderSoftDeletedAccount() async throws {
-        try await database.writer.write { (db: Database) throws in
-            try db.execute(
-                sql: """
-                    INSERT INTO accounts (accountId, name, type, currency, createdAt, updatedAt, deletedAt) VALUES
-                    ('closed', 'Vieja', 'Bank', 'PEN', 1790040000000, 1790040000000, 1790050000000)
-                    """)
-            try db.execute(
-                sql: """
-                    INSERT INTO transactions (transactionId, type, amount, occurredAt, categoryId, accountId, createdAt, updatedAt) VALUES
-                    ('from-closed', 'Spend', 1250, '2026-08-12T09:00:00', ?, 'closed', 1790091000250, 1790091000250)
-                    """, arguments: [CategoryID.seededGroceries.rawValue])
-        }
-        try await repository.create(
-            makeMovement(
-                "from-live-account",
-                occurredAt: try OccurredAt(year: 2026, month: 8, day: 12, hour: 9, minute: 0, second: 0),
-                categoryID: CategoryID.seededGroceries
-            ))
-
-        let fromStart: [Movement] = try await firstValue(
-            of: repository.categorizedMovements(
-                from: try OccurredAt(year: 2026, month: 8, day: 1, hour: 0, minute: 0, second: 0)))
-
-        #expect(fromStart.map { (movement: Movement) -> String in movement.id.rawValue } == ["from-live-account"])
-    }
-
-    @Test("drops a Movement filed under a soft-deleted Category and keeps a live control")
-    func dropsMovementUnderSoftDeletedCategory() async throws {
-        try await database.writer.write { (db: Database) throws in
-            try db.execute(
-                sql: "UPDATE categories SET deletedAt = 1790091000250 WHERE categoryId = ?",
-                arguments: [CategoryID.seededGroceries.rawValue])
-        }
-        try await repository.create(
-            makeMovement(
-                "under-deleted-category",
-                occurredAt: try OccurredAt(year: 2026, month: 8, day: 12, hour: 9, minute: 0, second: 0),
-                categoryID: CategoryID.seededGroceries
-            ))
-        try await repository.create(
-            makeMovement(
-                "under-live-category",
-                occurredAt: try OccurredAt(year: 2026, month: 8, day: 12, hour: 9, minute: 0, second: 0),
-                categoryID: CategoryID.seededSalary,
-                type: .income
-            ))
-
-        let fromStart: [Movement] = try await firstValue(
-            of: repository.categorizedMovements(
-                from: try OccurredAt(year: 2026, month: 8, day: 1, hour: 0, minute: 0, second: 0)))
-
-        #expect(fromStart.map { (movement: Movement) -> String in movement.id.rawValue } == ["under-live-category"])
-    }
-
-    @Test("never counts a soft-deleted Movement")
-    func excludesSoftDeletedMovement() async throws {
-        try await repository.create(
-            makeMovement(
-                "kept",
-                occurredAt: try OccurredAt(year: 2026, month: 8, day: 12, hour: 9, minute: 0, second: 0),
-                categoryID: CategoryID.seededGroceries
-            ))
-        try await repository.create(
-            makeMovement(
-                "deleted",
-                occurredAt: try OccurredAt(year: 2026, month: 8, day: 13, hour: 9, minute: 0, second: 0),
-                categoryID: CategoryID.seededGroceries
-            ))
-        try await database.writer.write { (db: Database) throws in
-            try db.execute(sql: "UPDATE transactions SET deletedAt = 1790091000250 WHERE transactionId = 'deleted'")
-        }
-
-        let fromStart: [Movement] = try await firstValue(
-            of: repository.categorizedMovements(
-                from: try OccurredAt(year: 2026, month: 8, day: 1, hour: 0, minute: 0, second: 0)))
-
-        #expect(fromStart.map { (movement: Movement) -> String in movement.id.rawValue } == ["kept"])
+        let augustMovements = try await firstValue(of: repository.movements(in: august))
+        #expect(augustMovements.map(\.occurredAt) == [noon])
     }
 
     private func makeMovement(

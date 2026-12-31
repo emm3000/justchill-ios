@@ -10,10 +10,14 @@ public final class GRDBMovementRepository: MovementRepository {
         self.clock = clock
     }
 
-    public func create(_ movement: Movement) async throws(DomainError) {
+    public func add(_ movement: Movement) async throws(DomainError) {
         let record: MovementRecord = MovementRecord(movement, writtenAt: clock.now.epochMilliseconds)
         do {
-            try await database.writer.write { (db: Database) throws in try record.insert(db) }
+            try await database.writer.write { db in
+                // Not `insert(onConflict: .ignore)`, which would also swallow a row that breaks a rule.
+                guard try !record.exists(db) else { return }
+                try record.insert(db)
+            }
         } catch {
             throw DomainError(translating: error)
         }
@@ -26,20 +30,6 @@ public final class GRDBMovementRepository: MovementRepository {
             (db: Database) throws -> [Movement] in
             try MovementRecord.live()
                 .filter(MovementRecord.occurredAt >= start && MovementRecord.occurredAt < end)
-                .fetchAll(db)
-                .map { (record: MovementRecord) throws(DomainError) -> Movement in try Movement(record) }
-        }
-        return DomainFailingSequence(observation.values(in: database.writer))
-    }
-
-    public func categorizedMovements(from start: OccurredAt) -> any AsyncSequence<[Movement], DomainError> {
-        let startText: String = start.databaseText
-        let observation: ValueObservation<ValueReducers.Fetch<[Movement]>> = ValueObservation.tracking {
-            (db: Database) throws -> [Movement] in
-            try MovementRecord.live()
-                .filter(MovementRecord.occurredAt >= startText)
-                .joining(required: MovementRecord.account.filter(AccountRecord.liveFilter))
-                .joining(required: MovementRecord.category.filter(CategoryRecord.liveFilter))
                 .fetchAll(db)
                 .map { (record: MovementRecord) throws(DomainError) -> Movement in try Movement(record) }
         }
