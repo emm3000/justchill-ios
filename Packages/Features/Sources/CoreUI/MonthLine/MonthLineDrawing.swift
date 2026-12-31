@@ -47,7 +47,7 @@ struct MonthLineDrawing: View {
                 context.fill(Path(ellipseIn: circle(at: dot, radius: Self.dotRadius + 1)), with: .color(.primary))
             }
             context.fill(Path(ellipseIn: circle(at: dot, radius: Self.dotRadius)), with: .color(dotColor))
-            if let dotName { draw(dotName, over: dot, in: context, size: size) }
+            if let dotName { draw(dotName, beside: dot, in: context, size: size) }
         }
     }
 
@@ -55,12 +55,17 @@ struct MonthLineDrawing: View {
         StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
     }
 
-    /// Centred over the dot, but never past the edges.
-    private func draw(_ name: String, over dot: CGPoint, in context: GraphicsContext, size: CGSize) {
+    /// Centred over the dot, or under it when a limit leaves no room above, but never past the edges.
+    private func draw(_ name: String, beside dot: CGPoint, in context: GraphicsContext, size: CGSize) {
         let text = context.resolve(Text(verbatim: name).font(.caption).foregroundStyle(.secondary))
         let textSize = text.measure(in: size)
         let x = min(max(dot.x - textSize.width / 2, 0), size.width - textSize.width)
-        context.draw(text, at: CGPoint(x: x, y: dot.y - Self.dotRadius - Self.gap), anchor: .bottomLeading)
+        let distance = Self.dotRadius + Self.gap
+        let hasRoomAbove = dot.y - distance >= textSize.height
+        context.draw(
+            text,
+            at: CGPoint(x: x, y: hasRoomAbove ? dot.y - distance : dot.y + distance),
+            anchor: hasRoomAbove ? .bottomLeading : .topLeading)
     }
 
     private func path(_ points: [MonthLineShape.Point], in rect: CGRect) -> Path {
