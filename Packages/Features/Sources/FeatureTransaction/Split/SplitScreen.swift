@@ -28,8 +28,7 @@ public struct SplitScreen: View {
     }
 
     public var body: some View {
-        // Without a stable container, `.task` can end for good when the page goes from loading to loaded.
-        ZStack { page }
+        page
             .navigationTitle(Text(verbatim: "Repartir"))
             .navigationBarTitleDisplayMode(.inline)
             .askingBeforeLeaving(
