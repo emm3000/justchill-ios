@@ -32,12 +32,12 @@ struct AddWithATapTests {
         defer { reading.cancel() }
 
         await model.add(fixture.plin)
-        await model.wait { $0.page?.justAdded.isEmpty == false }
+        await model.wait { $0.contents?.justAdded.isEmpty == false }
 
-        #expect(model.page?.suggestedNames == ["Plin", "Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
-        #expect(model.page?.tappedNames == ["Plin"])
-        #expect(model.page?.justAddedNames == ["Plin"])
-        #expect(model.page?.listedNames == ["Efectivo", "Yape", "BCP"])
+        #expect(model.contents?.suggestedNames == ["Plin", "Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+        #expect(model.contents?.tappedNames == ["Plin"])
+        #expect(model.contents?.justAddedNames == ["Plin"])
+        #expect(model.contents?.listedNames == ["Efectivo", "Yape", "BCP"])
     }
 
     @Test("the next time the page opens it is in the list, and is not suggested")
@@ -50,8 +50,8 @@ struct AddWithATapTests {
         let (nextModel, nextReading) = await openPage(accounts)
         defer { nextReading.cancel() }
 
-        #expect(nextModel.page?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
-        #expect(nextModel.page?.suggestedNames == ["Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+        #expect(nextModel.contents?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
+        #expect(nextModel.contents?.suggestedNames == ["Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
     }
 
     @Test("once the form changed something, it joins the list and leaves the suggestions")
@@ -59,13 +59,13 @@ struct AddWithATapTests {
         let (model, reading) = await openPage(fixture.makeRepository())
         defer { reading.cancel() }
         await model.add(fixture.plin)
-        await model.wait { $0.page?.justAdded.isEmpty == false }
+        await model.wait { $0.contents?.justAdded.isEmpty == false }
 
         model.formFinished()
 
-        #expect(model.page?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
-        #expect(model.page?.justAddedNames == [])
-        #expect(model.page?.suggestedNames == ["Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+        #expect(model.contents?.listedNames == ["Efectivo", "Yape", "BCP", "Plin"])
+        #expect(model.contents?.justAddedNames == [])
+        #expect(model.contents?.suggestedNames == ["Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
     }
 
     @Test("two different ones tapped at once are both added")
@@ -77,7 +77,7 @@ struct AddWithATapTests {
 
         let first = Task { await model.add(fixture.plin) }
         let second = Task { await model.add(fixture.bbva) }
-        await model.wait { $0.page?.tappedNames == ["Plin", "BBVA"] }
+        await model.wait { $0.contents?.tappedNames == ["Plin", "BBVA"] }
         opening.finish()
         await first.value
         await second.value
@@ -93,7 +93,7 @@ struct AddWithATapTests {
         defer { reading.cancel() }
 
         let first = Task { await model.add(fixture.plin) }
-        await model.wait { $0.page?.tappedNames == ["Plin"] }
+        await model.wait { $0.contents?.tappedNames == ["Plin"] }
         // It returns at once: were it to write, it would wait here for ever.
         await model.add(fixture.plin)
         opening.finish()
@@ -110,7 +110,7 @@ struct AddWithATapTests {
         await model.add(fixture.plin)
 
         #expect(model.hasAddFailed)
-        #expect(model.page?.tappedNames == [])
+        #expect(model.contents?.tappedNames == [])
     }
 
     @Test("the failure leaves with the next tap")
@@ -146,7 +146,7 @@ struct AddWithATapTests {
         await model.add(fixture.plin)
 
         #expect(!model.hasAddFailed)
-        #expect(model.page?.tappedNames == [])
+        #expect(model.contents?.tappedNames == [])
     }
 
     @Test("with no Account before, one added with a tap does not join the list")
@@ -155,10 +155,10 @@ struct AddWithATapTests {
         defer { reading.cancel() }
 
         await model.add(fixture.plin)
-        await model.wait { $0.page?.justAdded.isEmpty == false }
+        await model.wait { $0.contents?.justAdded.isEmpty == false }
 
-        #expect(model.page?.listed == [])
-        #expect(model.page?.suggestions.count == 8)
+        #expect(model.contents?.listed == [])
+        #expect(model.contents?.suggestions.count == 8)
     }
 
     @Test("another add that ends with its name taken leaves the failure of the first")
@@ -193,7 +193,7 @@ struct AddWithATapTests {
         defer { reading.cancel() }
         let first = Task { await model.add(fixture.plin) }
         let second = Task { await model.add(fixture.bbva) }
-        await model.wait { $0.page?.tappedNames == ["Plin", "BBVA"] }
+        await model.wait { $0.contents?.tappedNames == ["Plin", "BBVA"] }
         firstEnd.finish()
         let firstFailed = await first.value
         secondEnd.finish()
@@ -204,7 +204,7 @@ struct AddWithATapTests {
     private func openPage(_ accounts: any AccountRepository) async -> (AccountsModel, Task<Void, Never>) {
         let model = AccountsModel(accounts: accounts)
         let reading = Task { await model.observe() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         return (model, reading)
     }
 }

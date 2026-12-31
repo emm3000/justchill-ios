@@ -1,7 +1,7 @@
 import CoreDomain
 
 /// What "Con qué pagas" shows once the Accounts are read.
-struct AccountsPage: Equatable {
+struct AccountsContents: Equatable {
     struct Suggestion: Hashable {
         let account: SuggestedAccount
         /// It stays in its place, and cannot be tapped again.

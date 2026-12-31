@@ -24,10 +24,10 @@ struct AccountsStatesTests {
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
         #expect(
-            model.page?.listed == [
+            model.contents?.listed == [
                 CountedAccount(account: fixture.cash, movements: 141),
                 CountedAccount(account: fixture.yape, movements: 214),
                 CountedAccount(account: fixture.bcp, movements: 0),
@@ -40,9 +40,9 @@ struct AccountsStatesTests {
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
 
-        #expect(model.page?.suggestedNames == ["Plin", "Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
+        #expect(model.contents?.suggestedNames == ["Plin", "Tarjeta de crédito", "Interbank", "BBVA", "Scotiabank"])
     }
 
     @Test("a first read that fails shows no Accounts")
@@ -58,7 +58,7 @@ struct AccountsStatesTests {
     func keepsRowsOnLaterFailure() async {
         let model = await makeModelThatFailedLater(fixture.makeRepository())
 
-        #expect(model.page?.listedNames == ["Efectivo", "Yape", "BCP"])
+        #expect(model.contents?.listedNames == ["Efectivo", "Yape", "BCP"])
         #expect(model.isOutdated)
     }
 
@@ -93,7 +93,7 @@ struct AccountsStatesTests {
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { !$0.isOutdated }
-        #expect(model.page?.listedNames == ["Efectivo", "Yape", "BCP"])
+        #expect(model.contents?.listedNames == ["Efectivo", "Yape", "BCP"])
     }
 
     @Test("coming back to rows that were read does not read them again")
@@ -101,7 +101,7 @@ struct AccountsStatesTests {
         let model = AccountsModel(accounts: fixture.makeRepository())
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         let attempt = model.readAttempt
 
         model.comeBack()
@@ -113,7 +113,7 @@ struct AccountsStatesTests {
     private func makeModelThatFailedLater(_ accounts: InMemoryAccountRepository) async -> AccountsModel {
         let model = AccountsModel(accounts: accounts)
         let reading = Task { await model.observe() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         accounts.failReads(with: .storageFailure)
         await reading.value
         return model

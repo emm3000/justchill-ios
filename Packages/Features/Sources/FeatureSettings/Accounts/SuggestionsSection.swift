@@ -6,7 +6,7 @@ import SwiftUI
 struct SuggestionsSection: View {
     static let failure = "No se agregó. Prueba otra vez"
 
-    let suggestions: [AccountsPage.Suggestion]
+    let suggestions: [AccountsContents.Suggestion]
     let hasAddFailed: Bool
     let onAdd: (SuggestedAccount) -> Void
     let onAddOther: () -> Void
@@ -33,7 +33,7 @@ struct SuggestionsSection: View {
         .neutralTint()
     }
 
-    private func row(_ suggestion: AccountsPage.Suggestion) -> some View {
+    private func row(_ suggestion: AccountsContents.Suggestion) -> some View {
         let name = suggestion.account.name
         return Button {
             onAdd(suggestion.account)
@@ -58,7 +58,7 @@ private struct SuggestionsPreview: View {
         List {
             SuggestionsSection(
                 suggestions: [Account]().missingSuggestions.map {
-                    AccountsPage.Suggestion(account: $0, isTapped: $0.name == "Plin")
+                    AccountsContents.Suggestion(account: $0, isTapped: $0.name == "Plin")
                 },
                 hasAddFailed: hasAddFailed,
                 onAdd: { _ in },
