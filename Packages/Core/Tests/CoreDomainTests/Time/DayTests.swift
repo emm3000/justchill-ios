@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreTesting
 import Testing
 
 struct DayTests {
@@ -18,5 +19,12 @@ struct DayTests {
     @Test("the day before stays in the Month")
     func goesBackInTheMonth() throws {
         #expect(try day(2026, 12, 27).previous == day(2026, 12, 26))
+    }
+
+    @Test("the instant that stands for a day is its noon where the person is")
+    func standsAtNoon() throws {
+        let noon = try day(2026, 12, 28).noon(in: .fixture("America/Lima"))
+
+        #expect(noon == (try FixedClock("2026-12-28T17:00:00Z").now))
     }
 }
