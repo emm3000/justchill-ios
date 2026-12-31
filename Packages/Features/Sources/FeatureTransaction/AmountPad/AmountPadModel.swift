@@ -53,6 +53,8 @@ public final class AmountPadModel: NoteEditing {
     private var lastUsedAccountID = Reading<AccountID?>.waiting
     private var lastTap = LastTap.none
     private var suggestionTaps = SuggestionTaps()
+    /// The choice on screen has its suggestion. Until it is gone its rows can move under a second tap.
+    private var hasTakenSuggestion = false
     /// How many times an Account was picked: one that takes long to be added gives way to a later pick.
     private var picks = 0
     /// A save can end after the pad was closed. Nothing it changes brings the pad back.
@@ -217,9 +219,11 @@ public final class AmountPadModel: NoteEditing {
         unsaved.pickedAccountID = accountID
     }
 
-    /// Adds an Account and picks it. One at a time: nil when the tap did nothing.
+    /// Adds an Account and picks it. One for each time the choice opens: nil when the tap did nothing.
     func add(_ suggestion: SuggestedAccount) async -> SuggestionOutcome? {
-        guard acceptsTaps, !suggestionTaps.isAdding, suggestionTaps.start(suggestion) else { return nil }
+        guard acceptsTaps, !hasTakenSuggestion, !suggestionTaps.isAdding, suggestionTaps.start(suggestion)
+        else { return nil }
+        hasTakenSuggestion = true
         let picksBefore = picks
         let outcome = await accountRepository.add(suggestion)
         suggestionTaps.finish(suggestion, as: outcome)
@@ -228,6 +232,8 @@ public final class AmountPadModel: NoteEditing {
         if case .added(let account) = outcome {
             accounts.add(account)
             if picks == picksBefore { pick(account.id) }
+        } else {
+            hasTakenSuggestion = false
         }
         return outcome
     }
@@ -235,6 +241,7 @@ public final class AmountPadModel: NoteEditing {
     /// The choice of the Account is gone, and what it said goes with it.
     func accountChoiceClosed() {
         suggestionTaps.forgetFailure()
+        hasTakenSuggestion = false
     }
 
     /// The form added `account`.

@@ -120,7 +120,7 @@ All are in the failure tone and read aloud. They leave when the name changes or 
 
 | Where | What | What it does |
 |---|---|---|
-| The pad, in the choice of the Account | "Agregar con un toque" | As `amount-pad.md` says: one tap creates it, picks it and closes the choice. While one is being added, other taps on them do nothing |
+| The pad, in the choice of the Account | "Agregar con un toque" | As `amount-pad.md` says: one tap creates it, picks it and closes the choice. From that tap until the choice is gone, other taps on them do nothing, unless it was not added |
 | | "Otra" | Closes the choice and opens the form for a new one. "Agregar" returns to the pad with it picked |
 | The page of a Movement, in the choice of the Account | "Agregar otra cuenta" | Closes the choice and opens the page "Con qué pagas" over it. Adding one there, with a tap or with the form, closes the page and picks it |
 

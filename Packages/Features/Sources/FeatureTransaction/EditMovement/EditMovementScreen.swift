@@ -273,6 +273,8 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
 
     private func pageClosed() {
         isUnderPage = false
+        // While it is covered nothing tells it that a new day started.
+        model.dayChanged()
         readUnreadAnswer()
     }
 
