@@ -7,6 +7,8 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         var ledger: Ledger
         var readFailure: DomainError?
         var writeFailure: DomainError?
+        var readGate: AsyncStream<Void>?
+        var writeGate: AsyncStream<Void>?
     }
 
     private let state: Mutex<State>
@@ -24,6 +26,24 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
         state.withLock { $0.ledger }
     }
 
+    public func failReads(with failure: DomainError) {
+        state.withLock { $0.readFailure = failure }
+    }
+
+    public func failWrites(with failure: DomainError) {
+        state.withLock { $0.writeFailure = failure }
+    }
+
+    /// Each read from now on waits until `gate` is finished.
+    public func holdReads(until gate: AsyncStream<Void>) {
+        state.withLock { $0.readGate = gate }
+    }
+
+    /// Each Restore from now on waits until `gate` is finished.
+    public func holdWrites(until gate: AsyncStream<Void>) {
+        state.withLock { $0.writeGate = gate }
+    }
+
     public func stopFailing() {
         state.withLock {
             $0.readFailure = nil
@@ -38,6 +58,7 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
 
     public func ledger() async throws(DomainError) -> Ledger {
         await Task.yield()
+        if let gate = state.withLock({ $0.readGate }) { for await _ in gate {} }
         return try state.withLock { state throws(DomainError) in
             if let readFailure = state.readFailure { throw readFailure }
             return state.ledger
@@ -58,6 +79,7 @@ public final class InMemorySnapshotRepository: SnapshotRepository {
     public func restore(_ ledger: Ledger, replacing shown: Ledger) async throws(DomainError) -> LedgerCounts {
         guard !Task.isCancelled else { throw DomainError.storageFailure }
         await Task.yield()
+        if let gate = state.withLock({ $0.writeGate }) { for await _ in gate {} }
         return try state.withLock { state throws(DomainError) in
             if let writeFailure = state.writeFailure { throw writeFailure }
             guard state.ledger.hasSameRows(as: shown) else { throw DomainError.changedSinceShown }

@@ -37,7 +37,8 @@ let package = Package(
         .testTarget(
             name: "CoreDatabaseTests",
             dependencies: [
-                "CoreDatabase", "CoreDomain", "CoreTesting", .product(name: "GRDB", package: "GRDB.swift"),
+                "CoreDatabase", "CoreDomain", "CoreSnapshot", "CoreTesting",
+                .product(name: "GRDB", package: "GRDB.swift"),
             ],
             resources: [.copy("Fixtures")],
             swiftSettings: swiftSettings

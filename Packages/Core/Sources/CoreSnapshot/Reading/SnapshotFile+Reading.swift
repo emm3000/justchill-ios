@@ -5,6 +5,32 @@ extension SnapshotFile {
     /// 64 MiB. A ledger written by hand gets nowhere near it, and a video picked by mistake is far above.
     private static let largestByteCount = 67_108_864
 
+    /// Asks the system for the file first: one in the cloud is downloaded, and with no internet it is refused.
+    static func coordinatedBytes(at url: URL) async throws(DomainError) -> Data {
+        let intent = NSFileAccessIntent.readingIntent(with: url)
+        let read: Result<Data, DomainError> = await withCheckedContinuation { continuation in
+            NSFileCoordinator().coordinate(with: [intent], queue: OperationQueue()) { failure in
+                guard failure == nil else {
+                    continuation.resume(returning: .failure(.snapshotRefused(.cannotBeOpened)))
+                    return
+                }
+                continuation.resume(returning: Result { () throws(DomainError) in try bytes(at: intent.url) })
+            }
+        }
+        return try read.get()
+    }
+
+    private static func bytes(at url: URL) throws(DomainError) -> Data {
+        let handle: FileHandle
+        do {
+            handle = try FileHandle(forReadingFrom: url)
+        } catch {
+            throw DomainError.snapshotRefused(.cannotBeOpened)
+        }
+        defer { try? handle.close() }
+        return try bytes(of: handle)
+    }
+
     /// Reads one byte past the limit at most, so a huge file never fills the memory.
     static func bytes(of handle: FileHandle) throws(DomainError) -> Data {
         let bytes: Data
