@@ -139,8 +139,8 @@ public final class EditMovementModel: NoteEditing {
 
     /// Where the date picker opens. A Movement dated after today opens it on today.
     var pickedDate: Date {
-        guard let edited, let noon = Day(edited.movement.occurredAt).noon(in: timeZone) else { return latestDate }
-        return min(noon, latestDate)
+        guard let edited else { return latestDate }
+        return min(Day(edited.movement.occurredAt).noon(in: timeZone), latestDate)
     }
 
     /// Those of the type on the page first, each group in the pad's order. A group with none is left out.
