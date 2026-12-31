@@ -1,45 +1,81 @@
 #!/usr/bin/env zsh
+# Opens one Claude session per peer, side by side in a new herdr tab.
+# Each peer gets its own folder, ../justchill-<name>, made from origin/trunk.
 set -euo pipefail
 
-if (( $# == 0 )); then
-  echo "usage: scripts/justchill-wave <name>:<model>:<effort> [...]" >&2
+usage() {
+  echo "usage: scripts/justchill-wave <name>:<model>:<effort> [<name>:<model>:<effort>]" >&2
   exit 64
-fi
+}
 
-repo="${0:A:h:h}"
-config_dir="$HOME/.warp/tab_configs"
-config="$config_dir/justchill-wave.toml"
-mkdir -p "$config_dir"
+refuse() {
+  echo "refused, nothing launched: $1" >&2
+  exit 1
+}
 
-names=()
-for spec in "$@"; do
-  IFS=':' read -r name model effort <<< "$spec"
-  if [[ -z "${name:-}" || -z "${model:-}" || -z "${effort:-}" ]]; then
-    echo "bad spec: $spec (expected name:model:effort)" >&2
-    exit 64
-  fi
-  names+=("$name")
+most_peers=2
+main="$(git -C "${0:A:h}" rev-parse --path-format=absolute --git-common-dir)"
+main="${main:h}"
+
+(( $# > 0 )) || usage
+for peer in "$@"; do
+  [[ "$peer" =~ '^[a-z][a-z0-9-]*:[a-z0-9.-]+:[a-z]+$' ]] || usage
 done
 
-{
-  echo 'name = "justchill-wave"'
-  echo
-  if (( ${#names[@]} > 1 )); then
-    echo '[[panes]]'
-    echo 'id = "root"'
-    echo 'split = "horizontal"'
-    printf 'children = [%s]\n' "$(printf '"%s", ' "${names[@]}" | sd ', $' '')"
-    echo
-  fi
-  for spec in "$@"; do
-    IFS=':' read -r name model effort <<< "$spec"
-    echo '[[panes]]'
-    echo "id = \"$name\""
-    echo 'type = "terminal"'
-    echo "directory = \"$repo\""
-    echo "commands = [\"scripts/justchill-session $name $model $effort; exit\"]"
-    echo
-  done
-} > "$config"
+if [[ "${HERDR_ENV:-}" != 1 || -z "${HERDR_WORKSPACE_ID:-}" ]]; then
+  refuse "this session does not run inside herdr"
+fi
 
-open "warp://tab_config/justchill-wave"
+open_peers=()
+while read -r key folder; do
+  if [[ "$key" == worktree && "$folder" == "$main"-* ]]; then
+    open_peers+=("${folder#"$main"-}")
+  fi
+done <<< "$(git -C "$main" worktree list --porcelain)"
+if (( $# + ${#open_peers} > most_peers )); then
+  refuse "$most_peers peers at once is the maximum; already open: ${open_peers[*]:-none}"
+fi
+
+names_in_use="$(herdr agent list | jq -r '.result.agents[].name // empty')" || refuse "herdr did not list its agents"
+for peer in "$@"; do
+  name="${peer%%:*}"
+  if [[ -e "$main-$name" ]] || rg --quiet --line-regexp "$name" <<< "$names_in_use"; then
+    refuse "the name $name is already in use"
+  fi
+  names_in_use+=$'\n'"$name"
+done
+
+git -C "$main" fetch -q origin trunk
+
+start_claude() {
+  local name="$1" model="$2" effort="$3" pane="$4" answer
+  # On a busy Mac the new pane needs some seconds to reach its prompt.
+  for attempt in {1..10}; do
+    if answer="$(herdr agent start "$name" --kind claude --pane "$pane" --timeout 60000 -- \
+      -n "$name" --model "$model" --effort "$effort" --permission-mode bypassPermissions 2>&1)"; then
+      return 0
+    fi
+    [[ "$answer" == *agent_pane_busy* ]] || break
+    sleep 1
+  done
+  echo "$name did not start in pane $pane, and no peer after it was opened: $answer" >&2
+  echo "look at the pane; to start over, run scripts/justchill-wave-close $name first" >&2
+  exit 1
+}
+
+pane=""
+for peer in "$@"; do
+  IFS=: read -r name model effort <<< "$peer"
+  folder="$main-$name"
+  git -C "$main" worktree add -q --detach "$folder" origin/trunk
+  if [[ -z "$pane" ]]; then
+    pane="$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$folder" --label justchill-peers --no-focus |
+      jq -er .result.root_pane.pane_id)"
+  else
+    pane="$(herdr pane split "$pane" --direction right --ratio 0.5 --cwd "$folder" --no-focus |
+      jq -er .result.pane.pane_id)"
+  fi
+  herdr pane rename "$pane" "$name" > /dev/null
+  start_claude "$name" "$model" "$effort" "$pane"
+  echo "opened $name in $folder, pane $pane"
+done

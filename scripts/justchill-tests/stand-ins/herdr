@@ -1,0 +1,19 @@
+#!/usr/bin/env zsh
+# Stand-in for herdr, with the answers herdr 0.9.5 gives.
+echo "herdr $*" >> "$FAKE/calls"
+
+case "$1 $2" in
+  "agent list") cat "$FAKE/agents.json" 2> /dev/null || echo '{"result":{"agents":[{"pane_id":"w1:p1"}]}}' ;;
+  "pane list") cat "$FAKE/panes.json" 2> /dev/null || echo '{"result":{"panes":[]}}' ;;
+  "tab create") echo '{"result":{"root_pane":{"pane_id":"w1:p2"}}}' ;;
+  "pane split") echo '{"result":{"pane":{"pane_id":"w1:p3"}}}' ;;
+  "pane rename" | "pane close") echo '{"result":{"type":"ok"}}' ;;
+  "agent start")
+    if [[ -e "$FAKE/agent-answers" ]]; then
+      cat "$FAKE/agent-answers"
+      /bin/rm "$FAKE/agent-answers"
+      exit 1
+    fi
+    ;;
+  *) echo "the stand-in for herdr does not know: $*" >&2; exit 99 ;;
+esac

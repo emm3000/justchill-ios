@@ -1,0 +1,101 @@
+#!/usr/bin/env zsh
+source "${0:A:h}/support.zsh"
+export HERDR_ENV=1
+build_fake_claude
+
+# The peer page, merged on GitHub. A rebase merge: its commit is not on trunk.
+new_merged_peer() {
+  new_repo
+  new_peer
+  echo "[{\"headRefOid\":\"$tip\"}]" > "$FAKE/merged.json"
+}
+nothing_is_merged() { echo '[]' > "$FAKE/merged.json"; }
+alive() { kill -0 "$1" 2> /dev/null; }
+branch_here() { git -C "$repo" show-ref --quiet --verify "refs/heads/$1"; }
+branch_on_github() { [[ -n "$(git -C "$repo" ls-remote origin "refs/heads/$1")" ]]; }
+refuses() { exits 1 && says "$1" && [[ -d "$peer" ]] && branch_here feat/page && branch_on_github feat/page; }
+
+new_merged_peer
+start_in "$repo" "$claude" 60; orchestrator="$process"
+start_in "$repo:h" sleep 60; stranger="$process"
+mkdir "$repo-pages"
+start_in "$repo-pages" sleep 60; neighbour="$process"
+start_in "$peer" "$claude" 60; session="$process"
+cat > "$FAKE/panes.json" <<< "{\"result\":{\"panes\":[
+  {\"pane_id\":\"w1:p1\",\"cwd\":\"$repo\"},
+  {\"pane_id\":\"w1:p2\",\"cwd\":\"$peer\",\"label\":\"page\"},
+  {\"pane_id\":\"w9:p9\",\"cwd\":\"/another/project\",\"label\":\"page\"}]}}"
+run justchill-wave-close page
+check "closes a merged peer" exits 0
+check "removes its folder" eval '[[ ! -e "$peer" ]]'
+check "removes its branch, here and on GitHub" eval '! branch_here feat/page && ! branch_on_github feat/page'
+check "ends its session" eval '! alive "$session"'
+check "closes its pane and no other" eval 'called "pane close w1:p2" && ! called "pane close w1:p1" && ! called "pane close w9:p9"'
+check "ends nothing outside the folder" eval 'alive "$orchestrator" && alive "$stranger" && alive "$neighbour"'
+check "keeps trunk and the owner's folder" eval 'branch_here trunk && branch_on_github trunk && [[ -f "$repo/App/start.swift" ]]'
+
+new_merged_peer
+echo more > "$peer/more.swift"
+start_in "$peer" "$claude" 60
+run justchill-wave-close page
+check "refuses a new file, and leaves the session" eval 'refuses more.swift && alive "$process"'
+
+new_merged_peer
+echo more >> "$peer/App/page.swift"
+run justchill-wave-close page
+check "refuses a changed file" refuses "uncommitted work"
+
+new_merged_peer
+commit "$peer" App/later.swift
+run justchill-wave-close page
+check "refuses a commit made after the merged head" refuses "no merged pull request carries"
+
+new_merged_peer
+nothing_is_merged
+start_in "$peer" "$claude" 60
+run justchill-wave-close page
+check "refuses work that is not merged, and leaves the session" eval 'refuses "no merged pull request" && alive "$process"'
+
+new_merged_peer
+git -C "$peer" switch -q --detach
+commit "$peer" App/loose.swift
+run justchill-wave-close page
+check "refuses a commit on no branch" refuses "on no branch"
+
+new_merged_peer
+touch "$FAKE/github-is-down"
+run justchill-wave-close page
+check "refuses when GitHub does not answer" refuses "GitHub did not say"
+
+new_merged_peer
+start_in "$peer" zsh -c 'trap "echo late > late.swift; exit" TERM; while :; do sleep 0.1; done'
+run justchill-wave-close page
+check "refuses what the session wrote while it ended" refuses late.swift
+
+new_merged_peer
+nothing_is_merged
+git -C "$peer" switch -q --detach origin/trunk
+start_in "$peer" "$claude" 60
+run justchill-wave-close page
+check "refuses a peer that has just started" eval 'refuses "page is at work" && alive "$process"'
+kill "$process"
+sleep 0.3
+run justchill-wave-close page
+check "closes an empty folder with no session" eval 'exits 0 && [[ ! -e "$peer" ]]'
+
+new_merged_peer
+cd "$peer"
+run justchill-wave-close page
+cd "$work"
+check "refuses to close the folder it runs from" refuses "this session itself"
+
+new_merged_peer
+mkdir "$repo-web"
+run justchill-wave-close web
+check "refuses a folder that is not of this repo" eval 'exits 1 && [[ -d "$repo-web" ]]'
+for name in "" . .. / ../justchill; do
+  run justchill-wave-close "$name"
+  check "refuses to read '$name'" eval 'exits 64 && [[ -d "$repo" ]]'
+done
+
+finish

@@ -1,0 +1,55 @@
+#!/usr/bin/env zsh
+# Reports what closed peers left behind. It only looks: it ends and removes nothing.
+set -euo pipefail
+
+if (( $# )); then
+  echo "usage: scripts/justchill-orphans" >&2
+  exit 64
+fi
+
+main="$(git -C "${0:A:h}" rev-parse --path-format=absolute --git-common-dir)"
+main="${main:h}"
+found=0
+
+report() {
+  echo "orphan: $1"
+  found=1
+}
+
+session_folders=""
+while IFS= read -r line; do
+  case "$line" in
+    p*) pid="${line#p}" ;;
+    c*) name="${line#c}" ;;
+    n*)
+      folder="${line#n}"
+      if [[ "$name" == claude ]]; then
+        session_folders+="$folder/"$'\n'
+      fi
+      if [[ "$folder" == "$main"-* && ! -d "$folder" ]]; then
+        report "process $pid ($name) works in $folder, which is gone"
+      fi
+      ;;
+  esac
+done < <(lsof -a -d cwd -Fpcn +c 0 2> /dev/null)
+
+while read -r key folder; do
+  [[ "$key" == worktree && "$folder" != "$main" ]] || continue
+  if [[ $'\n'"$session_folders" != *$'\n'"$folder/"* ]]; then
+    report "folder $folder has no session"
+  fi
+done <<< "$(git -C "$main" worktree list --porcelain)"
+
+branches_on_github="$(git -C "$main" ls-remote --heads origin)"
+while read -r branch upstream; do
+  [[ "$upstream" == refs/remotes/origin/* ]] || continue
+  if [[ $'\n'"$branches_on_github"$'\n' != *$'\t'"refs/heads/${upstream#refs/remotes/origin/}"$'\n'* ]]; then
+    report "branch $branch is gone on GitHub"
+  fi
+done <<< "$(git -C "$main" for-each-ref --format='%(refname:short) %(upstream)' refs/heads)"
+
+if [[ "$(xcrun simctl list devices booted)" == *" justchill-agent ("* ]]; then
+  report "simulator justchill-agent is on; turn it off when no peer uses it"
+fi
+
+(( found )) || echo "orphans: none"
