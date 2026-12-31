@@ -46,7 +46,7 @@ A tap on a row opens the page of that Person, in the direction of that row.
 
 ## The page of a Person
 
-The title is the name, also while loading. The page shows one direction at a time. First, what is left:
+The name is the first row of the page, also while loading, in as many lines as it needs. It scrolls away with the page, and the bar does not repeat it. The page shows one direction at a time. First, what is left:
 
 | State of this direction | `Lent` | `Borrowed` |
 |---|---|---|
