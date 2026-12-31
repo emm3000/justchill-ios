@@ -6,7 +6,7 @@
 - The page of a new Category, the form of an Account and "Con qué pagas" are in `FeatureSettings`. `App` hands them to `AmountPadScreen` and `EditMovementScreen` as view builders, and what they open and close is state of these two. On the page of a Movement nothing else is opened through the tab's path while one of them is up.
 - `LiveList` holds what was just created until a read brings it, so a late read drops no pick.
 - `EditMovementModel` keeps only what differs from the stored Movement, in a `MovementChange`, and compares again with each read. So a change made elsewhere is never lost, and there is nothing to reset.
-- A page that edits asks before leaving with `askingBeforeLeaving`, in `CoreUI/Editing/`, with the Amount, the rows and the bar of its page. It hides the system's back button meanwhile, because SwiftUI has no way to stop a pop. Its swipe goes with it, so the page has its own.
+- A page that edits asks before leaving with `askingBeforeLeaving`, in `CoreUI/Editing/`, with the Amount, the rows and the bar of its page. It hides the system's back button meanwhile, because SwiftUI has no way to stop a pop. Its swipe goes with it, so the page has its own. `AnswerVoice`, there too, reads its answers aloud, and a sheet and a pushed page cover it alike.
 - Inicio follows the current Month until another is chosen. `HomeModel.show(_:)` changes it, and choosing the current one follows it again.
 - `HomeModel.readRequest` says what to read. The screen starts `observe()` again when it changes: a new Month, or another try after a failure.
 - `MonthLedger` brings the limits with the Movements, so Inicio and the pad of the limit never show one without the other. `MonthlyLimitRepository` only writes for them.
