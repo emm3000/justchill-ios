@@ -78,7 +78,7 @@ public struct HomeScreen: View {
         .task(id: model.readRequest) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
-                model.updateToday()
+                model.dayChanged()
             }
         }
         .onChange(of: isInFront) { _, isInFront in
