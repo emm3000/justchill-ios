@@ -21,7 +21,6 @@ let package = Package(
         .target(
             name: "CoreUI",
             dependencies: [.product(name: "CoreDomain", package: "Core")],
-            resources: [.copy("Resources/Fonts")],
             swiftSettings: swiftSettings
         ),
         .target(
