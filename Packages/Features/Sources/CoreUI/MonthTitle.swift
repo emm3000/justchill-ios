@@ -13,8 +13,7 @@ public struct MonthTitle: ToolbarContent {
     }
 
     public var body: some ToolbarContent {
-        // The first is there until the list scrolls, and the second after.
-        ToolbarItem(placement: .largeTitle) { title.font(.largeTitle.bold()) }
+        // Under a large title the system shows this one too, so its screen has to ask for the inline mode.
         ToolbarItem(placement: .title) { title.font(.headline) }
     }
 

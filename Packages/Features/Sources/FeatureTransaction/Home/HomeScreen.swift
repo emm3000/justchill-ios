@@ -84,6 +84,7 @@ public struct HomeScreen: View {
             if model.phase == .loading { WaitIndicator() }
         }
         .navigationTitle(MonthText(model.month).title(today: model.today))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             MonthTitle(
                 model.month, today: model.today,
