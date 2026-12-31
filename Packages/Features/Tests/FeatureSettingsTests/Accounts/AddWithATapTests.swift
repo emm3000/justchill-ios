@@ -79,8 +79,8 @@ struct AddWithATapTests {
         let second = Task { await model.add(fixture.bbva) }
         await model.wait { $0.contents?.tappedNames == ["Plin", "BBVA"] }
         opening.finish()
-        await first.value
-        await second.value
+        _ = await first.value
+        _ = await second.value
 
         #expect(Set(accounts.stored.map(\.name)) == ["Efectivo", "Yape", "BCP", "Plin", "BBVA"])
     }
@@ -97,7 +97,7 @@ struct AddWithATapTests {
         // It returns at once: were it to write, it would wait here for ever.
         await model.add(fixture.plin)
         opening.finish()
-        await first.value
+        _ = await first.value
 
         #expect(accounts.stored.map(\.name) == ["Efectivo", "Yape", "BCP", "Plin"])
     }
