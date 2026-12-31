@@ -17,10 +17,12 @@ struct HomeTab: View {
     let lastSaved: Movement?
     let onOpenPad: (Pad) -> Void
     let onRestored: (RestoredCopy) -> Void
+    let onLeaveForHome: (String) -> Void
 
     var body: some View {
         TabStack(
-            container: container, messages: messages, onOpenPad: onOpenPad, place: $place, onRestored: onRestored
+            container: container, messages: messages, onOpenPad: onOpenPad, place: $place, onRestored: onRestored,
+            onLeaveForHome: onLeaveForHome
         ) {
             HomeScreen(
                 model: container.makeHomeModel(),

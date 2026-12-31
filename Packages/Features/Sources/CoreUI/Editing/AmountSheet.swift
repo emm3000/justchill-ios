@@ -1,8 +1,9 @@
 import CoreDomain
 import SwiftUI
 
-/// "¿Cuánto fue?": an Amount already stored, typed again. However it is closed, what was typed stays.
 public struct AmountSheet: View {
+    private let question: String
+    private let lineUnderQuestion: String?
     private let onChange: (Amount) -> Void
 
     /// The page can get another Amount from elsewhere while this is open.
@@ -10,7 +11,12 @@ public struct AmountSheet: View {
     @State private var typedAmount: TypedAmount
     @Environment(\.dismiss) private var dismiss
 
-    public init(amount: Amount, onChange: @escaping (Amount) -> Void) {
+    public init(
+        question: String = "¿Cuánto fue?", lineUnderQuestion: String? = nil, amount: Amount,
+        onChange: @escaping (Amount) -> Void
+    ) {
+        self.question = question
+        self.lineUnderQuestion = lineUnderQuestion
         self.onChange = onChange
         _openedAmount = State(initialValue: amount)
         _typedAmount = State(initialValue: TypedAmount(amount))
@@ -19,8 +25,17 @@ public struct AmountSheet: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                Text(verbatim: "¿Cuánto fue?")
-                    .font(.headline)
+                VStack(spacing: 4) {
+                    Text(verbatim: question)
+                        .font(.headline)
+                        .minimumScaleFactor(0.4)
+                    if let lineUnderQuestion {
+                        Text(verbatim: lineUnderQuestion)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.center)
                 TypedAmountLine(typedAmount: typedAmount)
                 Spacer()
                 AmountKeypad(onKey: { key in edit { $0.press(key) } }, onClear: { edit { $0.clear() } })
@@ -57,6 +72,15 @@ public struct AmountSheet: View {
 #if DEBUG
 #Preview("Usual text") {
     AmountSheet(amount: (try? Amount(cents: 1_850)) ?? .zero, onChange: { _ in })
+}
+
+#Preview("Share of a Split, largest text") {
+    AmountSheet(
+        question: "¿Cuánto le toca a María Fernanda de los Ángeles?",
+        lineUnderQuestion: "El gasto fue de S/\u{00A0}45.00.",
+        amount: (try? Amount(cents: 1_250)) ?? .zero, onChange: { _ in }
+    )
+    .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Largest Amount, largest text") {

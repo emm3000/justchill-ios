@@ -28,6 +28,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
 
     private let newCategoryPage: (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
     private let accountsPage: (@escaping (Account) -> Void) -> AccountsPage
+    private let onSplit: (MovementID) -> Void
     private let onSaved: () -> Void
     private let onDeleted: (DeletedMovement, CoreDomain.Category?) -> Void
 
@@ -38,12 +39,14 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         @ViewBuilder newCategoryPage:
             @escaping (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
         @ViewBuilder accountsPage: @escaping (@escaping (Account) -> Void) -> AccountsPage,
+        onSplit: @escaping (MovementID) -> Void,
         onSaved: @escaping () -> Void,
         onDeleted: @escaping (DeletedMovement, CoreDomain.Category?) -> Void
     ) {
         _model = State(initialValue: model)
         self.newCategoryPage = newCategoryPage
         self.accountsPage = accountsPage
+        self.onSplit = onSplit
         self.onSaved = onSaved
         self.onDeleted = onDeleted
     }
@@ -61,7 +64,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             .sheet(item: $openSheet, onDismiss: sheetClosed, content: sheet)
             .navigationDestination(item: $openPage) { page in
                 pushed(page)
-                    .onDisappear(perform: pageClosed)
+                    .onDisappear(perform: pageOverThisClosed)
             }
             .onChange(of: model.edited == nil) { _, isNotShown in
                 guard isNotShown else { return }
@@ -72,6 +75,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
             .onChange(of: model.answer) { _, answer in
                 if answer == .missingAccount || answer == .noAccounts { voice.say(answer?.text) }
             }
+            .onAppear(perform: pageOverThisClosed)
             .task(id: model.readAttempt) { await model.observe() }
             .task {
                 for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -122,6 +126,9 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
                     label: "Nota",
                     value: model.noteText.isEmpty ? "Sin nota" : model.noteText,
                     onTap: { open(.note) })
+            }
+            if let offer = model.splitOffer {
+                SplitOfferSection(offer: offer, isEnabled: model.canSplit) { split(edited.movement) }
             }
         }
         .neutralTint()
@@ -222,10 +229,17 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         self.nextPage = nil
     }
 
-    private func pageClosed() {
+    private func pageOverThisClosed() {
         // While it is covered nothing tells it that a new day started.
         model.dayChanged()
         voice.uncover(saying: model.answer?.text)
+    }
+
+    private func split(_ spend: Movement) {
+        guard model.canSplit else { return }
+        model.readAgainIfOutdated()
+        voice.cover()
+        onSplit(spend.id)
     }
 
     private func save() {
@@ -267,6 +281,7 @@ private struct EditMovementPreview: View {
                     model: model,
                     newCategoryPage: { new, _ in Text(verbatim: new.name ?? "Categoría nueva") },
                     accountsPage: { _ in Text(verbatim: "Con qué pagas") },
+                    onSplit: { _ in },
                     onSaved: {},
                     onDeleted: { _, _ in }
                 )

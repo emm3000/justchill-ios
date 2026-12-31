@@ -145,5 +145,4 @@ A Movement is a row of `transactions`. The page follows its row, the Accounts an
 
 ## Later
 
-- Step 5: "Repartir" (`split.md`). Until then the offer is not shown.
 - Step 6: the page also opens from the page of a Category in Resumen.

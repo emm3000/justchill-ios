@@ -10,4 +10,14 @@ struct OpenPlaces {
     var report = TabPlace()
     var debts = TabPlace()
     var pad: Pad?
+
+    mutating func closeTabOnScreenAndShowHome() {
+        switch tab {
+        case .home: break
+        case .report: report = TabPlace()
+        case .debts: debts = TabPlace()
+        }
+        home = TabPlace()
+        tab = .home
+    }
 }

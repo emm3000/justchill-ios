@@ -52,7 +52,8 @@ struct RootView: View {
                     isCovered: isPadOpen || places.tab != .home,
                     lastSaved: lastSaved,
                     onOpenPad: { places.pad = $0 },
-                    onRestored: finishRestore
+                    onRestored: finishRestore,
+                    onLeaveForHome: leaveForHome
                 )
             }
             Tab("Resumen", systemImage: "chart.bar", value: OpenPlaces.Tab.report) {
@@ -61,7 +62,8 @@ struct RootView: View {
                     messages: messages,
                     place: $places.report,
                     onOpenPad: { places.pad = $0 },
-                    onRestored: finishRestore
+                    onRestored: finishRestore,
+                    onLeaveForHome: leaveForHome
                 )
             }
             Tab("Deudas", systemImage: "person.2", value: OpenPlaces.Tab.debts) {
@@ -70,7 +72,8 @@ struct RootView: View {
                     messages: messages,
                     place: $places.debts,
                     onOpenPad: { places.pad = $0 },
-                    onRestored: finishRestore
+                    onRestored: finishRestore,
+                    onLeaveForHome: leaveForHome
                 )
             }
         }
@@ -134,6 +137,13 @@ struct RootView: View {
             places.pad = .newPayment(person, direction, undone: payments)
         }
         places.pad = nil
+    }
+
+    private func leaveForHome(saying text: String) {
+        places.closeTabOnScreenAndShowHome()
+        // The tab that would tell it may be off screen by now, and the message would wait for ever.
+        messages.editingChanged(isEditing: false)
+        messages.say(text)
     }
 
     /// Everything open is about a ledger that is no longer there, and so is what was typed on a pad that the system
