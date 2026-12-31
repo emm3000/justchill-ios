@@ -195,7 +195,7 @@ One database transaction. If anything fails, or the app is closed half way, the 
 
 **A row whose id is already stored**, live or deleted, is reused: every field of the file replaces the one it had, `updatedAt` is *now*, `deletedAt` is emptied, and `createdAt` stays. **A row that was not** is added with *now* in both.
 
-- Accounts and Categories that were not stored take *now* plus one millisecond for each one before them in the file. Both are listed by when they were created, so the new ones keep the order of the file among themselves. Those already stored keep their place. Android gives them all the same instant.
+- Accounts and Categories that were not stored take *now* plus one millisecond for each one before them in the file, in `updatedAt` too. Both are listed by when they were created, so the new ones keep the order of the file among themselves. Those already stored keep their place. Android gives them all the same instant.
 - Movements that were not stored all share *now* exactly. That is how the amount pad knows that a Restore wrote them (`amount-pad.md`, "Order of Categories").
 - `isDefault` of a Category becomes `0`. The file does not carry it and no rule reads it.
 - An empty list empties its table. A file with no Accounts leaves the ledger with none, and the pad says "Crea una cuenta primero".
