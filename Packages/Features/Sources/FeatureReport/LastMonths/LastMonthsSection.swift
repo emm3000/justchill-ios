@@ -13,6 +13,8 @@ struct LastMonthsSection: View {
             ViewThatFits(in: .horizontal) {
                 MonthColumns(months: lastMonths.months, shownColor: shownColor)
                 MonthRows(months: lastMonths.months, shownColor: shownColor)
+                    // Without its own height, `ViewThatFits` draws the Amounts smaller than their size.
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
             SectionHeader(title: lastMonths.title(isCurrent: isCurrent), detail: lastMonths.captionText)

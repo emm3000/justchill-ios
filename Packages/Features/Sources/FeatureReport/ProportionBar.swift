@@ -35,14 +35,6 @@ struct ProportionBar: View {
     }
 }
 
-extension ChartContent {
-    /// How a limit is drawn, over a bar that lies and over one that stands.
-    func limitLine() -> some ChartContent {
-        foregroundStyle(.primary)
-            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [1, 4]))
-    }
-}
-
 #if DEBUG
 #Preview {
     VStack(spacing: 16) {
