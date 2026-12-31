@@ -83,16 +83,24 @@ struct GRDBLedgerReadTests {
         #expect(listed.map(\.account.name) == ["Interbank", "Interbank"])
     }
 
-    @Test("in the table, a Movement keeps the name of a deleted Account, and not of a deleted Category")
-    func listsDeletedNames() async throws {
+    @Test("in the table, a Movement keeps the name of a deleted Account")
+    func listsDeletedAccount() async throws {
+        try await tables.storePhoneInUse()
+        try await tables.execute("UPDATE accounts SET deletedAt = 9")
+
+        let listed = try await repository.listedMovements()
+
+        #expect(listed.map(\.account.name) == ["Interbank", "Interbank"])
+    }
+
+    @Test("in the table, a Movement whose Category was deleted has none")
+    func listsDeletedCategory() async throws {
         try await tables.storePhoneInUse()
         try await tables.execute("UPDATE categories SET deletedAt = 9 WHERE categoryId = 'cat-gato'")
-        try await tables.execute("UPDATE accounts SET deletedAt = 9")
 
         let listed = try await repository.listedMovements().sorted { $0.movement.id < $1.movement.id }
 
         #expect(listed.map(\.category?.name) == ["Mascotas", nil])
-        #expect(listed.map(\.account.name) == ["Interbank", "Interbank"])
     }
 
     @Test("a table with a row that cannot be read is not handed over in part")
