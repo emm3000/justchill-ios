@@ -23,7 +23,7 @@ struct ExportSheet: View {
                         .font(.body)
                         .textCase(nil)
                 } footer: {
-                    if let answer = exports.answer {
+                    if let answer = exports.answer(on: .settings) {
                         AnswerLine(text: answer.text)
                     }
                 }
@@ -33,7 +33,7 @@ struct ExportSheet: View {
             .toolbar { CloseButton(onClose: onClose) }
         }
         .presentationDetents([.medium, .large])
-        .readingAloud(exports.answer?.text, count: exports.answersGiven)
+        .readingAloud(exports.answer(on: .settings)?.text, count: exports.answersGiven)
     }
 }
 

@@ -34,7 +34,7 @@ struct ShareTableTests {
 
         await model.shareTable()
 
-        #expect(model.answer?.text == "No pudimos armar la tabla. Prueba otra vez.")
+        #expect(model.answer(on: .settings)?.text == "No pudimos armar la tabla. Prueba otra vez.")
         #expect(model.acceptsTaps)
     }
 
@@ -44,7 +44,7 @@ struct ShareTableTests {
 
         await model.shareTable()
 
-        #expect(model.answer == .tableNotMade)
+        #expect(model.answer(on: .settings) == .tableNotMade)
         #expect(model.acceptsTaps)
     }
 
@@ -55,11 +55,11 @@ struct ShareTableTests {
         let making = Task { await model.shareTable() }
         await model.wait { $0.isMaking }
 
-        model.pageLeft()
+        model.pageLeft(.settings)
         opening.finish()
         await making.value
 
         #expect(model.phase == .idle)
-        #expect(model.answer == .tableNotMade)
+        #expect(model.answer(on: .settings) == .tableNotMade)
     }
 }

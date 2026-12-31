@@ -88,11 +88,11 @@ public struct SettingsScreen: View {
 
     /// While the sheet is open it says it, over the page.
     private var copiesAnswer: String? {
-        isExportOpen ? nil : exports.answer?.text
+        isExportOpen ? nil : exports.answer(on: .settings)?.text
     }
 
     private func openExport() {
-        isExportOpen = exports.allowOpening()
+        isExportOpen = exports.allowOpening(on: .settings)
     }
 
     private func comeBack() {
