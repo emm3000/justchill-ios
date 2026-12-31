@@ -11,6 +11,8 @@ public struct NewLoanScreen: View {
         var id: Self { self }
     }
 
+    private static let couldNotRead = "No pudimos leer con quién tienes deudas"
+
     @State private var model: NewLoanModel
     @State private var openSheet: Sheet?
     @State private var scrollPosition = ScrollPosition(edge: .top)
@@ -47,10 +49,11 @@ public struct NewLoanScreen: View {
                 ToolbarItem(placement: .principal) { directionPicker }
             }
         }
-        // A pad closed half way through a save would leave a debt that nobody saw saved.
+        // Closed half way through a save, its failure would go unseen, and its success could close a later pad.
         .disabled(!model.acceptsTaps)
         .interactiveDismissDisabled(!model.acceptsTaps)
         .sheet(item: $openSheet, content: sheet)
+        .onChange(of: model.failedReads) { announce(Self.couldNotRead) }
         .task(id: model.readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -94,7 +97,7 @@ public struct NewLoanScreen: View {
         case .failed:
             prompt
             VStack(spacing: 8) {
-                Text(verbatim: "No pudimos leer con quién tienes deudas")
+                Text(verbatim: Self.couldNotRead)
                     .multilineTextAlignment(.center)
                 RetryButton(onRetry: model.readAgain)
             }
