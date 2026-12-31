@@ -47,7 +47,7 @@ public struct NewPaymentScreen: View {
         .interactiveDismissDisabled(!model.acceptsTaps)
         .sheet(item: $openSheet, content: sheet)
         .onAppear(perform: readWhatWasUndone)
-        .onChange(of: model.phase) { announce(spokenAmountAnswer) }
+        .onChange(of: model.phase, readNewLoans)
         .task(id: model.readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -150,14 +150,26 @@ public struct NewPaymentScreen: View {
             if let payments = await model.save() {
                 onSaved(payments)
             } else {
-                announce(model.answer?.text)
+                readAnswer()
             }
         }
     }
 
-    /// In one announcement, because a second one would cut the first off.
     private func readAmount() {
-        announce([model.typedAmount.spokenText, spokenAmountAnswer].compactMap(\.self).joined(separator: ". "))
+        announce(model.typedAmount.spokenText, spokenAmountAnswer)
+    }
+
+    private func readAnswer() {
+        announce(model.answer?.text, spokenAmountAnswer)
+    }
+
+    /// The debts also change when a save is refused for it, and both are said together then.
+    private func readNewLoans() {
+        if model.answer == .loansChanged {
+            readAnswer()
+        } else {
+            announce(spokenAmountAnswer)
+        }
     }
 
     /// Why the Amount cannot be saved. Nil when the line says anything else.
@@ -171,9 +183,11 @@ public struct NewPaymentScreen: View {
         AccessibilityNotification.Announcement.postAsPadOpens(answer.text)
     }
 
-    private func announce(_ text: String?) {
-        guard let text else { return }
-        AccessibilityNotification.Announcement(text).post()
+    /// In one announcement, because a second one would cut the first off.
+    private func announce(_ texts: String?...) {
+        let said = texts.compactMap(\.self)
+        guard !said.isEmpty else { return }
+        AccessibilityNotification.Announcement(said.joined(separator: ". ")).post()
     }
 }
 
