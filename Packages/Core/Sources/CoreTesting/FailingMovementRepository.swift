@@ -27,6 +27,12 @@ public struct FailingMovementRepository: MovementRepository {
         throw failure
     }
 
+    public func split(
+        _ shown: Movement, into people: [SplitPerson], today: Day
+    ) async throws(DomainError) -> Split {
+        throw failure
+    }
+
     public func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError> {
         FailingSequence<Movement?>(failure: failure)
     }

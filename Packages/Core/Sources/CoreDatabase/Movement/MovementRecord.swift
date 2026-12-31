@@ -16,6 +16,7 @@ struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
     }
 
     static let databaseTableName = "transactions"
+    static let amount = Column(CodingKeys.amount)
     static let occurredAt = Column(CodingKeys.occurredAt)
     static let categoryID = Column(CodingKeys.categoryID)
     static let createdAt = Column(CodingKeys.createdAt)

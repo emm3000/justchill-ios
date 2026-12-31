@@ -63,6 +63,26 @@ public final class GRDBMovementRepository: MovementRepository {
         }
     }
 
+    public func split(
+        _ shown: Movement, into people: [SplitPerson], today: Day
+    ) async throws(DomainError) -> Split {
+        try await write { db, writtenAt in
+            guard let record = try MovementRecord.live(shown.id).fetchOne(db) else {
+                throw DomainError.movementNotFound
+            }
+            let known = try LoanLedger(reading: LoanRecord.live(with: people.map(\.person.key)), from: db)
+            let split = try Split(
+                saving: people, of: shown, over: try Movement(record), knownIn: known, today: today)
+            try MovementRecord(split.spend, createdAt: record.createdAt, updatedAt: writtenAt)
+                .update(db, columns: [MovementRecord.amount, MovementRecord.updatedAt])
+            let categoryName = try record.liveCategoryName(in: db)
+            for loan in split.loans(categoryName: categoryName) {
+                try LoanRecord(loan, writtenAt: writtenAt).insert(db)
+            }
+            return split
+        }
+    }
+
     public func movement(_ movementID: MovementID) -> any AsyncSequence<Movement?, DomainError> {
         let observation = ValueObservation.tracking { db in
             try MovementRecord.live(movementID)
@@ -137,6 +157,11 @@ extension MovementRecord {
     fileprivate func replaceUntouched(in db: Database) throws {
         guard try !Self.untouched(MovementID(movementID)).isEmpty(db) else { throw DomainError.alreadyNoted }
         try update(db)
+    }
+
+    fileprivate func liveCategoryName(in db: Database) throws -> String? {
+        guard let categoryID else { return nil }
+        return try CategoryRecord.live(CategoryID(categoryID)).fetchOne(db)?.name
     }
 
     /// True too with no Category.
