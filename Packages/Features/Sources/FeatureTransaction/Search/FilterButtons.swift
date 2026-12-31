@@ -36,24 +36,39 @@ private struct FilterButton: View {
     let onOpen: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
-            HStack(spacing: 4) {
-                if value != nil {
+        button
+            .buttonBorderShape(.capsule)
+            // The regular size is less than the 44 points a tap needs.
+            .controlSize(.large)
+            .accessibilityLabel(Text(verbatim: value.map { "\(name): \($0)" } ?? name))
+    }
+
+    @ViewBuilder
+    private var button: some View {
+        if let value {
+            Button(action: onOpen) {
+                HStack(spacing: 4) {
                     Image(systemName: "checkmark")
+                    label(value)
                 }
-                Text(verbatim: value ?? name)
-                Image(systemName: "chevron.down")
-                    .imageScale(.small)
+                .fontWeight(.semibold)
+                .foregroundStyle(AppColor.onAccent)
             }
-            .fontWeight(value == nil ? .regular : .semibold)
-            .foregroundStyle(value == nil ? Color.primary : AppColor.onAccent)
+            .buttonStyle(.borderedProminent)
+            .tint(AppColor.accent)
+        } else {
+            Button(action: onOpen) { label(name) }
+                .buttonStyle(.bordered)
+                .neutralTint()
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        // The regular size is less than the 44 points a tap needs.
-        .controlSize(.large)
-        .tint(value == nil ? Color(.secondarySystemFill) : AppColor.accent)
-        .accessibilityLabel(Text(verbatim: value.map { "\(name): \($0)" } ?? name))
+    }
+
+    private func label(_ text: String) -> some View {
+        HStack(spacing: 4) {
+            Text(verbatim: text)
+            Image(systemName: "chevron.down")
+                .imageScale(.small)
+        }
     }
 }
 
