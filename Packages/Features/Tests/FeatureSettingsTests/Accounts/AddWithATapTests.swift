@@ -161,8 +161,47 @@ struct AddWithATapTests {
         #expect(model.page?.suggestions.count == 8)
     }
 
+    @Test("another add that ends with its name taken leaves the failure of the first")
+    func keepsFailureOnTakenName() async {
+        let (firstFailed, secondFailed, model) = await addTwoAtOnce(secondFailure: .accountNameTaken)
+
+        #expect(firstFailed)
+        #expect(!secondFailed)
+        #expect(model.hasAddFailed)
+    }
+
+    @Test("another add that ends well leaves the failure of the first, and has none to say again")
+    func keepsFailureOnSuccess() async {
+        let (firstFailed, secondFailed, model) = await addTwoAtOnce(secondFailure: nil)
+
+        #expect(firstFailed)
+        #expect(!secondFailed)
+        #expect(model.hasAddFailed)
+    }
+
+    /// Plin and BBVA are tapped at once. Plin ends first, and fails.
+    private func addTwoAtOnce(secondFailure: DomainError?) async -> (Bool, Bool, AccountsModel) {
+        let (firstGate, firstEnd) = AsyncStream<Void>.makeStream()
+        let (secondGate, secondEnd) = AsyncStream<Void>.makeStream()
+        let (model, reading) = await openPage(
+            AddsByName(
+                base: fixture.makeRepository(),
+                endings: [
+                    "Plin": AddsByName.Ending(gate: firstGate, failure: .storageFailure),
+                    "BBVA": AddsByName.Ending(gate: secondGate, failure: secondFailure),
+                ]))
+        defer { reading.cancel() }
+        let first = Task { await model.add(fixture.plin) }
+        let second = Task { await model.add(fixture.bbva) }
+        await model.wait { $0.page?.tappedNames == ["Plin", "BBVA"] }
+        firstEnd.finish()
+        let firstFailed = await first.value
+        secondEnd.finish()
+        return (firstFailed, await second.value, model)
+    }
+
     /// The caller cancels the reading.
-    private func openPage(_ accounts: InMemoryAccountRepository) async -> (AccountsModel, Task<Void, Never>) {
+    private func openPage(_ accounts: any AccountRepository) async -> (AccountsModel, Task<Void, Never>) {
         let model = AccountsModel(accounts: accounts)
         let reading = Task { await model.observe() }
         await model.wait { $0.page != nil }

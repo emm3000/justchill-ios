@@ -114,8 +114,7 @@ public struct AccountsScreen: View {
 
     private func add(_ suggestion: SuggestedAccount) {
         Task {
-            await model.add(suggestion)
-            guard model.hasAddFailed else { return }
+            guard await model.add(suggestion) else { return }
             AccessibilityNotification.Announcement(SuggestionsSection.failure).post()
         }
     }
