@@ -1,32 +1,61 @@
 /// What the answer says under its figure.
 public enum MonthSentence: Equatable, Sendable {
+    /// Against the Month before.
     case compared(MonthlyComparison)
     case countingSince(Day)
     case soFar
     case noSentence
+    /// What was spent of the limit: when it is over, or when nothing worth saying is left for each day.
+    case spentOfLimit(Amount)
+    /// What is left is for today, the last day of the Month.
+    case lastDay
+    /// What can be spent on each day, from today to the last one of the Month.
+    case eachDay(Amount)
+    /// A closed Month against the limit it had.
+    case comparedToLimit(MonthlyComparison, limit: Amount)
 
-    init(of month: Month, movements: [Movement], ledger: LedgerSpan, today: Day, isClosed: Bool) {
-        // A shorter Month before has no day past its last one, so it counts whole.
-        let lastDayCounted = isClosed ? Month.longestLength : today.number
-        let before = month.previous
-        if (ledger.first.month, ledger.first.number) <= (before, lastDayCounted) {
-            self = .compared(
-                MonthlyComparison(
-                    spend: movements.spend(in: month, upTo: lastDayCounted),
-                    before: movements.spend(in: before, upTo: lastDayCounted)
-                ))
+    /// With no limit.
+    init(comparison: MonthlyComparison?, ledger: LedgerSpan, today: Day, isClosed: Bool) {
+        if let comparison {
+            self = .compared(comparison)
         } else if isClosed {
             self = .noSentence
-        } else if ledger.first == today, ledger.last == today {
+        } else if ledger.isAllDated(today) {
             self = .countingSince(today)
         } else {
             self = .soFar
         }
     }
+
+    /// With a limit, while the Month is not closed.
+    init(_ leftToSpend: LeftToSpend, limit: Amount, of month: Month, ledger: LedgerSpan, today: Day) {
+        guard case .left(let left) = leftToSpend else {
+            self = .spentOfLimit(limit)
+            return
+        }
+        let daysLeft = month.daysLeft(from: today)
+        let eachDay = Amount(validCents: left.cents / Int64(daysLeft))
+        if ledger.isAllDated(today) {
+            self = .countingSince(today)
+        } else if eachDay == .zero {
+            self = .spentOfLimit(limit)
+        } else if daysLeft == 1 {
+            self = .lastDay
+        } else {
+            self = .eachDay(eachDay)
+        }
+    }
 }
 
-extension [Movement] {
-    fileprivate func spend(in month: Month, upTo lastDay: Int) -> Amount {
-        filter { $0.occurredAt.month == month && $0.occurredAt.day <= lastDay }.total(of: .spend)
+extension LedgerSpan {
+    fileprivate func isAllDated(_ day: Day) -> Bool {
+        first == day && last == day
+    }
+}
+
+extension Month {
+    /// With `today` in it. A Month still to come, which only a clock that was moved back shows, has all its days left.
+    fileprivate func daysLeft(from today: Day) -> Int {
+        today.month == self ? length - today.number + 1 : length
     }
 }

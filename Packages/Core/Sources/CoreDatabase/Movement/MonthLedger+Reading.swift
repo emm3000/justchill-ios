@@ -10,7 +10,10 @@ extension MonthLedger {
             movementsOfMonthBefore: try MovementRecord.live(in: month.previous)
                 .fetchAll(db)
                 .map { try Movement($0) },
-            span: try LedgerSpan(reading: db)
+            span: try LedgerSpan(reading: db),
+            limitChanges: try MonthlyLimitRecord.live()
+                .fetchAll(db)
+                .map { try MonthlyLimitChange($0) }
         )
     }
 }

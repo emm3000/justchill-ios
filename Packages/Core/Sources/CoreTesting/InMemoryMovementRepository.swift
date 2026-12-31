@@ -24,6 +24,8 @@ public final class InMemoryMovementRepository: MovementRepository {
         var touchedIDs: Set<MovementID> = []
         var deletedAccountIDs: Set<AccountID> = []
         var deletedCategoryIDs: Set<CategoryID> = []
+        var limitChanges: [MonthlyLimitChange]
+        let withholdsLedgerReads: Bool
         var writes: Int64 = 0
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
@@ -67,6 +69,8 @@ public final class InMemoryMovementRepository: MovementRepository {
     /// `categories`.
     /// With a `ledgerFailure`, each read of a Month or of what a Filter finds fails until `stopFailing()`.
     /// With a `writeFailure`, each write fails until `stopFailing()`.
+    /// `limitChanges` come with each read of a Month.
+    /// With `withholdsLedgerReads`, the first answer to a read of a Month never arrives.
     /// With a `writeGate`, each write waits until that stream is finished.
     public init(
         movements: [Movement] = [],
@@ -74,11 +78,16 @@ public final class InMemoryMovementRepository: MovementRepository {
         accounts: [Account] = [],
         categoryUses: [CategoryUse] = [],
         lastUsedAccountID: AccountID? = nil,
+        limitChanges: [MonthlyLimitChange] = [],
         writeFailure: DomainError? = nil,
         ledgerFailure: DomainError? = nil,
+        withholdsLedgerReads: Bool = false,
         writeGate: AsyncStream<Void>? = nil
     ) {
-        state = Mutex(State(movements: movements, writeFailure: writeFailure, ledgerFailure: ledgerFailure))
+        state = Mutex(
+            State(
+                movements: movements, limitChanges: limitChanges, withholdsLedgerReads: withholdsLedgerReads,
+                writeFailure: writeFailure, ledgerFailure: ledgerFailure))
         uses = categoryUses
         lastUsed = lastUsedAccountID
         self.writeGate = writeGate
@@ -163,6 +172,15 @@ public final class InMemoryMovementRepository: MovementRepository {
         }
     }
 
+    /// As the pad of the limit or a Restore would.
+    public func changeElsewhere(_ limitChanges: [MonthlyLimitChange]) {
+        state.withLock { state in
+            state.limitChanges = limitChanges
+            state.writes += 1
+            send(state)
+        }
+    }
+
     public func save(_ change: MovementChange, to movementID: MovementID, today: Day) async throws(DomainError) {
         try await waitToWrite()
         try state.withLock { state throws(DomainError) in
@@ -228,7 +246,9 @@ public final class InMemoryMovementRepository: MovementRepository {
                 return
             }
             state.ledgerSubscribers[subscriberID] = LedgerSubscriber(month: month, continuation: continuation)
-            continuation.yield(.success(ledger(for: month, of: state)))
+            if !state.withholdsLedgerReads {
+                continuation.yield(.success(ledger(for: month, of: state)))
+            }
         }
         continuation.onTermination = { [weak self] _ in
             self?.state.withLock { $0.ledgerSubscribers[subscriberID] = nil }
@@ -313,7 +333,8 @@ public final class InMemoryMovementRepository: MovementRepository {
             month: month,
             listed: movements.inMonth(month).map { listed($0, of: state) },
             movementsOfMonthBefore: movements.inMonth(month.previous),
-            span: span
+            span: span,
+            limitChanges: state.limitChanges
         )
     }
 

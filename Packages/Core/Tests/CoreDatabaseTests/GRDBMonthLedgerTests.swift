@@ -189,6 +189,36 @@ struct GRDBMonthLedgerTests {
         #expect(ledger.span?.first == (try Day(year: 2026, month: 11, day: 27)))
     }
 
+    @Test("the live limits come with the Month")
+    func readsLimits() async throws {
+        try await storeLimits("('2026-09', 150000, 1, 1, NULL), ('2026-11', NULL, 1, 1, NULL), ('2027-01', 1, 1, 1, 1)")
+
+        let limits = try await firstLedger().limitChanges
+
+        #expect(Set(limits.map(\.month.number)) == [9, 11])
+    }
+
+    @Test("a limit set while a Month is read arrives as one value with its Movements", .timeLimit(.minutes(1)))
+    func readsTheLimitTogether() async throws {
+        try await store("lunch", at: "2026-12-27T13:00:00")
+        var iterator = repository.ledger(for: december)
+            .makeAsyncIterator()
+        _ = try await iterator.next(isolation: #isolation)
+
+        try await storeLimits("('2026-12', 180000, 1, 1, NULL)")
+        let ledger = try #require(try await iterator.next(isolation: #isolation))
+
+        #expect(ledger.limit?.cents == 180_000)
+        #expect(ledger.listed.map(\.movement.id) == [MovementID("lunch")])
+    }
+
+    private func storeLimits(_ rows: String) async throws {
+        try await database.writer.write { db in
+            try db.execute(
+                sql: "INSERT INTO monthly_limits (month, amount, createdAt, updatedAt, deletedAt) VALUES \(rows)")
+        }
+    }
+
     private func store(_ id: String, at occurredAt: String) async throws {
         try await database.writer.write { db in
             try db.execute(

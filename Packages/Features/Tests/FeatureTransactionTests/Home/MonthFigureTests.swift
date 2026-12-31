@@ -14,17 +14,17 @@ struct MonthFigureTests {
 
     @Test("the current Month's figure is labelled Gastaste")
     func labelsCurrentMonth() throws {
-        #expect(try makeFigure(today: Day(year: 2026, month: 11, day: 30)).label == "Gastaste")
+        #expect(try makeFigure(today: Day(year: 2026, month: 11, day: 30)).figure.title == "Gastaste")
     }
 
     @Test("a closed Month's figure is labelled with its name")
     func labelsClosedMonth() throws {
-        #expect(try makeFigure(today: Day(year: 2026, month: 12, day: 1)).label == "Gastaste en noviembre")
+        #expect(try makeFigure(today: Day(year: 2026, month: 12, day: 1)).figure.title == "Gastaste en noviembre")
     }
 
     private func makeFigure(today: Day) -> MonthFigure {
         let ledger = LedgerSpan(first: october, last: october)
         return MonthFigure(
-            answer: MonthAnswer(of: november, movements: [], ledger: ledger, today: today), month: november)
+            answer: MonthAnswer(of: november, movements: [], ledger: ledger, limit: nil, today: today), month: november)
     }
 }

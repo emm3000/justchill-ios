@@ -61,6 +61,9 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             )
         case .editCategory(let categoryID):
             categoryForm(container.makeCategoryFormModel(for: categoryID))
+        case .limit:
+            LimitPadScreen(model: container.makeLimitPadModel(), onLeave: { place.leave(.limit) })
+                .toolbarVisibility(.hidden, for: .tabBar)
         case .movement(let movementID):
             EditMovementScreen(
                 model: container.makeEditMovementModel(for: movementID),
@@ -94,6 +97,7 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             SettingsScreen(
                 model: container.makeSettingsModel(),
                 version: container.version,
+                onOpenLimit: { place.open(.limit) },
                 onOpenCategories: { place.open(.categories) },
                 onOpenAccounts: { place.open(.accounts) },
                 onOpenPrivacy: { place.open(.privacy) }

@@ -3,10 +3,13 @@ public struct FigureText: Equatable {
     public let title: String
     public let money: MoneyText?
     public let detail: String?
+    /// Over the limit: the title gets a colour and a sign.
+    public let needsAttention: Bool
 
-    public init(title: String, money: MoneyText?, detail: String?) {
+    public init(title: String, money: MoneyText?, detail: String?, needsAttention: Bool = false) {
         self.title = title
         self.money = money
         self.detail = detail
+        self.needsAttention = needsAttention
     }
 }

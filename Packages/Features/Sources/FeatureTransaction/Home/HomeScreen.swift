@@ -14,6 +14,7 @@ public struct HomeScreen: View {
 
     private let isCovered: Bool
     private let lastSaved: Movement?
+    private let onOpenLimit: () -> Void
     private let onOpenMovement: (MovementID) -> Void
     private let onOpenSearch: () -> Void
     private let onOpenSettings: () -> Void
@@ -24,6 +25,7 @@ public struct HomeScreen: View {
         model: HomeModel,
         isCovered: Bool,
         lastSaved: Movement?,
+        onOpenLimit: @escaping () -> Void,
         onOpenMovement: @escaping (MovementID) -> Void,
         onOpenSearch: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void
@@ -31,6 +33,7 @@ public struct HomeScreen: View {
         _model = State(initialValue: model)
         self.isCovered = isCovered
         self.lastSaved = lastSaved
+        self.onOpenLimit = onOpenLimit
         self.onOpenMovement = onOpenMovement
         self.onOpenSearch = onOpenSearch
         self.onOpenSettings = onOpenSettings
@@ -116,11 +119,9 @@ public struct HomeScreen: View {
                     .listRowBackground(Color.clear)
                     .id(Self.figureID)
             }
-            if let income = answer.income {
-                Section {
-                    AmountLine(money: MoneyText(income.total, sign: .positive)) { Text(verbatim: "Entró") }
-                    AmountLine(money: MoneyText(income.net)) { Text(verbatim: "Diferencia") }
-                }
+            totals(of: answer)
+            if model.offersLimit {
+                Section { LimitOfferCard(onSet: onOpenLimit, onDecline: model.declineLimit) }
             }
             if ledger.listed.isEmpty { nothingNoted(in: ledger.month, isClosed: answer.isClosed) }
             ForEach(ledger.listed.days, id: \.day) { day in
@@ -129,6 +130,26 @@ public struct HomeScreen: View {
         } else {
             nothingNotedEver
         }
+    }
+
+    /// Under the answer. When it says what is left, what was spent is here.
+    @ViewBuilder
+    private func totals(of answer: MonthAnswer) -> some View {
+        if answer.leftToSpend != nil {
+            Section {
+                AmountLine(money: MoneyText(answer.spend)) { Text(verbatim: "Gastaste") }
+                if let income = answer.income { incomeLine(income) }
+            }
+        } else if let income = answer.income {
+            Section {
+                incomeLine(income)
+                AmountLine(money: MoneyText(income.net)) { Text(verbatim: "Diferencia") }
+            }
+        }
+    }
+
+    private func incomeLine(_ income: MonthIncome) -> some View {
+        AmountLine(money: MoneyText(income.total, sign: .positive)) { Text(verbatim: "Entró") }
     }
 
     private var nothingNotedEver: some View {
@@ -155,6 +176,7 @@ import CoreTesting
 
 private struct HomePreview: View {
     var movements = InMemoryMovementRepository()
+    var limitOffer = PreviewLedger.declinedLimitOffer
     /// Reads well first, and fails a second later.
     var failsLater = false
     /// The Month of the last save is the one shown.
@@ -165,9 +187,12 @@ private struct HomePreview: View {
     var body: some View {
         NavigationStack {
             HomeScreen(
-                model: HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), timeZone: .gmt),
+                model: HomeModel(
+                    movements: movements, limitOffer: limitOffer, clock: FixedClock(now: PreviewLedger.noon),
+                    timeZone: .gmt),
                 isCovered: false,
                 lastSaved: savedAfterOpening,
+                onOpenLimit: {},
                 onOpenMovement: { _ in },
                 onOpenSearch: {},
                 onOpenSettings: {}
@@ -209,6 +234,34 @@ private struct HomePreview: View {
 
 #Preview("Read before, and now it fails") {
     HomePreview(movements: PreviewLedger.repository(PreviewLedger.withIncome), failsLater: true)
+}
+
+#Preview("Offers a limit") {
+    HomePreview(movements: PreviewLedger.repository(PreviewLedger.spends), limitOffer: PreviewLedger.newLimitOffer())
+}
+
+#Preview("Offers a limit, nothing this Month") {
+    HomePreview(
+        movements: PreviewLedger.repository(PreviewLedger.onlyMonthBefore), limitOffer: PreviewLedger.newLimitOffer())
+}
+
+#Preview("Left to spend") {
+    HomePreview(movements: PreviewLedger.repository(PreviewLedger.withIncome, limitCents: 180_000))
+}
+
+#Preview("Over the limit") {
+    HomePreview(movements: PreviewLedger.repository(PreviewLedger.spends, limitCents: 20_000))
+}
+
+#Preview("Closed Month with a limit") {
+    HomePreview(
+        movements: PreviewLedger.repository(PreviewLedger.withIncome, limitCents: 8_000),
+        lastSaved: PreviewLedger.onlyMonthBefore.first)
+}
+
+#Preview("Over the limit, largest text") {
+    HomePreview(movements: PreviewLedger.repository(PreviewLedger.withIncome, limitCents: 20_000))
+        .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Largest text") {

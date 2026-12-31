@@ -12,9 +12,6 @@ extension MonthReportLedger {
                 .filter(MovementRecord.occurredAt >= start && MovementRecord.occurredAt < end)
                 .fetchAll(db)
                 .map { try Movement($0) },
-            limitChanges: try MonthlyLimitRecord.live()
-                .fetchAll(db)
-                .map { try MonthlyLimitChange($0) },
             categories: try CategoryRecord.live()
                 .fetchAll(db)
                 .map { try Category($0) },

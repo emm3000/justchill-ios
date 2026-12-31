@@ -28,16 +28,16 @@ public struct MonthReport: Equatable, Sendable {
         categories = [CategorySpending](of: spends)
         lastMonths = ledger.monthLedger.span.flatMap { span in
             LastMonths(
-                upTo: ledger.month, movements: ledger.movements, since: span.first, limitChanges: ledger.limitChanges)
+                upTo: ledger.month, movements: ledger.movements, since: span.first,
+                limitChanges: ledger.monthLedger.limitChanges)
         }
         accounts = [AccountSpending](of: spends, liveAccountIDs: ledger.liveAccountIDs)
     }
 }
 
 extension MonthAnswer {
-    /// Resumen says only the comparison of the sentence, and nothing of a Month after the current one.
+    /// Resumen compares nothing in a Month after the current one.
     func comparison(of month: Month, today: Day) -> MonthlyComparison? {
-        guard month <= today.month, case .compared(let comparison) = sentence else { return nil }
-        return comparison
+        month <= today.month ? comparison : nil
     }
 }

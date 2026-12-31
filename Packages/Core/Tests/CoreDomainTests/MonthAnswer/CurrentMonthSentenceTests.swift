@@ -46,7 +46,7 @@ struct CurrentMonthSentenceTests {
     func comparesFromSameDay() throws {
         let ledger = LedgerSpan(first: try day(2026, 11, 27), last: today)
 
-        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, limit: nil, today: today)
 
         #expect(answer.sentence == .compared(.same))
     }
@@ -55,7 +55,7 @@ struct CurrentMonthSentenceTests {
     func youngerLedgerCountsSoFar() throws {
         let ledger = LedgerSpan(first: try day(2026, 11, 28), last: today)
 
-        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, limit: nil, today: today)
 
         #expect(answer.sentence == .soFar)
     }
@@ -66,7 +66,7 @@ struct CurrentMonthSentenceTests {
         let ledger = LedgerSpan(first: try day(2026, 11, 30), last: today)
         let movements = [try spend(500, on: day(2026, 11, 30))]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(try answer.sentence == .compared(.less(Amount(cents: 500))))
     }
@@ -75,7 +75,7 @@ struct CurrentMonthSentenceTests {
     func countsSinceToday() throws {
         let ledger = LedgerSpan(first: today, last: today)
 
-        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, limit: nil, today: today)
 
         #expect(answer.sentence == .countingSince(today))
     }
@@ -85,7 +85,7 @@ struct CurrentMonthSentenceTests {
         let ledger = LedgerSpan(first: today, last: today)
         let nextDay = try day(2026, 12, 28)
 
-        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, today: nextDay)
+        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, limit: nil, today: nextDay)
 
         #expect(answer.sentence == .soFar)
     }
@@ -95,7 +95,7 @@ struct CurrentMonthSentenceTests {
         let tomorrow = try day(2026, 12, 28)
         let ledger = LedgerSpan(first: tomorrow, last: tomorrow)
 
-        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: [], ledger: ledger, limit: nil, today: today)
 
         #expect(answer.sentence == .soFar)
     }
@@ -118,7 +118,7 @@ struct CurrentMonthSentenceTests {
         let ledger = LedgerSpan(first: try day(2026, 11, 27), last: today)
         let movements = [try income(5_000, on: day(2026, 11, 27))]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(answer.sentence == .compared(.same))
     }
@@ -132,7 +132,7 @@ struct CurrentMonthSentenceTests {
             try spend(1_000, on: day(2027, 2, 1)),
         ]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(answer.sentence == .compared(.same))
     }
@@ -142,12 +142,12 @@ struct CurrentMonthSentenceTests {
         let today = try day(2027, 1, 1)
         let movements = [try spend(2_400, on: day(2026, 12, 1))]
 
-        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        let answer = MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
 
         #expect(try answer.sentence == .compared(.less(Amount(cents: 2_400))))
     }
 
     private func answer(_ movements: [Movement]) throws -> MonthAnswer {
-        MonthAnswer(of: today.month, movements: movements, ledger: ledger, today: today)
+        MonthAnswer(of: today.month, movements: movements, ledger: ledger, limit: nil, today: today)
     }
 }

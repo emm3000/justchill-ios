@@ -14,13 +14,13 @@ struct SettingsAccountsTests {
     }
 
     @Test("before it is read the row has no second line")
-    func startsWithNoSecondLine() {
-        #expect(makeModel(fixture.makeRepository()).accounts.secondLine == nil)
+    func startsWithNoSecondLine() throws {
+        #expect(try makeModel(fixture.makeRepository()).accounts.secondLine == nil)
     }
 
     @Test("the row names the Accounts in the order they were created")
-    func namesAccounts() async {
-        let model = makeModel(fixture.makeRepository())
+    func namesAccounts() async throws {
+        let model = try makeModel(fixture.makeRepository())
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
@@ -32,7 +32,7 @@ struct SettingsAccountsTests {
     @Test("an Account added on the page behind is in the row")
     func followsWrite() async throws {
         let accounts = fixture.makeRepository()
-        let model = makeModel(accounts)
+        let model = try makeModel(accounts)
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { $0.accounts != .waiting }
@@ -44,8 +44,8 @@ struct SettingsAccountsTests {
     }
 
     @Test("with no Account the row says so")
-    func saysNone() async {
-        let model = makeModel(InMemoryAccountRepository(accounts: []))
+    func saysNone() async throws {
+        let model = try makeModel(InMemoryAccountRepository(accounts: []))
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
@@ -55,8 +55,8 @@ struct SettingsAccountsTests {
     }
 
     @Test("a first read that fails is said in the row")
-    func saysFailure() async {
-        let model = makeModel(fixture.makeRepository(readFailure: .storageFailure))
+    func saysFailure() async throws {
+        let model = try makeModel(fixture.makeRepository(readFailure: .storageFailure))
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
 
@@ -66,15 +66,15 @@ struct SettingsAccountsTests {
     }
 
     @Test("a later read that fails leaves the names that were there")
-    func keepsNames() async {
-        let model = await makeModelThatFailedLater()
+    func keepsNames() async throws {
+        let model = try await makeModelThatFailedLater()
 
         #expect(model.accounts.secondLine == "Efectivo, Yape y BCP")
     }
 
     @Test("coming back reads again what failed later")
-    func readsAgainOnReturn() async {
-        let model = await makeModelThatFailedLater()
+    func readsAgainOnReturn() async throws {
+        let model = try await makeModelThatFailedLater()
         let failedAttempt = model.readAttempt
 
         model.comeBack()
@@ -83,9 +83,9 @@ struct SettingsAccountsTests {
     }
 
     @Test("coming back after a first read that failed shows the names")
-    func showsNamesOnReturn() async {
+    func showsNamesOnReturn() async throws {
         let accounts = fixture.makeRepository(readFailure: .storageFailure)
-        let model = makeModel(accounts)
+        let model = try makeModel(accounts)
         let firstReading = Task { await model.observe() }
         await model.wait { $0.accounts != .waiting }
         firstReading.cancel()
@@ -102,8 +102,8 @@ struct SettingsAccountsTests {
     }
 
     @Test("coming back to a row that was read does not read it again")
-    func keepsReadingOnReturn() async {
-        let model = makeModel(fixture.makeRepository())
+    func keepsReadingOnReturn() async throws {
+        let model = try makeModel(fixture.makeRepository())
         let reading = Task { await model.observe() }
         defer { reading.cancel() }
         await model.wait { $0.accounts != .waiting }
@@ -114,14 +114,14 @@ struct SettingsAccountsTests {
         #expect(model.readAttempt == attempt)
     }
 
-    private func makeModel(_ accounts: InMemoryAccountRepository) -> SettingsModel {
-        SettingsModel(accounts: accounts, categories: CategoriesFixture().makeRepository())
+    private func makeModel(_ accounts: InMemoryAccountRepository) throws -> SettingsModel {
+        try LimitsFixture().makeModel(accounts: accounts, categories: CategoriesFixture().makeRepository())
     }
 
     /// Read once, and failed after. Nobody is reading when it returns.
-    private func makeModelThatFailedLater() async -> SettingsModel {
+    private func makeModelThatFailedLater() async throws -> SettingsModel {
         let accounts = fixture.makeRepository()
-        let model = makeModel(accounts)
+        let model = try makeModel(accounts)
         let reading = Task { await model.observe() }
         await model.wait { $0.accounts != .waiting }
         accounts.failReads(with: .storageFailure)
