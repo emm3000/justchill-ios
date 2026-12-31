@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// Where "The month line" of `docs/product/home.md` is drawn.
 struct MonthLineShapeTests {
     private let fixture: MonthLineFixture
 

@@ -1,8 +1,6 @@
 import SwiftUI
 
 extension View {
-    /// On a pushed page that edits: with changes, every way back asks first, a swipe and the VoiceOver escape included.
-    /// While it does not accept taps, because it saves or deletes, leaving waits.
     public func askingBeforeLeaving(hasChanges: Bool, acceptsTaps: Bool, lossWarning: String) -> some View {
         modifier(AskingBeforeLeaving(hasChanges: hasChanges, acceptsTaps: acceptsTaps, lossWarning: lossWarning))
     }

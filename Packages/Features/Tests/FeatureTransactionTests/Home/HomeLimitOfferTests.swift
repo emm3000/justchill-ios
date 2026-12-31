@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The card of `docs/product/monthly-limit.md` as Inicio shows it. Its five conditions are tested in `CoreDomain`.
 @Suite(.timeLimit(.minutes(1)))
 struct HomeLimitOfferTests {
     private let fixture: HomeFixture

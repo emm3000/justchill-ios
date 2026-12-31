@@ -2,13 +2,11 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Categorías": those that Buscar looks in. Each tap searches by itself, and the choice stays open.
 struct CategoryFilterSheet: View {
     private static let failureTitle = "No pudimos leer tus categorías"
 
     let model: SearchModel
 
-    /// Gone with the sheet, so it opens with no word.
     @State private var searchedWord = ""
     @Environment(\.dismiss) private var dismiss
 

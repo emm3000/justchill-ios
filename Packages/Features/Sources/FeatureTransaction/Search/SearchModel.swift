@@ -2,26 +2,20 @@ import CoreDomain
 import Foundation
 import Observation
 
-/// Finds Movements in every Month by a word, Categories and Amounts. `docs/product/search.md`.
 @Observable
 public final class SearchModel {
     enum Phase: Equatable {
         case nothingAsked
-        /// With nothing found before that can stay on screen.
         case reading
-        /// What an earlier Filter found stays until the new one is read, and it says which Filter it is of.
-        /// Outdated when reading the same Filter again failed.
         case found(FoundMovements, isOutdated: Bool)
         case failed
     }
 
-    /// What `observe()` reads. When it changes, the screen starts `observe()` again.
     struct ReadRequest: Equatable {
         let filter: MovementFilter
         let attempt: Int
     }
 
-    /// The live Categories of one type, in the pad's order.
     struct CategoryGroup: Equatable {
         let type: MovementType
         let categories: [CoreDomain.Category]
@@ -33,7 +27,6 @@ public final class SearchModel {
         case failed
     }
 
-    /// The last thing that came of a read.
     private enum Answer {
         case found(FoundMovements, isOutdated: Bool)
         case failed(MovementFilter)
@@ -45,17 +38,14 @@ public final class SearchModel {
     private(set) var chosenCategoryIDs: Set<CategoryID> = []
     private(set) var amounts: AmountRange?
     private(set) var categoriesAttempt = 1
-    /// How many reads failed. It tells a try that failed again from the one before, which looks the same.
     private(set) var failedReads = 0
     private(set) var failedCategoryReads = 0
 
     private var answer: Answer?
-    /// The last one that waited its pause or was read, which does not wait again.
     private var settledFilter: MovementFilter?
     private var attempt = 1
     private var categories = Reading<[CoreDomain.Category]>.waiting
     private var categoryUses = Reading<[CategoryUse]>.waiting
-    /// When the page opened or the day last changed: what "today" and the pad's order are read from.
     private var dayStartedAt: Date
 
     private let movementRepository: any MovementRepository
@@ -64,7 +54,6 @@ public final class SearchModel {
     private let timeZone: TimeZone
     private let pause: (Duration) async throws -> Void
 
-    /// `pause` waits that long, and throws when its task is cancelled.
     public init(
         movements: any MovementRepository,
         categories: any CategoryRepository,
@@ -102,9 +91,9 @@ public final class SearchModel {
         }
     }
 
-    /// Past Movements only help to order, so without them the Categories are ready all the same.
     var categoriesPhase: CategoriesPhase {
         if categories.hasFailed { return .failed }
+        // Past Movements only help to order, so without them the Categories are ready all the same.
         return categories.isWaiting || categoryUses.isWaiting ? .reading : .ready
     }
 
@@ -112,7 +101,6 @@ public final class SearchModel {
         (categories.value ?? []).filter { chosenCategoryIDs.contains($0.id) }
     }
 
-    /// The groups that hold what the word finds, Spends first.
     func categoryGroups(matching word: String) -> [CategoryGroup] {
         [MovementType.spend, .income].compactMap { type in
             let found = (categories.value ?? [])
@@ -124,7 +112,6 @@ public final class SearchModel {
         }
     }
 
-    /// Reads what the Filter finds, and every change in it, until the screen leaves or the request changes.
     func observe() async {
         let request = readRequest
         guard !request.filter.isEmpty else {
@@ -147,7 +134,6 @@ public final class SearchModel {
         }
     }
 
-    /// Reads the Categories to choose from until the screen leaves.
     func observeCategories() async {
         if categories.hasFailed { categories = .waiting }
         async let categoriesEnd: Void = followCategories()
@@ -155,7 +141,6 @@ public final class SearchModel {
         _ = await (categoriesEnd, categoryUsesEnd)
     }
 
-    /// Chooses a Category, or takes it out when it was chosen.
     func toggle(_ categoryID: CategoryID) {
         if chosenCategoryIDs.remove(categoryID) == nil { chosenCategoryIDs.insert(categoryID) }
     }
@@ -168,13 +153,11 @@ public final class SearchModel {
         amounts = AmountRange(from: lower.amount, to: upper.amount)
     }
 
-    /// The word stays.
     func removeFilters() {
         chosenCategoryIDs = []
         amounts = nil
     }
 
-    /// "Reintentar". What was found stays until the answer comes.
     func readAgain() {
         attempt += 1
         if case .failed = answer { answer = nil }
@@ -184,7 +167,6 @@ public final class SearchModel {
         categoriesAttempt += 1
     }
 
-    /// The day can change while nobody looks, and a read that failed gets another try.
     func comeBack() {
         dayChanged()
         if hasFailed { readAgain() }
@@ -203,7 +185,6 @@ public final class SearchModel {
         }
     }
 
-    /// False when something else was asked meanwhile. Only a word waits, so typing quickly reads once.
     private func waitForTyping(_ request: ReadRequest) async -> Bool {
         guard request.filter.word != nil, request.filter != settledFilter else { return true }
         do {
@@ -216,7 +197,6 @@ public final class SearchModel {
         return true
     }
 
-    /// A failure never leaves what one Filter found under another.
     private func showFailure(of failedFilter: MovementFilter) {
         failedReads += 1
         if case .found(let found, _) = answer, found.filter == failedFilter {
@@ -244,7 +224,6 @@ public final class SearchModel {
                 self[keyPath: reading] = .read(value)
             }
         } catch {
-            // A read that fails after another leaves what there was.
             guard !Task.isCancelled, self[keyPath: reading].isWaiting else { return }
             self[keyPath: reading] = .failed
         }

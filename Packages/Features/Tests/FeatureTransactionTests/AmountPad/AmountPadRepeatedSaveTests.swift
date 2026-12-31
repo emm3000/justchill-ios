@@ -5,8 +5,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The app closed after a save was written and before its pad was forgotten, so the pad comes back.
-/// `docs/product/amount-pad.md`, "A repeated save".
 @Suite(.timeLimit(.minutes(1)))
 struct AmountPadRepeatedSaveTests {
     private let fixture: AmountPadFixture
@@ -166,7 +164,6 @@ struct AmountPadRepeatedSaveTests {
         #expect(fixture.unsavedStore.isEmpty)
     }
 
-    /// S/ 18.00 in Comida. The Movement is written, and the pad is not forgotten.
     @discardableResult
     private func saveInFoodAndCloseTheApp() async throws -> Movement {
         let closedByTheSystem = fixture.makeModel(movements: movements)

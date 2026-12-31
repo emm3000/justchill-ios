@@ -1,7 +1,6 @@
 import CoreDomain
 import SwiftUI
 
-/// The Accounts that are added with one tap, and "Otra" for any other.
 public struct SuggestionsSection: View {
     public static let failure = "No se agregó. Prueba otra vez"
 

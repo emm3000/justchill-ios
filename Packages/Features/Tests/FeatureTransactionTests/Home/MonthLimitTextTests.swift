@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The rows with a limit of "The answer in every case" in `docs/product/home.md`, as they are written.
 @Suite(.timeLimit(.minutes(1)))
 struct MonthLimitTextTests {
     private let fixture: HomeFixture
@@ -102,7 +101,6 @@ struct MonthLimitTextTests {
         try written(try await loadedModel(spent: spent, onDay: day, isOld: isOld, now: now))
     }
 
-    /// An old ledger has another Movement, of the start of the year before.
     private func loadedModel(
         spent: Int64, onDay day: Int, isOld: Bool = true, now: String = "2026-12-27T17:00:00Z"
     ) async throws -> HomeModel {
@@ -123,7 +121,6 @@ struct MonthLimitTextTests {
         MonthFigure(answer: try #require(model.answer), month: model.month).figure
     }
 
-    /// The title, the money and the sentence, with a usual space after the symbol.
     private func written(_ model: HomeModel) throws -> [String] {
         let figure = try makeFigure(model)
         return [figure.title, figure.money?.text ?? "", figure.detail ?? ""]

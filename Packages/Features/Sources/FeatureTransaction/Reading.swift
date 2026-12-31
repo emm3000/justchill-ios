@@ -1,4 +1,3 @@
-/// One of the things a screen reads.
 enum Reading<Value> {
     case waiting
     case read(Value)

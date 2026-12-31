@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What a sheet asks, over its first section. The navigation bar would cut it short.
+// Not the title of the navigation bar, which would cut the question short.
 public struct QuestionHeader: View {
     private let question: String
 

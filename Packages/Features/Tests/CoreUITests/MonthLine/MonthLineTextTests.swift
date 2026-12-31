@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// The names of the month line, and each row of what VoiceOver says of it in `docs/product/home.md`.
 struct MonthLineTextTests {
     private let fixture: MonthLineFixture
 
@@ -129,7 +128,6 @@ struct MonthLineTextTests {
         try plain(fixture.makeText(movements, month: month, limitCents: limitCents, first: first).spokenText)
     }
 
-    /// With a usual space after the symbol.
     private func plain(_ text: String?) -> String? {
         text?.replacing("\u{00A0}", with: " ")
     }

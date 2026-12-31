@@ -3,35 +3,28 @@ import CoreUI
 import Foundation
 import Observation
 
-/// Shows one stored Movement, collects what the person changes in it, and saves or deletes it.
-/// `docs/product/edit-movement.md`.
 @Observable
 public final class EditMovementModel: NoteEditing {
     enum Phase: Equatable {
         case loading
         case loaded(EditedMovement)
-        /// It was deleted, or a copy that did not have it was brought back.
         case gone
         case failed
     }
 
-    /// What the line above the buttons says.
     enum Answer: Equatable {
         case dayNotReached
         case saveFailed
         case deleteFailed
         case missingAccount
-        /// There is no live Account to pick.
         case noAccounts
     }
 
-    /// The Categories of one type that the search found.
     struct CategoryGroup: Equatable {
         let type: MovementType
         let categories: [CoreDomain.Category]
     }
 
-    /// What came of the last try to save or to delete.
     private enum LastTry: Equatable {
         case none
         case saving
@@ -40,7 +33,6 @@ public final class EditMovementModel: NoteEditing {
         case done
     }
 
-    /// When it changes, the screen starts `observe()` again.
     private(set) var readAttempt = 1
     public private(set) var isNoteRefused = false
 
@@ -48,14 +40,11 @@ public final class EditMovementModel: NoteEditing {
     private var accounts = LiveList<Account>()
     private var categories = LiveList<CoreDomain.Category>()
     private var categoryUses = Reading<[CategoryUse]>.waiting
-    /// A read failed after another that did not. The next thing the person does reads again.
     private(set) var isOutdated = false
-    /// Only what differs from the stored Movement.
     private var change = MovementChange()
-    /// As typed: the spaces at its ends stay until the note is closed. Nil when nobody has typed.
+    // As typed, until the note is closed: without the spaces at its ends no second word could be typed.
     private var typedNote: String?
     private var lastTry = LastTry.none
-    /// When the page opened or the day last changed: what "today" is read from.
     private var dayStartedAt: Date
 
     private let movementID: MovementID
@@ -88,7 +77,6 @@ public final class EditMovementModel: NoteEditing {
         return edited.map { .loaded($0) } ?? .gone
     }
 
-    /// Only when `phase` is `.loaded`. Without the Accounts or the Categories the page would show and name wrong things.
     var edited: EditedMovement? {
         guard isWholeRead, let movement = stored?.changed(by: change) else { return nil }
         return EditedMovement(
@@ -98,7 +86,6 @@ public final class EditMovementModel: NoteEditing {
         )
     }
 
-    /// In the order they were created.
     var allAccounts: [Account] {
         accounts.elements ?? []
     }
@@ -111,7 +98,6 @@ public final class EditMovementModel: NoteEditing {
         hasChanges && edited?.account != nil
     }
 
-    /// False while it saves or deletes, and after it until the page is gone.
     var acceptsTaps: Bool {
         switch lastTry {
         case .none, .failed: true
@@ -144,19 +130,15 @@ public final class EditMovementModel: NoteEditing {
         Day(dayStartedAt, in: timeZone)
     }
 
-    /// The date picker offers nothing after it.
     var latestDate: Date {
         clock.now
     }
 
-    /// Where the date picker opens. A Movement dated after today opens it on today.
     var pickedDate: Date {
         guard let edited else { return latestDate }
         return min(Day(edited.movement.occurredAt).noon(in: timeZone), latestDate)
     }
 
-    /// Those of the type on the page first, each group in the pad's order. That one is always there, because a new
-    /// Category goes in it. The other is left out with none.
     func categoryGroups(matching word: String) -> [CategoryGroup] {
         let types: [MovementType] = typeOnPage == .income ? [.income, .spend] : [.spend, .income]
         return types.compactMap { type in
@@ -165,21 +147,19 @@ public final class EditMovementModel: NoteEditing {
                     of: CategoryType(for: type), uses: categoryUses.value ?? [], now: dayStartedAt, in: timeZone
                 )
                 .matching(word)
+            // A new Category goes in the group of the type on the page, so that one is there with none too.
             return found.isEmpty && type != typeOnPage ? nil : CategoryGroup(type: type, categories: found)
         }
     }
 
-    /// The name a new Category would have, from the word searched. Nil when it cannot be created.
     func newName(from word: String) -> String? {
         categories.elements?.name(fromSearch: word, type: CategoryType(for: typeOnPage))
     }
 
-    /// What the page of a new Category opens with. `name` comes from the search, or is nil.
     func newCategory(named name: String?) -> NewCategory {
         NewCategory(type: CategoryType(for: typeOnPage), name: name, amount: nil)
     }
 
-    /// Reads until the screen leaves.
     func observe() async {
         async let movementEnd: Void = followMovement()
         async let accountsEnd: Void = followAccounts()
@@ -188,7 +168,6 @@ public final class EditMovementModel: NoteEditing {
         _ = await (movementEnd, accountsEnd, categoriesEnd, categoryUsesEnd)
     }
 
-    /// "Reintentar".
     func readAgain() {
         if storedMovement.hasFailed { storedMovement = .waiting }
         if accounts.reading.hasFailed { accounts.reading = .waiting }
@@ -196,7 +175,6 @@ public final class EditMovementModel: NoteEditing {
         readAttempt += 1
     }
 
-    /// Called with each thing the person does, because a read that failed later is not said.
     func readAgainIfOutdated() {
         guard isOutdated else { return }
         isOutdated = false
@@ -207,13 +185,11 @@ public final class EditMovementModel: NoteEditing {
         dayStartedAt = clock.now
     }
 
-    /// Zero is no Amount: the page keeps the one it had.
     func changeAmount(to amount: Amount) {
         guard amount > .zero else { return }
         edit { $0.amount = amount }
     }
 
-    /// Nil is "sin categoría", which keeps the type on the page.
     func pick(_ category: CoreDomain.Category?) {
         guard let edited else { return }
         let type = category.map { MovementType(for: $0.type) } ?? edited.movement.type
@@ -224,13 +200,11 @@ public final class EditMovementModel: NoteEditing {
         edit { $0.accountID = accountID }
     }
 
-    /// Picks one that was just created, and saves nothing.
     func pickCreated(_ category: CoreDomain.Category) {
         categories.add(category)
         pick(category)
     }
 
-    /// Picks one that was just added, and saves nothing.
     func pickAdded(_ account: Account) {
         accounts.add(account)
         pick(account.id)
@@ -240,7 +214,6 @@ public final class EditMovementModel: NoteEditing {
         edit { $0.day = day }
     }
 
-    /// Text that does not fit is refused whole.
     public func changeNote(to text: String) {
         // A refused field is put back to the old text, and the refusal has to outlive that.
         guard acceptsTaps, text != noteText else { return }
@@ -256,12 +229,10 @@ public final class EditMovementModel: NoteEditing {
         isNoteRefused = false
     }
 
-    /// "Dejar como estaba".
     func forgetChanges() {
         edit { $0 = MovementChange() }
     }
 
-    /// True when it was saved, and the page has to go.
     func save() async -> Bool {
         guard acceptsTaps, canSave else { return false }
         readAgainIfOutdated()
@@ -276,8 +247,6 @@ public final class EditMovementModel: NoteEditing {
         }
     }
 
-    /// What was deleted, without the changes on the page, and its Category if it is a live one.
-    /// Nil when it was not deleted.
     func delete() async -> (movement: DeletedMovement, category: CoreDomain.Category?)? {
         guard acceptsTaps, edited != nil else { return nil }
         readAgainIfOutdated()

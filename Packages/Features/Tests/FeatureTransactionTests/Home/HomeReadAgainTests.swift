@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// "Reintentar", and coming back to Inicio after a failure.
 @Suite(.timeLimit(.minutes(1)))
 struct HomeReadAgainTests {
     private let fixture: HomeFixture
@@ -95,7 +94,6 @@ struct HomeReadAgainTests {
         #expect(model.readRequest == request)
     }
 
-    /// Read once, and failed after. Nobody is reading when it returns.
     private func makeOutdatedModel() async throws -> HomeModel {
         let movements = fixture.makeRepository(try fixture.makeMovement(cents: 1_250, month: 12, day: 1))
         let model = fixture.makeModel(movements: movements)

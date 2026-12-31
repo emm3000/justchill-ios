@@ -3,7 +3,6 @@ import FeatureReport
 import FeatureSettings
 import SwiftUI
 
-/// Resumen.
 struct ReportTab: View {
     let container: AppContainer
     let messages: MessageModel

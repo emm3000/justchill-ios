@@ -4,11 +4,10 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// "Midnight" in `docs/product/monthly-limit.md`: the Month changes with the pad open.
 @Suite(.timeLimit(.minutes(1)))
 struct LimitPadMidnightTests {
     private let fixture: LimitPadFixture
-    /// 31 Dec 2026, 23:59 in Lima.
+    // 31 December, 23:59 in Lima. In UTC it is already January.
     private let clock: MovableClock
     private let movements: InMemoryMovementRepository
 

@@ -2,17 +2,14 @@ import CoreDomain
 import Foundation
 import Observation
 
-/// Reads the Month that Inicio shows, the current one until another is chosen. `docs/product/home.md`.
 @Observable
 public final class HomeModel {
     enum Phase: Equatable {
         case loading
-        /// Outdated when a later read failed. What was read before stays.
         case loaded(MonthLedger, isOutdated: Bool)
         case failed
     }
 
-    /// What `observe()` reads. When it changes, the screen starts `observe()` again.
     struct ReadRequest: Equatable {
         let month: Month
         let attempt: Int
@@ -20,9 +17,7 @@ public final class HomeModel {
 
     private(set) var phase = Phase.loading
     private(set) var today: Day
-    /// Nil while Inicio follows the current Month, so midnight takes it to the next one.
     private var chosenMonth: Month?
-    /// Kept while another Month is read, so the choice still knows what to offer.
     private var ledgerSpan: LedgerSpan?
     private var attempt = 1
     private var isLimitDeclined: Bool
@@ -50,12 +45,10 @@ public final class HomeModel {
         chosenMonth ?? today.month
     }
 
-    /// Oldest first. Empty until something noted is read, and then there is nothing to choose.
     var monthsOffered: [Month] {
         ledgerSpan?.monthsOffered(showing: month, today: today) ?? []
     }
 
-    /// If the card that offers a limit is on screen.
     var offersLimit: Bool {
         guard case .loaded(let ledger, let isOutdated) = phase else { return false }
         return ledger.offersLimit(today: today, isDeclined: isLimitDeclined, isOutdated: isOutdated)
@@ -65,7 +58,6 @@ public final class HomeModel {
         ReadRequest(month: month, attempt: attempt)
     }
 
-    /// Reads the Month, and every change in it, until the screen leaves.
     func observe() async {
         let requestedMonth = month
         do {
@@ -83,7 +75,6 @@ public final class HomeModel {
         }
     }
 
-    /// After a save Inicio shows the Month of that Movement, closed or current.
     func showMonth(of saved: Movement) {
         show(saved.occurredAt.month)
     }
@@ -96,19 +87,16 @@ public final class HomeModel {
         attempt += 1
     }
 
-    /// "Ahora no". The limit is not offered again on this phone.
     func declineLimit() {
         limitOffer.decline()
         isLimitDeclined = true
     }
 
-    /// "Reintentar". With a Month on screen, it stays until the answer comes.
     func readAgain() {
         attempt += 1
         if phase == .failed { phase = .loading }
     }
 
-    /// The day can change while nobody looks, and a read that failed gets another try.
     func comeBack() {
         dayChanged()
         if hasFailed { readAgain() }

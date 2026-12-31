@@ -1,8 +1,6 @@
 import CoreDomain
 import SwiftUI
 
-/// What was spent day by day, with its limit or the Month before. We draw it because no system chart says it as simply.
-/// VoiceOver reads it in one stop.
 public struct MonthLineView: View {
     private static let height: CGFloat = 120
 
@@ -43,7 +41,6 @@ public struct MonthLineView: View {
         }
     }
 
-    /// The same stroke as the one it names.
     private var sample: some View {
         Canvas { context, size in
             let stroke = Path { path in
@@ -60,9 +57,7 @@ public struct MonthLineView: View {
 }
 
 #if DEBUG
-/// The line on Sunday 27 December 2026, or of November when it is closed.
 private struct MonthLineSample: View {
-    /// The cents of each Spend and its day.
     var spends: [(cents: Int64, day: Int)] = [(24_000, 2), (41_000, 9), (50_750, 21)]
     var isClosed = false
     var isFirstDay = false

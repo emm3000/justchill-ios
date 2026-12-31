@@ -3,7 +3,6 @@ import FeatureSettings
 import FeatureWelcome
 import SwiftUI
 
-/// The welcome, before there are tabs, and "Traer una copia" over it.
 struct WelcomeStack: View {
     let container: AppContainer
     let messages: MessageModel

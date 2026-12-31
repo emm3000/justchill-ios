@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// Setting, changing and removing the limit. `docs/product/monthly-limit.md`, "The pad".
 @Suite(.timeLimit(.minutes(1)))
 struct LimitPadWritingTests {
     private let fixture: LimitPadFixture

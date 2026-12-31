@@ -1,12 +1,10 @@
 import CoreDomain
 
-/// The words of the month line: its names, and the one sentence that VoiceOver says of it.
 struct MonthLineText {
     let line: MonthLine
     let answer: MonthAnswer
     let today: Day
 
-    /// "Límite S/ 1,800" or "Noviembre". Nil with nothing to compare it with.
     var referenceName: String? {
         switch line.reference {
         case .limit(let limit): "Límite \(SolesText(limit: limit).text)"
@@ -15,12 +13,10 @@ struct MonthLineText {
         }
     }
 
-    /// Beside the only dot of the first day.
     var dotName: String? {
         line.isFirstDay ? "Tu línea empieza aquí" : nil
     }
 
-    /// "1 dic" and "31 dic"
     var ends: (first: String, last: String) {
         let month = ShortDayText.monthName(of: line.month)
         return ("1 \(month)", "\(line.month.length) \(month)")
@@ -44,7 +40,6 @@ struct MonthLineText {
         return [start, clause].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// What follows the comma, when something does.
     private var clause: String? {
         switch answer.sentence {
         case .compared(let comparison):
@@ -62,8 +57,8 @@ struct MonthLineText {
 }
 
 extension String {
-    /// "Lo mismo que…" begins with a word, and "S/ 142.50 menos que…" with a symbol that has to stay.
     fileprivate func withSmallFirstLetter(_ isWord: Bool) -> String {
+        // "Lo mismo que…" begins with a word, and "S/ 142.50 menos que…" with a symbol that has to stay.
         isWord ? prefix(1).lowercased() + dropFirst() : self
     }
 }

@@ -6,8 +6,6 @@ import FeatureTransaction
 import FeatureWelcome
 import SwiftUI
 
-/// The welcome while it has to be seen, and then the places of the app, one tab each, with the pad and the messages
-/// that go over any of them. Every tab keeps where it was while another is on screen.
 struct RootView: View {
     let container: AppContainer
 
@@ -16,7 +14,6 @@ struct RootView: View {
     @State private var messages: MessageModel
     @State private var lastSaved: Movement?
 
-    /// The pad opens by itself, over the tabs, when the app closed with it open.
     init(container: AppContainer) {
         self.container = container
         _welcome = State(initialValue: container.makeWelcomeModel())
@@ -91,7 +88,7 @@ struct RootView: View {
                     CategoryFormScreen(model: container.makeCategoryFormModel(for: new), onCreated: onCreated)
                 },
                 newAccountForm: { onAdded in
-                    AccountFormSheet(model: container.makeAccountFormModel(), onAdded: onAdded)
+                    AccountFormSheet(model: container.makeNewAccountFormModel(), onAdded: onAdded)
                 },
                 onSaved: finish
             )
@@ -146,10 +143,9 @@ struct RootView: View {
         messages.say(text)
     }
 
-    /// Everything open is about a ledger that is no longer there, and so is what was typed on a pad that the system
-    /// closed and nobody has seen again.
     private func finishRestore(_ restored: RestoredCopy) {
         welcome.restoreLanded()
+        // What was typed on a pad that the system closed, and nobody has seen again, was about the ledger that is gone.
         container.unsavedStore.forget()
         places = OpenPlaces()
         messages.say(restored.text)

@@ -3,7 +3,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The lines under the answer in `docs/product/home.md`. Today is 27 December 2026.
 struct MonthTotalTests {
     private let fixture: HomeFixture
 
@@ -41,7 +40,6 @@ struct MonthTotalTests {
                 == ["Entró +S/ 2,500.00", "Diferencia +S/ 1,342.50"])
     }
 
-    /// Each line as it is written, with a usual space after the symbol.
     private func totals(
         spent: Int64, income: Int64? = nil, limitCents: Int64? = nil, month: Int = 12
     ) throws -> [String] {

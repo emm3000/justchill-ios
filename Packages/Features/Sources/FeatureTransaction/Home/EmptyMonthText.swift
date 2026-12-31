@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// What Inicio says about a Month in which nothing was noted.
 struct EmptyMonthText {
     let title: String
     let detail: String

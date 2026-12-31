@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The answer of Inicio: what was spent, or what is left of the limit, and one sentence about it.
 struct MonthFigure: View {
     let answer: MonthAnswer
     let month: Month

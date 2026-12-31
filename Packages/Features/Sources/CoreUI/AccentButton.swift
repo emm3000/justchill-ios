@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The main action of a screen, as wide as its place.
 public struct AccentButton: View {
     private let title: String
     private let action: () -> Void

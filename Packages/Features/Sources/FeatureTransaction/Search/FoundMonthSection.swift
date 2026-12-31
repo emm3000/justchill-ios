@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// What was found in one Month: its title, its total and its Movements.
 struct FoundMonthSection: View {
     let month: FoundMonth
     let filter: MovementFilter

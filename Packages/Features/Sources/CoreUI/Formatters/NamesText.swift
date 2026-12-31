@@ -1,13 +1,10 @@
 import Foundation
 
-/// Names in one line: "Yape y Efectivo", or "Yape, Efectivo y 2 más". `docs/product/copies.md`,
-/// "What is only on this phone".
 public struct NamesText: Equatable, Sendable {
     private static let mostWrittenWhole = 3
 
     public let text: String
 
-    /// Nil with no names.
     public init?(_ names: [String]) {
         guard let last = names.last else { return nil }
         guard names.count > 1 else {
@@ -21,7 +18,6 @@ public struct NamesText: Equatable, Sendable {
         text = "\(names.dropLast().joined(separator: ", ")) \(Self.and(before: last)) \(last)"
     }
 
-    /// "y" is "e" before the sound of an "i": "e Interbank" and "e Hijos", but "y Hielo".
     private static func and(before name: String) -> String {
         let letters = name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
         let withoutH = letters.hasPrefix("h") ? letters.dropFirst() : letters[...]

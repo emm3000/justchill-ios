@@ -1,7 +1,6 @@
 import CoreUI
 import Testing
 
-/// How names are joined, in `docs/product/copies.md`, and the examples of `docs/product/settings.md`.
 struct NamesTextTests {
     @Test(
         "up to three names are written whole",

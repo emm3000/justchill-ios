@@ -2,17 +2,14 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Anotar: an Amount, then a tap on its Category, which saves. The page of a new Category and the form of a new Account
-/// come from `App`, because they belong to another feature.
 public struct AmountPadScreen<NewCategoryPage: View, NewAccountForm: View>: View {
-    /// What can be open over the pad. One at a time.
     private enum Sheet: Identifiable {
         case more, account, newAccount, day, note
 
         var id: Self { self }
     }
 
-    /// What waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
+    // It waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
     private enum Next {
         case newCategory(NewCategory)
         case newAccount
@@ -23,23 +20,20 @@ public struct AmountPadScreen<NewCategoryPage: View, NewAccountForm: View>: View
     @State private var scrollPosition = ScrollPosition(edge: .top)
     @State private var openSheet: Sheet?
     @State private var next: Next?
-    /// The page over the pad, when it is open.
     @State private var newCategory: NewCategory?
-    /// A tap in "Más", or on the page of a new Category, saved nothing, and the pad still has to say why.
     @State private var isAnswerUnread = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
-    private let newCategoryPage: (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
-    private let newAccountForm: (@escaping (Account) -> Void) -> NewAccountForm
+    private let newCategoryPage: (NewCategory, _ onCreated: @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
+    private let newAccountForm: (_ onAdded: @escaping (Account) -> Void) -> NewAccountForm
     private let onSaved: (Movement, CoreDomain.Category?) -> Void
 
-    /// Each builder gets what to call with what was created, as it was stored. The pad closes what it opened.
     public init(
         model: AmountPadModel,
         @ViewBuilder newCategoryPage:
-            @escaping (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
-        @ViewBuilder newAccountForm: @escaping (@escaping (Account) -> Void) -> NewAccountForm,
+            @escaping (NewCategory, _ onCreated: @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
+        @ViewBuilder newAccountForm: @escaping (_ onAdded: @escaping (Account) -> Void) -> NewAccountForm,
         onSaved: @escaping (Movement, CoreDomain.Category?) -> Void
     ) {
         _model = State(initialValue: model)
@@ -168,7 +162,7 @@ public struct AmountPadScreen<NewCategoryPage: View, NewAccountForm: View>: View
             categories: model.allCategories,
             newName: model.newName,
             onTap: save,
-            onNew: { close(then: .newCategory(model.newCategory(named: $0))) }
+            onLeaveForNew: { close(then: .newCategory(model.newCategory(named: $0))) }
         )
         .disabled(!model.acceptsTaps)
     }
@@ -201,7 +195,6 @@ public struct AmountPadScreen<NewCategoryPage: View, NewAccountForm: View>: View
         }
     }
 
-    /// The page stays until the Movement is saved, which closes the whole pad, or is not, and the pad says why.
     private func save(inCreated category: CoreDomain.Category) {
         Task {
             if let movement = await model.save(inCreated: category) {

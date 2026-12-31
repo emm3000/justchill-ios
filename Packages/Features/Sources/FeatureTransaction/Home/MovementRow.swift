@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// One Movement in a day's list. Its words are in `ListedMovement+RowText.swift`.
 struct MovementRow: View {
     let listed: ListedMovement
 

@@ -6,17 +6,14 @@ import FeatureSettings
 import FeatureTransaction
 import SwiftUI
 
-/// One tab: its first screen and the pages pushed over it, all of them with the messages of the app.
 struct TabStack<FirstScreen: View, BottomButton: View>: View {
     let container: AppContainer
     let messages: MessageModel
     let onOpenPad: (Pad) -> Void
     @Binding var place: TabPlace
-    /// A copy took the place of the whole ledger, so no page is about what is stored any more.
     let onRestored: (RestoredCopy) -> Void
     let onLeaveForHome: (String) -> Void
     @ViewBuilder let firstScreen: FirstScreen
-    /// Under the message, always at hand.
     @ViewBuilder let bottomButton: BottomButton
 
     var body: some View {

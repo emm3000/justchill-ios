@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// "Reintentar", beside the news that something could not be read.
 public struct RetryButton: View {
     private let onRetry: () -> Void
 

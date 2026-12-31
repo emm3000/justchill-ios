@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// Choosing the Month that Inicio shows. Today is 27 December 2026.
 @Suite(.timeLimit(.minutes(1)))
 struct HomeMonthChoiceTests {
     private let fixture: HomeFixture
@@ -198,7 +197,6 @@ struct HomeMonthChoiceTests {
         #expect(model.monthsOffered == [october, november, december])
     }
 
-    /// Showing December. Nobody is reading when it returns.
     private func makeReadModel() async -> HomeModel {
         let model = fixture.makeModel(movements: movements)
         let reading = Task { await model.observe() }

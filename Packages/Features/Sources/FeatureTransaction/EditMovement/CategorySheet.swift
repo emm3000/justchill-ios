@@ -2,21 +2,14 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "¿En qué fue?": every Category of both types, found by name, or none at all. A tap picks and closes.
 struct CategorySheet: View {
     let type: MovementType
-    /// Nil when the page shows no Category, and then there is none to leave.
     let pickedID: CategoryID?
-    /// The groups that hold what the word finds.
-    let groups: (String) -> [EditMovementModel.CategoryGroup]
-    /// The name a new Category would have, from the word. Nil when it cannot be created.
-    let newName: (String) -> String?
-    /// Nil for "Dejar sin categoría".
+    let groups: (_ word: String) -> [EditMovementModel.CategoryGroup]
+    let newName: (_ word: String) -> String?
     let onPick: (CoreDomain.Category?) -> Void
-    /// With the name for it, or nil for "Nueva". It has to close the sheet.
-    let onNew: (String?) -> Void
+    let onLeaveForNew: (_ name: String?) -> Void
 
-    /// Gone with the sheet, so it opens with no word.
     @State private var searchedWord = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -37,7 +30,7 @@ struct CategorySheet: View {
                         ForEach(group.categories, id: \.id, content: row)
                         if group.type == type {
                             let name = newName(searchedWord)
-                            NewCategoryButton(name: name) { onNew(name) }
+                            NewCategoryButton(name: name) { onLeaveForNew(name) }
                         }
                     }
                 }
@@ -107,7 +100,7 @@ private struct CategoryPreview: View {
             },
             newName: { word in word.isEmpty ? nil : word },
             onPick: { _ in },
-            onNew: { _ in }
+            onLeaveForNew: { _ in }
         )
     }
 }

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Every Account, to choose where the Movement goes. Picking one closes it. `additions` are the ways to add another.
 struct AccountSheet<Additions: View>: View {
     let type: MovementType
     let accounts: [Account]
@@ -40,7 +39,6 @@ struct AccountSheet<Additions: View>: View {
 private struct AccountPreview: View {
     var type = MovementType.spend
     var names = ["Efectivo", "Yape", "BCP"]
-    /// As on the pad.
     var offersSuggestions = true
     var hasAddFailed = false
 

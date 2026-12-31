@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The messages on screen: what can be taken back, and above it one with no button, which does not move it.
 public struct MessageLines: View {
     private let offer: MessageModel.Offer?
     private let notice: MessageModel.Notice?

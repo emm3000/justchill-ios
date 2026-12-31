@@ -6,13 +6,12 @@ import Testing
 
 @Suite(.timeLimit(.minutes(1)))
 struct HomeMidnightTests {
-    /// When the app learns that the day changed.
     enum Moment: CaseIterable {
         case midnight, comingBack
     }
 
     private let fixture: HomeFixture
-    /// 31 Dec 2026, 23:59 in Lima. In UTC it is already January.
+    // 31 December, 23:59 in Lima. In UTC it is already January.
     private let clock: MovableClock
     private let movements: InMemoryMovementRepository
 

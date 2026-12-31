@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// A second model over the same store stands for the app starting again.
 @Suite(.timeLimit(.minutes(1)))
 struct AmountPadReturnTests {
     private let fixture: AmountPadFixture

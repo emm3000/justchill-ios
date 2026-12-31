@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// What the app says after a save: "Guardaste S/ 18.00 en Comida", or "… sin categoría".
 public struct SavedText: Equatable, Sendable {
     public let text: String
 

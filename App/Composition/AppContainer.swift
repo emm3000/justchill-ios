@@ -26,10 +26,9 @@ final class AppContainer {
     private let reports: any MonthReportRepository
     private let snapshots: any SnapshotRepository
     let unsavedStore: UnsavedMovementStore
-    /// The only ones: a copy goes on being made, and a Restore that has begun goes on, when the page is left.
+    // One of each for the app: a copy goes on being made, and a Restore that has begun goes on, when the page is left.
     let exports: ExportModel
     let restore: RestoreModel
-    /// As the App Store shows it.
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
     init() throws(DomainError) {
@@ -58,8 +57,7 @@ final class AppContainer {
             exports: exports, snapshots: snapshots, files: snapshotFiles, clock: clock, timeZone: timeZone)
     }
 
-    /// For a new one.
-    func makeAccountFormModel() -> AccountFormModel {
+    func makeNewAccountFormModel() -> AccountFormModel {
         AccountFormModel(accounts: accounts)
     }
 

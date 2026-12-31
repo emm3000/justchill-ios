@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// One day of the Month: its name, what was spent, and its Movements.
 struct MovementDaySection: View {
     let day: MovementDay
     let today: Day

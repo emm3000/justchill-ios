@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// A row that starts with an icon.
 public struct IconRow<Content: View>: View {
     private let symbolName: String
     private let color: Color
     private let content: Content
 
-    /// The symbols differ in width. One width for all keeps the titles in line.
+    // The symbols differ in width. One width for all keeps the titles in line.
     @ScaledMetric private var iconWidth: CGFloat = 28
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -16,7 +15,6 @@ public struct IconRow<Content: View>: View {
         self.content = content()
     }
 
-    /// With large text, an icon beside the title would leave too little width for a word.
     private var layout: AnyLayout {
         dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))

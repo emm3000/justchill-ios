@@ -1,8 +1,6 @@
 import CoreUI
 import SwiftUI
 
-/// What the messages need from the app, once for the welcome and all the tabs: their time, the ledger, the background,
-/// and VoiceOver.
 struct MessageUpkeep: ViewModifier {
     let messages: MessageModel
 

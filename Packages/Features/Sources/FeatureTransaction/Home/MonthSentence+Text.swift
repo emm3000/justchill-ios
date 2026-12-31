@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension MonthSentence {
-    /// What Inicio says under the figure of a Month in which `spend` was spent. Nil when there is nothing to say.
     func text(in month: Month, spend: Amount, isClosed: Bool) -> String? {
         switch self {
         case .compared(let comparison): comparison.text(for: month, isCurrent: !isClosed)

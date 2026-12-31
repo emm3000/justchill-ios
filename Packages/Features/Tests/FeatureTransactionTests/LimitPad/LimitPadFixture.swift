@@ -5,7 +5,6 @@ import Foundation
 
 @testable import FeatureTransaction
 
-/// The pad of the limit on 27 December 2026, over the Movements and the limits of a `HomeFixture`.
 struct LimitPadFixture {
     let home: HomeFixture
 
@@ -29,7 +28,6 @@ struct LimitPadFixture {
             timeZone: home.lima)
     }
 
-    /// Open, read and with nobody reading any more.
     func makeOpenModel(
         limitCents: Int64? = nil, limits: InMemoryMonthlyLimitRepository? = nil
     ) async throws -> LimitPadModel {

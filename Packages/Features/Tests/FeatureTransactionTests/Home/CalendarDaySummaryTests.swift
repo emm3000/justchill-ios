@@ -3,7 +3,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// What a day of the calendar says, in `docs/product/home.md`. Today is Sunday 27 December 2026.
 struct CalendarDaySummaryTests {
     private let fixture: HomeFixture
     private let today: Day

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import Testing
 
-/// "Under a day" in `docs/product/home.md`.
 struct ShortAmountTextTests {
     @Test("an Amount under one sol is only said to be less than one")
     func writesLessThanOneSol() throws {

@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension AmountRange {
-    /// What the filter "Monto" says while it is on: "S/ 10 a S/ 50".
     var filterText: String {
         switch self {
         case .from(let lower): "Desde \(lower.shortestText)"
@@ -12,7 +11,6 @@ extension AmountRange {
         }
     }
 
-    /// The end of "Nada …": "entre S/ 10 y S/ 50".
     var inSentence: String {
         switch self {
         case .from(let lower): "desde \(lower.shortestText)"
@@ -24,7 +22,6 @@ extension AmountRange {
 }
 
 extension Amount {
-    /// "S/ 10" with no cents, and "S/ 10.50" with them.
     fileprivate var shortestText: String {
         cents.isMultiple(of: Self.centsPerSol) ? SolesText(cents / Self.centsPerSol).text : MoneyText(self).text
     }

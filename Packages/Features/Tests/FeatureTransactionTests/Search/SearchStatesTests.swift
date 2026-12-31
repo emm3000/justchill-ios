@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The table of states in `docs/product/search.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct SearchStatesTests {
     private let fixture: SearchFixture

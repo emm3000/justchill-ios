@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A title, a line under it, and an Amount when there is one.
 public struct TitledAmountRow: View {
     private let title: String
     private let line: String?

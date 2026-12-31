@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Opened by the title of Inicio. A Month shows behind it and this stays open. A day closes it.
 struct MonthChoiceSheet: View {
     let model: HomeModel
     let onPickDay: (Day) -> Void
@@ -74,7 +73,6 @@ struct MonthChoiceSheet: View {
 import CoreTesting
 
 private struct MonthChoicePreview: View {
-    /// How many Months before the current one.
     var monthsBack = 0
     var failsToRead = false
 
@@ -91,13 +89,13 @@ private struct MonthChoicePreview: View {
         .task { await openChoice() }
     }
 
-    /// The Months offered come from a first read, so that one works.
     private func openChoice() async {
         let model = HomeModel(
             movements: movements, limitOffer: PreviewLedger.declinedLimitOffer,
-            clock: FixedClock(now: PreviewLedger.noon), timeZone: .gmt)
+            clock: FixedClock(now: PreviewLedger.december27Noon), timeZone: .gmt)
         self.model = model
         while model.monthsOffered.isEmpty, !Task.isCancelled { await Task.yield() }
+        // The Months offered come from a first read, so that one works.
         if failsToRead { movements.failNextLedgerReads(with: .storageFailure) }
         model.show((0..<monthsBack).reduce(model.month) { month, _ in month.previous })
     }

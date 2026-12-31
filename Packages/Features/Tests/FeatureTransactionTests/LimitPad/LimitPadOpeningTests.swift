@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// What the pad of `docs/product/monthly-limit.md` shows when it opens: the Amount, the hint, the note and the states.
 @Suite(.timeLimit(.minutes(1)))
 struct LimitPadOpeningTests {
     private let fixture: LimitPadFixture

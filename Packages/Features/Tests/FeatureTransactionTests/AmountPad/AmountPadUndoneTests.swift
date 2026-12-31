@@ -5,11 +5,9 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The pad that "Deshacer" brought back. `docs/product/undo.md`, "The pad that comes back".
 @Suite(.timeLimit(.minutes(1)))
 struct AmountPadUndoneTests {
     private let fixture: AmountPadFixture
-    /// 28 Dec 2026, 13:47:00 in Lima.
     private let clock: MovableClock
 
     init() throws {
@@ -199,7 +197,6 @@ struct AmountPadUndoneTests {
             try saved.occurredAt == OccurredAt(year: 2026, month: 12, day: 28, hour: 13, minute: 47, second: 0))
     }
 
-    /// S/ 18.00, "Almuerzo", on 28 December 2026 at 13:45:10 unless another is given.
     private func makeLunch(cents: Int64 = 1_800, at occurredAt: OccurredAt? = nil) throws -> Movement {
         Movement(
             id: MovementID("A"), type: .spend, amount: try Amount(cents: cents), description: "Almuerzo",
