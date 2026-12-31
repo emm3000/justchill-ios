@@ -1,0 +1,66 @@
+#!/usr/bin/env zsh
+source "${0:A:h}/support.zsh"
+
+posted() { called "--method POST repos/{owner}/{repo}/statuses/$tip --silent -f context=local-gate -f state=$1"; }
+posts() { exits "$1" && posted "$2" && called "gate on justchill-agent"; }
+posts_nothing() { ! exits 0 && says "$1" && ! called POST; }
+refuses_before_the_gate() { posts_nothing "$1" && ! called "gate on"; }
+
+new_repo; new_peer
+run justchill-local-gate page
+check "posts success on the commit of the folder" posts 0 success
+
+new_repo; new_peer
+GATE='exit 1' run justchill-local-gate page
+check "posts failure when the gate fails" posts 1 failure
+
+new_repo; new_peer
+GATE='exit 124' run justchill-local-gate page
+check "posts nothing when the build ran out of time" posts_nothing "ran out of time"
+
+new_repo; new_peer
+GATE='kill -9 $$' run justchill-local-gate page
+check "posts nothing when the gate was killed" posts_nothing "was killed"
+
+new_repo; new_peer
+export GATE='sleep 20 & echo $! > "$FAKE/sleeper"; wait'
+"$repo/scripts/justchill-local-gate" page > "$work/output" 2>&1 &
+local_gate=$!
+for attempt in {1..50}; do [[ -s "$FAKE/sleeper" ]] && break; sleep 0.1; done
+kill "$local_gate"
+exit_code=0
+wait "$local_gate" || exit_code=$?
+unset GATE
+check "posts nothing when it is stopped" posts_nothing "was stopped"
+check "stops the gate with it" eval '! kill -0 "$(< "$FAKE/sleeper")" 2> /dev/null'
+
+new_repo; new_peer
+GATE='echo more > App/more.swift' run justchill-local-gate page
+check "posts nothing when files changed during the gate" posts_nothing "uncommitted work"
+
+new_repo; new_peer
+GATE='git commit -q --allow-empty -m more' run justchill-local-gate page
+check "posts nothing when the commit changed during the gate" posts_nothing "moved away from $tip"
+
+new_repo; new_peer
+echo more > "$peer/more.swift"
+run justchill-local-gate page
+check "refuses uncommitted work" refuses_before_the_gate "more.swift"
+
+new_repo; new_peer
+trunk_moves_on
+run justchill-local-gate page
+check "refuses a commit without the current trunk" refuses_before_the_gate "rebase it first"
+
+new_repo; new_peer
+touch "$FAKE/commit-is-not-pushed"
+run justchill-local-gate page
+check "refuses a commit that is not on GitHub" refuses_before_the_gate "push it first"
+
+new_repo
+run justchill-local-gate page
+check "refuses a peer with no folder" refuses_before_the_gate "there is no folder"
+run justchill-local-gate
+check "never gates the owner's folder" exits 64
+
+finish

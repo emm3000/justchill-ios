@@ -1,0 +1,19 @@
+#!/usr/bin/env zsh
+# Stand-in for gh. Every answer is a file in $FAKE that the test wrote.
+echo "gh $*" >> "$FAKE/calls"
+[[ ! -e "$FAKE/github-is-down" ]] || exit 1
+filter="${@[-1]}"
+
+case "$*" in
+  "pr view "*) jq -r "$filter" "$FAKE/pull-request.json" ;;
+  "pr list --head "*) jq -r "$filter" "$FAKE/merged.json" ;;
+  "pr merge "*)
+    [[ ! -e "$FAKE/merge-does-nothing" ]] || exit 0
+    jq '.state = "MERGED"' "$FAKE/pull-request.json" > "$FAKE/next.json"
+    mv "$FAKE/next.json" "$FAKE/pull-request.json"
+    ;;
+  "api repos/{owner}/{repo}/commits/"*"/status?per_page=100 "*) jq -r "$filter" "$FAKE/statuses.json" ;;
+  "api repos/{owner}/{repo}/commits/"*) [[ ! -e "$FAKE/commit-is-not-pushed" ]] ;;
+  "api --method POST repos/{owner}/{repo}/statuses/"*) ;;
+  *) echo "the stand-in for gh does not know: $*" >&2; exit 99 ;;
+esac

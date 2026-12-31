@@ -1,0 +1,55 @@
+#!/usr/bin/env zsh
+# Runs scripts/gate on the commit in ../justchill-<peer> and posts the result
+# on GitHub, on that exact commit, as the status local-gate.
+set -euo pipefail
+
+refuse() {
+  echo "nothing posted: $1" >&2
+  exit 1
+}
+
+if (( $# != 1 )) || [[ ! "$1" =~ '^[a-z][a-z0-9-]*$' ]]; then
+  echo "usage: scripts/justchill-local-gate <peer>" >&2
+  exit 64
+fi
+
+main="$(git -C "${0:A:h}" rev-parse --path-format=absolute --git-common-dir)"
+main="${main:h}"
+folder="$main-$1"
+[[ -d "$folder" ]] || refuse "there is no folder $folder"
+cd "$folder"
+
+check_folder_is_clean() {
+  local changes
+  changes="$(git status --porcelain --untracked-files=all)"
+  [[ -z "$changes" ]] || refuse "$folder has uncommitted work:"$'\n'"$changes"
+}
+
+check_folder_is_clean
+sha="$(git rev-parse HEAD)"
+git fetch -q origin trunk
+git merge-base --is-ancestor origin/trunk "$sha" || refuse "$sha does not contain the current origin/trunk: rebase it first"
+gh api "repos/{owner}/{repo}/commits/$sha" --silent || refuse "GitHub does not have $sha: push it first"
+
+longest_gate=3000
+JUSTCHILL_SIMULATOR=justchill-agent /usr/bin/timeout -k 5 "$longest_gate" scripts/gate &
+gate=$!
+trap 'kill "$gate"; wait "$gate"; refuse "the gate was stopped"' INT TERM HUP
+code=0
+wait "$gate" || code=$?
+trap - INT TERM HUP
+
+if (( code == 124 || code > 128 )); then
+  refuse "the gate was killed or ran out of time (exit code $code)"
+fi
+check_folder_is_clean
+[[ "$(git rev-parse HEAD)" == "$sha" ]] || refuse "$folder moved away from $sha during the gate"
+
+state=success
+(( code == 0 )) || state=failure
+gh api --method POST "repos/{owner}/{repo}/statuses/$sha" --silent \
+  -f context=local-gate -f state="$state" -f description="scripts/gate took ${SECONDS}s on the Mac" ||
+  refuse "the gate ended in $state, but GitHub did not take the status"
+
+echo "local-gate: $state on $sha"
+exit "$code"
