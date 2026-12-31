@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # Closes a peer whose work is merged: its session, its pane, its folder
-# ../justchill-<peer> and its branch, here and on GitHub.
+# ../justchill-<peer>, what Xcode built from that folder, and its branch, here
+# and on GitHub.
 set -euo pipefail
 
 refuse() {
@@ -16,6 +17,7 @@ peer="$1"
 main="$(git -C "${0:A:h}" rev-parse --path-format=absolute --git-common-dir)"
 main="${main:h}"
 folder="$main-$peer"
+derived_data="${JUSTCHILL_DERIVED_DATA:-$HOME/Library/Developer/Xcode/DerivedData}"
 rg --quiet --fixed-strings --line-regexp "worktree $folder" <<< "$(git -C "$main" worktree list --porcelain)" ||
   refuse "$folder is not a folder of this repo"
 
@@ -99,7 +101,38 @@ end_processes_inside() {
     fi
     sleep 1
   done
-  refuse "still running in $folder: ${(j:, :)inside}"
+  kill_xcode_helper
+}
+
+# Xcode's DTServiceHub ignores SIGTERM and holds no work. Anything else that is
+# still running may hold some, so it is refused.
+kill_xcode_helper() {
+  local process
+  find_processes_inside
+  for process in "${inside[@]}"; do
+    [[ "${process#* }" == DTServiceHub ]] || refuse "still running in $folder: ${(j:, :)inside}"
+  done
+  for process in "${inside[@]}"; do
+    kill -KILL "${process%% *}" 2> /dev/null || continue
+    echo "killed $process"
+  done
+  sleep 1
+  find_processes_inside
+  (( ! ${#inside} )) || refuse "still running in $folder: ${(j:, :)inside}"
+}
+
+# Xcode writes the path of the project in the info.plist of each build folder.
+remove_builds() {
+  local info project
+  for info in "$derived_data"/*/info.plist(N); do
+    project="$(plutil -extract WorkspacePath raw -o - "$info" 2> /dev/null)" || continue
+    [[ "$project" == "$folder"/* ]] || continue
+    if /bin/rm -rf "${info:h}"; then
+      echo "removed ${info:h}"
+    else
+      echo "left ${info:h}: remove it by hand" >&2
+    fi
+  done
 }
 
 check_nothing_would_be_lost
@@ -116,6 +149,7 @@ check_nothing_would_be_lost
 
 git -C "$main" worktree remove "$folder"
 echo "removed $folder"
+remove_builds
 [[ -n "$branch" ]] || exit 0
 
 git -C "$main" branch -q -D "$branch"

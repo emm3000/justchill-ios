@@ -8,6 +8,18 @@ new_merged_peer() {
   new_repo
   new_peer
   echo "[{\"headRefOid\":\"$tip\"}]" > "$FAKE/merged.json"
+  export JUSTCHILL_DERIVED_DATA="$FAKE/DerivedData"
+}
+# What Xcode keeps for a project: a folder with the project's path in info.plist.
+new_build() {
+  mkdir -p "$JUSTCHILL_DERIVED_DATA/$1/Build"
+  plutil -create xml1 "$JUSTCHILL_DERIVED_DATA/$1/info.plist"
+  plutil -insert WorkspacePath -string "$2" "$JUSTCHILL_DERIVED_DATA/$1/info.plist"
+}
+has_build() { [[ -d "$JUSTCHILL_DERIVED_DATA/$1/Build" ]]; }
+# A program with the name given that ignores SIGTERM.
+build_stubborn() {
+  cc -x c -o "$work/$1" - <<< $'#include <signal.h>\n#include <unistd.h>\nint main(void) { signal(SIGTERM, SIG_IGN); return sleep(60); }'
 }
 nothing_is_merged() { echo '[]' > "$FAKE/merged.json"; }
 alive() { kill -0 "$1" 2> /dev/null; }
@@ -33,6 +45,36 @@ check "ends its session" eval '! alive "$session"'
 check "closes its pane and no other" eval 'called "pane close w1:p2" && ! called "pane close w1:p1" && ! called "pane close w9:p9"'
 check "ends nothing outside the folder" eval 'alive "$orchestrator" && alive "$stranger" && alive "$neighbour"'
 check "keeps trunk and the owner's folder" eval 'branch_here trunk && branch_on_github trunk && [[ -f "$repo/App/start.swift" ]]'
+
+new_merged_peer
+new_build justchill-aaa "$peer/justchill.xcodeproj"
+new_build justchill-bbb "$repo-page-two/justchill.xcodeproj"
+new_build justchill-ccc "$repo/justchill.xcodeproj"
+mkdir -p "$JUSTCHILL_DERIVED_DATA/justchill-ddd/Build"
+run justchill-wave-close page
+check "removes the peer's Xcode build" eval 'exits 0 && ! has_build justchill-aaa'
+check "keeps the build of a peer with a similar name" has_build justchill-bbb
+check "keeps the owner's build" has_build justchill-ccc
+check "keeps a build that does not say whose it is" has_build justchill-ddd
+
+new_merged_peer
+build_stubborn DTServiceHub
+start_in "$peer" "$work/DTServiceHub"; helper="$process"
+start_in "$repo" "$work/DTServiceHub"; helper_of_the_owner="$process"
+run justchill-wave-close page
+check "kills Xcode's helper when it does not end" eval 'exits 0 && [[ ! -e "$peer" ]] && ! alive "$helper"'
+check "leaves Xcode's helper of another folder" alive "$helper_of_the_owner"
+kill -KILL "$helper" "$helper_of_the_owner" 2> /dev/null
+
+new_merged_peer
+new_build justchill-aaa "$peer/justchill.xcodeproj"
+build_stubborn stubborn
+start_in "$peer" "$work/DTServiceHub"; helper="$process"
+start_in "$peer" "$work/stubborn"; stubborn="$process"
+run justchill-wave-close page
+check "refuses any other process that does not end, and kills nothing" eval 'refuses "$stubborn stubborn" && alive "$stubborn" && alive "$helper"'
+check "keeps the build when it refuses" has_build justchill-aaa
+kill -KILL "$helper" "$stubborn" 2> /dev/null
 
 new_merged_peer
 echo more > "$peer/more.swift"
