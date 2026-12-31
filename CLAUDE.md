@@ -73,6 +73,8 @@ Stack: Xcode 27, Swift 6.4, iOS 27.0, SwiftUI, Observation, GRDB, Swift Testing,
 ## Work
 
 - Issues are the work, in GitHub `emm3000/justchill-ios`: `gh issue list --label ready-for-agent`. Commands, labels and how skills use the glossary and the ADRs: `docs/agents/issue-tracker.md`.
+- A bug of unknown cause: `mattpocock-skills:diagnosing-bugs`. New or changed behaviour: `mattpocock-skills:tdd`.
+- A decision on the domain, or a term: `mattpocock-skills:domain-modeling`.
 - `/agents-review` reviews the pending diff, `/release` tags a version.
 - `/wave <issues>` opens one session per ticket, two at most. Read `docs/agents/multi-session.md` first. A session that got its ticket that way reads `docs/agents/peer.md` instead.
 - `docs/release.md` before a release or a privacy change.

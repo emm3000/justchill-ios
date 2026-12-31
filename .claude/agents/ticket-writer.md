@@ -22,10 +22,11 @@ English, neutral register, sized for one PR, at most 30 lines, self-sufficient f
 
 1. Title `<Area>: <slice>` matching the existing tickets.
 2. At most 3 lines of context, then pointers to the PRD row, the ADR and the implementation files.
-3. `Done when`: at most five conditions that can be shown false. Prefer a command with its expected output. Always the last item: `scripts/gate` green. Name the module `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list.
-4. For UI: the states listed at the end of `.claude/rules/ui.md` and a picture of every changed screen and state, taken as `docs/agents/multi-session.md` says.
+3. `Done when`: at most five conditions that can be shown false. Prefer a command with its expected output, and run it before you write it: a check on a folder that does not exist passes without looking. Always the last item: `scripts/gate` green when the ticket needs the simulator, `swift test` green when it does not. Then the gate is the orchestrator's. Name the module `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list.
+4. For UI: the states listed at the end of `.claude/rules/ui.md` and a picture of every changed screen and state, taken as `docs/agents/peer.md` says, under Pictures.
 5. Known gaps between the PRD and the code, factual, no redesign.
-6. Label `ready-for-agent`; `needs-info` instead when the PRD row is too thin to write a falsifiable criterion, with the missing fact named.
+6. The tickets that must merge first: `Blocked by #<n>`, or `Blocked by: none`. Create those first, to have their numbers.
+7. Label `ready-for-agent`; `needs-info` instead when the PRD row is too thin to write a falsifiable criterion, with the missing fact named.
 
 ## Wave plan
 
