@@ -25,15 +25,20 @@ struct PromptLine: View {
         switch prompt {
         case .askAmount, .missingAmount: "¿Cuánto fue?"
         case .askCategory: "\(type.categoryQuestion) Toca y queda guardado"
+        case .askCategoryAgain: "Ya no está guardado. \(type.categoryQuestionAgain)"
         case .saveFailed: "No se guardó. Toca la categoría otra vez"
         case .alreadyNoted: "Ya lo habías anotado"
         }
     }
 
-    /// An answer to a tap is read aloud. A question is not.
-    var isAnswer: Bool {
+    /// An answer to a tap, and what "Deshacer" did, are read aloud. A question is not.
+    var isReadAloud: Bool {
+        isAnswer || prompt == .askCategoryAgain
+    }
+
+    private var isAnswer: Bool {
         switch prompt {
-        case .askAmount, .askCategory: false
+        case .askAmount, .askCategory, .askCategoryAgain: false
         case .missingAmount, .saveFailed, .alreadyNoted: true
         }
     }
@@ -42,7 +47,7 @@ struct PromptLine: View {
         switch prompt {
         case .askAmount: .secondary
         case .missingAmount, .alreadyNoted: AppColor.attention
-        case .askCategory: .primary
+        case .askCategory, .askCategoryAgain: .primary
         case .saveFailed: .red
         }
     }
@@ -55,6 +60,7 @@ struct PromptLine: View {
         PromptLine(prompt: .missingAmount, type: .spend)
         PromptLine(prompt: .askCategory, type: .spend)
         PromptLine(prompt: .askCategory, type: .income)
+        PromptLine(prompt: .askCategoryAgain, type: .spend)
         PromptLine(prompt: .saveFailed, type: .spend)
         PromptLine(prompt: .alreadyNoted, type: .spend)
     }

@@ -15,6 +15,11 @@ public struct UnsavedMovementStore {
         load() == nil
     }
 
+    /// The next pad to open is the one that "Deshacer" brings back.
+    public func bringBack(_ undone: Movement) {
+        keep(UnsavedMovement(undone: undone))
+    }
+
     /// Nil too when the file cannot be read: the pad then starts empty.
     func load() -> UnsavedMovement? {
         guard let data = try? Data(contentsOf: file),
@@ -41,6 +46,13 @@ private struct StoredMovement: Codable {
         let day: Int
     }
 
+    struct UndoneTime: Codable {
+        let day: PickedDay
+        let hour: Int
+        let minute: Int
+        let second: Int
+    }
+
     let movementID: String
     let type: String
     let typedAmount: String
@@ -48,24 +60,47 @@ private struct StoredMovement: Codable {
     let pickedDay: PickedDay?
     let note: String
     let isAlreadyNoted: Bool
+    let undoneTime: UndoneTime?
 
     init(_ unsaved: UnsavedMovement) {
         movementID = unsaved.movementID.rawValue
         type = unsaved.type.rawValue
         typedAmount = unsaved.typedAmount.shown
         pickedAccountID = unsaved.pickedAccountID?.rawValue
-        pickedDay = unsaved.pickedDay.map {
-            PickedDay(year: $0.month.year, month: $0.month.number, day: $0.number)
-        }
+        pickedDay = unsaved.pickedDay.map { PickedDay($0) }
         note = unsaved.noteText
         isAlreadyNoted = unsaved.isAlreadyNoted
+        undoneTime = unsaved.undoneOccurredAt.map {
+            UndoneTime(day: PickedDay(Day($0)), hour: $0.hour, minute: $0.minute, second: $0.second)
+        }
+    }
+}
+
+extension StoredMovement.PickedDay {
+    init(_ day: Day) {
+        self.init(year: day.month.year, month: day.month.number, day: day.number)
+    }
+}
+
+extension OccurredAt {
+    fileprivate init(_ stored: StoredMovement.UndoneTime) throws(DomainError) {
+        try self.init(
+            year: stored.day.year, month: stored.day.month, day: stored.day.day, hour: stored.hour,
+            minute: stored.minute, second: stored.second)
     }
 }
 
 extension UnsavedMovement {
     fileprivate init?(_ stored: StoredMovement) {
         guard let type = MovementType(rawValue: stored.type), let note = Note(stored.note) else { return nil }
-        self.init(movementID: MovementID(stored.movementID), isAlreadyNoted: stored.isAlreadyNoted)
+        var undoneOccurredAt: OccurredAt?
+        if let time = stored.undoneTime {
+            guard let occurredAt = try? OccurredAt(time) else { return nil }
+            undoneOccurredAt = occurredAt
+        }
+        self.init(
+            movementID: MovementID(stored.movementID), isAlreadyNoted: stored.isAlreadyNoted,
+            undoneOccurredAt: undoneOccurredAt)
         self.type = type
         typedAmount = TypedAmount(typing: stored.typedAmount)
         pickedAccountID = stored.pickedAccountID.map { AccountID($0) }

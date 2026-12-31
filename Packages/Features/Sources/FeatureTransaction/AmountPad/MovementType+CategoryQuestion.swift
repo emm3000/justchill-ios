@@ -8,4 +8,12 @@ extension MovementType {
         case .income: "¿De dónde vino?"
         }
     }
+
+    /// What the pad that "Deshacer" brought back asks, after "Ya no está guardado."
+    var categoryQuestionAgain: String {
+        switch self {
+        case .spend: "¿En qué fue?"
+        case .income: "¿De dónde vino?"
+        }
+    }
 }
