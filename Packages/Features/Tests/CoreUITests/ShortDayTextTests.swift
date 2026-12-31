@@ -30,4 +30,15 @@ struct ShortDayTextTests {
 
         #expect(try ShortDayText(Day(year: 2026, month: month, day: 25), today: today).text == expected)
     }
+
+    @Test(
+        "writes the date of today and yesterday too, with its year when it is not this one",
+        arguments: [
+            (2026, 12, 28, "28 dic"), (2026, 12, 27, "27 dic"), (2026, 11, 22, "22 nov"), (2025, 12, 31, "31 dic 2025"),
+        ])
+    func writesDate(year: Int, month: Int, number: Int, expected: String) throws {
+        let today = try Day(year: 2026, month: 12, day: 28)
+
+        #expect(try ShortDayText(Day(year: year, month: month, day: number), today: today).date == expected)
+    }
 }

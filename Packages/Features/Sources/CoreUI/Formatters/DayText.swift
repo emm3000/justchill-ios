@@ -11,22 +11,33 @@ public struct DayText: Equatable, Sendable {
     public let spokenText: String
     /// "Hoy", "Ayer", "Domingo 22 de noviembre", or "Miércoles 31 de diciembre de 2025" when it is not this year.
     public let textInFull: String
+    /// "hoy", "ayer", "el 22 de noviembre", or "el 31 de diciembre de 2025" when it is not this year.
+    public let inSentence: String
 
     public init(_ day: Day, today: Day) {
         let name = Self.weekdayAndNumber(of: day)
         let nameInFull = "\(name) de \(MonthText(day.month).inSentence)"
+        let isThisYear = day.month.year == today.month.year
+        let monthInSentence = "\(MonthText(day.month).inSentence)\(isThisYear ? "" : " de \(day.month.year)")"
         spokenText = day == today ? "Hoy, \(nameInFull)" : nameInFull
         if day == today {
             text = "Hoy"
             textInFull = "Hoy"
+            inSentence = "hoy"
         } else if day == today.previous {
             text = "Ayer, \(name)"
             textInFull = "Ayer"
+            inSentence = "ayer"
         } else {
             text = name.capitalized
-            let year = day.month.year == today.month.year ? "" : " de \(day.month.year)"
-            textInFull = "\(name.capitalized) de \(MonthText(day.month).inSentence)\(year)"
+            textInFull = "\(name.capitalized) de \(monthInSentence)"
+            inSentence = "el \(day.number) de \(monthInSentence)"
         }
+    }
+
+    /// The same as `inSentence`, with its capital.
+    public var startingLine: String {
+        inSentence.prefix(1).uppercased() + inSentence.dropFirst()
     }
 
     private static func weekdayAndNumber(of day: Day) -> String {

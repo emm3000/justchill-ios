@@ -1,20 +1,25 @@
 import CoreDomain
 
-/// A day said in a few characters: "Hoy", "Ayer" or "25 dic", with no year.
+/// A day said in a few characters.
 public struct ShortDayText: Equatable, Sendable {
     private static let monthNames = [
         "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic",
     ]
 
+    /// "Hoy", "Ayer" or "25 dic", with no year.
     public let text: String
+    /// "25 dic" also for today, or "31 dic 2025" when it is not this year.
+    public let date: String
 
     public init(_ day: Day, today: Day) {
+        let numberAndMonth = "\(day.number) \(Self.monthNames[day.month.number - 1])"
+        date = day.month.year == today.month.year ? numberAndMonth : "\(numberAndMonth) \(day.month.year)"
         if day == today {
             text = "Hoy"
         } else if day == today.previous {
             text = "Ayer"
         } else {
-            text = "\(day.number) \(Self.monthNames[day.month.number - 1])"
+            text = numberAndMonth
         }
     }
 }
