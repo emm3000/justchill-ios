@@ -9,7 +9,7 @@ struct MonthlyLimitTests {
         #expect(MonthlyLimit(amount)?.amount == amount)
     }
 
-    @Test("zero, céntimos and more than 9,999,999 are refused", arguments: [0, 150, 1_000_000_000] as [Int64])
+    @Test("zero, cents and more than 9,999,999 are refused", arguments: [0, 150, 1_000_000_000] as [Int64])
     func refuses(cents: Int64) throws {
         #expect(MonthlyLimit(try Amount(cents: cents)) == nil)
     }
