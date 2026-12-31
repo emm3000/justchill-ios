@@ -61,9 +61,9 @@ extension Loan {
             id: LoanID(record.loanID),
             direction: direction,
             person: Person(name: record.personName, key: PersonKey(stored: record.personKey)),
-            principal: try Amount(cents: record.principal),
+            principal: try Amount(storedCents: record.principal),
             interest: Interest(stored: record.interestBasisPoints),
-            totalDue: try Amount(cents: record.totalDue),
+            totalDue: try Amount(storedCents: record.totalDue),
             note: record.note,
             lentAt: try OccurredAt(databaseText: record.lentAt)
         )

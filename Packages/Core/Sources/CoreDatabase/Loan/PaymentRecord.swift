@@ -48,7 +48,7 @@ extension Payment {
         self.init(
             id: PaymentID(record.paymentID),
             loanID: LoanID(record.loanID),
-            amount: try Amount(cents: record.amount),
+            amount: try Amount(storedCents: record.amount),
             method: method,
             paidAt: try OccurredAt(databaseText: record.paidAt),
             note: record.note
