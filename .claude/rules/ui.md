@@ -24,7 +24,7 @@ An iPhone app first, with JustChill's colours (ADR 022). What each screen says a
 
 Bars, sheets and buttons keep the background and the glass that the system gives them. Do not paint over them, and do not add glass to content.
 
-**A control of our own** needs a reason that fits in one sentence. Two have it: the amount keypad, because the fifteen seconds depend on it, and the month line, because no system chart says it as simply. They live in `CoreUI`, have a preview of each state and work with VoiceOver. Used by one screen only, a view stays in its feature.
+**A control of our own** needs a reason that fits in one sentence. Three have it: the amount keypad, because the fifteen seconds depend on it; the month line, because no system chart says it as simply; and the calendar of Inicio, because the system's has no documented way to say with VoiceOver what was spent on a day, and it clips the text under it. The first two live in `CoreUI`. All of them have a preview of each state and work with VoiceOver. Used by one screen only, a view stays in its feature.
 
 ## Colour means something
 
