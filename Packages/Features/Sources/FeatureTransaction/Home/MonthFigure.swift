@@ -9,7 +9,7 @@ struct MonthFigure: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: "Gastaste")
+            Text(verbatim: label)
                 .foregroundStyle(.secondary)
             Text(verbatim: spend.text)
                 .font(.largeTitle.bold())
@@ -17,12 +17,16 @@ struct MonthFigure: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .accessibilityLabel(Text(verbatim: spend.spokenText))
-            if let sentence = answer.sentence.text(in: month) {
+            if let sentence = answer.sentence.text(in: month, isClosed: answer.isClosed) {
                 Text(verbatim: sentence)
                     .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    var label: String {
+        answer.isClosed ? "Gastaste en \(MonthText(month).inSentence)" : "Gastaste"
     }
 
     private var spend: MoneyText {

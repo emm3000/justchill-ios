@@ -29,4 +29,14 @@ struct DayTextTests {
     func namesOtherDay(number: Int, expected: String) throws {
         #expect(try DayText(Day(year: 2026, month: 12, day: number), today: today).text == expected)
     }
+
+    @Test("says a day in full, with its Month")
+    func speaksDay() throws {
+        #expect(try DayText(Day(year: 2026, month: 12, day: 24), today: today).spokenText == "jueves 24 de diciembre")
+    }
+
+    @Test("says Hoy before today's full name")
+    func speaksToday() {
+        #expect(DayText(today, today: today).spokenText == "Hoy, domingo 27 de diciembre")
+    }
 }

@@ -110,4 +110,36 @@ struct HomeMidnightTests {
         #expect(try model.today == Day(year: 2026, month: 12, day: 27))
         #expect(model.answer?.sentence == .compared(.less(try Amount(cents: 1_300))))
     }
+
+    @Test("a closed Month that was chosen stays over midnight", arguments: Moment.allCases)
+    func keepsChosenMonth(moment: Moment) async throws {
+        let november = try Month(year: 2026, month: 11)
+        let model = fixture.makeModel(movements: movements, clock: clock)
+        let reading = model.readLikeTheScreen()
+        defer { reading.cancel() }
+        model.show(november)
+        await model.wait { $0.ledger?.month == november }
+
+        try clock.move(to: "2027-01-01T05:00:00Z")
+        switch moment {
+        case .midnight: model.updateToday()
+        case .comingBack: model.comeBack()
+        }
+
+        #expect(try model.today == Day(year: 2027, month: 1, day: 1))
+        #expect(model.month == november)
+        #expect(model.ledger?.month == november)
+    }
+
+    @Test("the current Month, chosen as the way back, gives way to the new one at midnight")
+    func leavesCurrentMonthChosenAgain() throws {
+        let model = fixture.makeModel(movements: movements, clock: clock)
+        model.show(try Month(year: 2026, month: 11))
+        model.show(try Month(year: 2026, month: 12))
+
+        try clock.move(to: "2027-01-01T05:00:00Z")
+        model.updateToday()
+
+        #expect(try model.month == Month(year: 2027, month: 1))
+    }
 }

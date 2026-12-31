@@ -2,20 +2,50 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Inicio: how the current Month is going, and its Movements day by day.
+/// Inicio: how a Month is going, and its Movements day by day.
 public struct HomeScreen: View {
+    private static let figureID = "figure"
+
     @State private var model: HomeModel
+    @State private var isChoosingMonth = false
+    /// Where the list goes once the choice of Month is closed.
+    @State private var pickedDay: Day?
     @Environment(\.scenePhase) private var scenePhase
 
     private let isCovered: Bool
+    private let lastSaved: Movement?
 
     /// `isCovered` is true while something is open over Inicio, such as the pad.
-    public init(model: HomeModel, isCovered: Bool) {
+    /// After each save, `lastSaved` takes Inicio to the Month of that Movement, at the top.
+    public init(model: HomeModel, isCovered: Bool, lastSaved: Movement?) {
         _model = State(initialValue: model)
         self.isCovered = isCovered
+        self.lastSaved = lastSaved
     }
 
     public var body: some View {
+        ScrollViewReader { list in
+            movementList
+                .onChange(of: lastSaved) { _, saved in
+                    guard let saved else { return }
+                    model.showMonth(of: saved)
+                    // With its bottom as the anchor, what is above the figure is on screen too.
+                    list.scrollTo(Self.figureID, anchor: .bottom)
+                }
+                .sheet(isPresented: $isChoosingMonth) {
+                    guard let pickedDay else { return }
+                    list.scrollTo(pickedDay, anchor: .top)
+                    self.pickedDay = nil
+                } content: {
+                    MonthChoiceSheet(model: model) { day in
+                        pickedDay = day
+                        isChoosingMonth = false
+                    }
+                }
+        }
+    }
+
+    private var movementList: some View {
         List {
             switch model.phase {
             case .loading:
@@ -32,7 +62,12 @@ public struct HomeScreen: View {
         .overlay {
             if model.phase == .loading { WaitIndicator() }
         }
-        .navigationTitle(MonthText(model.month).title)
+        .navigationTitle(title)
+        .toolbar {
+            // The first is there until the list scrolls, and the second after.
+            ToolbarItem(placement: .largeTitle) { titleButton.font(.largeTitle.bold()) }
+            ToolbarItem(placement: .title) { titleButton.font(.headline) }
+        }
         .task(id: model.readRequest) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -41,6 +76,33 @@ public struct HomeScreen: View {
         }
         .onChange(of: isInFront) { _, isInFront in
             if isInFront { model.comeBack() }
+        }
+    }
+
+    private var title: String {
+        MonthText(model.month).title(today: model.today)
+    }
+
+    @ViewBuilder
+    private var titleButton: some View {
+        if model.monthsOffered.isEmpty {
+            Text(verbatim: title)
+        } else {
+            Button {
+                isChoosingMonth = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text(verbatim: title)
+                    Image(systemName: "chevron.down")
+                        .imageScale(.small)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: title))
+            .accessibilityHint(Text(verbatim: "Cambiar de mes"))
         }
     }
 
@@ -54,6 +116,7 @@ public struct HomeScreen: View {
             Section {
                 MonthFigure(answer: answer, month: ledger.month)
                     .listRowBackground(Color.clear)
+                    .id(Self.figureID)
             }
             if let income = answer.income {
                 Section {
@@ -61,7 +124,7 @@ public struct HomeScreen: View {
                     AmountLine(money: MoneyText(income.net)) { Text(verbatim: "Diferencia") }
                 }
             }
-            if ledger.listed.isEmpty { nothingThisMonth }
+            if ledger.listed.isEmpty { nothingNoted(in: ledger.month, isClosed: answer.isClosed) }
             ForEach(ledger.listed.days, id: \.day) { day in
                 MovementDaySection(day: day, today: model.today)
             }
@@ -80,11 +143,10 @@ public struct HomeScreen: View {
         .fittingItsRow()
     }
 
-    private var nothingThisMonth: some View {
-        ContentUnavailableView(
-            "Aún no hay nada en \(MonthText(model.month).inSentence)",
-            systemImage: "calendar",
-            description: Text(verbatim: "Lo que anotes este mes aparecerá aquí, día por día.")
+    private func nothingNoted(in month: Month, isClosed: Bool) -> some View {
+        let text = EmptyMonthText(month, isClosed: isClosed)
+        return ContentUnavailableView(
+            text.title, systemImage: "calendar", description: Text(verbatim: text.detail)
         )
         .fittingItsRow()
     }
@@ -116,66 +178,25 @@ private struct HomePreview: View {
     var movements = InMemoryMovementRepository()
     /// Reads well first, and fails a second later.
     var failsLater = false
+    /// The Month of the last save is the one shown.
+    var lastSaved: Movement?
+
+    @State private var savedAfterOpening: Movement?
 
     var body: some View {
         NavigationStack {
             HomeScreen(
                 model: HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), zone: .gmt),
-                isCovered: false
+                isCovered: false,
+                lastSaved: savedAfterOpening
             )
         }
+        .task { savedAfterOpening = lastSaved }
         .task {
             guard failsLater else { return }
             try? await Task.sleep(for: .seconds(1))
             movements.failLedgerReads(with: .storageFailure)
         }
-    }
-}
-
-private enum PreviewLedger {
-    /// Sunday 27 December 2026.
-    static let noon = Date(timeIntervalSince1970: 1_798_372_800)
-
-    static let food = CoreDomain.Category(
-        id: CategoryID("food"), name: "Comida", iconID: "food", colorID: "orange", type: .spend, createdAt: noon)
-    static let salary = CoreDomain.Category(
-        id: CategoryID("salary"), name: "Sueldo", iconID: "salary", colorID: "green", type: .income, createdAt: noon)
-
-    static let spends = [
-        movement("Almuerzo", cents: 1_800, daysAgo: 0, in: food),
-        movement("", cents: 1_250, daysAgo: 0, in: nil),
-        movement("", cents: 4_200, daysAgo: 1, in: food),
-        movement("Regalo para la abuela y su torta de cumpleaños", cents: 15_000, daysAgo: 2, in: nil),
-        movement("Mercado", cents: 9_000, daysAgo: 40, in: food),
-    ]
-    static let withIncome = spends + [movement("", .income, cents: 320_000, daysAgo: 1, in: salary)]
-    static let longAmounts = [
-        movement("Departamento", cents: 999_999_999, daysAgo: 0, in: food),
-        movement("", .income, cents: 999_999_999, daysAgo: 1, in: salary),
-    ]
-    static let onlyMonthBefore = [movement("Mercado", cents: 9_000, daysAgo: 40, in: food)]
-
-    static func repository(_ movements: [Movement], ledgerFailure: DomainError? = nil) -> InMemoryMovementRepository {
-        InMemoryMovementRepository(
-            movements: movements,
-            categories: [food, salary],
-            accounts: [Account(id: AccountID("cash"), name: "Efectivo", type: .cash)],
-            ledgerFailure: ledgerFailure
-        )
-    }
-
-    private static func movement(
-        _ note: String, _ type: MovementType = .spend, cents: Int64, daysAgo: Double, in category: CoreDomain.Category?
-    ) -> Movement {
-        Movement(
-            id: MovementID("\(note) \(cents) \(daysAgo)"),
-            type: type,
-            amount: (try? Amount(cents: cents)) ?? .zero,
-            description: note,
-            occurredAt: OccurredAt(noon.addingTimeInterval(-daysAgo * 86_400), in: .gmt),
-            accountID: AccountID("cash"),
-            categoryID: category?.id
-        )
     }
 }
 
@@ -193,6 +214,11 @@ private enum PreviewLedger {
 
 #Preview("Nothing this Month") {
     HomePreview(movements: PreviewLedger.repository(PreviewLedger.onlyMonthBefore))
+}
+
+#Preview("Closed Month") {
+    HomePreview(
+        movements: PreviewLedger.repository(PreviewLedger.withIncome), lastSaved: PreviewLedger.onlyMonthBefore.first)
 }
 
 #Preview("Could not be read") {
