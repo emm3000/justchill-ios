@@ -8,10 +8,16 @@ public struct DebtsScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private let onOpenPerson: (Person, LoanDirection) -> Void
+    private let onAddLoan: () -> Void
 
-    public init(model: DebtsModel, onOpenPerson: @escaping (Person, LoanDirection) -> Void) {
+    public init(
+        model: DebtsModel,
+        onOpenPerson: @escaping (Person, LoanDirection) -> Void,
+        onAddLoan: @escaping () -> Void
+    ) {
         _model = State(initialValue: model)
         self.onOpenPerson = onOpenPerson
+        self.onAddLoan = onAddLoan
     }
 
     public var body: some View {
@@ -39,6 +45,11 @@ public struct DebtsScreen: View {
             if model.phase == .loading { WaitIndicator() }
         }
         .navigationTitle(Text(verbatim: "Deudas"))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Anotar una deuda", systemImage: "plus", action: onAddLoan)
+            }
+        }
         .task(id: model.readAttempt) { await model.observe() }
         .task {
             for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
@@ -97,7 +108,8 @@ private struct DebtsPreview: View {
         NavigationStack {
             DebtsScreen(
                 model: DebtsModel(loans: loans, clock: PreviewLoans.clock, timeZone: .gmt),
-                onOpenPerson: { _, _ in }
+                onOpenPerson: { _, _ in },
+                onAddLoan: {}
             )
         }
         .task {

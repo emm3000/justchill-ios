@@ -40,13 +40,19 @@ enum PreviewLoans {
         }
 
     static func repository(
-        _ loans: [LoanWithPayments] = [], ledgerFailure: DomainError? = nil, withholdsLedger: Bool = false
+        _ loans: [LoanWithPayments] = [],
+        writeFailure: DomainError? = nil,
+        ledgerFailure: DomainError? = nil,
+        neverEndsWriting: Bool = false,
+        withholdsLedger: Bool = false
     ) -> InMemoryLoanRepository {
         InMemoryLoanRepository(
             loans: loans,
             clock: clock,
             timeZone: .gmt,
+            writeFailure: writeFailure,
             ledgerFailure: ledgerFailure,
+            writeGate: neverEndsWriting ? AsyncStream { _ in } : nil,
             withholdsLedger: withholdsLedger
         )
     }

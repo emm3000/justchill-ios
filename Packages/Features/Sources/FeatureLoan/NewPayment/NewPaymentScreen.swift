@@ -1,0 +1,266 @@
+import CoreDomain
+import CoreUI
+import SwiftUI
+
+/// The pad of a Payment: an Amount for the Person, and the debts it goes to.
+public struct NewPaymentScreen: View {
+    /// What can be open over the pad. One at a time.
+    private enum Sheet: Identifiable {
+        case method, day, note
+
+        var id: Self { self }
+    }
+
+    @State private var model: NewPaymentModel
+    @State private var openSheet: Sheet?
+    @Environment(\.dismiss) private var dismiss
+
+    private let onSaved: ([Payment]) -> Void
+
+    /// `onSaved` gets a Payment for each debt that the save reached.
+    public init(model: NewPaymentModel, onSaved: @escaping ([Payment]) -> Void) {
+        _model = State(initialValue: model)
+        self.onSaved = onSaved
+    }
+
+    public var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                // Not in the bar, which would cut a long name.
+                Text(verbatim: model.direction.paymentTitle(with: model.person))
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                switch model.phase {
+                case .reading: pad(of: nil)
+                case .ready(let loans): pad(of: loans)
+                case .failed:
+                    CouldNotReadView("No pudimos leer cuánto falta pagar", onRetry: model.readAgain)
+                }
+            }
+            .padding([.horizontal, .bottom])
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { CloseButton { dismiss() } }
+        }
+        // A pad closed half way through a save would leave a Payment that nobody saw saved.
+        .disabled(!model.acceptsTaps)
+        .interactiveDismissDisabled(!model.acceptsTaps)
+        .sheet(item: $openSheet, content: sheet)
+        .onAppear(perform: readWhatWasUndone)
+        .onChange(of: model.phase) { announce(spokenAmountAnswer) }
+        .task(id: model.readAttempt) { await model.observe() }
+        .task {
+            for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
+                model.dayChanged()
+            }
+        }
+    }
+
+    /// `loans` is nil while they are read, and when none is left.
+    @ViewBuilder
+    private func pad(of loans: PersonLoans?) -> some View {
+        TypedAmountLine(typedAmount: model.typedAmount)
+        ScrollView {
+            VStack(spacing: 16) {
+                if let answer = model.amountAnswer {
+                    PadLine(answer.text(model.direction), tone: answer.tone)
+                }
+                if let loans {
+                    PaymentShortcuts(loans: loans, onAll: fillWithEverything, onHalf: fillWithHalf)
+                    destinations(among: loans)
+                }
+                details
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        AmountKeypad(onKey: press, onClear: clear)
+        VStack(spacing: 8) {
+            if let answer = model.answer {
+                PadLine(answer.text, tone: answer.tone)
+            }
+            AccentButton("Guardar el pago", action: save)
+                .disabled(!model.canSave)
+        }
+    }
+
+    private var details: some View {
+        PadDetailsRow(details: [
+            .method(model.method) { openSheet = .method },
+            .day(ShortDayText(model.day, today: model.today).text) { openSheet = .day },
+            .note(model.noteText) { openSheet = .note },
+        ])
+    }
+
+    @ViewBuilder
+    private func destinations(among loans: PersonLoans) -> some View {
+        let lines = loans.destinationLines(of: model.typedAmount.amount, today: model.today)
+        if !lines.isEmpty {
+            VStack(spacing: 4) {
+                ForEach(lines.indices, id: \.self) { index in
+                    Text(verbatim: lines[index])
+                        .monospacedDigit()
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    @ViewBuilder
+    private func sheet(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .method: MethodSheet(pickedMethod: model.method, onPick: model.pick)
+        case .day:
+            DaySheet(
+                today: model.today,
+                pickedDay: model.day,
+                pickedDate: model.day.noon(in: model.timeZone),
+                latestDate: model.latestDate,
+                timeZone: model.timeZone,
+                onPick: model.pickDay
+            )
+        case .note: NoteSheet(model: model)
+        }
+    }
+
+    private func press(_ key: AmountKeypadKey) {
+        model.press(key)
+        readAmount()
+    }
+
+    private func clear() {
+        model.clear()
+        readAmount()
+    }
+
+    private func fillWithEverything() {
+        model.fillWithEverything()
+        readAmount()
+    }
+
+    private func fillWithHalf() {
+        model.fillWithHalf()
+        readAmount()
+    }
+
+    private func save() {
+        Task {
+            if let payments = await model.save() {
+                onSaved(payments)
+            } else {
+                announce(model.answer?.text)
+            }
+        }
+    }
+
+    /// In one announcement, because a second one would cut the first off.
+    private func readAmount() {
+        announce([model.typedAmount.spokenText, spokenAmountAnswer].compactMap(\.self).joined(separator: ". "))
+    }
+
+    /// Why the Amount cannot be saved. Nil when the line says anything else.
+    private var spokenAmountAnswer: String? {
+        guard let answer = model.amountAnswer, answer.isReadAloud else { return nil }
+        return answer.text(model.direction)
+    }
+
+    private func readWhatWasUndone() {
+        guard let answer = model.answer else { return }
+        AccessibilityNotification.Announcement.postAsPadOpens(answer.text)
+    }
+
+    private func announce(_ text: String?) {
+        guard let text else { return }
+        AccessibilityNotification.Announcement(text).post()
+    }
+}
+
+#if DEBUG
+import CoreTesting
+
+private struct NewPaymentPreview: View {
+    var loans = PreviewLoans.repository(PreviewLoans.ana)
+    var name = "Ana Torres"
+    var direction = LoanDirection.lent
+    var digits: [Digit] = [.two, .zero, .zero]
+    var undone: [Payment] = []
+    /// Taps on "Guardar el pago" as soon as it can.
+    var taps = false
+
+    @State private var model: NewPaymentModel?
+
+    var body: some View {
+        Group {
+            if let model { NewPaymentScreen(model: model, onSaved: { _ in }) }
+        }
+        .task {
+            let model = NewPaymentModel(
+                person: Person(name: name, key: PersonKey(name)), direction: direction, undone: undone, loans: loans,
+                clock: PreviewLoans.clock, timeZone: .gmt)
+            for digit in digits { model.press(.digit(digit)) }
+            self.model = model
+            guard taps else { return }
+            for await canSave in Observations({ model.canSave }) where canSave {
+                _ = await model.save()
+                return
+            }
+        }
+    }
+}
+
+#Preview("No Amount") {
+    NewPaymentPreview(digits: [])
+}
+
+#Preview("To several debts") {
+    NewPaymentPreview()
+}
+
+#Preview("To one debt, borrowed") {
+    NewPaymentPreview(
+        loans: PreviewLoans.repository(PreviewLoans.rosa), name: "Rosa", direction: .borrowed, digits: [.eight, .zero])
+}
+
+#Preview("More than what is left") {
+    NewPaymentPreview(digits: [.nine, .nine, .nine])
+}
+
+#Preview("Nothing left to pay") {
+    NewPaymentPreview(loans: PreviewLoans.repository(PreviewLoans.juan), name: "Juan", digits: [])
+}
+
+#Preview("Reading what is left") {
+    NewPaymentPreview(loans: PreviewLoans.repository(withholdsLedger: true))
+}
+
+#Preview("Could not be read") {
+    NewPaymentPreview(loans: PreviewLoans.repository(ledgerFailure: .storageFailure))
+}
+
+#Preview("Saving") {
+    NewPaymentPreview(loans: PreviewLoans.repository(PreviewLoans.ana, neverEndsWriting: true), taps: true)
+}
+
+#Preview("The save failed") {
+    NewPaymentPreview(loans: PreviewLoans.repository(PreviewLoans.ana, writeFailure: .storageFailure), taps: true)
+}
+
+#Preview("The debts changed") {
+    NewPaymentPreview(loans: PreviewLoans.repository(PreviewLoans.ana, writeFailure: .changedSinceShown), taps: true)
+}
+
+#Preview("Brought back by \"Deshacer\"") {
+    NewPaymentPreview(digits: [], undone: PreviewLoans.ana.flatMap(\.payments))
+}
+
+#Preview("Very long name") {
+    NewPaymentPreview(loans: PreviewLoans.repository(PreviewLoans.longName), name: PreviewLoans.veryLongName)
+}
+
+#Preview("Largest text") {
+    NewPaymentPreview()
+        .dynamicTypeSize(.accessibility5)
+}
+#endif

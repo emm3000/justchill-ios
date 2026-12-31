@@ -10,4 +10,12 @@ extension LoanName {
         case .day(let day): "Deuda del \(ShortDayText(day, today: today).date)"
         }
     }
+
+    /// The same inside a sentence: "la deuda del 2 dic" with no note.
+    func textInSentence(today: Day) -> String {
+        switch self {
+        case .note, .noteAndDay: text(today: today)
+        case .day(let day): "la deuda del \(ShortDayText(day, today: today).date)"
+        }
+    }
 }
