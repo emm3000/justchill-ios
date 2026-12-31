@@ -1,3 +1,4 @@
+import CoreDomain
 import CoreUI
 import FeatureTransaction
 import SwiftUI
@@ -8,6 +9,7 @@ struct RootView: View {
     let container: AppContainer
 
     @State private var isPadOpen: Bool
+    @State private var lastSaved: Movement?
     /// What the last save says, while it is on screen.
     @State private var savedText: String?
 
@@ -19,11 +21,12 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack {
-            HomeScreen(model: container.makeHomeModel(), isCovered: isPadOpen)
+            HomeScreen(model: container.makeHomeModel(), isCovered: isPadOpen, lastSaved: lastSaved)
                 .safeAreaInset(edge: .bottom) { messageAndButton }
         }
         .sheet(isPresented: $isPadOpen, onDismiss: announceSave) {
             AmountPadScreen(model: container.makeAmountPadModel()) { movement, category in
+                lastSaved = movement
                 savedText = SavedText(movement, in: category).text
                 isPadOpen = false
             }

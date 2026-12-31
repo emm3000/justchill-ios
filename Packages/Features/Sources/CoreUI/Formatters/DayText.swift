@@ -1,14 +1,19 @@
 import CoreDomain
 import Foundation
 
-/// The name of a day in a Month's list: "Hoy", "Ayer, sábado 26" or "Viernes 25".
+/// The name of a day of a Month, as it is written and as VoiceOver says it.
 public struct DayText: Equatable, Sendable {
     private static let weekdays = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
 
+    /// "Hoy", "Ayer, sábado 26" or "Viernes 25".
     public let text: String
+    /// "jueves 24 de diciembre", or "Hoy, domingo 27 de diciembre".
+    public let spokenText: String
 
     public init(_ day: Day, today: Day) {
         let name = Self.weekdayAndNumber(of: day)
+        let nameInFull = "\(name) de \(MonthText(day.month).inSentence)"
+        spokenText = day == today ? "Hoy, \(nameInFull)" : nameInFull
         if day == today {
             text = "Hoy"
         } else if day == today.previous {

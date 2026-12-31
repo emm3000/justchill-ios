@@ -3,6 +3,12 @@ import CoreUI
 import Testing
 
 struct MonthTextTests {
+    private let today: Day
+
+    init() throws {
+        today = try Day(year: 2026, month: 12, day: 27)
+    }
+
     @Test(
         "a sentence names the Month in lower case",
         arguments: [
@@ -13,8 +19,29 @@ struct MonthTextTests {
         #expect(try MonthText(Month(year: 2026, month: number)).inSentence == expected)
     }
 
-    @Test("a title starts with a capital")
-    func namesMonthInTitle() throws {
-        #expect(try MonthText(Month(year: 2026, month: 12)).title == "Diciembre")
+    @Test(
+        "a title has the year only when it is not this one", arguments: [(2026, "Diciembre"), (2025, "Diciembre 2025")])
+    func namesMonthInTitle(year: Int, expected: String) throws {
+        #expect(try MonthText(Month(year: year, month: 12)).title(today: today) == expected)
+    }
+
+    @Test("a Month is read in full with its year, this year too")
+    func namesMonthInFull() throws {
+        #expect(try MonthText(Month(year: 2026, month: 11)).withYear == "Noviembre 2026")
+    }
+
+    @Test(
+        "a short name has three letters",
+        arguments: [
+            (1, "Ene"), (2, "Feb"), (3, "Mar"), (4, "Abr"), (5, "May"), (6, "Jun"),
+            (7, "Jul"), (8, "Ago"), (9, "Sep"), (10, "Oct"), (11, "Nov"), (12, "Dic"),
+        ])
+    func shortensMonth(number: Int, expected: String) throws {
+        #expect(try MonthText(Month(year: 2026, month: number)).short(today: today) == expected)
+    }
+
+    @Test("a short name from another year has that year")
+    func shortensMonthOfAnotherYear() throws {
+        #expect(try MonthText(Month(year: 2025, month: 12)).short(today: today) == "Dic 2025")
     }
 }

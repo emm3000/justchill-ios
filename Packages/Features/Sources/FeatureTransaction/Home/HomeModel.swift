@@ -2,7 +2,7 @@ import CoreDomain
 import Foundation
 import Observation
 
-/// Reads the current Month for Inicio. `docs/product/home.md`.
+/// Reads the Month that Inicio shows, the current one until another is chosen. `docs/product/home.md`.
 @Observable
 public final class HomeModel {
     enum Phase: Equatable {
@@ -20,6 +20,10 @@ public final class HomeModel {
 
     private(set) var phase = Phase.loading
     private(set) var today: Day
+    /// Nil while Inicio follows the current Month, so midnight takes it to the next one.
+    private var chosenMonth: Month?
+    /// Kept while another Month is read, so the choice still knows what to offer.
+    private var ledgerSpan: LedgerSpan?
     private var attempt = 1
 
     private let movements: any MovementRepository
@@ -34,7 +38,12 @@ public final class HomeModel {
     }
 
     var month: Month {
-        today.month
+        chosenMonth ?? today.month
+    }
+
+    /// Oldest first. Empty until something noted is read, and then there is nothing to choose.
+    var monthsOffered: [Month] {
+        ledgerSpan?.monthsOffered(showing: month, today: today) ?? []
     }
 
     var readRequest: ReadRequest {
@@ -46,14 +55,28 @@ public final class HomeModel {
         let requestedMonth = month
         do {
             for try await ledger in movements.ledger(for: requestedMonth) {
-                // The Month can end before the screen stops this read.
+                // The Month can change before the screen stops this read.
                 guard requestedMonth == month else { return }
                 phase = .loaded(ledger, isOutdated: false)
+                ledgerSpan = ledger.span
             }
         } catch {
             guard !Task.isCancelled, requestedMonth == month else { return }
             showFailure()
         }
+    }
+
+    /// After a save Inicio shows the Month of that Movement, closed or current.
+    func showMonth(of saved: Movement) {
+        show(saved.occurredAt.month)
+    }
+
+    func show(_ newMonth: Month) {
+        guard newMonth != month else { return }
+        chosenMonth = newMonth == today.month ? nil : newMonth
+        phase = .loading
+        // Going to another Month and back before the screen looks would leave the request as it was.
+        attempt += 1
     }
 
     /// "Reintentar". With a Month on screen, it stays until the answer comes.
