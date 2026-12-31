@@ -66,6 +66,40 @@ struct AmountPadNewAccountTests {
         #expect(accounts.stored.map(\.name) == ["Efectivo", "BCP", "Plin"])
     }
 
+    @Test("once one was added, a tap on another does nothing until the choice is gone")
+    func addsOneForEachChoice() async {
+        let accounts = makeAccounts()
+        let model = fixture.makeModel(accounts: accounts)
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        _ = await model.add(plin)
+        #expect(await model.add(bbva) == nil)
+        #expect(model.account?.name == "Plin")
+        model.accountChoiceClosed()
+        _ = await model.add(bbva)
+
+        #expect(accounts.stored.map(\.name) == ["Efectivo", "BCP", "Plin", "BBVA"])
+    }
+
+    @Test("one that ends after the choice is gone does not stop the next choice")
+    func addsInNextChoice() async {
+        let (gate, opening) = AsyncStream<Void>.makeStream()
+        let accounts = makeAccounts(writeGate: gate)
+        let model = fixture.makeModel(accounts: accounts)
+        let observing = await model.open()
+        defer { observing.cancel() }
+
+        let first = Task { await model.add(plin) }
+        await model.wait { $0.suggestions.contains { $0.isTapped } }
+        model.accountChoiceClosed()
+        opening.finish()
+        _ = await first.value
+        _ = await model.add(bbva)
+
+        #expect(accounts.stored.map(\.name) == ["Efectivo", "BCP", "Plin", "BBVA"])
+    }
+
     @Test("one that takes long to be added gives way to an Account picked after the tap")
     func keepsLaterPick() async {
         let (gate, opening) = AsyncStream<Void>.makeStream()
