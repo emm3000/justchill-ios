@@ -2,27 +2,27 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
+/// In place of the whole app, when its data could not be opened.
 struct LaunchFailureView: View {
     let failure: DomainError
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s2) {
-            Text(verbatim: "No pudimos abrir tus datos")
-                .font(Typography.label)
-                .foregroundStyle(Palette.textPrimary)
+        ContentUnavailableView {
+            Label("No pudimos abrir tus datos", systemImage: "exclamationmark.triangle")
+        } description: {
             Text(verbatim: failure.message)
-                .font(Typography.body)
-                .foregroundStyle(Palette.textSecondary)
             Text(verbatim: "Cierra la app y vuelve a abrirla.")
-                .font(Typography.body)
-                .foregroundStyle(Palette.textSecondary)
         }
-        .padding(.horizontal, Spacing.s4)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Palette.background)
     }
 }
 
-#Preview {
-    LaunchFailureView(failure: DomainError.storageFailure)
+#if DEBUG
+#Preview("Usual text") {
+    LaunchFailureView(failure: .storageFailure)
 }
+
+#Preview("Largest text") {
+    LaunchFailureView(failure: .storageFailure)
+        .dynamicTypeSize(.accessibility5)
+}
+#endif
