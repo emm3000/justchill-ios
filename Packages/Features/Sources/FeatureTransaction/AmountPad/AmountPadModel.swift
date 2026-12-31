@@ -40,6 +40,10 @@ public final class AmountPadModel: NoteEditing {
             if unsaved != oldValue { keep() }
         }
     }
+    /// Only its text comes back with the pad: that some text was refused does not.
+    private var typedNote: TypedNote {
+        didSet { unsaved.noteText = typedNote.text }
+    }
 
     private var accounts = Reading<[Account]>.waiting
     private var categories = Reading<[CoreDomain.Category]>.waiting
@@ -73,7 +77,9 @@ public final class AmountPadModel: NoteEditing {
         categoryRepository = categories
         movementRepository = movements
         self.unsavedStore = unsavedStore
-        unsaved = undone.map { UnsavedMovement(undone: $0) } ?? unsavedStore.load() ?? UnsavedMovement()
+        let unsaved = undone.map { UnsavedMovement(undone: $0) } ?? unsavedStore.load() ?? UnsavedMovement()
+        self.unsaved = unsaved
+        typedNote = TypedNote(unsaved.noteText)
         self.clock = clock
         self.timeZone = timeZone
         dayStartedAt = clock.now
@@ -88,11 +94,11 @@ public final class AmountPadModel: NoteEditing {
     }
 
     public var noteText: String {
-        unsaved.typedNote.text
+        typedNote.text
     }
 
     public var isNoteRefused: Bool {
-        unsaved.typedNote.isRefused
+        typedNote.isRefused
     }
 
     /// Every Category of the type, in the pad's order: what "Más" lists.
@@ -164,9 +170,10 @@ public final class AmountPadModel: NoteEditing {
         _ = await (accountsEnd, categoriesEnd, categoryUsesEnd, lastUsedAccountEnd)
     }
 
-    /// Called when the pad opens, so that an untouched one comes back too. Every change is kept by itself.
+    /// Called when the pad opens, so that an untouched one comes back too. Every change is kept by itself, until a
+    /// save ends well: the note can still be closed after it.
     func keep() {
-        guard !isClosed else { return }
+        guard !isClosed, lastTap != .saved else { return }
         unsavedStore.keep(unsaved)
     }
 
@@ -198,11 +205,11 @@ public final class AmountPadModel: NoteEditing {
 
     public func changeNote(to text: String) {
         guard acceptsTaps else { return }
-        unsaved.typedNote.change(to: text)
+        typedNote.change(to: text)
     }
 
     public func closeNote() {
-        unsaved.typedNote.close()
+        typedNote.close()
     }
 
     func enter(_ digit: Digit) {
@@ -236,7 +243,7 @@ public final class AmountPadModel: NoteEditing {
             amount: typedAmount.amount,
             accountID: account.id,
             categoryID: categoryID,
-            note: unsaved.typedNote.note,
+            note: typedNote.note,
             day: unsaved.pickedDay,
             undoneOccurredAt: unsaved.undoneOccurredAt
         )

@@ -113,6 +113,34 @@ struct AmountPadReturnTests {
         #expect(fixture.makeModel().typedAmount == TypedAmount())
     }
 
+    @Test("a refused note changes nothing of what comes back, so nothing is written")
+    func keepsNothingOfRefusedNote() {
+        let model = fixture.makeModel()
+
+        model.changeNote(to: String(repeating: "a", count: 121))
+        #expect(model.isNoteRefused)
+        #expect(fixture.unsavedStore.isEmpty)
+        model.closeNote()
+
+        #expect(!model.isNoteRefused)
+        #expect(fixture.unsavedStore.isEmpty)
+    }
+
+    @Test("a note closed after the save does not bring the pad back")
+    func keepsNothingAfterSave() async {
+        let model = fixture.makeModel()
+        let observing = await model.open()
+        defer { observing.cancel() }
+        model.type(.one, .eight)
+        model.changeNote(to: " Menú con Ana ")
+        #expect(await model.save(in: fixture.food.id) != nil)
+
+        model.closeNote()
+
+        #expect(model.noteText == "Menú con Ana")
+        #expect(fixture.unsavedStore.isEmpty)
+    }
+
     @Test("after a failed save the pad still comes back")
     func keepsAfterFailedSave() async {
         let model = fixture.makeModel(movements: InMemoryMovementRepository(writeFailure: .storageFailure))
