@@ -10,7 +10,7 @@ public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
         var askedCount = 0
 
         /// Whoever asks for the next version is done with those before it.
-        var isUpToDate: Bool { askedCount > sentCount }
+        var hasFollowed: Bool { askedCount > sentCount }
 
         mutating func send(_ version: LedgerVersion) {
             sentCount += 1
@@ -23,8 +23,8 @@ public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
         var subscribers: [UUID: Subscriber] = [:]
         var waiting: [CheckedContinuation<Void, Never>] = []
 
-        mutating func resumeIfUpToDate() {
-            guard subscribers.values.allSatisfy(\.isUpToDate) else { return }
+        mutating func resumeWhenAllFollowed() {
+            guard subscribers.values.allSatisfy(\.hasFollowed) else { return }
             for continuation in waiting { continuation.resume() }
             waiting = []
         }
@@ -45,13 +45,13 @@ public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
         continuation.onTermination = { [weak self] _ in
             self?.state.withLock { state in
                 state.subscribers[subscriberID] = nil
-                state.resumeIfUpToDate()
+                state.resumeWhenAllFollowed()
             }
         }
         return AskedSequence(base: stream) { [weak self] in
             self?.state.withLock { state in
                 state.subscribers[subscriberID]?.askedCount += 1
-                state.resumeIfUpToDate()
+                state.resumeWhenAllFollowed()
             }
         }
     }
@@ -70,7 +70,7 @@ public final class InMemoryLedgerVersionRepository: LedgerVersionRepository {
         await withCheckedContinuation { continuation in
             state.withLock { state in
                 state.waiting.append(continuation)
-                state.resumeIfUpToDate()
+                state.resumeWhenAllFollowed()
             }
         }
     }
