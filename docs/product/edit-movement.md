@@ -8,7 +8,7 @@ The Amount, the keypad, the note, the choice of a day and the order of the Categ
 
 ## What the person sees
 
-- The title, "Gasto" or "Ingreso", a way back, and "Borrar".
+- The title, "Gasto" or "Ingreso", a way back, and "Borrar". The page has no tab bar: a tap on the open tab would leave without asking.
 - The Amount, the big figure: "S/ 18.00" and neutral for a Spend, "+S/ 18.00" in the income colour for an Income.
 - Four rows, each with its label and its value. A tap on a row, or on the Amount, opens its choice.
 - For a Spend, the offer to split it, as `split.md` says.

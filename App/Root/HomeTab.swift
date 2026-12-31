@@ -5,6 +5,9 @@ import SwiftUI
 
 /// Inicio, with "Anotar" at hand.
 struct HomeTab: View {
+    private static let spaceAbove: CGFloat = 16
+    private static let spaceUnderMessage: CGFloat = 12
+
     let container: AppContainer
     /// False while another tab is on screen.
     let isSelected: Bool
@@ -31,7 +34,8 @@ struct HomeTab: View {
         } bottomButton: {
             AccentButton("Anotar", action: openPad)
                 .accessibilityLabel(Text(verbatim: "Anotar movimiento"))
-                .padding()
+                .padding([.horizontal, .bottom])
+                .padding(.top, place.message == nil ? Self.spaceAbove : Self.spaceUnderMessage)
         }
         .sheet(isPresented: $isPadOpen) {
             MessageLine.announce(place.message)

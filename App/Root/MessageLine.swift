@@ -7,7 +7,7 @@ struct MessageLine: View {
     @Binding var message: String?
 
     var body: some View {
-        // The stack is there without a message too, so that its arrival is animated.
+        // The stack is there without a message too, so that the task has where to run.
         VStack {
             if let message {
                 Text(verbatim: message)
@@ -18,7 +18,6 @@ struct MessageLine: View {
                     .transition(.opacity)
             }
         }
-        .animation(.default, value: message)
         .task(id: message) { await hideOnceRead() }
     }
 
