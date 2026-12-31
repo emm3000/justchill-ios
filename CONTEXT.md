@@ -91,6 +91,11 @@ they choose; a Split is the one step that writes both, and it links nothing afte
 _Avoid_: debt (in code), credit, movement, advance
 _UI term_: "Deuda", under "Te deben" or "Debes"
 
+**Direction**:
+Which way a Loan went: Lent or Borrowed. It is chosen when the Loan is noted and never edited.
+_Avoid_: type (reserved for Movements), side, sign
+_UI term_: "Presté", "Me prestaron"
+
 **Split**:
 Turning one saved Spend, paid for everyone, into the user's own Share and one Loan for each other
 Person who took part. The Spend's Amount goes down to that Share. It is a step, not a thing kept:
@@ -119,12 +124,12 @@ The Amount lent or borrowed.
 _Avoid_: amount (ambiguous here), capital, base
 
 **Interest**:
-A flat percentage of the Principal, in basis points, frozen when the Loan is created. It never accrues
-and produces no schedule.
+A flat percentage of the Principal, in basis points. It never accrues and produces no schedule: only the
+user changes it, by editing the Loan.
 _Avoid_: rate, APR, yield
 
 **Total due**:
-Principal plus Interest, computed once at creation and stored.
+Principal plus Interest, stored. It is computed again only when the user edits one of the two.
 _Avoid_: total, balance, amount owed
 
 **Payment**:
@@ -143,6 +148,11 @@ The sum of Remaining across every Loan with one Person in one direction. What th
 owed are two balances, never netted.
 _Avoid_: debt, total owed, exposure
 _UI term_: "Te debe", "Le debes"
+
+**Settled**:
+A Person balance with nothing left to pay. It is worked out from the Payments, never stored.
+_Avoid_: closed, finished, cancelled, status
+_UI term_: "Al día", "Terminó de pagarte", "Terminaste de pagarle"
 
 **Payment request**:
 A ready message that asks a Person, as tú, for their Person balance, and names the Loans it comes from when
