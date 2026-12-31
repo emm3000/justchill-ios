@@ -1,5 +1,5 @@
 extension [Category] {
-    private static let reservedName = "Sin categoría"
+    static let reservedName = "Sin categoría"
 
     /// The name as it is stored for the Category `id`, or for a new one. These are the live Categories.
     public func name(_ typed: String, for id: CategoryID?, type: CategoryType) throws(DomainError) -> String {
