@@ -1,0 +1,49 @@
+import CoreDomain
+import CoreTransferable
+import SwiftUI
+
+extension View {
+    /// Opens the system's dialog that asks where a full copy goes, once it is made. Only the view in front has it:
+    /// the system opens nothing from under a sheet.
+    func choosingPlace(for exports: ExportModel, isInFront: Bool = true) -> some View {
+        modifier(PlaceDialog(exports: exports, isInFront: isInFront))
+    }
+}
+
+private struct PlaceDialog: ViewModifier {
+    let exports: ExportModel
+    let isInFront: Bool
+
+    @State private var isOpen = false
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: shouldOpen, initial: true) { isOpen = shouldOpen }
+            .fileExporter(
+                isPresented: $isOpen,
+                item: exports.fileToPlace.map(CopyToPlace.init),
+                contentTypes: [.json],
+                defaultFilename: exports.fileToPlace?.name
+            ) { result in
+                switch result {
+                case .success: exports.placed(.saved)
+                case .failure: exports.placed(.failed)
+                }
+            } onCancellation: {
+                exports.placed(.cancelled)
+            }
+    }
+
+    private var shouldOpen: Bool {
+        isInFront && exports.fileToPlace != nil
+    }
+}
+
+/// The system can ask for the bytes away from the main actor.
+private nonisolated struct CopyToPlace: Transferable {
+    let file: ExportedFile
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .json) { $0.file.bytes }
+    }
+}

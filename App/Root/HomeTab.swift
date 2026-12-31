@@ -1,5 +1,6 @@
 import CoreDomain
 import CoreUI
+import FeatureSettings
 import FeatureTransaction
 import SwiftUI
 
@@ -10,15 +11,17 @@ struct HomeTab: View {
 
     let container: AppContainer
     let messages: MessageModel
+    @Binding var place: TabPlace
     /// While another tab or the pad is over it.
     let isCovered: Bool
     let lastSaved: Movement?
     let onOpenPad: (Pad) -> Void
-
-    @State private var place = TabPlace()
+    let onRestored: (RestoredCopy) -> Void
 
     var body: some View {
-        TabStack(container: container, messages: messages, onOpenPad: onOpenPad, place: $place) {
+        TabStack(
+            container: container, messages: messages, onOpenPad: onOpenPad, place: $place, onRestored: onRestored
+        ) {
             HomeScreen(
                 model: container.makeHomeModel(),
                 isCovered: isCovered || !place.path.isEmpty,
@@ -26,7 +29,8 @@ struct HomeTab: View {
                 onOpenLimit: { place.open(.limit) },
                 onOpenMovement: { place.open(.movement($0)) },
                 onOpenSearch: { place.open(.search) },
-                onOpenSettings: { place.open(.settings) }
+                onOpenSettings: { place.open(.settings) },
+                onOpenRestore: { place.open(.restore) }
             )
         } bottomButton: {
             AccentButton("Anotar") { onOpenPad(.movement(undone: nil)) }

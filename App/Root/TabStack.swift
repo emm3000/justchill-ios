@@ -12,6 +12,8 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
     let messages: MessageModel
     let onOpenPad: (Pad) -> Void
     @Binding var place: TabPlace
+    /// A copy took the place of the whole ledger, so no page is about what is stored any more.
+    let onRestored: (RestoredCopy) -> Void
     @ViewBuilder let firstScreen: FirstScreen
     /// Under the message, always at hand.
     @ViewBuilder let bottomButton: BottomButton
@@ -91,18 +93,27 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             )
         case .privacy:
             PrivacyScreen()
+        case .restore:
+            RestoreScreen(model: container.makeRestoreModel(), onRestored: onRestored, onCopySaved: sayCopySaved)
         case .search:
             SearchScreen(model: container.makeSearchModel(), onOpenMovement: { place.open(.movement($0)) })
         case .settings:
             SettingsScreen(
                 model: container.makeSettingsModel(),
+                exports: container.exports,
                 version: container.version,
                 onOpenLimit: { place.open(.limit) },
                 onOpenCategories: { place.open(.categories) },
                 onOpenAccounts: { place.open(.accounts) },
-                onOpenPrivacy: { place.open(.privacy) }
+                onOpenRestore: { place.open(.restore) },
+                onOpenPrivacy: { place.open(.privacy) },
+                onCopySaved: sayCopySaved
             )
         }
+    }
+
+    private func sayCopySaved() {
+        messages.say("Listo, tu copia quedó guardada.")
     }
 
     private func categoryForm(_ model: CategoryFormModel) -> some View {

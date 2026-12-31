@@ -31,7 +31,7 @@ targets:
       - path: App
     dependencies:
       - package: Core
-        products: [CoreDomain, CoreDatabase]
+        products: [CoreDomain, CoreDatabase, CoreSnapshot]
       - package: Features
         products: [CoreUI, FeatureLoan, FeatureReport, FeatureSettings, FeatureTransaction]
     settings:
