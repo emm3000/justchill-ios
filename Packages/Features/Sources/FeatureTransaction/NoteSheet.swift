@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 import SwiftUI
 
 /// The note of the Movement. However it is closed, the text stays.
