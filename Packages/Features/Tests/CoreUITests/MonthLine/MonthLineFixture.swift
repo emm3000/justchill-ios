@@ -3,8 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// The line of a Month, as Inicio gets it. Today is 27 December 2026 and the ledger is old, unless a test says
-/// otherwise.
 struct MonthLineFixture {
     let today: Day
     private let account = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)

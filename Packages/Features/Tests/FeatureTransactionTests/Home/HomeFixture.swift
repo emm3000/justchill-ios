@@ -7,7 +7,6 @@ import Testing
 
 struct HomeFixture {
     let lima: TimeZone
-    /// Sunday 27 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
     let limitOffer: LimitOfferStore
     let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
@@ -29,7 +28,6 @@ struct HomeFixture {
             movements: movements, accounts: [cashAccount], limitChanges: limitChanges, ledgerFailure: ledgerFailure)
     }
 
-    /// With no `cents` it was removed.
     func makeLimit(cents: Int64?, year: Int = 2026, month: Int) throws -> MonthlyLimitChange {
         MonthlyLimitChange(
             month: try Month(year: year, month: month), amount: try cents.map { try Amount(cents: $0) })

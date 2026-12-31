@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The table of states in `docs/product/home.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct HomeStatesTests {
     private let fixture: HomeFixture

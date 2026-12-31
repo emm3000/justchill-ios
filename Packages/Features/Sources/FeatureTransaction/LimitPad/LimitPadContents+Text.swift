@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 
 extension LimitPadContents {
-    /// Helps to choose an Amount. Nil when there is nothing to say.
     var hint: String? {
         if let spentMonthBefore {
             return "En \(MonthText(month.previous).inSentence) gastaste \(MoneyText(spentMonthBefore).text)."
@@ -10,7 +9,6 @@ extension LimitPadContents {
         return hasLimit ? nil : "Si no sabes cuánto, sigue sin límite: el próximo mes ya verás cuánto gastas."
     }
 
-    /// Under "Usar este límite".
     var otherAction: String {
         hasLimit ? "Quitar el límite" : "Seguir sin límite"
     }

@@ -1,12 +1,8 @@
 import CoreDomain
 import SwiftUI
 
-/// How a Category looks: the system colour and the system symbol behind the two names it stores.
-/// `docs/product/categories.md`, "Colours" and "Icons".
 public struct CategoryLook: Equatable, Sendable {
-    /// A Movement with no Category: an icon, and no colour of its own.
     public static let noCategory = CategoryLook(color: .secondary, symbolName: "wallet.bifold.fill")
-    /// An icon that only a newer app knows. It cannot be chosen.
     static let unknownSymbolName = "tag.fill"
 
     public let color: Color
@@ -17,14 +13,12 @@ public struct CategoryLook: Equatable, Sendable {
         self.symbolName = symbolName
     }
 
-    /// An unknown icon keeps the colour, and an unknown colour keeps the icon.
     public init(iconID: String, colorID: String) {
         self.init(
             color: Self.color(of: CategoryColor(colorID: colorID)),
             symbolName: Self.symbolNames[iconID] ?? Self.unknownSymbolName)
     }
 
-    /// The one of `noCategory` with no Category.
     public init(of category: CoreDomain.Category?) {
         self = category.map { CategoryLook(iconID: $0.iconID, colorID: $0.colorID) } ?? .noCategory
     }
@@ -119,7 +113,6 @@ public struct CategoryLook: Equatable, Sendable {
 }
 
 #if DEBUG
-/// Every icon, each in the next of the ten colours, and the one that nobody knows.
 private struct CategoryLookSamples: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 16) {

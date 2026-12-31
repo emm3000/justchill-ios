@@ -1,12 +1,10 @@
 import CoreDomain
 import SwiftUI
 
-/// The strokes and the dot of a month line, with no words but the name of the dot.
 struct MonthLineDrawing: View {
     private static let dotRadius: CGFloat = 5
-    /// Around the dot, where the line stops.
-    private static let gap: CGFloat = 4
-    /// The dots that a limit has in Resumen too.
+    private static let gapAroundDot: CGFloat = 4
+    // The dots that a limit has in Resumen too.
     static let limitStroke = StrokeStyle(lineWidth: 2, lineCap: .round, dash: [1, 4])
 
     let line: MonthLine
@@ -24,7 +22,8 @@ struct MonthLineDrawing: View {
 
             context.drawLayer { lines in
                 // A hole around the dot, so it is seen over any line.
-                lines.clip(to: Path(ellipseIn: circle(at: dot, radius: Self.dotRadius + Self.gap)), options: .inverse)
+                lines.clip(
+                    to: Path(ellipseIn: circle(at: dot, radius: Self.dotRadius + Self.gapAroundDot)), options: .inverse)
                 lines.stroke(path(shape.monthBefore, in: inside), with: .color(.secondary), style: Self.stroke(2))
                 if let limitY {
                     let limit = Path { path in
@@ -55,16 +54,15 @@ struct MonthLineDrawing: View {
         StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
     }
 
-    /// Centred over the dot, or under it when a limit leaves no room above, but never past the edges.
     private func draw(
         _ name: String, beside dot: CGPoint, limitY: CGFloat?, in context: GraphicsContext, size: CGSize
     ) {
         let text = context.resolve(Text(verbatim: name).font(.caption).foregroundStyle(.secondary))
         let textSize = text.measure(in: size)
         let x = min(max(dot.x - textSize.width / 2, 0), size.width - textSize.width)
-        let distance = Self.dotRadius + Self.gap
+        let distance = Self.dotRadius + Self.gapAroundDot
         // The dots of a limit over the dot do not run through the words.
-        let top = limitY.map { $0 < dot.y ? $0 + Self.gap : 0 } ?? 0
+        let top = limitY.map { $0 < dot.y ? $0 + Self.gapAroundDot : 0 } ?? 0
         let hasRoomAbove = dot.y - distance - textSize.height >= top
         context.draw(
             text,
@@ -88,7 +86,7 @@ struct MonthLineDrawing: View {
         line.needsAttention ? AppColor.attention : lineColor
     }
 
-    /// Lime over white cannot be seen without one.
+    // Lime over white cannot be seen without one.
     private var hasEdge: Bool {
         colorScheme == .light && !line.isClosed
     }

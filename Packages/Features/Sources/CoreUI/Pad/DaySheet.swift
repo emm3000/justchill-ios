@@ -1,7 +1,6 @@
 import CoreDomain
 import SwiftUI
 
-/// "¿Cuándo fue?": today, yesterday or an earlier day. Picking one closes it.
 public struct DaySheet: View {
     private let today: Day
     private let pickedDay: Day
@@ -12,7 +11,6 @@ public struct DaySheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    /// The date picker opens at `pickedDate` and offers nothing after `latestDate`.
     public init(
         today: Day,
         pickedDay: Day,
@@ -62,7 +60,6 @@ public struct DaySheet: View {
     }
 }
 
-/// The system's calendar, with no day after today.
 private struct OtherDayPage: View {
     @State var date: Date
     let latestDate: Date
@@ -91,19 +88,18 @@ private struct OtherDayPage: View {
 
 #if DEBUG
 private struct DaySheetSample: View {
-    /// 2026-12-15 and 2026-12-10, at noon in GMT.
-    private static let todayNoon = Date(timeIntervalSince1970: 1_797_336_000)
-    private static let earlierNoon = Date(timeIntervalSince1970: 1_796_904_000)
+    private static let december15Noon = Date(timeIntervalSince1970: 1_797_336_000)
+    private static let december10Noon = Date(timeIntervalSince1970: 1_796_904_000)
 
     var isEarlierDayPicked = false
 
     var body: some View {
-        let pickedDate = isEarlierDayPicked ? Self.earlierNoon : Self.todayNoon
+        let pickedDate = isEarlierDayPicked ? Self.december10Noon : Self.december15Noon
         DaySheet(
-            today: Day(Self.todayNoon, in: .gmt),
+            today: Day(Self.december15Noon, in: .gmt),
             pickedDay: Day(pickedDate, in: .gmt),
             pickedDate: pickedDate,
-            latestDate: Self.todayNoon,
+            latestDate: Self.december15Noon,
             timeZone: .gmt,
             onPick: { _ in }
         )

@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// "When it searches" in `docs/product/search.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct SearchPauseTests {
     private let fixture: SearchFixture

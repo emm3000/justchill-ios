@@ -6,9 +6,7 @@ import Foundation
 
 struct AmountPadFixture {
     let lima: TimeZone
-    /// 15 Dec 2026, 12:00 in Lima.
     let decemberNoon: FixedClock
-    /// Shared by the models of one test, as by an app that closes and starts again.
     let unsavedStore = UnsavedMovementStore(file: .temporaryDirectory.appending(path: UUID().uuidString))
     let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
     let bankAccount = Account(id: AccountID("bank"), name: "BCP", type: .bank)
@@ -43,7 +41,6 @@ struct AmountPadFixture {
 }
 
 extension CoreDomain.Category {
-    /// `order` is the second it was created in.
     init(id: String, name: String, type: CategoryType, order: Double) {
         self.init(
             id: CategoryID(id),

@@ -4,14 +4,12 @@ import Observation
 @testable import FeatureTransaction
 
 extension EditMovementModel {
-    /// Reads until the page shows its Movement. The caller cancels what it returns.
     func open() async -> Task<Void, Never> {
         let reading = readLikeTheScreen()
         await wait { $0.edited != nil }
         return reading
     }
 
-    /// Reads as the screen does, which starts again at each new attempt. The caller cancels what it returns.
     func readLikeTheScreen() -> Task<Void, Never> {
         Task {
             var reading: Task<Void, Never>?

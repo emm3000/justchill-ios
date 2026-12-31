@@ -3,7 +3,6 @@ import FeatureLoan
 import FeatureSettings
 import SwiftUI
 
-/// Deudas.
 struct DebtsTab: View {
     let container: AppContainer
     let messages: MessageModel

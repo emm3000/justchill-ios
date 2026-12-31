@@ -1,15 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// JustChill's own colours (ADR 022). Everything else is a system colour.
 public enum AppColor {
-    /// What the user does, and this Month. In light mode a fill under `onAccent`, or a line with a dark edge.
+    // It cannot be read over white: in light mode it is only a fill under `onAccent`, or a line with a dark edge.
     public static let accent = Color(dark: 0xC9F24B, light: 0xC9F24B)
-    /// Text over the accent.
     public static let onAccent = Color(dark: 0x14160A, light: 0x14160A)
-    /// Money that came in, always with `+`.
     public static let income = Color(dark: 0x7BE3BC, light: 0x0A6647)
-    /// Over the limit, or no Amount yet.
     public static let attention = Color(dark: 0xFFB454, light: 0x854800)
 }
 

@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// The words of the page of a Movement that depend on its type.
 extension MovementType {
     var categoryLabel: String {
         switch self {
@@ -16,7 +15,6 @@ extension MovementType {
         }
     }
 
-    /// What the choice of the Category asks. The pad asks it before there is a Movement.
     var savedCategoryQuestion: String {
         switch self {
         case .spend: "¿En qué fue?"

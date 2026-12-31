@@ -1,13 +1,11 @@
 import SwiftUI
 
-/// One value of what a page edits, with its label. A tap opens its choice.
 public struct DetailRow: View {
     private let label: String
     private let value: String
     private let look: CategoryLook?
     private let onTap: () -> Void
 
-    /// Only a Category has a `look`.
     public init(label: String, value: String, look: CategoryLook? = nil, onTap: @escaping () -> Void) {
         self.label = label
         self.value = value

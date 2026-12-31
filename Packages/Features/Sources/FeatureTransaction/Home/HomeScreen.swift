@@ -2,14 +2,12 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Inicio: how a Month is going, and its Movements day by day.
 public struct HomeScreen: View {
     private static let figureID = "figure"
 
     @State private var model: HomeModel
     @State private var isChoosingMonth = false
-    /// Where the list goes once the choice of Month is closed.
-    @State private var pickedDay: Day?
+    @State private var dayToScrollTo: Day?
     @Environment(\.scenePhase) private var scenePhase
 
     private let isCovered: Bool
@@ -20,8 +18,6 @@ public struct HomeScreen: View {
     private let onOpenSettings: () -> Void
     private let onOpenRestore: () -> Void
 
-    /// `isCovered` is true while something is open over Inicio, such as the pad or a page.
-    /// After each save, `lastSaved` takes Inicio to the Month of that Movement, at the top.
     public init(
         model: HomeModel,
         isCovered: Bool,
@@ -55,12 +51,12 @@ public struct HomeScreen: View {
                     if hasNoChoice { isChoosingMonth = false }
                 }
                 .sheet(isPresented: $isChoosingMonth) {
-                    guard let pickedDay else { return }
-                    list.scrollTo(pickedDay, anchor: .top)
-                    self.pickedDay = nil
+                    guard let dayToScrollTo else { return }
+                    list.scrollTo(dayToScrollTo, anchor: .top)
+                    self.dayToScrollTo = nil
                 } content: {
                     MonthChoiceSheet(model: model) { day in
-                        pickedDay = day
+                        dayToScrollTo = day
                         isChoosingMonth = false
                     }
                 }
@@ -178,9 +174,7 @@ import CoreTesting
 private struct HomePreview: View {
     var movements = InMemoryMovementRepository()
     var limitOffer = PreviewLedger.declinedLimitOffer
-    /// Reads well first, and fails a second later.
     var failsLater = false
-    /// The Month of the last save is the one shown.
     var lastSaved: Movement?
 
     @State private var savedAfterOpening: Movement?
@@ -189,7 +183,7 @@ private struct HomePreview: View {
         NavigationStack {
             HomeScreen(
                 model: HomeModel(
-                    movements: movements, limitOffer: limitOffer, clock: FixedClock(now: PreviewLedger.noon),
+                    movements: movements, limitOffer: limitOffer, clock: FixedClock(now: PreviewLedger.december27Noon),
                     timeZone: .gmt),
                 isCovered: false,
                 lastSaved: savedAfterOpening,

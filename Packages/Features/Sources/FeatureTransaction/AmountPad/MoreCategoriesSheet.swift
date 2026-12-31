@@ -2,19 +2,14 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Más": every Category of the type, found by name, or none at all. A tap saves.
 struct MoreCategoriesSheet: View {
     let type: MovementType
     let amount: Amount
     let categories: [CoreDomain.Category]
-    /// The name a new Category would have, from the word. Nil when it cannot be created.
-    let newName: (String) -> String?
-    /// Nil for "Guardar sin categoría".
+    let newName: (_ word: String) -> String?
     let onTap: (CoreDomain.Category?) -> Void
-    /// With the name for it, or nil for "Nueva".
-    let onNew: (String?) -> Void
+    let onLeaveForNew: (_ name: String?) -> Void
 
-    /// Gone with the sheet, so "Más" opens with no word.
     @State private var searchedWord = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -29,7 +24,7 @@ struct MoreCategoriesSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     let name = newName(searchedWord)
-                    NewCategoryButton(name: name) { onNew(name) }
+                    NewCategoryButton(name: name) { onLeaveForNew(name) }
                 } header: {
                     QuestionHeader(question: title)
                 }
@@ -85,7 +80,7 @@ private struct MoreCategoriesPreview: View {
             categories: names.map(makeCategory),
             newName: { word in word.isEmpty ? nil : word },
             onTap: { _ in },
-            onNew: { _ in }
+            onLeaveForNew: { _ in }
         )
     }
 

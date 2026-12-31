@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// One of the values a sheet offers, with a mark on the one that is picked.
 public struct ChoiceRow: View {
     private let name: String
     private let isPicked: Bool

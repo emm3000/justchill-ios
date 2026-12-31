@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// `docs/product/accounts.md`, "Adding one".
 struct SuggestionTapsTests {
     private let plin: SuggestedAccount
     private let bbva: SuggestedAccount

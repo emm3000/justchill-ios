@@ -1,7 +1,6 @@
 import CoreDomain
 import SwiftUI
 
-/// The Amount of what a page edits, its big figure. A tap opens its choice.
 public struct AmountButton: View {
     private let money: MoneyText
     private let onTap: () -> Void

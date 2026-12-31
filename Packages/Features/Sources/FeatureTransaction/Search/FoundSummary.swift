@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// How many Movements were found and how much they add up to.
 struct FoundSummary: View {
     let found: FoundMovements
 

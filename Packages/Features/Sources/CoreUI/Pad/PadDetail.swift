@@ -1,14 +1,10 @@
 import SwiftUI
 
-/// Something a pad saves with besides the Amount, such as its day. A tap opens its choice.
 public struct PadDetail: Identifiable {
     public let text: String
     let symbolName: String
-    /// What VoiceOver says: the question and its answer, or how to add one.
     public let spokenText: String
-    /// What the tap does. Empty when `spokenText` already says it.
     public let hint: String
-    /// Its text has no short form, so it takes the width that the others leave.
     let isLong: Bool
     let onTap: () -> Void
 
@@ -30,12 +26,11 @@ public struct PadDetail: Identifiable {
         self.onTap = onTap
     }
 
-    /// `text` is "Hoy", "Ayer" or "25 dic".
-    public static func day(_ text: String, onTap: @escaping () -> Void) -> PadDetail {
+    public static func day(_ shortDayText: String, onTap: @escaping () -> Void) -> PadDetail {
         PadDetail(
-            text: text,
+            text: shortDayText,
             symbolName: "calendar",
-            spokenText: "Cuándo: \(text.lowercased())",
+            spokenText: "Cuándo: \(shortDayText.lowercased())",
             hint: "Cambiar el día",
             onTap: onTap
         )

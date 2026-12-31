@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Under a page that edits: what the last try answered, and what to do with the changes.
 public struct SaveChangesBar: View {
     private let answer: PadLine?
     private let hasChanges: Bool
@@ -8,7 +7,6 @@ public struct SaveChangesBar: View {
     private let onSave: () -> Void
     private let onForget: () -> Void
 
-    /// `answer` says why nothing was written, or what is missing to write it.
     public init(
         answer: PadLine?,
         hasChanges: Bool,

@@ -1,7 +1,6 @@
 import CoreUI
 import SwiftUI
 
-/// Offers a limit to who never had one.
 struct LimitOfferCard: View {
     let onSet: () -> Void
     let onDecline: () -> Void
@@ -15,7 +14,6 @@ struct LimitOfferCard: View {
                 Text(verbatim: "Ponle un límite al mes. No bloquea nada ni te manda avisos.")
                     .foregroundStyle(.secondary)
             }
-            // With large text they go one under the other.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { buttons }
                 VStack(alignment: .leading, spacing: 8) { buttons }

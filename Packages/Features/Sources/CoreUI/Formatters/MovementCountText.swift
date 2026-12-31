@@ -1,4 +1,3 @@
-/// How many Movements something has: "1,399 movimientos", "1 movimiento" or "Sin movimientos".
 public struct MovementCountText: Equatable, Sendable {
     public let text: String
 

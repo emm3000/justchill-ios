@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// `docs/product/undo.md`, "What ends it".
 @Suite(.timeLimit(.minutes(1)))
 struct MessageEndTests {
     private let fixture = MessageFixture()

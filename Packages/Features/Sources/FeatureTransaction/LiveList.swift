@@ -1,20 +1,16 @@
-/// The live Accounts or Categories, oldest first. One that was just created here is among them from that moment: the read
-/// that brings it can come later, after one that does not have it yet.
 struct LiveList<Element: Identifiable> {
     var reading = Reading<[Element]>.waiting {
-        didSet { created.removeAll(where: isRead) }
+        didSet { notYetRead.removeAll(where: isRead) }
     }
-    /// Those that no read has brought.
-    private var created: [Element] = []
+    private var notYetRead: [Element] = []
 
-    /// Nil until they are read.
     var elements: [Element]? {
-        reading.value.map { $0 + created }
+        reading.value.map { $0 + notYetRead }
     }
 
     mutating func add(_ element: Element) {
         guard !isRead(element) else { return }
-        created.append(element)
+        notYetRead.append(element)
     }
 
     private func isRead(_ element: Element) -> Bool {

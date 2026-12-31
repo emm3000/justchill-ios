@@ -273,12 +273,12 @@ private struct SplitPreview: View {
     var spend: Movement {
         Movement(
             id: MovementID("lunch"), type: .spend, amount: (try? Amount(cents: cents)) ?? .zero, description: note,
-            occurredAt: OccurredAt(PreviewLedger.noon, in: .gmt), accountID: Self.account.id,
+            occurredAt: OccurredAt(PreviewLedger.december27Noon, in: .gmt), accountID: Self.account.id,
             categoryID: PreviewLedger.food.id)
     }
 
     private func makeModel(_ movements: InMemoryMovementRepository) -> SplitModel {
-        let clock = FixedClock(now: PreviewLedger.noon)
+        let clock = FixedClock(now: PreviewLedger.december27Noon)
         let known = knownNames.enumerated().compactMap { index, name in
             try? LoanWithPayments.fixture("\(index)", person: name, cents: 5_000, on: "2026-12-01")
         }

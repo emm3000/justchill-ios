@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The title of a section, with a few words beside it when it has them. VoiceOver reads both as one heading.
 public struct SectionHeader: View {
     private let title: String
     private let detail: String?
@@ -10,7 +9,6 @@ public struct SectionHeader: View {
         self.detail = detail
     }
 
-    /// With large text the detail goes below.
     public var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline) {

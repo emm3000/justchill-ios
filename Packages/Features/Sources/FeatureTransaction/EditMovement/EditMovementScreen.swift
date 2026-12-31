@@ -2,17 +2,13 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The page of a Movement: seen whole, corrected or deleted. The page of a new Category and the one of the Accounts come
-/// from `App`, because they belong to another feature.
 public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: View {
-    /// What can be open over the page. One at a time.
     private enum Sheet: Identifiable {
         case amount, category, account, day, note
 
         var id: Self { self }
     }
 
-    /// What can be pushed over the page. One at a time.
     private enum Page: Hashable {
         case newCategory(NewCategory)
         case accounts
@@ -21,24 +17,22 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     @State private var model: EditMovementModel
     @State private var openSheet: Sheet?
     @State private var openPage: Page?
-    /// It waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
+    // It waits for the sheet on screen to be gone, because the system opens nothing well while one closes.
     @State private var nextPage: Page?
     @State private var voice = AnswerVoice()
     @Environment(\.dismiss) private var dismiss
 
-    private let newCategoryPage: (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
-    private let accountsPage: (@escaping (Account) -> Void) -> AccountsPage
+    private let newCategoryPage: (NewCategory, _ onCreated: @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage
+    private let accountsPage: (_ onAdded: @escaping (Account) -> Void) -> AccountsPage
     private let onSplit: (MovementID) -> Void
     private let onSaved: () -> Void
     private let onDeleted: (DeletedMovement, CoreDomain.Category?) -> Void
 
-    /// Each builder gets what to call with what was created, as it was stored. This page closes what it opened.
-    /// `onDeleted` gets the Movement as it was stored, and its Category if it is a live one.
     public init(
         model: EditMovementModel,
         @ViewBuilder newCategoryPage:
-            @escaping (NewCategory, @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
-        @ViewBuilder accountsPage: @escaping (@escaping (Account) -> Void) -> AccountsPage,
+            @escaping (NewCategory, _ onCreated: @escaping (CoreDomain.Category) -> Void) -> NewCategoryPage,
+        @ViewBuilder accountsPage: @escaping (_ onAdded: @escaping (Account) -> Void) -> AccountsPage,
         onSplit: @escaping (MovementID) -> Void,
         onSaved: @escaping () -> Void,
         onDeleted: @escaping (DeletedMovement, CoreDomain.Category?) -> Void
@@ -168,7 +162,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
                     groups: model.categoryGroups,
                     newName: model.newName,
                     onPick: model.pick,
-                    onNew: { close(then: .newCategory(model.newCategory(named: $0))) }
+                    onLeaveForNew: { close(then: .newCategory(model.newCategory(named: $0))) }
                 )
             case .account:
                 AccountSheet(
@@ -269,7 +263,6 @@ private struct EditMovementPreview: View {
     var movement = PreviewLedger.withIncome.first
     var isStored = true
     var accounts: any AccountRepository = InMemoryAccountRepository(accounts: [PreviewLedger.cashAccount])
-    /// What the person does once the page is read.
     var act: (EditMovementModel) async -> Void = { _ in }
 
     var body: some View {
@@ -299,8 +292,9 @@ private struct EditMovementPreview: View {
                 movements: isStored ? [movement] : [], writeFailure: .storageFailure),
             accounts: accounts,
             categories: InMemoryCategoryRepository(
-                categories: [PreviewLedger.food, PreviewLedger.salary], clock: FixedClock(now: PreviewLedger.noon)),
-            clock: FixedClock(now: PreviewLedger.noon),
+                categories: [PreviewLedger.food, PreviewLedger.salary],
+                clock: FixedClock(now: PreviewLedger.december27Noon)),
+            clock: FixedClock(now: PreviewLedger.december27Noon),
             timeZone: .gmt
         )
     }

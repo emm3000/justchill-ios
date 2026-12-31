@@ -4,10 +4,8 @@ import Foundation
 
 @testable import FeatureTransaction
 
-/// The Movement of `docs/product/edit-movement.md`: S/ 18.00, "Almuerzo", in Comida, with Yape, on 27 December 2026.
 struct EditMovementFixture {
     let lima: TimeZone
-    /// Monday 28 Dec 2026, 15:00 in Lima.
     let mondayAfternoon: FixedClock
     let today: Day
     let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)

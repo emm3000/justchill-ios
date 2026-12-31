@@ -1,6 +1,5 @@
 import CoreDomain
 
-/// "Transporte" for one Category, "2 categorías" for more. Nil with none.
 struct ChosenCategoriesText {
     let text: String
 

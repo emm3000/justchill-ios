@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Categoría" and "Monto". While one is on, it looks chosen and says by what.
 struct FilterButtons: View {
     let chosenCategories: [CoreDomain.Category]
     let amounts: AmountRange?
@@ -11,7 +10,6 @@ struct FilterButtons: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// With large text one goes under the other, so none is cut.
     private var layout: AnyLayout {
         dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
@@ -31,7 +29,6 @@ struct FilterButtons: View {
 
 private struct FilterButton: View {
     let name: String
-    /// Nil while it is off.
     let value: String?
     let onOpen: () -> Void
 

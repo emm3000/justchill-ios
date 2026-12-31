@@ -2,13 +2,10 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The days of a Month with what was spent under each one. A tap on a day with a Movement goes to it.
-/// The system's calendar cannot say what was spent on a day with VoiceOver, and it cuts the text under a day.
 struct MonthCalendar: View {
     private static let weekdays = ["L", "M", "M", "J", "V", "S", "D"]
 
     let month: Month
-    /// The days with a Movement.
     let notedDays: [MovementDay]
     let today: Day
     let onPick: (Day) -> Void
@@ -42,7 +39,6 @@ struct MonthCalendar: View {
         }
     }
 
-    /// Each day says its own weekday, so VoiceOver skips these.
     private var weekdayNames: some View {
         GridRow {
             ForEach(Self.weekdays.indices, id: \.self) { index in
@@ -52,6 +48,7 @@ struct MonthCalendar: View {
                     .frame(maxWidth: .infinity)
             }
         }
+        // Each day says its own weekday.
         .accessibilityHidden(true)
     }
 
@@ -69,7 +66,6 @@ struct MonthCalendar: View {
     }
 }
 
-/// A day in one of the seven columns: its number, over what was spent.
 private struct CalendarCellFace: View {
     let summary: CalendarDaySummary
 
@@ -96,7 +92,6 @@ private struct CalendarCellFace: View {
     }
 }
 
-/// A day with large text: its name, over what was spent.
 private struct CalendarRowFace: View {
     let summary: CalendarDaySummary
 

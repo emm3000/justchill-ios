@@ -1,8 +1,6 @@
 import CoreDomain
 import Foundation
 
-/// Keeps what the open pad holds in a file, so that the pad comes back if the system closes the app.
-/// It is not part of the ledger. `docs/product/amount-pad.md`, "If the system closes the app".
 public struct UnsavedMovementStore {
     private let file: URL
 
@@ -10,12 +8,10 @@ public struct UnsavedMovementStore {
         self.file = file
     }
 
-    /// False when the app closed with the pad open.
     public var isEmpty: Bool {
         load() == nil
     }
 
-    /// Nil too when the file cannot be read: the pad then starts empty.
     func load() -> UnsavedMovement? {
         guard let data = try? Data(contentsOf: file),
             let stored = try? JSONDecoder().decode(StoredMovement.self, from: data)
@@ -23,8 +19,8 @@ public struct UnsavedMovementStore {
         return UnsavedMovement(stored)
     }
 
-    /// A failure is not said: the open pad still works, it only would not come back.
     func keep(_ unsaved: UnsavedMovement) {
+        // A failure is not said: the open pad still works, it only would not come back.
         try? JSONEncoder().encode(StoredMovement(unsaved)).write(to: file, options: .atomic)
     }
 
@@ -33,7 +29,6 @@ public struct UnsavedMovementStore {
     }
 }
 
-/// How the file is written.
 private struct StoredMovement: Codable {
     struct PickedDay: Codable {
         let year: Int
@@ -108,9 +103,9 @@ extension UnsavedMovement {
 }
 
 extension TypedAmount {
-    /// Presses the keys of `shown` again, so that no stored text skips the rules of typing.
     fileprivate init(typing shown: String) {
         self.init()
+        // Key by key, so that no stored text skips the rules of typing.
         for character in shown {
             if character == "." {
                 enterDecimalPoint()

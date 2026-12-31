@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// "The filters" and "It follows the ledger" in `docs/product/search.md`.
 @Suite(.timeLimit(.minutes(1)))
 struct SearchFiltersTests {
     private let fixture: SearchFixture

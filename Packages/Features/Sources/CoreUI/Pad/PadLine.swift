@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// The one line of a pad that asks, or answers a tap that could not save.
 public struct PadLine: View {
     public enum Tone: CaseIterable, Sendable {
-        /// Nothing to do yet.
         case quiet
         case normal
-        /// Something is missing.
         case attention
         case failure
     }

@@ -101,7 +101,7 @@ struct AmountPadMoreTests {
         arguments: [(MovementType.spend, "¿En qué?"), (.income, "¿De dónde vino?")])
     func asksByType(type: MovementType, expected: String) {
         let sheet = MoreCategoriesSheet(
-            type: type, amount: .zero, categories: [], newName: { _ in nil }, onTap: { _ in }, onNew: { _ in })
+            type: type, amount: .zero, categories: [], newName: { _ in nil }, onTap: { _ in }, onLeaveForNew: { _ in })
 
         #expect(sheet.title == expected)
     }
@@ -115,7 +115,7 @@ struct AmountPadMoreTests {
     func saysTapSaves(type: MovementType, expected: String) throws {
         let sheet = MoreCategoriesSheet(
             type: type, amount: try Amount(cents: 1_800), categories: [], newName: { _ in nil }, onTap: { _ in },
-            onNew: { _ in })
+            onLeaveForNew: { _ in })
 
         #expect(sheet.title == expected)
     }

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Says that something is being read, once the wait is long enough to notice.
 public struct WaitIndicator: View {
     private static let noticeableWait = Duration.milliseconds(300)
 

@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// Over what was read before, when it could not be read again.
 public struct OutdatedNotice: View {
     private let detail: String
     private let onRetry: () -> Void
 
-    /// `detail` says what it is: "No pudimos volver a leer tus movimientos."
     public init(_ detail: String, onRetry: @escaping () -> Void) {
         self.detail = detail
         self.onRetry = onRetry

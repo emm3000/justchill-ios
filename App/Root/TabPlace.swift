@@ -1,4 +1,3 @@
-/// Where one tab is: what is pushed over its first screen.
 struct TabPlace {
     var path: [Route] = []
 
@@ -14,8 +13,8 @@ struct TabPlace {
         _ = path.popLast()
     }
 
-    /// Leaves `route` only while it is still the page on top: the person can go back before its write ends.
     mutating func leave(_ route: Route) {
+        // The person can go back before the write of `route` ends.
         if path.last == route { leave() }
     }
 }

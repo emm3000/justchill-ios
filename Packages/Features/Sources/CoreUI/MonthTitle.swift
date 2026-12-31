@@ -1,13 +1,11 @@
 import CoreDomain
 import SwiftUI
 
-/// The name of the Month as the title of a place, which opens the choice of Month.
 public struct MonthTitle: ToolbarContent {
     private let month: Month
     private let today: Day
     private let onChoose: (() -> Void)?
 
-    /// With no `onChoose` there is nothing to choose, and the title is only text.
     public init(_ month: Month, today: Day, onChoose: (() -> Void)?) {
         self.month = month
         self.today = today

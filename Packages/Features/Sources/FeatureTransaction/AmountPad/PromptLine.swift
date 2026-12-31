@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The one line of the pad that asks, or answers a tap that could not save.
 struct PromptLine: View {
     let prompt: AmountPadModel.Prompt
     let type: MovementType
@@ -22,8 +21,6 @@ struct PromptLine: View {
         }
     }
 
-    /// An answer to a tap is read aloud. A question is not, but for the one of the pad that "Deshacer" brought back,
-    /// which the pad reads once when it opens.
     var isAnswer: Bool {
         switch prompt {
         case .askAmount, .askCategory, .askCategoryAgain: false

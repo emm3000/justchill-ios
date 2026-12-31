@@ -1,7 +1,6 @@
 import CoreDomain
 import SwiftUI
 
-/// The Amount as it is being typed, or a quiet zero.
 public struct TypedAmountLine: View {
     private let typedAmount: TypedAmount
 

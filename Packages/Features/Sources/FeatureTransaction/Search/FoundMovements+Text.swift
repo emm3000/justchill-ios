@@ -1,7 +1,6 @@
 import CoreDomain
 import CoreUI
 
-/// The words of the summary over what was found.
 extension FoundMovements {
     struct SummaryLine: Equatable {
         let label: String
@@ -13,7 +12,6 @@ extension FoundMovements {
         }
     }
 
-    /// One line, or three when there are Spends and Incomes.
     var summaryLines: [SummaryLine] {
         switch total {
         case nil: []
@@ -28,12 +26,10 @@ extension FoundMovements {
         }
     }
 
-    /// Nil when everything that passes is shown.
     var leftOutText: String? {
         leavesOutOlder ? "Solo cuenta los \(Self.most) movimientos más recientes." : nil
     }
 
-    /// What VoiceOver says. The words tell Spends from Incomes, so no Amount needs its sign.
     var spokenSummary: String {
         let totals: [String] =
             switch total {
@@ -51,9 +47,7 @@ extension FoundMovements {
     }
 }
 
-/// The words over each Month.
 extension FoundMonth {
-    /// "Diciembre, 2 movimientos", or "Noviembre, los 2 más recientes" where the most that is shown cuts it.
     func title(today: Day) -> String {
         "\(MonthText(month).title(today: today)), \(countText)"
     }

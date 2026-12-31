@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The keys that type an amount. It says which key was pressed and knows nothing about the amount.
 public struct AmountKeypad: View {
     private static let smallestKeySide: CGFloat = 44
     private static let keySpacing: CGFloat = 8
@@ -9,7 +8,6 @@ public struct AmountKeypad: View {
     private let onKey: (AmountKeypadKey) -> Void
     private let onClear: () -> Void
 
-    /// Without the decimal point its place stays empty. `onClear` is what holding delete asks for.
     public init(
         hasDecimalPoint: Bool = true,
         onKey: @escaping (AmountKeypadKey) -> Void,

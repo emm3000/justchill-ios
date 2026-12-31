@@ -5,7 +5,6 @@ import Observation
 
 @testable import FeatureTransaction
 
-/// Buscar over the ledger of the worked examples, on 27 December 2026.
 struct SearchFixture {
     let repository: InMemoryMovementRepository
 
@@ -29,7 +28,6 @@ struct SearchFixture {
     }
 }
 
-/// Holds every pause until `end()`. A cancelled one ends alone, and the others stay held.
 @Observable
 final class HeldPause {
     private(set) var asked: [Duration] = []

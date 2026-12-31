@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// `docs/product/accounts.md`, "From the pad and from the page of a Movement".
 @Suite(.timeLimit(.minutes(1)))
 struct AmountPadNewAccountTests {
     private let fixture: AmountPadFixture

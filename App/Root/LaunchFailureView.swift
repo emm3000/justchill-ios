@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// In place of the whole app, when its data could not be opened.
 struct LaunchFailureView: View {
     let failure: DomainError
 

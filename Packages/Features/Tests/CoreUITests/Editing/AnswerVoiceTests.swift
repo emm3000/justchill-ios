@@ -2,7 +2,6 @@ import Testing
 
 @testable import CoreUI
 
-/// When the answer of a page that edits is read aloud.
 struct AnswerVoiceTests {
     private var voice = AnswerVoice()
 

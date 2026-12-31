@@ -4,7 +4,6 @@ import FeatureSettings
 import FeatureTransaction
 import SwiftUI
 
-/// Inicio, with "Anotar" at hand.
 struct HomeTab: View {
     private static let spaceAbove: CGFloat = 16
     private static let spaceUnderMessage: CGFloat = 12
@@ -12,7 +11,6 @@ struct HomeTab: View {
     let container: AppContainer
     let messages: MessageModel
     @Binding var place: TabPlace
-    /// While another tab or the pad is over it.
     let isCovered: Bool
     let lastSaved: Movement?
     let onOpenPad: (Pad) -> Void

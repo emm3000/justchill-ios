@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// `docs/product/undo.md`, "How long" and "With VoiceOver on it does not end by time".
 @Suite(.timeLimit(.minutes(1)))
 struct MessageTimeTests {
     private let fixture = MessageFixture()

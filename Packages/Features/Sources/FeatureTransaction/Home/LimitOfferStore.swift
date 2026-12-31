@@ -1,6 +1,5 @@
 import Foundation
 
-/// Remembers "Ahora no", for good. It is a setting of the phone and not part of the ledger, so no copy carries it.
 public struct LimitOfferStore {
     private static let declinedKey = "isLimitOfferDeclined"
 

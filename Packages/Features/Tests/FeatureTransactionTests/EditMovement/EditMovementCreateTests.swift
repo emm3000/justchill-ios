@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// Creating a Category or an Account from the page. `docs/product/edit-movement.md`, "What each action does".
 @Suite(.timeLimit(.minutes(1)))
 struct EditMovementCreateTests {
     private let fixture: EditMovementFixture

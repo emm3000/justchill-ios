@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// A Category created on the way to a save. `docs/product/categories.md`, "A new Category".
 @Suite(.timeLimit(.minutes(1)))
 struct AmountPadNewCategoryTests {
     private let fixture: AmountPadFixture

@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// `docs/product/undo.md`, "VoiceOver".
 @Suite(.timeLimit(.minutes(1)))
 struct MessageAnnouncementTests {
     private static let failureText = "No se pudo deshacer. Prueba otra vez"

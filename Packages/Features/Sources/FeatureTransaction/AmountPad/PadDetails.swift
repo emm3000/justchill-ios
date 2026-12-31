@@ -1,9 +1,7 @@
 import CoreUI
 import SwiftUI
 
-/// The Account, the day and the note a tap would save with. Each one opens its choice.
 struct PadDetails: View {
-    /// Nil when there is no Account.
     let accountName: String?
     let dayText: String
     let note: String

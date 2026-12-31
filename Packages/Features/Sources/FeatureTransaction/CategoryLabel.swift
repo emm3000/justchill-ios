@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// A Category in a list: its icon in its colour, and its name.
 struct CategoryLabel: View {
     let category: CoreDomain.Category
 

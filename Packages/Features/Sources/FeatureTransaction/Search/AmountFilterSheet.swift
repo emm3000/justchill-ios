@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// "Monto": the Amounts that Buscar lets pass. It applies when it closes, in whatever way.
 struct AmountFilterSheet: View {
     let onClose: (_ lower: TypedRangeEnd, _ upper: TypedRangeEnd) -> Void
 
@@ -56,7 +55,7 @@ private struct RangeEndField: View {
     let prompt: String
     @Binding var end: TypedRangeEnd
 
-    /// What the field holds. It can run ahead of `end`, which refuses what does not fit.
+    // Not `end`, which refuses what does not fit: the field can run ahead of it.
     @State private var draft: String
 
     init(name: String, prompt: String, end: Binding<TypedRangeEnd>) {

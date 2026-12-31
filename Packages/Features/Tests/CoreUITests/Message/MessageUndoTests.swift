@@ -3,7 +3,6 @@ import Testing
 
 @testable import CoreUI
 
-/// `docs/product/undo.md`, "What the person sees".
 @Suite(.timeLimit(.minutes(1)))
 struct MessageUndoTests {
     private let fixture = MessageFixture()

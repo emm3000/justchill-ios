@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The answer at the top of a page, which VoiceOver reads in one stop.
 public struct FigureView: View {
     private let figure: FigureText
 

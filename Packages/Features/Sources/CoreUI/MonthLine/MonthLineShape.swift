@@ -1,17 +1,12 @@
 import CoreDomain
 
-/// Where each piece of a `MonthLine` is drawn. Its days take the whole width, and zero is the bottom.
 struct MonthLineShape: Equatable {
     struct Point: Hashable {
-        /// From 0, where the Month starts, to 1, the end of its last day.
         let x: Double
-        /// From 0 to 1, the highest of what is drawn.
         let y: Double
     }
 
-    /// The line, or its part up to the limit when it crosses it. Empty while there is only the dot.
     let line: [Point]
-    /// Only in the current Month, which is the one that says it in another colour.
     let partOverLimit: [Point]
     let dot: Point
     let monthBefore: [Point]
@@ -59,7 +54,6 @@ struct MonthLineShape: Equatable {
 }
 
 extension MonthLineShape.Point {
-    /// Where the way from `start` to `end` is at a height that is between the two.
     fileprivate init(at height: Double, from start: Self, to end: Self) {
         let part = (height - start.y) / (end.y - start.y)
         self.init(x: start.x + (end.x - start.x) * part, y: height)

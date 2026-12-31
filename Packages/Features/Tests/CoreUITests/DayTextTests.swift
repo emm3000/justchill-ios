@@ -3,7 +3,6 @@ import CoreUI
 import Testing
 
 struct DayTextTests {
-    /// A Sunday.
     private let today: Day
 
     init() throws {

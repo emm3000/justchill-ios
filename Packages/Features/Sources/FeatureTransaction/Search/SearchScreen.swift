@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Buscar: Movements of any Month, found by a word, Categories and Amounts.
 public struct SearchScreen: View {
     private enum OpenFilter: Identifiable {
         case categories, amounts
@@ -10,7 +9,6 @@ public struct SearchScreen: View {
         var id: Self { self }
     }
 
-    /// What VoiceOver reads once it has not changed for a while.
     private struct SpokenResult: Equatable {
         let filter: MovementFilter
         let text: String
@@ -21,7 +19,6 @@ public struct SearchScreen: View {
 
     @State private var model: SearchModel
     @State private var openFilter: OpenFilter?
-    /// The keyboard opens by itself only the first time.
     @State private var hasOpened = false
     @State private var lastSpoken: SpokenResult?
     @FocusState private var isTyping: Bool
@@ -157,8 +154,8 @@ public struct SearchScreen: View {
         if case .found(let found, _) = model.phase { found.filter } else { nil }
     }
 
-    /// Nil while something else is being asked, so nothing is read while typing.
     private var spokenResult: SpokenResult? {
+        // Nothing is read aloud while typing: what is on screen is still the answer to something else.
         guard case .found(let found, _) = model.phase, found.filter == model.filter else { return nil }
         return SpokenResult(
             filter: found.filter, text: found.months.isEmpty ? NothingFoundText(found).title : found.spokenSummary)
@@ -195,7 +192,6 @@ private struct SearchPreview: View {
     var categoryIDs: [CategoryID] = []
     var lowerAmount = ""
     var ledgerFailure: DomainError?
-    /// Reads well first, and fails a second later.
     var failsLater = false
 
     @State private var repository: InMemoryMovementRepository?

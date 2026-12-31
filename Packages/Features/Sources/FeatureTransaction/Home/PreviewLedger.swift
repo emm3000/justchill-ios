@@ -3,16 +3,17 @@ import CoreDomain
 import CoreTesting
 import Foundation
 
-/// What the previews of Inicio show. It is Sunday 27 December 2026.
 enum PreviewLedger {
-    static let noon = Date(timeIntervalSince1970: 1_798_372_800)
+    static let december27Noon = Date(timeIntervalSince1970: 1_798_372_800)
 
-    static let today = Day(noon, in: .gmt)
+    static let today = Day(december27Noon, in: .gmt)
 
     static let food = CoreDomain.Category(
-        id: CategoryID("food"), name: "Comida", iconID: "food", colorID: "orange", type: .spend, createdAt: noon)
+        id: CategoryID("food"), name: "Comida", iconID: "food", colorID: "orange", type: .spend,
+        createdAt: december27Noon)
     static let salary = CoreDomain.Category(
-        id: CategoryID("salary"), name: "Sueldo", iconID: "salary", colorID: "green", type: .income, createdAt: noon)
+        id: CategoryID("salary"), name: "Sueldo", iconID: "salary", colorID: "green", type: .income,
+        createdAt: december27Noon)
 
     static let cashAccount = Account(id: AccountID("cash"), name: "Efectivo", type: .cash)
 
@@ -30,7 +31,6 @@ enum PreviewLedger {
     ]
     static let onlyMonthBefore = [movement("Mercado", cents: 9_000, daysAgo: 40, in: food)]
 
-    /// Holds for the current Month and the one before.
     static func limitChanges(cents: Int64?) -> [MonthlyLimitChange] {
         guard let cents else { return [] }
         return [MonthlyLimitChange(month: today.month.previous, amount: try? Amount(cents: cents))]
@@ -42,7 +42,6 @@ enum PreviewLedger {
         return offer
     }
 
-    /// Nobody has answered it yet.
     static func newLimitOffer() -> LimitOfferStore {
         LimitOfferStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
     }
@@ -61,7 +60,6 @@ enum PreviewLedger {
         )
     }
 
-    /// The days of the current Month, as the calendar gets them.
     static func days(of movements: [Movement]) -> [MovementDay] {
         movements
             .filter { $0.occurredAt.month == today.month }
@@ -77,7 +75,7 @@ enum PreviewLedger {
             type: type,
             amount: (try? Amount(cents: cents)) ?? .zero,
             description: note,
-            occurredAt: OccurredAt(noon.addingTimeInterval(-daysAgo * 86_400), in: .gmt),
+            occurredAt: OccurredAt(december27Noon.addingTimeInterval(-daysAgo * 86_400), in: .gmt),
             accountID: cashAccount.id,
             categoryID: category?.id
         )

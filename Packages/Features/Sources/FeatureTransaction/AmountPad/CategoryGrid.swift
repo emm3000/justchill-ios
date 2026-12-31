@@ -2,14 +2,13 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// The Categories that get a place on the pad, and "Más" for the rest. A tap on a Category saves.
 struct CategoryGrid: View {
     let categories: [CoreDomain.Category]
     let amount: Amount
     let onTap: (CoreDomain.Category) -> Void
     let onMore: () -> Void
 
-    /// Four to a row at the usual text size, and fewer as the text grows.
+    // Four to a row at the usual text size, and fewer as the text grows.
     @ScaledMetric(relativeTo: .footnote) private var smallestWidth: CGFloat = 76
 
     var body: some View {
@@ -38,12 +37,12 @@ private struct GridFace: View {
     let symbolName: String
     let symbolColor: Color
 
-    /// The symbols differ in height. One height for all keeps the names of a row level.
+    // The symbols differ in height. One height for all keeps the names of a row level.
     @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 28
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// With large text, the icon beside the name leaves room for more Categories.
     private var layout: AnyLayout {
+        // With large text, the icon beside the name leaves room for more Categories.
         dynamicTypeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 4))
     }
 

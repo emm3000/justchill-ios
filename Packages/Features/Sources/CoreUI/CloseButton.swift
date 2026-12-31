@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// "Cerrar", in the bar of whatever opens over a screen.
 public struct CloseButton: ToolbarContent {
     private let onClose: () -> Void
 

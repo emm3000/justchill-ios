@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The details of a pad, side by side.
 public struct PadDetailsRow: View {
     private let details: [PadDetail]
 
@@ -10,7 +9,6 @@ public struct PadDetailsRow: View {
         self.details = details
     }
 
-    /// With large text, three side by side would cut their words.
     private var isStacked: Bool {
         dynamicTypeSize.isAccessibilitySize
     }
@@ -35,7 +33,6 @@ public struct PadDetailsRow: View {
 
 private struct DetailFace: View {
     let detail: PadDetail
-    /// Takes all the width there is, not only what its words need.
     let fills: Bool
 
     var body: some View {

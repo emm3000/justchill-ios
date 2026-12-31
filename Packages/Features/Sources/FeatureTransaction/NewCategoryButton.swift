@@ -1,9 +1,7 @@
 import CoreUI
 import SwiftUI
 
-/// Opens the page of a new Category: "Nueva", or "Crear «Mascotas»" when the word that was searched can be one.
 struct NewCategoryButton: View {
-    /// Nil for "Nueva".
     let name: String?
     let onTap: () -> Void
 

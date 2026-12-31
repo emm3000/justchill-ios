@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// In place of what a screen shows, when it could not be read.
 public struct CouldNotReadView: View {
     private let title: String
     private let onRetry: () -> Void
 
-    /// `title` says what it is: "No pudimos leer tus movimientos".
     public init(_ title: String, onRetry: @escaping () -> Void) {
         self.title = title
         self.onRetry = onRetry

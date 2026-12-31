@@ -5,7 +5,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The examples of rows in `docs/product/home.md`.
 struct MovementRowTextTests {
     private let food = CoreDomain.Category(
         id: CategoryID("food"), name: "Comida", iconID: "food", colorID: "orange", type: .spend,

@@ -1,5 +1,4 @@
-/// The tab on screen and everything that is open over the first screen of each one. They are together so that a Restore
-/// can close them all by starting again: whatever is added here is closed too.
+// A Restore closes everything by starting this again, so whatever can be open over a tab has to be here.
 struct OpenPlaces {
     enum Tab {
         case home, report, debts

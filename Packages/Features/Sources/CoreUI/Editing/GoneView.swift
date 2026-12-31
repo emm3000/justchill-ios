@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// In place of what a page edits, when it is no longer in the ledger.
 public struct GoneView: View {
     private let title: String
     private let description: String

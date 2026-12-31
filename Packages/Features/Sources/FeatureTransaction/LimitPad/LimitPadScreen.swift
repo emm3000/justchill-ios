@@ -2,7 +2,6 @@ import CoreDomain
 import CoreUI
 import SwiftUI
 
-/// Asks how much to spend at most in a Month.
 public struct LimitPadScreen: View {
     private static let couldNotRead = "No pudimos leer tu límite"
 
@@ -12,7 +11,6 @@ public struct LimitPadScreen: View {
 
     private let onLeave: () -> Void
 
-    /// `onLeave` can arrive after the person went back: a write that has started finishes.
     public init(model: LimitPadModel, onLeave: @escaping () -> Void) {
         _model = State(initialValue: model)
         self.onLeave = onLeave
@@ -131,7 +129,6 @@ private struct LimitPadPreview: View {
     var movements = PreviewLedger.repository(PreviewLedger.spends)
     var tap: Tap?
     var writeFailure: DomainError?
-    /// Nothing that is written ends.
     var writesForever = false
 
     @State private var model: LimitPadModel?
@@ -146,7 +143,7 @@ private struct LimitPadPreview: View {
     }
 
     private func openPad() async {
-        let clock = FixedClock(now: PreviewLedger.noon)
+        let clock = FixedClock(now: PreviewLedger.december27Noon)
         let model = LimitPadModel(
             movements: movements,
             limits: InMemoryMonthlyLimitRepository(

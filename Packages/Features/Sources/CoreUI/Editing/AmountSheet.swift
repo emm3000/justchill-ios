@@ -6,7 +6,7 @@ public struct AmountSheet: View {
     private let lineUnderQuestion: String?
     private let onChange: (Amount) -> Void
 
-    /// The page can get another Amount from elsewhere while this is open.
+    // Not the Amount of the page, which can get another one from elsewhere while this is open.
     @State private var openedAmount: Amount
     @State private var typedAmount: TypedAmount
     @Environment(\.dismiss) private var dismiss
@@ -62,7 +62,6 @@ public struct AmountSheet: View {
         AccessibilityNotification.Announcement(typedAmount.spokenText).post()
     }
 
-    /// With nothing typed there is nothing to keep.
     private func keepTyped() {
         guard typedAmount.amount != openedAmount else { return }
         onChange(typedAmount.amount)

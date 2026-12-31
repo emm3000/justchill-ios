@@ -4,7 +4,6 @@ import Testing
 
 @testable import FeatureTransaction
 
-/// The texts of the worked examples in `docs/product/search.md`.
 struct SearchTextTests {
     private let transport = SearchExample.transport.id
     private let food = SearchExample.food.id
@@ -198,7 +197,6 @@ struct SearchTextTests {
         found.months.flatMap(\.movements).map { $0.foundLine(by: found.filter, today: SearchExample.today) }
     }
 
-    /// The space of an Amount does not break, and the examples are written with a plain one.
     private func plain(_ text: String) -> String {
         text.replacing("\u{00A0}", with: " ")
     }
