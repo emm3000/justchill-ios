@@ -34,6 +34,8 @@ extension [CategoryUse] {
     fileprivate func counted(now: Date, in timeZone: TimeZone) -> [CategoryUse] {
         let current = OccurredAt(now, in: timeZone).month
         let first = (1...Self.monthsCounted).reduce(current) { month, _ in month.previous }
+        // From every use, before any is left out: a Restore is known by two saved at the same instant, and the other
+        // one can be of the other type or of any date.
         let restoredAt = instantsOfRestores
         return filter { use in
             use.occurredAt >= first.start

@@ -19,33 +19,30 @@ What is true of more than one file here. What only concerns the database is in `
 
 ## Values
 
-- **A stored value is taken as it was.** The `init` that takes every field, `Interest(stored:)` and `PersonKey(stored:)` check nothing, because a copy can bring what no screen lets in: an Interest out of range, a Total due that does not match, a Loan with "Tú". What a person asks to save goes through the ones that check: `init(recording:now:in:)`, `Movement(saving:over:today:)`, `Person(typed:)`, `Interest(basisPoints:)`.
-- **In a `…Changes` and in `MovementChange`, nil is a value that nobody touched**, never an empty one. `differing(from:)` takes out what is already stored.
-- **A nil Category** is an Uncategorized Movement, or one whose Category was deleted. An Account is never nil: a deleted one keeps its name on its Movements.
-- **With nothing noted in the whole ledger** there is no `span`, and so no `MonthAnswer`, `MonthLine` or `MonthReport`: they are nil.
-- An extension of `[Account]` or `[Category]` works on the live ones, in the order they were created. Only `inPadPlaces` takes them in the order of the pad.
+- **A stored value is taken as it was.** The `init` of a Movement, a Loan, a Payment or a Person that takes every field, `Interest(stored:)` and `PersonKey(stored:)` refuse nothing, because a copy can bring what no screen lets in: an Interest out of range, a Total due that does not match, a Loan with "Tú". What a person asks to save goes through one that checks, such as `init(recording:now:in:)`, `Movement(saving:over:today:)`, `Person(typed:)` or `Interest(basisPoints:)`.
+- **In `CategoryChanges`, `LoanChanges`, `PaymentChanges` and `MovementChange`, nil is a value left as it is stored.** To leave a Movement Uncategorized, its `filing` is there, with a nil `categoryID`.
+- **A nil `category` beside what is read** is an Uncategorized Movement, or one whose Category was deleted. The Account is always there: a deleted one keeps its name on its Movements.
+- **With nothing noted in the whole ledger**, `MonthLedger.span` is nil, and so are its `MonthAnswer`, `MonthLine` and `MonthReport`. The page of a Category still has its `CategoryReport`.
+- An extension of `[Account]` or `[Category]` works on the live ones. Two need an order: `startingAccount` that of creation, and `inPadPlaces` that of the pad. `matching` keeps the one it gets.
 
 ## Order
 
-- Accounts and Categories: oldest first. The Loans of a `LoanLedger`, and the Payments of each: oldest first. In a `Ledger`, Movements, Loans and Payments go latest first, and the limits by Month.
-- With no order: `MonthLedger.listed`, `movementsOfMonthBefore`, `MonthReportLedger.earlier`, `categoryUses`, `listedMovements()` and `FoundMovements.categories`. Whoever shows them sorts them.
+- Oldest first: what `AccountRepository` and `CategoryRepository.categories` give, the Accounts and Categories of a `Ledger`, the Loans of a `LoanLedger` and the Payments of each.
+- Latest first: the Movements, Loans and Payments of a `Ledger`. Its limits go by Month.
+- In no order: `MonthLedger.listed`, `movementsOfMonthBefore` and `limitChanges`, `MonthReportLedger.earlier` and `categories`, `categoryUses`, `listedMovements()` and `FoundMovements.categories`. Whoever needs an order sorts them.
 
 ## Repositories
 
 - **Each write is one transaction**: it refuses whole, or it is stored whole.
 - **Each sequence follows every write by itself**, also one to another table that it shows, such as the Movements that an Account counts.
 - What one value brings was read at one moment, so a total never disagrees with its list. In `CoreDatabase`, every part of it is read through the same `db`.
-- `changedSinceShown` means that what is stored is not what the caller had on screen, or what it wrote.
-- `Ledger.seeded` and the migration each write the seed on their own, because a migration that shipped never changes and that list could.
+- `changedSinceShown` means that what is stored is not what the caller had on screen or had written, or that something was written since the delete that it would undo.
+- `Ledger.seeded` and the migration each have the seed written out, because a migration that shipped never changes and that list could.
 
 ## Fakes and examples, in `CoreTesting`
 
-- The fakes refuse, undo and compare as the database does.
-- A `writeFailure`, a `readFailure` or a `ledgerFailure` makes each write or read fail until `stopFailing()`.
-- `failReads` and `failLedgerReads` end the reads already running, and one asked for later works. `failNextReads` and `failNextLedgerReads` fail the ones asked for later, and leave the running ones alone. In `InMemoryMonthReportRepository`, `failReads` does both.
-- With a `writeGate`, each write waits until that stream is finished.
-- `withholdsReads` and `withholdsLedger` leave a read with no answer: for good in the fakes of the Accounts, the Categories and the Loans; only the first answer in those of the limit and of the Movements; until `answerReads()` in that of the report.
-- `accounts` has to hold the Account of each Movement, deleted ones too, and `categories` only the live ones.
-- A Movement carries no save time, so `InMemoryMovementRepository` is given `categoryUses` and `lastUsedAccountID`, and `add` leaves them alone.
-- In `ScriptedAccountRepository` only `accounts` is scripted: the counted read and every write fail.
-- `AnaLoans`, `ReportExample` and `SearchExample` are the worked examples of `debts.md`, `report.md` and `search.md`, and `EditableLedger.example()` is the file of `copy-file.md`. The ids of `SearchExample` are the numbers of the rows in its document. All were written by hand from the documents, never from what the code prints.
+- The `InMemory…` repositories refuse and undo as the database does.
+- A failure given to the `init` of one holds until `stopFailing()`. What waits for a gate goes on when its stream is finished.
+- Where one takes both, `accounts` needs the Account of each Movement, deleted ones too, and `categories` are only the live ones.
+- What is particular to one of them is a `//` beside its switch.
+- `AnaLoans`, `ReportExample` and `SearchExample` are the worked examples of `debts.md`, `report.md` and `search.md`. `EditableLedger.example()` is the file of `copy-file.md`, written by hand from its tables.

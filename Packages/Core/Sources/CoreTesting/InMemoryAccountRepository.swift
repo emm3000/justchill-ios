@@ -27,6 +27,7 @@ public final class InMemoryAccountRepository: AccountRepository {
 
     private let state: Mutex<State>
     private let writeGate: AsyncStream<Void>?
+    // For good: not even a later write answers.
     private let withholdsReads: Bool
 
     public init(
