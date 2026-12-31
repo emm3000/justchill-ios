@@ -36,7 +36,7 @@ struct LimitPadFixture {
         let changes = try limitCents.map { [try home.makeLimit(cents: $0, month: 11)] } ?? []
         let model = makeModel(movements: home.makeRepository(limitChanges: changes), limits: limits)
         let reading = model.readLikeTheScreen()
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         reading.cancel()
         return model
     }

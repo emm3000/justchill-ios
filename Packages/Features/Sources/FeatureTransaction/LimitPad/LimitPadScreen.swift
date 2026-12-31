@@ -40,21 +40,21 @@ public struct LimitPadScreen: View {
         case .loading:
             WaitIndicator()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .loaded(let page):
-            pad(of: page)
+        case .loaded(let contents):
+            pad(of: contents)
                 .disabled(!model.acceptsTaps)
         case .failed:
             CouldNotReadView(Self.couldNotRead, onRetry: model.readAgain)
         }
     }
 
-    private func pad(of page: LimitPadPage) -> some View {
+    private func pad(of contents: LimitPadContents) -> some View {
         VStack(spacing: 16) {
             ScrollView {
                 VStack(spacing: 16) {
-                    question(of: page)
+                    question(of: contents)
                     TypedAmountLine(typedAmount: model.typedAmount)
-                    PadLine(page.text(of: model.note), tone: model.note.tone)
+                    PadLine(contents.text(of: model.note), tone: model.note.tone)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -65,7 +65,7 @@ public struct LimitPadScreen: View {
             AmountKeypad(hasDecimalPoint: false, onKey: press, onClear: clear)
             VStack(spacing: 8) {
                 AccentButton("Usar este límite", action: save)
-                Button(page.otherAction) { page.hasLimit ? remove() : onLeave() }
+                Button(contents.otherAction) { contents.hasLimit ? remove() : onLeave() }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .neutralTint()
@@ -74,12 +74,12 @@ public struct LimitPadScreen: View {
         .padding([.horizontal, .bottom])
     }
 
-    private func question(of page: LimitPadPage) -> some View {
+    private func question(of contents: LimitPadContents) -> some View {
         VStack(spacing: 8) {
             Text(verbatim: "¿Cuánto quieres gastar al mes?")
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
-            if let hint = page.hint {
+            if let hint = contents.hint {
                 Text(verbatim: hint)
                     .foregroundStyle(.secondary)
             }
@@ -110,9 +110,9 @@ public struct LimitPadScreen: View {
     }
 
     private func readNote() {
-        guard case .loaded(let page) = model.phase else { return }
+        guard case .loaded(let contents) = model.phase else { return }
         scrollPosition.scrollTo(edge: .bottom)
-        announce(page.text(of: model.note))
+        announce(contents.text(of: model.note))
     }
 
     private func announce(_ text: String) {

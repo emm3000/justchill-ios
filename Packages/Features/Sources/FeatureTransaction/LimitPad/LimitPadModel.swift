@@ -8,7 +8,7 @@ import Observation
 public final class LimitPadModel {
     enum Phase: Equatable {
         case loading
-        case loaded(LimitPadPage)
+        case loaded(LimitPadContents)
         case failed
     }
 
@@ -65,7 +65,7 @@ public final class LimitPadModel {
     var phase: Phase {
         if reading.hasFailed { return .failed }
         guard let ledger = ledgerWhenWriting ?? reading.value else { return .loading }
-        return .loaded(LimitPadPage(ledger))
+        return .loaded(LimitPadContents(ledger))
     }
 
     var note: Note {

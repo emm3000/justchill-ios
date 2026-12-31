@@ -6,13 +6,13 @@ import Observation
 
 extension LimitPadModel {
     /// Nil while the pad is not shown.
-    var page: LimitPadPage? {
-        if case .loaded(let page) = phase { page } else { nil }
+    var contents: LimitPadContents? {
+        if case .loaded(let contents) = phase { contents } else { nil }
     }
 
     /// The note as it is written.
     var noteText: String? {
-        page?.text(of: note)
+        contents?.text(of: note)
     }
 
     /// `"1800"`

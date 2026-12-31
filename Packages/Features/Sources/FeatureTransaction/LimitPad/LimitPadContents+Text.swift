@@ -1,7 +1,7 @@
 import CoreDomain
 import CoreUI
 
-extension LimitPadPage {
+extension LimitPadContents {
     /// Helps to choose an Amount. Nil when there is nothing to say.
     var hint: String? {
         if let spentMonthBefore {

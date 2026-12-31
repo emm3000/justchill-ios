@@ -214,7 +214,7 @@ struct LimitPadWritingTests {
         let (gate, opening) = AsyncStream.makeStream(of: Void.self)
         let model = fixture.makeModel(movements: movements, limits: fixture.makeLimits(writeGate: gate))
         let reading = Task { await model.observe() }
-        await model.wait { $0.page != nil }
+        await model.wait { $0.contents != nil }
         model.type("25")
         let save = Task { await model.save() }
         await model.wait { !$0.acceptsTaps }
@@ -224,10 +224,10 @@ struct LimitPadWritingTests {
         movements.failLedgerReads(with: .storageFailure)
         await reading.value
 
-        #expect(model.page?.otherAction == "Seguir sin límite")
+        #expect(model.contents?.otherAction == "Seguir sin límite")
         opening.finish()
         _ = await save.value
-        #expect(model.page?.otherAction == "Seguir sin límite")
+        #expect(model.contents?.otherAction == "Seguir sin límite")
     }
 
     private func tap(_ tap: SecondTap, on model: LimitPadModel) async -> Bool {
