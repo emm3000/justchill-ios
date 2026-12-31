@@ -1,7 +1,7 @@
 import CoreDomain
 
 /// What the example file holds, written by hand from the tables of `docs/product/copy-file.md`.
-public struct ExampleLedger {
+public struct ExampleLedger: Sendable {
     public var accounts: [Account]
     public var categories: [LedgerCategory]
     public var movements: [Movement]
@@ -13,6 +13,16 @@ public struct ExampleLedger {
         Ledger(
             accounts: accounts, categories: categories, movements: movements, loans: loans, payments: payments,
             monthlyLimits: monthlyLimits)
+    }
+
+    /// Any ledger, to change a row of it.
+    public init(_ ledger: Ledger) {
+        accounts = ledger.accounts
+        categories = ledger.categories
+        movements = ledger.movements
+        loans = ledger.loans
+        payments = ledger.payments
+        monthlyLimits = ledger.monthlyLimits
     }
 
     public init() throws {
