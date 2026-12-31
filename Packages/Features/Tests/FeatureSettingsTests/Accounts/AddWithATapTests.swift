@@ -162,23 +162,25 @@ struct AddWithATapTests {
 
     @Test("another add that ends with its name taken leaves the failure of the first")
     func keepsFailureOnTakenName() async {
-        let (firstFailed, secondFailed, model) = await addTwoAtOnce(secondFailure: .accountNameTaken)
+        let (first, second, model) = await addTwoAtOnce(secondFailure: .accountNameTaken)
 
-        #expect(firstFailed)
-        #expect(!secondFailed)
+        #expect(first == .failed)
+        #expect(second != .failed)
         #expect(model.hasAddFailed)
     }
 
     @Test("another add that ends well leaves the failure of the first, and has none to say again")
     func keepsFailureOnSuccess() async {
-        let (firstFailed, secondFailed, model) = await addTwoAtOnce(secondFailure: nil)
+        let (first, second, model) = await addTwoAtOnce(secondFailure: nil)
 
-        #expect(firstFailed)
-        #expect(!secondFailed)
+        #expect(first == .failed)
+        #expect(second != .failed)
         #expect(model.hasAddFailed)
     }
 
-    private func addTwoAtOnce(secondFailure: DomainError?) async -> (Bool, Bool, AccountsModel) {
+    private func addTwoAtOnce(secondFailure: DomainError?) async -> (
+        SuggestionOutcome?, SuggestionOutcome?, AccountsModel
+    ) {
         let (firstGate, firstEnd) = AsyncStream<Void>.makeStream()
         let (secondGate, secondEnd) = AsyncStream<Void>.makeStream()
         let (model, reading) = await openPage(
@@ -193,9 +195,9 @@ struct AddWithATapTests {
         let second = Task { await model.add(fixture.bbva) }
         await model.wait { $0.contents?.tappedNames == ["Plin", "BBVA"] }
         firstEnd.finish()
-        let firstFailed = await first.value
+        let firstOutcome = await first.value
         secondEnd.finish()
-        return (firstFailed, await second.value, model)
+        return (firstOutcome, await second.value, model)
     }
 
     private func openPage(_ accounts: any AccountRepository) async -> (AccountsModel, Task<Void, Never>) {
