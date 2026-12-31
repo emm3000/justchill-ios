@@ -178,7 +178,7 @@ struct AmountPadNewAccountTests {
     @Test("with no Account its detail offers to create one")
     func speaksNoAccount() {
         let details = PadDetails(
-            accountName: nil, dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
+            account: nil, dayText: "Hoy", note: "", onAccount: {}, onDay: {}, onNote: {})
 
         #expect(details.spokenAccount == "Crear cuenta")
     }
