@@ -3,7 +3,7 @@ import CoreUI
 
 extension PadDetail {
     static func interest(_ interest: Interest, onTap: @escaping () -> Void) -> PadDetail {
-        let percentage = interest == .none ? nil : "\(interest.percentage)%"
+        let percentage = interest.text
         return PadDetail(
             text: percentage ?? "Interés",
             symbolName: "percent",

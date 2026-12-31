@@ -53,6 +53,20 @@ struct LoanFixture {
             timeZone: lima)
     }
 
+    /// The page of a debt, or of the debt of the concert.
+    func makeEditLoanModel(
+        _ id: String = "concert", loans: any LoanRepository, clock: (any WallClock)? = nil
+    ) -> EditLoanModel {
+        EditLoanModel(loanID: LoanID(id), loans: loans, clock: clock ?? decemberNoon, timeZone: lima)
+    }
+
+    /// The page of a Payment, or of the one of S/ 55.00 for the concert.
+    func makeEditPaymentModel(
+        _ id: String = "concert-paid-1", loans: any LoanRepository, clock: (any WallClock)? = nil
+    ) -> EditPaymentModel {
+        EditPaymentModel(paymentID: PaymentID(id), loans: loans, clock: clock ?? decemberNoon, timeZone: lima)
+    }
+
     func makeDebtsModel(loans: any LoanRepository, clock: (any WallClock)? = nil) -> DebtsModel {
         DebtsModel(loans: loans, clock: clock ?? decemberNoon, timeZone: lima)
     }

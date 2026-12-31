@@ -181,16 +181,16 @@ Both work the same way. Each value is a row that opens its own choice. Nothing i
 | "Cómo" | "Efectivo" or "Transferencia" | "¿Cómo se pagó?" |
 | "Cuándo", "Nota" | As in a debt | The same |
 
-One line above the button. The first two disable it and show while the value is there, only if something on the page was changed; the others show after a try and leave with the next change:
+One line above the button. The two about a value disable it and show while the value is there, only if something on the page was changed; the others show after a try and leave with the next change. With the largest text sizes it goes first on the page instead, where it scrolls. The first row that applies:
 
 | When | Text |
 |---|---|
+| The delete failed | "No se borró. Prueba otra vez" |
 | The Total due would be less than what was paid | "Ana ya te dio S/ 55.00. La deuda no puede ser menor" or "Ya le diste S/ 55.00 a Ana. La deuda no puede ser menor" |
 | The Payment is more than its debt can take | "En Entradas al concierto caben S/ 180.00. Lo demás, anótalo como otro pago". With no note: "En la deuda del 22 nov caben …" |
 | It changed since it was shown, or it no longer fits | "Algo cambió mientras editabas la deuda y no se guardó. Revisa y prueba otra vez", or "… editabas el pago …" |
 | The day is after today | "Ese día aún no llega. Elige otro" |
 | Any other failure | "No se guardó. Prueba otra vez" |
-| The delete failed | "No se borró. Prueba otra vez" |
 
 **"Borrar"** asks nothing: it deletes, goes back and offers "Deshacer":
 

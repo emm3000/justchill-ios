@@ -58,6 +58,16 @@ struct DayTextTests {
     }
 
     @Test(
+        "writes the date also of today and yesterday, with its year when it is not this one",
+        arguments: [
+            (2026, 12, 27, "27 de diciembre"), (2026, 12, 26, "26 de diciembre"),
+            (2025, 12, 31, "31 de diciembre de 2025"),
+        ])
+    func writesDate(year: Int, month: Int, number: Int, expected: String) throws {
+        #expect(try DayText(Day(year: year, month: month, day: number), today: today).date == expected)
+    }
+
+    @Test(
         "takes a capital at the start of a line, and only there",
         arguments: [
             (2026, 12, 27, "Hoy"), (2026, 12, 26, "Ayer"), (2026, 11, 22, "El 22 de noviembre"),

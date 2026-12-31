@@ -9,6 +9,8 @@ struct LoanEventText: Equatable {
     let isMoneyIn: Bool
     /// What VoiceOver says. The words tell a debt from a Payment, so the Amount needs no sign.
     let spokenText: String
+    /// What a tap does, as VoiceOver says it.
+    let hint: String
 
     /// `loans` are the ones told with it: with more than one, a Payment names its Loan.
     init(_ event: LoanEvent, among loans: PersonLoans, today: Day) {
@@ -28,6 +30,7 @@ struct LoanEventText: Equatable {
         isMoneyIn = loan.direction == .borrowed
         let spokenAmount = note == nil ? money.text : "\(given.lowercased()) \(money.text)"
         spokenText = "\(title), \(secondLine), \(spokenAmount)"
+        hint = "Ver la deuda"
     }
 
     private init(_ payment: Payment, of loan: Loan, among loans: PersonLoans, today: Day) {
@@ -39,5 +42,6 @@ struct LoanEventText: Equatable {
         money = MoneyText(payment.amount, sign: .negative)
         isMoneyIn = loan.direction == .lent
         spokenText = ([title] + parts + [MoneyText(payment.amount).text]).joined(separator: ", ")
+        hint = "Ver el pago"
     }
 }

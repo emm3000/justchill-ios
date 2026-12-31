@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUI
 
 /// What each direction is called on screen: `lent` is what they owe the user, `borrowed` what the user owes them.
 extension LoanDirection {
@@ -106,6 +107,14 @@ extension LoanDirection {
         }
     }
 
+    /// The label of the Person on the page of a debt.
+    var whoLabel: String {
+        switch self {
+        case .lent: "A quién"
+        case .borrowed: "Quién te prestó"
+        }
+    }
+
     /// What follows the Amount of a debt in a sentence.
     func loanGiven(with person: Person) -> String {
         switch self {
@@ -127,6 +136,22 @@ extension LoanDirection {
         switch self {
         case .lent: "\(person.name) te pagó"
         case .borrowed: "Le pagaste a \(person.name)"
+        }
+    }
+
+    /// The title of the page of a Payment, where a whole name would be cut.
+    func shortPaymentTitle(with person: Person) -> String {
+        switch self {
+        case .lent: "\(person.firstName) te pagó"
+        case .borrowed: "Le pagaste a \(person.firstName)"
+        }
+    }
+
+    /// "Ana ya te dio S/ 55.00".
+    func alreadyPaid(_ amount: Amount, by person: Person) -> String {
+        switch self {
+        case .lent: "\(person.firstName) ya te dio \(MoneyText(amount).text)"
+        case .borrowed: "Ya le diste \(MoneyText(amount).text) a \(person.firstName)"
         }
     }
 
