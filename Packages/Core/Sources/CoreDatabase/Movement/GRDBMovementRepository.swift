@@ -24,14 +24,19 @@ public final class GRDBMovementRepository: MovementRepository {
     }
 
     public func movements(in month: Month) -> any AsyncSequence<[Movement], DomainError> {
-        let start: String = month.start.databaseText
-        let end: String = month.next.start.databaseText
         let observation: ValueObservation<ValueReducers.Fetch<[Movement]>> = ValueObservation.tracking {
             (db: Database) throws -> [Movement] in
-            try MovementRecord.live()
-                .filter(MovementRecord.occurredAt >= start && MovementRecord.occurredAt < end)
+            try MovementRecord.live(in: month)
                 .fetchAll(db)
                 .map { (record: MovementRecord) throws(DomainError) -> Movement in try Movement(record) }
+        }
+        return DomainFailingSequence(observation.values(in: database.writer))
+    }
+
+    public func ledger(for month: Month) -> any AsyncSequence<MonthLedger, DomainError> {
+        let observation: ValueObservation<ValueReducers.Fetch<MonthLedger>> = ValueObservation.tracking {
+            (db: Database) throws -> MonthLedger in
+            try MonthLedger(reading: month, from: db)
         }
         return DomainFailingSequence(observation.values(in: database.writer))
     }

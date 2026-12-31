@@ -1,0 +1,21 @@
+/// What is read about a Month, all of it from the same moment.
+public struct MonthLedger: Equatable, Sendable {
+    public let month: Month
+    /// The Month's Movements, in no order.
+    public let listed: [ListedMovement]
+    public let monthBefore: [Movement]
+    /// Nil when nothing is noted: the ledger has no Movement at all.
+    public let span: LedgerSpan?
+
+    public init(month: Month, listed: [ListedMovement], monthBefore: [Movement], span: LedgerSpan?) {
+        self.month = month
+        self.listed = listed
+        self.monthBefore = monthBefore
+        self.span = span
+    }
+
+    /// Both Months together, which is what a `MonthAnswer` compares.
+    public var comparedMovements: [Movement] {
+        listed.map(\.movement) + monthBefore
+    }
+}

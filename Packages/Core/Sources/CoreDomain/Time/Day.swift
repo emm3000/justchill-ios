@@ -13,7 +13,7 @@ public struct Day: Hashable, Comparable, Sendable {
         self.init(OccurredAt(instant, in: zone))
     }
 
-    private init(_ occurredAt: OccurredAt) {
+    public init(_ occurredAt: OccurredAt) {
         month = occurredAt.month
         number = occurredAt.day
     }

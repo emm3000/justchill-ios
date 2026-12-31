@@ -32,6 +32,12 @@ struct MovementRecord: Codable, FetchableRecord, PersistableRecord {
 }
 
 extension MovementRecord {
+    static func live(in month: Month) -> QueryInterfaceRequest<MovementRecord> {
+        let start = month.start.databaseText
+        let end = month.next.start.databaseText
+        return live().filter(occurredAt >= start && occurredAt < end)
+    }
+
     init(_ movement: Movement, writtenAt epochMilliseconds: Int64) {
         movementID = movement.id.rawValue
         type = movement.type.rawValue
