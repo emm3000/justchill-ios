@@ -38,6 +38,22 @@ struct LimitPadMidnightTests {
         #expect(model.noteText == "Vale desde enero. Los meses de antes no cambian.")
     }
 
+    @Test("when the first read failed, the read of the new Month opens with the limit there is")
+    func opensAfterAFailedRead() async throws {
+        movements.failNextLedgerReads(with: .storageFailure)
+        let model = fixture.makeModel(movements: movements, clock: clock)
+        let reading = model.readLikeTheScreen()
+        defer { reading.cancel() }
+        await model.wait { $0.phase == .failed }
+
+        movements.stopFailing()
+        try clock.move(to: "2027-01-01T05:00:00Z")
+        model.dayChanged()
+        await model.wait { $0.page != nil }
+
+        #expect(model.typedAmount.shown == "1,800")
+    }
+
     @Test("the limit is written in the Month of the tap, also before the pad knows that it changed")
     func writesInTheMonthOfTheTap() async throws {
         let limits = fixture.makeLimits(clock: clock)

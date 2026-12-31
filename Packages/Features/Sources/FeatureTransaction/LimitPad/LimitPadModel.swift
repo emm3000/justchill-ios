@@ -94,7 +94,8 @@ public final class LimitPadModel {
             for try await ledger in movements.ledger(for: requestedMonth) {
                 // The Month can change before the screen stops this read.
                 guard requestedMonth == month else { return }
-                if reading.isWaiting { open(with: ledger.limit) }
+                // Also when the first read failed and the Month changed before "Reintentar".
+                if reading.value == nil { open(with: ledger.limit) }
                 reading = .read(ledger)
             }
         } catch {
