@@ -59,7 +59,7 @@ Each loads when a file it covers is touched. A module with facts of its own has 
 
 - `swift test --package-path Packages/Core` — the rules and the database, on the Mac, in seconds.
 - `scripts/build` — generates the project when needed and builds the app.
-- `scripts/gate` — the full check: the style, `scripts/check-imports`, the build and every test, on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
+- `scripts/gate` — the full check: the style, `scripts/check-imports`, `scripts/check-comments`, the build and every test, on the owner's `iPhone 17`. An agent always runs `JUSTCHILL_SIMULATOR=justchill-agent scripts/gate`. Both scripts wait when another build is running, so never call `xcodebuild` directly.
 - `xcrun swift-format format --in-place <files>` and `xcrun swift-format lint --strict <files>` — the style in `.swift-format`.
 
 **Before a commit**: the tests of what you touched. **Before a merge**: a review, then `scripts/gate` green on that exact commit, on this Mac: `scripts/justchill-local-gate` posts it as `local-gate` and `scripts/justchill-merge` checks it. Nothing waits for GitHub on a pull request; its run on `trunk` is the second check. A test target runs on the gate only when `project.yml` lists it under `schemes.justchill.test.targets`; a missing one is green because nobody ran it.
