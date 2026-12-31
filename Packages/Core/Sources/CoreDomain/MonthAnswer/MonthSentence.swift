@@ -47,12 +47,6 @@ public enum MonthSentence: Equatable, Sendable {
     }
 }
 
-extension LedgerSpan {
-    fileprivate func isAllDated(_ day: Day) -> Bool {
-        first == day && last == day
-    }
-}
-
 extension Month {
     /// With `today` in it. A Month still to come, which only a clock that was moved back shows, has all its days left.
     fileprivate func daysLeft(from today: Day) -> Int {

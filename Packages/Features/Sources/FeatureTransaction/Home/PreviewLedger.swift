@@ -61,6 +61,20 @@ enum PreviewLedger {
         )
     }
 
+    /// One Month, as a repository would read it. With no `first` the ledger began a year before.
+    static func ledger(_ movements: [Movement], month: Month, first: Day?, limitCents: Int64?) -> MonthLedger {
+        MonthLedger(
+            month: month,
+            listed:
+                movements
+                .filter { $0.occurredAt.month == month }
+                .map { ListedMovement(movement: $0, category: nil, account: cashAccount) },
+            movementsOfMonthBefore: movements.filter { $0.occurredAt.month == month.previous },
+            span: LedgerSpan(first: first ?? Day(noon.addingTimeInterval(-365 * 86_400), in: .gmt), last: today),
+            limitChanges: limitChanges(cents: limitCents)
+        )
+    }
+
     /// The days of the current Month, as the calendar gets them.
     static func days(of movements: [Movement]) -> [MovementDay] {
         movements
