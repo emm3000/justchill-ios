@@ -4,7 +4,8 @@ set -euo pipefail
 repo="${0:A:h:h}"
 cd "$repo"
 
-pattern='(^|\s)(///|/\*)'
+# What comes before the mark is code and whole strings, so an address or a path inside a string passes.
+pattern='^([^"]|"(\\.|[^"\\])*")*?(///|/\*)'
 rg_status=0
 offenders="$(rg --line-number --glob '*.swift' "$pattern" App Packages)" || rg_status=$?
 

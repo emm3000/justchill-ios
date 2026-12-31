@@ -59,7 +59,7 @@ A piece that needs one is made plainer first. What it said goes to the first of 
 2. **A test**, whose name says the rule and which fails when somebody breaks it.
 3. **The module's `CLAUDE.md`** or an ADR, for what is true of more than one file.
 
-`//` stays for one thing: a reason that the code cannot show and that somebody would break without knowing it, such as a trap of the system or an order that matters. It goes beside the line it protects, one or two lines, in the present tense:
+`//` stays only for a reason that the code cannot show and that somebody would break without knowing it: a trap of the system, an order that matters, or what makes an `@unchecked Sendable` safe. It goes beside the line it protects, one or two lines, in the present tense:
 
 ```swift
 // Not a `Group`, which would start its modifiers again with each phase.
