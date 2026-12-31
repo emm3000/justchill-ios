@@ -35,7 +35,7 @@ The next wave starts when every pull request of this one is merged.
 | `justchill-agent` | The peer whose dispatch names it, and the gate before a merge. One at a time |
 
 - Before the gate, make sure that the peer with the simulator is not taking pictures.
-- It is kept, not made for each ticket: a new simulator spends its first minutes preparing itself and takes half the Mac with it. If Xcode removes it, make it again: `xcrun simctl create justchill-agent "iPhone 17"`.
+- It is kept, not made for each ticket: a new simulator spends its first minutes preparing itself and takes half the Mac with it. If Xcode removes it, make it again: `xcrun simctl create justchill-agent "iPhone 17"`. Agents cannot erase or delete a simulator: a broken one is for the owner to delete first.
 - Turn it off when nobody uses it: `xcrun simctl shutdown justchill-agent`.
 
 **One build at a time.** `scripts/build` and `scripts/gate` wait for their turn by themselves, and stop after 45 minutes counting the wait (exit code 124). So call them, never `xcodebuild` directly. `swift test` on the Mac takes no turn.
