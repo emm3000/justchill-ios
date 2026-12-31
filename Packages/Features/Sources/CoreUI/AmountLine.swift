@@ -33,6 +33,8 @@ public struct AmountLine<Label: View>: View {
                     .accessibilityLabel(Text(verbatim: money.spokenText))
             }
         }
+        // A row can offer less height than the text needs, and the Amount would shrink to fit it.
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 }
