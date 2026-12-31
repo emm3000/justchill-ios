@@ -18,8 +18,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         case accounts
     }
 
-    private static var shortestSwipeBack: CGFloat { 80 }
-
     @State private var model: EditMovementModel
     @State private var openSheet: Sheet?
     @State private var openPage: Page?
@@ -27,7 +25,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     @State private var nextPage: Page?
     /// From when a page starts to cover this one until it is gone.
     @State private var isUnderPage = false
-    @State private var isAskingToLeave = false
     /// The page has to say that an Account is missing, once what is over it is gone.
     @State private var isAnswerUnread = false
     @Environment(\.dismiss) private var dismiss
@@ -58,33 +55,23 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         page
             .navigationTitle(Text(verbatim: model.edited?.movement.type.name ?? "Movimiento"))
             .navigationBarTitleDisplayMode(.inline)
-            // `dismissalConfirmationDialog` asks before a window closes. No other modifier asks before a page is popped,
-            // so while there is something to ask the page has its own way back.
-            .navigationBarBackButtonHidden(holdsBack)
-            .toolbar { barButtons }
-            // Hiding the system's back button takes its swipe away too, and a swipe also has to ask.
-            .simultaneousGesture(DragGesture().onEnded(leaveOnSwipe), isEnabled: holdsBack)
-            .accessibilityAction(.escape, leave)
+            .toolbar { deleteButton }
+            // Before the pushed pages, which ask for themselves.
+            .askingBeforeLeaving(
+                hasChanges: model.hasChanges, acceptsTaps: model.acceptsTaps,
+                lossWarning: model.edited?.movement.type.lossWarning ?? ""
+            )
             .sheet(item: $openSheet, onDismiss: sheetClosed, content: sheet)
             .navigationDestination(item: $openPage) { page in
                 pushed(page)
                     .onAppear { isUnderPage = true }
                     .onDisappear(perform: pageClosed)
             }
-            .confirmationDialog(
-                "¿Salir sin guardar?", isPresented: $isAskingToLeave, titleVisibility: .visible
-            ) {
-                Button("Salir sin guardar", role: .destructive) { dismiss() }
-                Button("Seguir editando", role: .cancel) {}
-            } message: {
-                Text(verbatim: model.edited?.movement.type.lossWarning ?? "")
-            }
             .onChange(of: model.edited == nil) { _, isNotShown in
                 guard isNotShown else { return }
                 openSheet = nil
                 nextPage = nil
                 openPage = nil
-                isAskingToLeave = false
             }
             .onChange(of: model.answer) { _, answer in
                 if answer == .missingAccount || answer == .noAccounts { readOnceUncovered() }
@@ -179,13 +166,7 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
     }
 
     @ToolbarContentBuilder
-    private var barButtons: some ToolbarContent {
-        if holdsBack {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Atrás", systemImage: "chevron.backward", action: leave)
-                    .disabled(!model.acceptsTaps)
-            }
-        }
+    private var deleteButton: some ToolbarContent {
         if let type = model.edited?.movement.type {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Borrar", role: .destructive, action: delete)
@@ -250,11 +231,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         }
     }
 
-    /// The page cannot leave at once: it has changes to ask about, or it is saving or deleting.
-    private var holdsBack: Bool {
-        model.hasChanges || !model.acceptsTaps
-    }
-
     private func open(_ sheet: Sheet) {
         model.readAgainIfOutdated()
         openSheet = sheet
@@ -276,21 +252,6 @@ public struct EditMovementScreen<NewCategoryPage: View, AccountsPage: View>: Vie
         // While it is covered nothing tells it that a new day started.
         model.dayChanged()
         readUnreadAnswer()
-    }
-
-    private func leave() {
-        guard model.acceptsTaps else { return }
-        if model.hasChanges {
-            isAskingToLeave = true
-        } else {
-            dismiss()
-        }
-    }
-
-    private func leaveOnSwipe(_ swipe: DragGesture.Value) {
-        let isSideways = swipe.translation.width > 2 * abs(swipe.translation.height)
-        guard swipe.translation.width > Self.shortestSwipeBack, isSideways else { return }
-        leave()
     }
 
     private func save() {

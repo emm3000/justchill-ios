@@ -5,7 +5,6 @@ import SwiftUI
 /// The page of a Category, new or not: its name, its colour, its icon, and deleting it.
 public struct CategoryFormScreen: View {
     @State private var model: CategoryFormModel
-    @State private var isAskingToLeave = false
     @State private var isAskingToDelete = false
     @FocusState private var isNameFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -33,19 +32,12 @@ public struct CategoryFormScreen: View {
             .navigationTitle(Text(verbatim: model.edited?.title ?? "Categoría"))
             .navigationBarTitleDisplayMode(.inline)
             .askingBeforeLeaving(
-                holdsBack: model.hasChanges || !model.acceptsTaps, acceptsTaps: model.acceptsTaps, onLeave: leave
+                hasChanges: model.hasChanges, acceptsTaps: model.acceptsTaps,
+                lossWarning: model.edited?.lossWarning ?? ""
             )
-            .confirmationDialog("¿Salir sin guardar?", isPresented: $isAskingToLeave, titleVisibility: .visible) {
-                Button("Salir sin guardar", role: .destructive) { dismiss() }
-                Button("Seguir editando", role: .cancel) {}
-            } message: {
-                Text(verbatim: model.edited?.lossWarning ?? "")
-            }
             .sheet(isPresented: $isAskingToDelete, onDismiss: model.deletionClosed, content: deletionSheet)
             .onChange(of: model.edited == nil) { _, isNotShown in
-                guard isNotShown else { return }
-                isAskingToLeave = false
-                isAskingToDelete = false
+                if isNotShown { isAskingToDelete = false }
             }
             .task(id: model.readAttempt) { await model.observe() }
     }
@@ -161,15 +153,6 @@ public struct CategoryFormScreen: View {
 
     private func answer(_ place: CategoryFormModel.Answer.Place) -> String? {
         model.answer.flatMap { $0.place == place ? $0.text : nil }
-    }
-
-    private func leave() {
-        guard model.acceptsTaps else { return }
-        if model.hasChanges {
-            isAskingToLeave = true
-        } else {
-            dismiss()
-        }
     }
 
     private func save() {
