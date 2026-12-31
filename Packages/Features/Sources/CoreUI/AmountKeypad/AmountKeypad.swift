@@ -5,11 +5,17 @@ public struct AmountKeypad: View {
     private static let smallestKeySide: CGFloat = 44
     private static let keySpacing: CGFloat = 8
 
+    private let hasDecimalPoint: Bool
     private let onKey: (AmountKeypadKey) -> Void
     private let onClear: () -> Void
 
-    /// `onClear` is what holding delete asks for.
-    public init(onKey: @escaping (AmountKeypadKey) -> Void, onClear: @escaping () -> Void) {
+    /// Without the decimal point its place stays empty. `onClear` is what holding delete asks for.
+    public init(
+        hasDecimalPoint: Bool = true,
+        onKey: @escaping (AmountKeypadKey) -> Void,
+        onClear: @escaping () -> Void
+    ) {
+        self.hasDecimalPoint = hasDecimalPoint
         self.onKey = onKey
         self.onClear = onClear
     }
@@ -20,12 +26,23 @@ public struct AmountKeypad: View {
                 GridRow {
                     ForEach(row, id: \.self) { key in
                         switch key {
-                        case .digit, .decimalPoint: button(for: key)
+                        case .digit: button(for: key)
+                        case .decimalPoint: decimalPointPlace
                         case .delete: deleteButton
                         }
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var decimalPointPlace: some View {
+        if hasDecimalPoint {
+            button(for: .decimalPoint)
+        } else {
+            Color.clear
+                .gridCellUnsizedAxes(.vertical)
         }
     }
 
@@ -63,6 +80,11 @@ public struct AmountKeypad: View {
 #if DEBUG
 #Preview("Normal") {
     AmountKeypad(onKey: { _ in }, onClear: {})
+        .padding()
+}
+
+#Preview("Without the decimal point") {
+    AmountKeypad(hasDecimalPoint: false, onKey: { _ in }, onClear: {})
         .padding()
 }
 
