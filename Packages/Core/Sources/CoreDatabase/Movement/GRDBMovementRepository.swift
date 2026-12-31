@@ -15,12 +15,11 @@ public final class GRDBMovementRepository: MovementRepository {
         let record = MovementRecord(movement, createdAt: writtenAt, updatedAt: writtenAt)
         do {
             try await database.writer.write { db in
-                guard try record.exists(db) else { return try record.insert(db) }
-                let untouched = MovementRecord.live()
-                    .filter(key: record.movementID)
-                    .filter(MovementRecord.updatedAt == MovementRecord.createdAt)
-                guard try !untouched.isEmpty(db) else { throw DomainError.alreadyNoted }
-                try record.update(db)
+                if try record.exists(db) {
+                    try record.replaceUntouched(in: db)
+                } else {
+                    try record.insert(db)
+                }
             }
         } catch {
             throw DomainError(translating: error)
@@ -100,5 +99,16 @@ public final class GRDBMovementRepository: MovementRepository {
             return AccountID(latest.accountID)
         }
         return DomainFailingSequence(observation.values(in: database.writer))
+    }
+}
+
+extension MovementRecord {
+    /// Writes over the row that an earlier save of the same pad left, if nobody has changed or deleted it since.
+    fileprivate func replaceUntouched(in db: Database) throws {
+        let untouched = MovementRecord.live()
+            .filter(key: movementID)
+            .filter(MovementRecord.updatedAt == MovementRecord.createdAt)
+        guard try !untouched.isEmpty(db) else { throw DomainError.alreadyNoted }
+        try update(db)
     }
 }

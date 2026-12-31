@@ -44,6 +44,8 @@ public final class AmountPadModel {
     private var categoryUses = Reading<[CategoryUse]>.waiting
     private var lastUsedAccountID = Reading<AccountID?>.waiting
     private var lastTap = LastTap.none
+    /// A save can end after the pad was closed. Nothing it changes brings the pad back.
+    private var isClosed = false
     /// When the pad opened or the day last changed: what "today" and the order are read from.
     private var dayStartedAt: Date
 
@@ -160,10 +162,12 @@ public final class AmountPadModel {
 
     /// Called when the pad opens, so that an untouched one comes back too. Every change is kept by itself.
     func keep() {
+        guard !isClosed else { return }
         unsavedStore.keep(unsaved)
     }
 
     func close() {
+        isClosed = true
         unsavedStore.forget()
     }
 

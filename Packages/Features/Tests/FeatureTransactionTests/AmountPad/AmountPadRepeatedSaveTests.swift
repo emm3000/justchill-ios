@@ -145,6 +145,27 @@ struct AmountPadRepeatedSaveTests {
         #expect(movements.stored.count == 2)
     }
 
+    @Test("a pad closed while its save runs does not come back, whatever the save answers")
+    func staysClosed() async throws {
+        try await saveInFoodAndChangeItsNote()
+        let (gate, opening) = AsyncStream.makeStream(of: Void.self)
+        let slowMovements = InMemoryMovementRepository(movements: movements.stored, writeGate: gate)
+        let changed = try #require(movements.stored.first)
+        slowMovements.changeElsewhere(changed)
+        let model = fixture.makeModel(movements: slowMovements)
+        let observing = await model.open()
+        defer { observing.cancel() }
+        let tap = Task { await model.save(in: fixture.transport.id) }
+        await model.wait { !$0.acceptsTaps }
+
+        model.close()
+        opening.finish()
+
+        #expect(await tap.value == nil)
+        #expect(model.prompt == .alreadyNoted)
+        #expect(fixture.unsavedStore.isEmpty)
+    }
+
     /// S/ 18.00 in Comida. The Movement is written, and the pad is not forgotten.
     @discardableResult
     private func saveInFoodAndCloseTheApp() async throws -> Movement {
