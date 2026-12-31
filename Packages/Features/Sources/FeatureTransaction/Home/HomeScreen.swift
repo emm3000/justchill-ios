@@ -15,16 +15,22 @@ public struct HomeScreen: View {
     private let isCovered: Bool
     private let lastSaved: Movement?
     private let onOpenMovement: (MovementID) -> Void
+    private let onOpenSettings: () -> Void
 
     /// `isCovered` is true while something is open over Inicio, such as the pad or a page.
     /// After each save, `lastSaved` takes Inicio to the Month of that Movement, at the top.
     public init(
-        model: HomeModel, isCovered: Bool, lastSaved: Movement?, onOpenMovement: @escaping (MovementID) -> Void
+        model: HomeModel,
+        isCovered: Bool,
+        lastSaved: Movement?,
+        onOpenMovement: @escaping (MovementID) -> Void,
+        onOpenSettings: @escaping () -> Void
     ) {
         _model = State(initialValue: model)
         self.isCovered = isCovered
         self.lastSaved = lastSaved
         self.onOpenMovement = onOpenMovement
+        self.onOpenSettings = onOpenSettings
     }
 
     public var body: some View {
@@ -77,6 +83,9 @@ public struct HomeScreen: View {
             MonthTitle(
                 model.month, today: model.today,
                 onChoose: model.monthsOffered.isEmpty ? nil : { isChoosingMonth = true })
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Ajustes", systemImage: "gearshape", action: onOpenSettings)
+            }
         }
         .task(id: model.readRequest) { await model.observe() }
         .task {
@@ -153,7 +162,8 @@ private struct HomePreview: View {
                 model: HomeModel(movements: movements, clock: FixedClock(now: PreviewLedger.noon), timeZone: .gmt),
                 isCovered: false,
                 lastSaved: savedAfterOpening,
-                onOpenMovement: { _ in }
+                onOpenMovement: { _ in },
+                onOpenSettings: {}
             )
         }
         .task { savedAfterOpening = lastSaved }

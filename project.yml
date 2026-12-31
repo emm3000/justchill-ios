@@ -33,7 +33,7 @@ targets:
       - package: Core
         products: [CoreDomain, CoreDatabase]
       - package: Features
-        products: [CoreUI, FeatureLoan, FeatureReport, FeatureTransaction]
+        products: [CoreUI, FeatureLoan, FeatureReport, FeatureSettings, FeatureTransaction]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.emm.justchill
@@ -71,6 +71,7 @@ schemes:
         - package: Features/CoreUITests
         - package: Features/FeatureLoanTests
         - package: Features/FeatureReportTests
+        - package: Features/FeatureSettingsTests
         - package: Features/FeatureTransactionTests
     archive:
       config: Release
