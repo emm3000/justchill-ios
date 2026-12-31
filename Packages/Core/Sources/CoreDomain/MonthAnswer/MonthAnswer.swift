@@ -9,7 +9,7 @@ public struct MonthAnswer: Equatable, Sendable {
         let inMonth = movements.filter { $0.occurredAt.month == month }
         spend = inMonth.total(of: .spend)
         income = MonthIncome(inMonth)
-        isClosed = month < today.month
+        isClosed = month.isClosed(on: today)
         sentence = MonthSentence(of: month, movements: movements, ledger: ledger, today: today, isClosed: isClosed)
     }
 }

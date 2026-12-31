@@ -142,4 +142,18 @@ struct HomeMidnightTests {
 
         #expect(try model.month == Month(year: 2027, month: 1))
     }
+
+    @Test("a save just after the Month ends, before Inicio knows, still leaves it following the current Month")
+    func followsCurrentMonthAfterLateSave() throws {
+        let model = fixture.makeModel(movements: movements, clock: clock)
+        try clock.move(to: "2027-01-01T05:00:00Z")
+        model.showMonth(of: try fixture.makeMovement(cents: 900, year: 2027, month: 1, day: 1))
+        model.updateToday()
+        #expect(try model.month == Month(year: 2027, month: 1))
+
+        try clock.move(to: "2027-02-01T05:00:00Z")
+        model.updateToday()
+
+        #expect(try model.month == Month(year: 2027, month: 2))
+    }
 }

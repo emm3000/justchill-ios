@@ -94,6 +94,8 @@ public final class HomeModel {
     func updateToday() {
         let previousMonth = month
         today = Day(clock.now, in: zone)
+        // A save can land in a new Month before `today` moves to it.
+        if chosenMonth == today.month { chosenMonth = nil }
         // The figures of one Month never appear under the title of another.
         if month != previousMonth { phase = .loading }
     }

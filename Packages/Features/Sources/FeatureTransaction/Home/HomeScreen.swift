@@ -87,6 +87,7 @@ public struct HomeScreen: View {
     private var titleButton: some View {
         if model.monthsOffered.isEmpty {
             Text(verbatim: title)
+                .accessibilityLabel(Text(verbatim: MonthText(model.month).withYear))
         } else {
             Button {
                 isChoosingMonth = true
@@ -101,7 +102,7 @@ public struct HomeScreen: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: title))
+            .accessibilityLabel(Text(verbatim: MonthText(model.month).withYear))
             .accessibilityHint(Text(verbatim: "Cambiar de mes"))
         }
     }
