@@ -11,13 +11,14 @@ enum Route: Hashable {
     case newCategory(CategoryType)
     case person(Person, LoanDirection)
     case privacy
+    case search
     case settings
 
     /// Opening a page that edits ends "Deshacer". `docs/product/undo.md`, "What ends it".
     var isEditing: Bool {
         switch self {
         case .editCategory, .movement, .newCategory: true
-        case .accounts, .categories, .category, .person, .privacy, .settings: false
+        case .accounts, .categories, .category, .person, .privacy, .search, .settings: false
         }
     }
 }

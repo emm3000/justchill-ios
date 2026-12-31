@@ -98,6 +98,16 @@ final class AppContainer {
         PersonDebtsModel(person: person, direction: direction, loans: loans, clock: clock, timeZone: timeZone)
     }
 
+    func makeSearchModel() -> SearchModel {
+        SearchModel(
+            movements: movements,
+            categories: categories,
+            clock: clock,
+            timeZone: timeZone,
+            pause: { try await Task.sleep(for: $0) }
+        )
+    }
+
     func makeSettingsModel() -> SettingsModel {
         SettingsModel(accounts: accounts, categories: categories)
     }

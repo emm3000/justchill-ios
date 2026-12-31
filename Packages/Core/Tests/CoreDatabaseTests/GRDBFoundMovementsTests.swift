@@ -85,7 +85,7 @@ struct GRDBFoundMovementsTests {
         #expect(try await iterator.next(isolation: #isolation)?.categories.map(\.name) == ["Bodega"])
     }
 
-    @Test("ten thousand Movements are read and searched while the caller goes on")
+    @Test("ten thousand stored Movements are read and searched, and the most that is shown comes back")
     func readsLongLedger() async throws {
         try await database.writer.write { db in
             for number in 1...10_000 {

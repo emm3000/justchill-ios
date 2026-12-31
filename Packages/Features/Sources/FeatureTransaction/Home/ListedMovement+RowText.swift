@@ -5,7 +5,8 @@ import CoreUI
 extension ListedMovement {
     /// The Category, unless the title already says it, and the Account. Nil with nothing to say.
     var secondLine: String? {
-        secondLineParts.isEmpty ? nil : secondLineParts.joined(separator: " · ")
+        let parts = secondLineParts()
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     var money: MoneyText {
@@ -15,11 +16,11 @@ extension ListedMovement {
     /// What VoiceOver says. The type is a word, so the Amount needs no sign.
     var spokenText: String {
         let amount = "\(movement.type.name) \(MoneyText(movement.amount).text)"
-        return ([title] + secondLineParts + [amount]).joined(separator: ", ")
+        return ([title] + secondLineParts() + [amount]).joined(separator: ", ")
     }
 
-    private var secondLineParts: [String] {
+    func secondLineParts(showsCategory: Bool = true) -> [String] {
         let isCategoryInTitle = categoryName.lowercased() == title.lowercased()
-        return [isCategoryInTitle ? "" : categoryName, account.name].filter { !$0.isEmpty }
+        return [showsCategory && !isCategoryInTitle ? categoryName : "", account.name].filter { !$0.isEmpty }
     }
 }

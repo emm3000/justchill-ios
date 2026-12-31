@@ -15,6 +15,7 @@ public struct HomeScreen: View {
     private let isCovered: Bool
     private let lastSaved: Movement?
     private let onOpenMovement: (MovementID) -> Void
+    private let onOpenSearch: () -> Void
     private let onOpenSettings: () -> Void
 
     /// `isCovered` is true while something is open over Inicio, such as the pad or a page.
@@ -24,12 +25,14 @@ public struct HomeScreen: View {
         isCovered: Bool,
         lastSaved: Movement?,
         onOpenMovement: @escaping (MovementID) -> Void,
+        onOpenSearch: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void
     ) {
         _model = State(initialValue: model)
         self.isCovered = isCovered
         self.lastSaved = lastSaved
         self.onOpenMovement = onOpenMovement
+        self.onOpenSearch = onOpenSearch
         self.onOpenSettings = onOpenSettings
     }
 
@@ -83,6 +86,9 @@ public struct HomeScreen: View {
             MonthTitle(
                 model.month, today: model.today,
                 onChoose: model.monthsOffered.isEmpty ? nil : { isChoosingMonth = true })
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Buscar", systemImage: "magnifyingglass", action: onOpenSearch)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Ajustes", systemImage: "gearshape", action: onOpenSettings)
             }
@@ -163,6 +169,7 @@ private struct HomePreview: View {
                 isCovered: false,
                 lastSaved: savedAfterOpening,
                 onOpenMovement: { _ in },
+                onOpenSearch: {},
                 onOpenSettings: {}
             )
         }

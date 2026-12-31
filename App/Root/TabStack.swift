@@ -84,6 +84,8 @@ struct TabStack<FirstScreen: View, BottomButton: View>: View {
             PersonDebtsScreen(model: container.makePersonDebtsModel(for: person, direction))
         case .privacy:
             PrivacyScreen()
+        case .search:
+            SearchScreen(model: container.makeSearchModel(), onOpenMovement: { place.open(.movement($0)) })
         case .settings:
             SettingsScreen(
                 model: container.makeSettingsModel(),

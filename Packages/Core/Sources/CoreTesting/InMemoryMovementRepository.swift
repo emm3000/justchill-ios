@@ -28,6 +28,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         var writeFailure: DomainError?
         var ledgerFailure: DomainError?
         var ledgerSubscribers: [UUID: LedgerSubscriber] = [:]
+        var askedFilters: [MovementFilter] = []
         var foundSubscribers: [UUID: FoundSubscriber] = [:]
         var movementSubscribers: [UUID: MovementSubscriber] = [:]
 
@@ -99,6 +100,11 @@ public final class InMemoryMovementRepository: MovementRepository {
 
     public var stored: [Movement] {
         state.withLock { $0.movements }
+    }
+
+    /// Every Filter that was read, in order, those that failed too.
+    public var askedFilters: [MovementFilter] {
+        state.withLock { $0.askedFilters }
     }
 
     public func stopFailing() {
@@ -234,6 +240,7 @@ public final class InMemoryMovementRepository: MovementRepository {
         let (stream, continuation) = AsyncStream.makeStream(of: Result<FoundMovements, DomainError>.self)
         let subscriberID = UUID()
         state.withLock { state in
+            state.askedFilters.append(filter)
             if let ledgerFailure = state.ledgerFailure {
                 continuation.yield(.failure(ledgerFailure))
                 return
