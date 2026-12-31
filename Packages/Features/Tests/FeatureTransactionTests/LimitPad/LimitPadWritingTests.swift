@@ -48,8 +48,8 @@ struct LimitPadWritingTests {
     @Test(
         "with nothing typed it is refused, and nothing is written",
         arguments: [
-            (nil, "El límite empieza en S/ 1. Si no quieres uno, sigue sin límite."),
-            (180_000, "El límite empieza en S/ 1. Si ya no quieres uno, quítalo."),
+            (nil, "El límite empieza en S/\u{00A0}1. Si no quieres uno, sigue sin límite."),
+            (180_000, "El límite empieza en S/\u{00A0}1. Si ya no quieres uno, quítalo."),
         ] as [(Int64?, String)])
     func refusesNothing(limitCents: Int64?, text: String) async throws {
         let limits = fixture.makeLimits()
