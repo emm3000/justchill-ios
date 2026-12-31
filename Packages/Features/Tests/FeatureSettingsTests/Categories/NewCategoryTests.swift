@@ -70,6 +70,8 @@ struct NewCategoryTests {
         #expect(form.hasChanges)
         form.changeName(to: "")
         #expect(!form.hasChanges)
+        form.changeName(to: "  ")
+        #expect(!form.hasChanges)
 
         form.pick(.red)
         #expect(form.hasChanges)

@@ -70,7 +70,7 @@ It is the same page with what is stored:
 
 ## The rules of both pages
 
-**What is a change.** On a new one: a name other than the one it came with, or another icon or colour. On an existing one: another name, leaving out the spaces at the ends, another icon or another colour. Putting it back by hand is no change.
+**What is a change.** On a new one: a name other than the one it came with, or another icon or colour. A name of only spaces is no name, so on one that came empty it is no change. On an existing one: another name, leaving out the spaces at the ends, another icon or another colour. Putting it back by hand is no change.
 
 **Going back**, by any means, a swipe included: with no change it leaves at once. With changes it asks "¿Salir sin guardar?":
 
