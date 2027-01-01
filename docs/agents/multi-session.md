@@ -4,17 +4,6 @@ How the owner runs more than one Claude Code session on this repo. The session t
 
 **Three peers at once is the maximum, and two when one of them has the simulator.** `scripts/justchill-wave` refuses a fourth.
 
-## Until the whole app is written
-
-On 2026-12-31 the owner chose to write all the code first and use the simulator once, at the end, to go faster without loading the Mac. The waves are in a comment on issue #1. Until that last wave, this section wins over the rest of the page; delete it afterwards.
-
-- **Everything lands on `feat/step-1-code`**, not on `trunk`. Run `export JUSTCHILL_BASE=feat/step-1-code` before `justchill-wave` and `justchill-merge`: the first starts the folders there, and the second merges there without a `local-gate`.
-- **Nobody turns a simulator on.** No gate, no pictures. The proof is `swift test`, the build of the app and its tests, and the models of a screen tried on the Mac. What is left to look at goes on the list of the last wave.
-- **One area per peer.** Two tickets can share a package, never a folder. One ticket per wave owns `App/`, `project.yml` and each `Package.swift`.
-- A draft pull request from `feat/step-1-code` to `trunk` runs the whole gate on GitHub's machine after each merge. It fails now and then before a test starts: read the log before believing it.
-- A document in `docs/product/` is checked against Android by a second agent, and the code starts. The owner reads it when they can, and a correction becomes a ticket.
-- The issues stay open until `trunk` has their code.
-
 ## The loop
 
 1. The orchestrator picks issues labelled `ready-for-agent` and tells the owner the plan, one line per ticket. The owner approves the first wave; a wave is the set of tickets that run at once.

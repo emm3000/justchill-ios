@@ -14,7 +14,7 @@ You write GitHub issues for `emm3000/justchill-ios`. The prompt names the parent
 2. `docs/agents/issue-tracker.md`.
 3. `docs/PRODUCT_REQUIREMENTS.md`: the acceptance criterion, the NFRs and the Won't-have rows. A ticket never paraphrases a criterion; it cites the row.
 4. The document in `docs/product/` that covers the slice, ADR 021 for its step and ADR 022 for how it is built. If the document is missing or leaves a gap, stop and report it: never fill it from the Android repo. The constraints that own the area (`docs/adr/`, `.claude/rules/`, the package `CLAUDE.md`, the parent issue body). `.claude/rules/ui.md` for anything with UI.
-5. The current implementation of each slice: module, screen, model, domain functions, tests. Verify every path and symbol you cite exists with `fd`/`rg`; cite symbols, never line numbers. Something the slice needs that does not exist yet is named as created by that ticket. Until step 1 of ADR 021 is merged, today's code is what gets replaced, never the example.
+5. The current implementation of each slice: module, screen, model, domain functions, tests. Verify every path and symbol you cite exists with `fd`/`rg`; cite symbols, never line numbers. Something the slice needs that does not exist yet is named as created by that ticket.
 
 ## Each issue
 
